@@ -1,0 +1,32 @@
+name: MyPy src
+
+on:
+  pull_request:
+    paths:
+      - 'src/**'
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Install pipenv
+        run: pipx install pipenv
+
+      - name: Set up Python 3.10
+        uses: actions/setup-python@v3
+        with:
+          python-version: 3.9
+          cache: 'pipenv'
+          cache-dependency-path: src/Pipfile.lock
+
+      - name: Run mypy
+        working-directory: src
+        run: |
+          export PYTHONPATH=.
+          pipenv sync --dev
+          pipenv run mypy --warn-unused-ignores .
