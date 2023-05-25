@@ -8,6 +8,8 @@
         cd src
         mkdir .venv
         pipenv install --dev
+        pre-commit install --hook-type pre-commit
+
 2. Run it!
 
         pipenv shell
