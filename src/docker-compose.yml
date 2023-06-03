@@ -1,0 +1,34 @@
+version: '3.8'
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - 80:80
+    depends_on:
+      - database
+    command: bash -c 'sleep 6; uvicorn main:app --host 0.0.0.0 --port 80 --reload'
+    environment:
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=password
+      - DB_HOST=database
+      - DB_PORT=5432
+      - DB_NAME=guardy
+
+  database:
+      image: postgres
+      restart: always
+      volumes:
+        - postgres_data:/var/lib/postgresql/data/
+      environment:
+        - POSTGRES_USER=postgres
+        - POSTGRES_PASSWORD=password
+        - POSTGRES_DB=guardy
+      ports:
+        - 5432:5432
+      expose:
+        - 5432
+
+volumes:
+  postgres_data:

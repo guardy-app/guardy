@@ -12,6 +12,7 @@ repos:
 -   repo: local
     hooks:
     -   id: pylint
+        args: [--extension-pkg-whitelist=pydantic]
         name: pylint
         entry: pylint
         language: system

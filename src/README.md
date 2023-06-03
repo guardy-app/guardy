@@ -6,25 +6,32 @@
 1. Install it!
 
         cd src
-        mkdir .venv
-        pipenv install --dev
+        pip install pre-commit
         pre-commit install --hook-type pre-commit
 
-2. Run it!
+2. Install a new python dependency!
 
+        cd src
         pipenv shell
-        python app.py
-
-3. To install a new python dependency just run
-
         pipenv install <dependency_name>
+        pipenv lock
+        # To reflect in pycharm edit Python Interpreter to rescan dependencies
+
+3. Configure pycharm!
+
+        Go to Pycharm -> Open -> Select guardy repo directory
+        # Setup structure
+        Preferences -> Python structure -> Mark guardy as source directory and exclude other directories
+        # Setup Interpreter
+        Open docker engine and in pycharm: Preferences -> Python Interpreter -> Add interpreter -> On Docker -> Image Pull and write down python-guardy -> Next -> Create
+
 
 #### Docker config
 
-1. Build the Docker image:
+1. Run it!
 
-        docker build -t python-guardy .
+        docker-compose up
 
-2. Run the Docker container:
+2. Get inside a docker shell
 
-        docker run -d -p 5000:5000 python-guardy
+         docker run -it python-guardy /bin/bash
