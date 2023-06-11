@@ -35,11 +35,11 @@ class MainActivity : AppCompatActivity() {
         navView.setupWithNavController(navController)
 
 
-        val button_signup : Button = findViewById(R.id.button_signup)
+        val buttonSignup : Button = findViewById(R.id.button_signup)
 
-        button_signup.setOnClickListener(View.OnClickListener {
+        buttonSignup.setOnClickListener {
             setContentView(R.layout.fragment_signup)
-        })
+        }
 
 
     }

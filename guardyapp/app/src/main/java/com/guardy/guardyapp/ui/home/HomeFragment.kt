@@ -4,9 +4,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
@@ -32,6 +34,10 @@ class HomeFragment : Fragment() {
         homeViewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
         }
+
+        val buttonSignup = binding.buttonSignup
+        // Para conectar con la pantalla de signup necesitamso entender navigation https://developer.android.com/guide/navigation/navigation-getting-started?hl=es-419
+
         return root
     }
 

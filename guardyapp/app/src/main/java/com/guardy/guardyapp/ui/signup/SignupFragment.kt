@@ -5,11 +5,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 import com.guardy.guardyapp.ui.home.HomeViewModel
 
-class SignupFragment {
+class SignupFragment : Fragment() {
 
     private var _binding: FragmentHomeBinding? = null
 

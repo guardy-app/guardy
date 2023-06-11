@@ -21,7 +21,14 @@
         android:id="@+id/navigation_home"
         android:name="com.guardy.guardyapp.ui.home.HomeFragment"
         android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" />
+        tools:layout="@layout/fragment_home" >
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_login"
+            app:destination="@id/navigation_login" />
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_signup"
+            app:destination="@id/navigation_signup" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_dashboard"
