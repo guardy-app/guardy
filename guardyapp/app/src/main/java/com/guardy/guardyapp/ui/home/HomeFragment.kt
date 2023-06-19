@@ -8,6 +8,7 @@ import android.widget.Button
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 
@@ -24,21 +25,33 @@ class HomeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val homeViewModel =
-            ViewModelProvider(this).get(HomeViewModel::class.java)
-
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        val root: View = binding.root
+        return binding.root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val homeViewModel =
+            ViewModelProvider(this)[HomeViewModel::class.java]
 
         val textView: TextView = binding.textHome
         homeViewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
         }
 
-        val buttonSignup = binding.buttonSignup
-        // Para conectar con la pantalla de signup necesitamso entender navigation https://developer.android.com/guide/navigation/navigation-getting-started?hl=es-419
+        binding.buttonSignup.setOnClickListener {
+            val action = HomeFragmentDirections.actionNavigationHomeToNavigationSignup()
+            view.findNavController().navigate(action)
+        }
 
-        return root
+
+        binding.buttonLogin.setOnClickListener {
+            val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()
+            view.findNavController().navigate(action)
+        }
+
+
     }
 
     override fun onDestroyView() {
