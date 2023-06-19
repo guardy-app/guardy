@@ -45,7 +45,6 @@ class HomeFragment : Fragment() {
             view.findNavController().navigate(action)
         }
 
-
         binding.buttonLogin.setOnClickListener {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()
             view.findNavController().navigate(action)

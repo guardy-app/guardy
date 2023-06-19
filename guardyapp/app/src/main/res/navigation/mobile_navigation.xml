@@ -34,11 +34,20 @@
         android:id="@+id/navigation_dashboard"
         android:name="com.guardy.guardyapp.ui.dashboard.DashboardFragment"
         android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" />
+        tools:layout="@layout/fragment_dashboard" >
+        <action
+            android:id="@+id/action_navigation_dashboard_to_createRoutineFragment"
+            app:destination="@id/createRoutineFragment" />
+    </fragment>
     <fragment
         android:id="@+id/navigation_notifications"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationsFragment"
         android:label="@string/title_notifications"
         tools:layout="@layout/fragment_notifications" />
+    <fragment
+        android:id="@+id/createRoutineFragment"
+        android:name="com.guardy.guardyapp.ui.CreateRoutineFragment"
+        android:label="Crear nueva rutina"
+        tools:layout="@layout/fragment_create_routine" />
 
 </navigation>

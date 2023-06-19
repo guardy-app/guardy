@@ -5,6 +5,11 @@
     <string name="title_home">Home</string>
     <string name="title_dashboard">Dashboard</string>
     <string name="title_notifications">Notifications</string>
+    <string name="title_create_routine">Crear nueva rutina</string>
     <string name="button_login">Iniciar Sesion</string>
     <string name="button_signup">Registrarse</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="alarm_type_manual">Activación manual</string>
+    <string name="alarm_type_automatic">Activación automatica</string>
 </resources>
