@@ -35,11 +35,6 @@ class HomeFragment : Fragment() {
         val homeViewModel =
             ViewModelProvider(this)[HomeViewModel::class.java]
 
-        val textView: TextView = binding.textHome
-        homeViewModel.text.observe(viewLifecycleOwner) {
-            textView.text = it
-        }
-
         binding.buttonSignup.setOnClickListener {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationSignup()
             view.findNavController().navigate(action)
