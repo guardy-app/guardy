@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.dashboard
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -41,6 +42,7 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         binding.fab.setOnClickListener {
+            Log.d("DashboardFragment", "floating button pressed")
             val action = DashboardFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
             view.findNavController().navigate(action)
         }
