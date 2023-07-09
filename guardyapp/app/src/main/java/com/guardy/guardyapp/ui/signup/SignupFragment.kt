@@ -4,13 +4,13 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
 
 class SignupFragment : Fragment() {
 
     private var _binding: FragmentSignupBinding? = null
-
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -24,8 +24,33 @@ class SignupFragment : Fragment() {
         return binding.root
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.buttonSignup.setOnClickListener {
+            val name = binding.inputNameSignUp.text.toString()
+            val lastname = binding.inputLastNameSignUp.text.toString()
+            val mail = binding.inputEmailSignUp.text.toString()
+            val username = binding.inputUsernameSignUp.text.toString()
+            val password = binding.inputPasswordSignUp.text.toString()
+
+            // Aquí puedes implementar la lógica de registro y manejar el resultado
+            // Guarda las credenciales en una base de datos o una API
+
+            // Por ejemplo, muestra un mensaje de registro exitoso
+            Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
+
+            // O navega a otra pantalla después del registro
+            // val navController = findNavController()
+            // navController.navigate(R.id.action_signupFragment_to_anotherFragment)
+        }
+
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
+
+
 }

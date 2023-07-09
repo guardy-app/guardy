@@ -15,7 +15,11 @@
         android:id="@+id/navigation_login"
         android:name="com.guardy.guardyapp.ui.login.LoginFragment"
         android:label="@string/title_login"
-        tools:layout="@layout/fragment_login" />
+        tools:layout="@layout/fragment_login" >
+        <action
+            android:id="@+id/action_navigation_login_to_navigation_signup"
+            app:destination="@id/navigation_signup" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_home"

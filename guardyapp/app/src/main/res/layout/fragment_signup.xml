@@ -12,7 +12,7 @@
         android:layout_height="match_parent">
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/txtName"
+            android:id="@+id/txtNameSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -24,10 +24,10 @@
             app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/title">
+            app:layout_constraintTop_toTopOf="@id/titleSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputName"
+                android:id="@+id/inputNameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:textColor="#5B5B5B"
@@ -37,7 +37,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/txtLastName"
+            android:id="@+id/txtLastNameSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -49,10 +49,10 @@
             app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtName">
+            app:layout_constraintTop_toTopOf="@id/txtNameSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputLastName"
+                android:id="@+id/inputLastNameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:textColor="#5B5B5B"
@@ -62,7 +62,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/txtEmail"
+            android:id="@+id/txtEmailSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -74,10 +74,10 @@
             app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtLastName">
+            app:layout_constraintTop_toTopOf="@id/txtLastNameSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputEmail"
+                android:id="@+id/inputEmailSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:textColor="#5B5B5B"
@@ -99,10 +99,10 @@
             app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtEmail">
+            app:layout_constraintTop_toTopOf="@id/txtEmailSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputUsername"
+                android:id="@+id/inputUsernameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:textColor="#5B5B5B"
@@ -154,7 +154,7 @@
             app:layout_constraintTop_toTopOf="@id/txtPasswordSignUp" />
 
         <TextView
-            android:id="@+id/title"
+            android:id="@+id/titleSignUp"
             android:layout_width="match_parent"
             android:layout_height="63dp"
             android:text="@string/app_name"
