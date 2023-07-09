@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui
+package com.guardy.guardyapp.ui.routineCreation
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
+import com.guardy.guardyapp.model.Routine
 
 
 class CreateRoutineFragment : Fragment() {

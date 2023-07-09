@@ -10,7 +10,7 @@
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        tools:context=".ui.CreateRoutineFragment">
+        tools:context=".ui.routineCreation.CreateRoutineFragment">
 
 
         <TextView
@@ -105,6 +105,8 @@
             android:layout_centerHorizontal="true"
             android:layout_marginTop="20dp"
             android:timePickerMode="spinner"
+            android:format24Hour='True'
+
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/time_to_shoot" />
 

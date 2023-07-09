@@ -48,7 +48,7 @@
 
     <fragment
         android:id="@+id/createRoutineFragment"
-        android:name="com.guardy.guardyapp.ui.CreateRoutineFragment"
+        android:name="com.guardy.guardyapp.ui.routineCreation.CreateRoutineFragment"
         android:label="Crear nueva rutina"
         tools:layout="@layout/fragment_create_routine" />
 
