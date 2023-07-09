@@ -37,7 +37,7 @@ class HomeFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         binding.homeViewModel = viewModel
         Log.d("HomeFragment", "onViewCreated")
-
+/*
         binding.buttonLogin.setOnClickListener {
             Log.d("HomeFragment", "Button Login clicked onViewCreated")
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
@@ -48,7 +48,7 @@ class HomeFragment : Fragment() {
             Log.d("HomeFragment", "Button Signup clicked onViewCreated")
             findNavController().navigate(R.id.action_navigation_home_to_navigation_signup)
         }
-
+*/
 
     }
 
