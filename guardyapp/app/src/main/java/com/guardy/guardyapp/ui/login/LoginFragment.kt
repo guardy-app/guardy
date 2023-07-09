@@ -11,17 +11,12 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
-import com.guardy.guardyapp.ui.home.HomeViewModel
-import com.guardy.guardyapp.ui.signup.SignUpResult
-import com.guardy.guardyapp.ui.signup.SignUpViewModel
 
 class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
     private lateinit var loginViewModel: LoginViewModel
-    private lateinit var signUpViewModel: SignUpViewModel
-
     private val viewModel: LoginViewModel by viewModels()
 
     override fun onCreateView(
@@ -37,21 +32,6 @@ class LoginFragment:Fragment(){
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         loginViewModel = ViewModelProvider(this).get(LoginViewModel::class.java)
-        signUpViewModel = ViewModelProvider(this).get(SignUpViewModel::class.java)
-
-        signUpViewModel.signUpResult.observe(viewLifecycleOwner, Observer { signUpResult ->
-            // Realiza las acciones correspondientes según el resultado del registro
-            when (signUpResult) {
-                is SignUpResult.Success -> {
-                    // El registro fue exitoso
-                    // Realiza las acciones necesarias, como navegar a la siguiente pantalla
-                }
-                is SignUpResult.Error -> {
-                    // El registro falló
-                    // Muestra un mensaje de error o realiza las acciones necesarias
-                }
-            }
-        })
 
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -67,8 +47,6 @@ class LoginFragment:Fragment(){
     }
 
     fun login(){
-        loginViewModel = ViewModelProvider(this).get(LoginViewModel::class.java)
-
         val username = binding.inputUsernameLogin.text.toString()
         val password = binding.inputPasswordLogin.text.toString()
 

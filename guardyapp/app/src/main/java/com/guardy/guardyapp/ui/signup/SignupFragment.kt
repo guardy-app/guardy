@@ -6,6 +6,9 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModelProvider
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
 
 class SignupFragment : Fragment() {
@@ -14,6 +17,10 @@ class SignupFragment : Fragment() {
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
+
+    private lateinit var signUpViewModel: SignUpViewModel
+
+    private val viewModel: SignUpViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -26,23 +33,26 @@ class SignupFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        signUpViewModel = ViewModelProvider(this).get(SignUpViewModel::class.java)
 
-        binding.buttonSignup.setOnClickListener {
-            val name = binding.inputNameSignUp.text.toString()
-            val lastname = binding.inputLastNameSignUp.text.toString()
-            val mail = binding.inputEmailSignUp.text.toString()
-            val username = binding.inputUsernameSignUp.text.toString()
-            val password = binding.inputPasswordSignUp.text.toString()
+        signUpViewModel.signUpResult.observe(viewLifecycleOwner, Observer { signUpResult ->
+            // Realiza las acciones correspondientes según el resultado del registro
+            when (signUpResult) {
+                is SignUpResult.Success -> {
+                    // El registro fue exitoso
+                    // Realiza las acciones necesarias, como navegar a la siguiente pantalla
+                }
+                is SignUpResult.Error -> {
+                    // El registro falló
+                    // Muestra un mensaje de error o realiza las acciones necesarias
+                }
+            }
+        })
 
-            // Aquí puedes implementar la lógica de registro y manejar el resultado
-            // Guarda las credenciales en una base de datos o una API
-
-            // Por ejemplo, muestra un mensaje de registro exitoso
-            Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
-
-            // O navega a otra pantalla después del registro
-            // val navController = findNavController()
-            // navController.navigate(R.id.action_signupFragment_to_anotherFragment)
+        binding?.apply {
+            lifecycleOwner = viewLifecycleOwner
+            signUpViewModel = viewModel
+            signUpFragment = this@SignupFragment
         }
 
     }
@@ -52,5 +62,22 @@ class SignupFragment : Fragment() {
         _binding = null
     }
 
+    fun register(){
+        val name = binding.inputNameSignUp.text.toString()
+        val lastname = binding.inputLastNameSignUp.text.toString()
+        val mail = binding.inputEmailSignUp.text.toString()
+        val username = binding.inputUsernameSignUp.text.toString()
+        val password = binding.inputPasswordSignUp.text.toString()
+
+        // Aquí puedes implementar la lógica de registro y manejar el resultado
+        // Guarda las credenciales en una base de datos o una API
+
+        // Por ejemplo, muestra un mensaje de registro exitoso
+        Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
+
+        // O navega a otra pantalla después del registro
+        // val navController = findNavController()
+        // navController.navigate(R.id.action_signupFragment_to_anotherFragment)
+    }
 
 }
