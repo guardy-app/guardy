@@ -19,9 +19,9 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        //binding = ActivityMainBinding.inflate(layoutInflater)
-        binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
-        //binding = DataBindingUtil.setContentView(this, R.layout.activity_main) //TODO: usar este tipo de binding si el otro no funciona
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        //binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
+
         setContentView(binding.root)
 
         val navView: BottomNavigationView = binding.navView

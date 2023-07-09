@@ -5,8 +5,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import androidx.databinding.DataBindingUtil
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
@@ -15,11 +13,7 @@ import com.guardy.guardyapp.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
 
-    private var _binding: FragmentHomeBinding? = null
-
-    // This property is only valid between onCreateView and
-    // onDestroyView.
-    private val binding get() = _binding!!
+    private var binding: FragmentHomeBinding? = null
 
     private val viewModel: HomeViewModel by viewModels()
 
@@ -27,35 +21,28 @@ class HomeFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View {
-        _binding = DataBindingUtil.inflate(inflater, R.layout.fragment_home, container, false)
+    ): View? {
+        val homeBinding = FragmentHomeBinding.inflate(inflater, container, false)
+        binding = homeBinding
         Log.d("HomeFragment", "onCreateView")
-        return binding.root
+        return homeBinding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.homeViewModel = viewModel
         Log.d("HomeFragment", "onViewCreated")
-/*
-        binding.buttonLogin.setOnClickListener {
-            Log.d("HomeFragment", "Button Login clicked onViewCreated")
-            findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
-        }
 
-        val b : Button = view.findViewById(R.id.button_signup)
-        b.setOnClickListener {
-            Log.d("HomeFragment", "Button Signup clicked onViewCreated")
-            findNavController().navigate(R.id.action_navigation_home_to_navigation_signup)
+        binding?.apply {
+            lifecycleOwner = viewLifecycleOwner
+            homeViewModel = viewModel
+            homeFragment = this@HomeFragment
         }
-*/
-
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         Log.d("HomeFragment", "onDestroyView")
-        _binding = null
+        binding = null
     }
 
     fun signupScreen(){
