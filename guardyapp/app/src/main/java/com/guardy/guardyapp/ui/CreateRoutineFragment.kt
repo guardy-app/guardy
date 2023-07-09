@@ -1,17 +1,11 @@
 package com.guardy.guardyapp.ui
 
 import android.os.Bundle
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.navigation.findNavController
-import com.guardy.guardyapp.R
+import androidx.fragment.app.Fragment
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
-import com.guardy.guardyapp.databinding.FragmentDashboardBinding
-import com.guardy.guardyapp.ui.dashboard.DashboardFragmentDirections
-
-
 
 
 class CreateRoutineFragment : Fragment() {

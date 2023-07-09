@@ -7,9 +7,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.findNavController
+import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentDashboardBinding
+import com.guardy.guardyapp.ui.home.HomeViewModel
 
 class DashboardFragment : Fragment() {
 
@@ -18,6 +21,7 @@ class DashboardFragment : Fragment() {
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
+    private val viewModel: DashboardViewModel by viewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,13 +44,20 @@ class DashboardFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        Log.d("DashboardFragment", "onViewCreated")
 
-        binding.fab.setOnClickListener {
-            Log.d("DashboardFragment", "floating button pressed")
-            val action = DashboardFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
-            view.findNavController().navigate(action)
+        binding?.apply {
+            lifecycleOwner = viewLifecycleOwner
+
+            dashboardFragment = this@DashboardFragment
+            dashboardViewModel = viewModel
         }
+    }
 
+    fun createNewRoutine(){
+        Log.d("DashboardFragment", "floating button pressed")
+        val action = DashboardFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
+        findNavController().navigate(action)
     }
 
     override fun onDestroyView() {
