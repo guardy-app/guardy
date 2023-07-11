@@ -11,16 +11,14 @@ contacts_table = Table(
     "contacts",
     metadata_obj,
     *guardy_models(),
-    UserIdColumn(),
     Column(
         "routine_id",
         UUID(as_uuid=True),
         ForeignKey("routines.id", ondelete="RESTRICT"),
         nullable=False,
         index=True,
-        unique=False,
     ),
-    Column("email", String, index=True, nullable=False, unique=True),
+    Column("email", String, index=True, nullable=False),
 )
 
 

@@ -15,15 +15,16 @@ router = get_api_router()
 
 
 @router.get("/{user_id}", response_model=UserResponse)
-async def read_user(
-    user_id: str,
+async def get_user(
+    user_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
 ) -> UserResponse:
     """Get a specific User"""
-    user = User.get_by_id(id=uuid.UUID(user_id), session=db_session)
+    user = User.get_by_id(id=user_id, session=db_session)
     if not user:
         raise NotFound()
+    print(user.id, auth_user.id)
     if user.id != auth_user.id:
         raise Forbidden()
     return UserResponse.from_db(user=user)

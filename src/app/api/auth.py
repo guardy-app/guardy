@@ -1,4 +1,6 @@
 """Authentication module."""
+import traceback
+
 from api.exceptions import Unauthorized
 from api.settings import settings
 from db import get_db
@@ -24,6 +26,8 @@ def get_current_user(
         if username is None:
             raise Unauthorized()
     except JWTError:
+        print("JWTError")
+        print(traceback.format_exc())
         raise Unauthorized()
 
     user = User.get_by_email(username, session)

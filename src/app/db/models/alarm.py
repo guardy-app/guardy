@@ -30,7 +30,6 @@ alarms_table = Table(
         index=True,
         unique=False,
     ),
-    Column("execution_time", DateTime),
     Column("status", postgresql.ENUM(AlarmStatus, name="alarm_status_enum")),
 )
 
@@ -42,7 +41,6 @@ class Alarm(Base):  # pylint: disable=R0903
     __table__ = alarms_table
 
     routine_id: uuid.UUID
-    execution_time: Optional[datetime]
     status: AlarmStatus
 
     routine: "routine.Routine" = field(init=False)  # noqa: F811

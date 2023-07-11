@@ -16,7 +16,7 @@ services:
       - DB_PORT=5432
       - DB_NAME=guardy
       - environment=local
-      - SSL_SECRET_KEY=d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7
+      - SSL_SECRET_KEY=d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7 # openssl rand -hex 32
       - SSL_ALGORITHM=HS256
 
   database:

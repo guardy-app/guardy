@@ -82,7 +82,7 @@ class LoggingRouteClass(APIRoute):
                     # logger.exception(exc, extra=log_msg_json)
                     print(traceback.format_exc())
                     return JSONResponse(
-                        content="Internal Server Error",
+                        content="Upsi dupsi, something went wrong. Guardy is on it!",
                         status_code=500,
                     )
 
@@ -97,17 +97,17 @@ def get_api_router(**kwargs: Any) -> APIRouter:
 
 
 def register_routes(app: FastAPI) -> None:
+    from api.alarms.controller import router as alarms_router
     from api.login.controller import router as login_router
+    from api.routines.controller import router as routines_router
     from api.users.controller import router as users_router
 
-    # from api.routines.controller import router as routines_router
-    # from api.alarms.controller import router as alarms_router
     routes = [
         # users_router,
         ("/users", users_router),
-        ("/login", login_router)
-        # ("/routines", routines_router),
-        # ("/alarms", alarms_router),
+        ("/login", login_router),
+        ("/routines", routines_router),
+        ("/alarms", alarms_router),
     ]
 
     for route in routes:

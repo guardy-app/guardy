@@ -11,6 +11,7 @@ def get_db() -> Iterator[Session]:
 
 
 def start_db() -> None:
+    """Create database tables"""
     engine = get_fastapi_sessionmaker().cached_engine
 
     with engine.connect() as con:

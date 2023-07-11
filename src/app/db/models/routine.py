@@ -22,6 +22,7 @@ routines_table = Table(
     *guardy_models(),
     UserIdColumn(),
     Column("name", String, index=True, nullable=False),
+    Column("information", String, nullable=True),
     Column("trigger_type", postgresql.ENUM(TriggerType, name="trigger_type_enum")),
     Column("alarm_minutes", Integer, nullable=True)
 )
@@ -36,9 +37,9 @@ class Routine(Base):  # pylint: disable=R0903
     user_id: str
     name: str
     trigger_type: TriggerType
-    alarm_minutes: Optional[
-        int
-    ]  # Probablemente tengamos que pasar esto a una interfaz comun que delegue en cada tipo de trigger
+    information: Optional[str]
+
+    alarm_minutes: Optional[int]  # Interfaz comun?
 
     user: "user.User" = field(init=False)  # noqa: F811
     contacts: List["contact.Contact"] = field(init=False)  # noqa: F811
