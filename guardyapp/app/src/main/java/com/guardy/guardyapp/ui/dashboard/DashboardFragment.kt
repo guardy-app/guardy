@@ -16,8 +16,6 @@ class DashboardFragment : Fragment() {
 
     private var _binding: FragmentDashboardBinding? = null
 
-    // This property is only valid between onCreateView and
-    // onDestroyView.
     private val binding get() = _binding!!
     private val viewModel: DashboardViewModel by viewModels()
 
@@ -46,7 +44,6 @@ class DashboardFragment : Fragment() {
 
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner
-
             dashboardFragment = this@DashboardFragment
             dashboardViewModel = viewModel
         }
