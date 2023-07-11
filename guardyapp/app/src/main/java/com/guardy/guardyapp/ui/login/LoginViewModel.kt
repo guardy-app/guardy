@@ -3,6 +3,7 @@ package com.guardy.guardyapp.ui.login
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.guardy.guardyapp.model.Usuario.RepoUsuarios
 
 class LoginViewModel : ViewModel() {
     private val _loginResult = MutableLiveData<LoginResult>()
@@ -14,7 +15,7 @@ class LoginViewModel : ViewModel() {
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica de autenticación básica
-        if (username == "admin" && password == "admin") {
+        if (RepoUsuarios.verificarCredenciales(username,password)) {
             _loginResult.value = LoginResult.Success
         } else {
             _loginResult.value = LoginResult.Error("Credenciales inválidas")

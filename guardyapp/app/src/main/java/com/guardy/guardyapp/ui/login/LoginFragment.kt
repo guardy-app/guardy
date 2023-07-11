@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.login
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
+import com.guardy.guardyapp.model.Usuario.RepoUsuarios
 
 class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
@@ -59,15 +61,31 @@ class LoginFragment:Fragment(){
                 is LoginResult.Success -> {
                     // El inicio de sesión fue exitoso
                     // Realiza las acciones necesarias, como navegar a la siguiente pantalla
+                    val navController = findNavController()
+                    navController.navigate(R.id.action_navigation_login_to_navigation_notifications)
                 }
                 is LoginResult.Error -> {
+                    var errorMessage : String
                     // El inicio de sesión falló
                     // Muestra un mensaje de error o realiza las acciones necesarias
+                    if (!RepoUsuarios.existeElUsuario(username)) {
+                        errorMessage = "No tienes una cuenta creada. Por favor, regístrate."
+                    } else {
+                        errorMessage = "Contraseña incorrecta. Inténtalo nuevamente."
+                    }
+                    showErrorMessage(errorMessage)
                 }
             }
         })
         }
 
+    private fun showErrorMessage(errorMessage: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Error de inicio de sesión")
+            .setMessage(errorMessage)
+            .setPositiveButton("Aceptar", null)
+            .show()
+    }
     fun goToCreateAccount(){
         findNavController().navigate(R.id.action_navigation_login_to_navigation_signup)
     }

@@ -9,6 +9,8 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
 
 class SignupFragment : Fragment() {
@@ -69,15 +71,25 @@ class SignupFragment : Fragment() {
         val username = binding.inputUsernameSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
+
         // Aquí puedes implementar la lógica de registro y manejar el resultado
         // Guarda las credenciales en una base de datos o una API
+        var signUpResult : Boolean = viewModel.signUp(name,lastname,mail,username,password)
 
-        // Por ejemplo, muestra un mensaje de registro exitoso
-        Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
+        if(signUpResult){
+            // Por ejemplo, muestra un mensaje de registro exitoso
+            Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
 
-        // O navega a otra pantalla después del registro
-        // val navController = findNavController()
-        // navController.navigate(R.id.action_signupFragment_to_anotherFragment)
+            // O navega a otra pantalla después del registro
+            // val navController = findNavController()
+            // navController.navigate(R.id.action_signupFragment_to_anotherFragment)
+
+            val navController = findNavController()
+            navController.navigate(R.id.action_navigation_signup_to_navigation_login)
+        } else {
+            Toast.makeText(requireContext(), "Registro no exitoso, pruebe volviendo a registrarse.", Toast.LENGTH_SHORT).show()
+        }
+        
     }
 
 }
