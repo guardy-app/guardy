@@ -4,7 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-
+        <variable
+            name="loginFragment"
+            type="com.guardy.guardyapp.ui.login.LoginFragment" />
+        <variable
+            name="loginViewModel"
+            type="com.guardy.guardyapp.ui.login.LoginViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -12,7 +17,7 @@
         android:layout_height="match_parent">
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/textUsername"
+            android:id="@+id/txtUsernameLogin"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="271dp"
             android:layout_height="63dp"
@@ -27,7 +32,7 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputUsername"
+                android:id="@+id/inputUsernameLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
                 android:textColor="#5B5B5B"
@@ -37,7 +42,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/textPassword"
+            android:id="@+id/txtPasswordLogin"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="271dp"
             android:layout_height="63dp"
@@ -53,7 +58,7 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputPassword"
+                android:id="@+id/inputPasswordLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
                 android:textColor="#5B5B5B"
@@ -72,13 +77,14 @@
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
+            android:onClick="@{() -> loginFragment.login()}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
         <TextView
-            android:id="@+id/textLogin1"
+            android:id="@+id/txtNotHaveAccountLogin"
             android:layout_width="139dp"
             android:layout_height="15dp"
             android:layout_marginStart="70dp"
@@ -93,7 +99,7 @@
             app:layout_constraintTop_toBottomOf="@+id/button_login" />
 
         <TextView
-            android:id="@+id/textLogin2"
+            android:id="@+id/txtCreateAccountLogin"
             android:layout_width="135dp"
             android:layout_height="16dp"
             android:layout_marginStart="7dp"
@@ -103,12 +109,14 @@
             android:textColor="#3BA8BE"
             android:textSize="12sp"
             android:textStyle="bold"
+            android:clickable="true"
+            android:onClick="@{() -> loginFragment.goToCreateAccount()}"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/textLogin1"
+            app:layout_constraintStart_toEndOf="@id/txtNotHaveAccountLogin"
             app:layout_constraintTop_toBottomOf="@+id/button_login" />
 
         <TextView
-            android:id="@+id/textLogin3"
+            android:id="@+id/titleLogin"
             android:layout_width="286dp"
             android:layout_height="66dp"
             android:text="@string/app_name"
@@ -116,7 +124,7 @@
             android:textColor="#4E4E4E"
             android:textSize="24sp"
             android:textStyle="normal|bold"
-            app:layout_constraintBottom_toTopOf="@+id/textUsername"
+            app:layout_constraintBottom_toTopOf="@+id/txtUsernameLogin"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.496"
             app:layout_constraintStart_toStartOf="parent"
@@ -124,7 +132,7 @@
             app:layout_constraintVertical_bias="0.407" />
 
         <TextView
-            android:id="@+id/textLogin4"
+            android:id="@+id/txtForgotYourPwdLogin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="228dp"
@@ -135,7 +143,7 @@
             app:layout_constraintBottom_toTopOf="@+id/button_login"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textPassword" />
+            app:layout_constraintTop_toBottomOf="@+id/txtPasswordLogin" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
