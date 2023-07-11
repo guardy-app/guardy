@@ -62,7 +62,7 @@ class LoginFragment:Fragment(){
                     // El inicio de sesión fue exitoso
                     // Realiza las acciones necesarias, como navegar a la siguiente pantalla
                     val navController = findNavController()
-                    navController.navigate(R.id.action_navigation_login_to_navigation_notifications)
+                    navController.navigate(R.id.action_navigation_login_to_navigation_dashboard)
                 }
                 is LoginResult.Error -> {
                     var errorMessage : String
