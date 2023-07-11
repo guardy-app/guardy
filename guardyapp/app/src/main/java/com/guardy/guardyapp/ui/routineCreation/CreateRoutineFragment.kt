@@ -6,12 +6,13 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.viewModels
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
 import com.guardy.guardyapp.model.Alarm.Alarm
 import com.guardy.guardyapp.model.Alarm.TimeBasedAlarm
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.ui.dashboard.DashboardViewModel
 
 
 class CreateRoutineFragment : Fragment() {
@@ -20,7 +21,7 @@ class CreateRoutineFragment : Fragment() {
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
-    private val viewModel: CreateRoutineViewModel by viewModels()
+    private val viewModel: DashboardViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -36,7 +37,6 @@ class CreateRoutineFragment : Fragment() {
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            createRoutineViewModel = viewModel
             createRoutineFragment = this@CreateRoutineFragment
         }
     }
@@ -83,10 +83,12 @@ class CreateRoutineFragment : Fragment() {
             val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString())
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
+            viewModel.addRoutine(routine)
+
             // navigate to dashboard fragment
             val action = CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
             findNavController().navigate(action)
-            
+
 
         }
     }

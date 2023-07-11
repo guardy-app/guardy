@@ -7,9 +7,6 @@
         <variable
             name="createRoutineFragment"
             type="com.guardy.guardyapp.ui.routineCreation.CreateRoutineFragment" />
-        <variable
-            name="createRoutineViewModel"
-            type="com.guardy.guardyapp.ui.routineCreation.CreateRoutineViewModel" />
     </data>
 
     <ScrollView
