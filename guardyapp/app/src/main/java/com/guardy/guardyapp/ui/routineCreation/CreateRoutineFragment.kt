@@ -1,15 +1,16 @@
 package com.guardy.guardyapp.ui.routineCreation
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.RadioGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
 import com.guardy.guardyapp.model.Alarm.Alarm
+import com.guardy.guardyapp.model.Alarm.TimeBasedAlarm
 import com.guardy.guardyapp.model.Routine
 
 
@@ -46,11 +47,11 @@ class CreateRoutineFragment : Fragment() {
         val designatedContact = binding.designatedContact.text
         var valid = true
         if (routineName.isEmpty()){
-            binding.routineName.error = "Routine name cannot be empty"
+            binding.routineName.error = "El nombre de la rutina no puede estar vacío"
             valid = false
         }
         if (designatedContact.isEmpty()){
-            binding.designatedContact.error = "Designated contact cannot be empty"
+            binding.designatedContact.error = "El contacto designado no puede estar vacío"
             valid = false
         }
         return valid
@@ -72,10 +73,20 @@ class CreateRoutineFragment : Fragment() {
         if (validateFields()) {
             val routineName = binding.routineName.text
             val designatedContact = binding.designatedContact.text
+            val textShared = binding.infoToShare.text
+
+            val alarm: Alarm = when (binding.alarmOptions.checkedRadioButtonId) {
+                binding.alarmTypeAutomatic.id -> TimeBasedAlarm(binding.timePicker.hour * 60 + binding.timePicker.minute)
+                else -> Alarm()
+            }
+
+            val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString())
+            Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             // navigate to dashboard fragment
             val action = CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
             findNavController().navigate(action)
+            
 
         }
     }

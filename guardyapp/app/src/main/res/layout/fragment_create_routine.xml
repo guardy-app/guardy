@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:context=".ui.routineCreation.CreateRoutineFragment">
 
@@ -13,133 +12,138 @@
             type="com.guardy.guardyapp.ui.routineCreation.CreateRoutineViewModel" />
     </data>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="656dp">
 
-        <TextView
-            android:id="@+id/routine_name_title"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nombre de la rutina"
-            android:textSize="20sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <EditText
-            android:id="@+id/routine_name"
-            android:layout_width="160dp"
-            android:layout_height="wrap_content"
-            android:hint="Nombre"
-            android:inputType="text"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/routine_name_title"
-            android:autofillHints="" />
-
-        <TextView
-            android:id="@+id/alarm_type_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Tipo de alarma:"
-            android:textSize="20sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/routine_name" />
-
-        <RadioGroup
-            android:id="@+id/alarm_options"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:checkedButton="@id/alarm_type_manual"
+            android:layout_marginBottom="64dp"
             android:orientation="vertical"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/alarm_type_title">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
 
-            <RadioButton
-                android:id="@+id/alarm_type_manual"
+            <TextView
+                android:id="@+id/routine_name_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:onClick="@{() -> createRoutineFragment.showTimePicker(false)}"
-                android:text="@string/alarm_type_manual" />
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Nombre de la rutina"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="20sp" />
 
-            <RadioButton
-                android:id="@+id/alarm_type_automatic"
+            <EditText
+                android:id="@+id/routine_name"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Nombre"
+                android:inputType="text"
+                android:padding="16dp" />
+
+            <TextView
+                android:id="@+id/alarm_type_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:onClick="@{() -> createRoutineFragment.showTimePicker(true)}"
-                android:text="@string/alarm_type_automatic" />
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Tipo de alarma:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="20sp" />
 
-        </RadioGroup>
+            <RadioGroup
+                android:id="@+id/alarm_options"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
+                <RadioButton
+                    android:id="@+id/alarm_type_manual"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:onClick="@{() -> createRoutineFragment.showTimePicker(false)}"
+                    android:text="@string/alarm_type_manual" />
 
-        <TextView
-            android:id="@+id/info_to_share_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:text="Información a compartir:"
-            android:textSize="20sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/alarm_options" />
+                <RadioButton
+                    android:id="@+id/alarm_type_automatic"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:onClick="@{() -> createRoutineFragment.showTimePicker(true)}"
+                    android:text="@string/alarm_type_automatic" />
 
+            </RadioGroup>
 
-        <EditText
-            android:id="@+id/info_to_share"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Texto para compartir"
-            android:inputType="text"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/info_to_share_title"
-            android:autofillHints="" />
+            <TextView
+                android:id="@+id/info_to_share_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Información a compartir:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="20sp" />
 
-        <EditText
-            android:id="@+id/designated_contact"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Mail del contacto designado"
-            android:inputType="text"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/info_to_share"
-            android:autofillHints="" />
+            <EditText
+                android:id="@+id/info_to_share"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Texto para compartir"
+                android:inputType="text"
+                android:padding="16dp" />
 
-        <TextView
-            android:id="@+id/time_to_shoot"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            android:layout_marginTop="10dp"
-            android:text="Horario para disparar alarma:"
-            android:textSize="20sp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/designated_contact" />
+            <TextView
+                android:id="@+id/designated_contact_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Contacto designado:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="20sp" />
 
-        <TimePicker
-            android:id="@+id/timePicker"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="20dp"
-            android:timePickerMode="spinner"
-            android:format24Hour='True'
-            android:visibility="gone"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/time_to_shoot" />
+            <EditText
+                android:id="@+id/designated_contact"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Mail del contacto designado"
+                android:inputType="text"
+                android:padding="16dp" />
 
+            <TextView
+                android:id="@+id/time_to_shoot"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Horario para disparar alarma:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="20sp"
+                android:visibility="gone" />
 
-        <Button
-            android:id="@+id/button_save"
-            android:layout_width="150dp"
-            android:layout_height="50dp"
-            android:layout_marginEnd="36dp"
-            android:layout_marginBottom="68dp"
-            android:backgroundTint="@android:color/holo_green_dark"
-            android:text="Guardar"
-            android:textColor="@android:color/white"
-            android:onClick="@{() -> createRoutineFragment.saveRoutineButtonPressed()}"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            <TimePicker
+                android:id="@+id/timePicker"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:format24Hour='True'
+                android:timePickerMode="spinner"
+                android:visibility="gone" />
 
+            <Button
+                android:id="@+id/button_save"
+                android:layout_width="150dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:layout_marginTop="32dp"
+                android:backgroundTint="@android:color/holo_green_dark"
+                android:elevation="4dp"
+                android:onClick="@{() -> createRoutineFragment.saveRoutineButtonPressed()}"
+                android:padding="12dp"
+                android:text="Guardar"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="@android:color/black" />
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+        </LinearLayout>
+
+    </ScrollView>
 </layout>
