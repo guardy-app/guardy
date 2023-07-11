@@ -17,10 +17,10 @@ jobs:
       - name: Install pipenv
         run: pipx install pipenv
 
-      - name: Set up Python 3.10
+      - name: Set up Python 3.8
         uses: actions/setup-python@v3
         with:
-          python-version: 3.9
+          python-version: 3.8
           cache: 'pipenv'
           cache-dependency-path: src/Pipfile.lock
 
