@@ -3,6 +3,9 @@ package com.guardy.guardyapp.model.Usuario
 object RepoUsuarios {
     var usuarios : MutableList<Usuario> = mutableListOf()
 
+    init {
+        agregarUsuario(usuario = Usuario("a","a","a","a"))
+    }
 
     fun verificarCredenciales(mail: String, password: String): Boolean {
         return usuarios.any { it.mail == mail && it.password == password }
