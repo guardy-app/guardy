@@ -9,13 +9,13 @@ class LoginViewModel : ViewModel() {
     private val _loginResult = MutableLiveData<LoginResult>()
     val loginResult: LiveData<LoginResult> = _loginResult
 
-    fun login(username: String, password: String) {
+    fun login(mail: String, password: String) {
         // Aquí puedes implementar la lógica de inicio de sesión y manejar el resultado
         // Verifica las credenciales con una base de datos o una API
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica de autenticación básica
-        if (RepoUsuarios.verificarCredenciales(username,password)) {
+        if (RepoUsuarios.verificarCredenciales(mail,password)) {
             _loginResult.value = LoginResult.Success
         } else {
             _loginResult.value = LoginResult.Error("Credenciales inválidas")

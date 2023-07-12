@@ -15,7 +15,6 @@ class SignUpViewModel : ViewModel() {
         name: String,
         lastName: String,
         mail: String,
-        username: String,
         password: String
     ) {
         // Aquí puedes implementar la lógica de registro y manejar el resultado
@@ -23,14 +22,13 @@ class SignUpViewModel : ViewModel() {
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica básica de registro
-        if (name.isNotEmpty() && lastName.isNotEmpty() && mail.isNotEmpty() && username.isNotEmpty() && password.isNotEmpty()) {
-            if (!RepoUsuarios.existeElUsuario(username)) {
+        if (name.isNotEmpty() && lastName.isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
+            if (!RepoUsuarios.existeElUsuario(mail)) {
                 RepoUsuarios.agregarUsuario(
                     usuario = Usuario(
                         name,
                         lastName,
                         mail,
-                        username,
                         password
                     )
                 )

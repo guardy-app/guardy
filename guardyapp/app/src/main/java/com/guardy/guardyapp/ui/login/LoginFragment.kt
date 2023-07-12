@@ -91,10 +91,10 @@ class LoginFragment:Fragment(){
     }
 
     fun login(){
-        val username = binding.inputUsernameLogin.text.toString()
+        val mail = binding.inputMailLogin.text.toString()
         val password = binding.inputPasswordLogin.text.toString()
 
-        loginViewModel.login(username, password)
+        loginViewModel.login(mail, password)
         }
 
     private fun showErrorMessage(errorMessage: String) {

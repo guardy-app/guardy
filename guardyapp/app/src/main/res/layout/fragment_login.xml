@@ -17,14 +17,14 @@
         android:layout_height="match_parent">
 
         <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/txtUsernameLogin"
+            android:id="@+id/txtMailLogin"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="271dp"
             android:layout_height="63dp"
             android:layout_marginStart="70dp"
             android:layout_marginTop="240dp"
             android:layout_marginEnd="70dp"
-            android:hint="Usuario"
+            android:hint="Email"
             android:textColorHint="#A7A7A7"
             app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
@@ -32,7 +32,7 @@
             app:layout_constraintTop_toTopOf="parent">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputUsernameLogin"
+                android:id="@+id/inputMailLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
                 android:textColor="#5B5B5B"
@@ -124,7 +124,7 @@
             android:textColor="#4E4E4E"
             android:textSize="24sp"
             android:textStyle="normal|bold"
-            app:layout_constraintBottom_toTopOf="@+id/txtUsernameLogin"
+            app:layout_constraintBottom_toTopOf="@+id/txtMailLogin"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.496"
             app:layout_constraintStart_toStartOf="parent"
