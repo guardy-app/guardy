@@ -81,7 +81,7 @@ class CreateRoutineFragment : Fragment() {
                 else -> TriggerType.MANUAL
             }
 
-            val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute)
+            val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute, 0)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             viewModel.addRoutine(routine)
