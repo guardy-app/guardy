@@ -49,7 +49,6 @@ class LoginFragment:Fragment(){
                     goToHome()
                 }
                 is LoginResult.Error -> {
-                    var errorMessage : String
                     // El inicio de sesión falló
                     // Muestra un mensaje de error o realiza las acciones necesarias
                     showErrorMessage(loginResult.message)
