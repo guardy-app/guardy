@@ -10,6 +10,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
 
@@ -51,6 +52,9 @@ class SignupFragment : Fragment() {
             }
         })
 
+        val ac = activity as MainActivity
+        ac.showNavigationOptions(false)
+
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner
             signUpViewModel = viewModel
@@ -60,6 +64,8 @@ class SignupFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        val ac = activity as MainActivity
+        ac.showNavigationOptions(false)
         super.onDestroyView()
         _binding = null
     }

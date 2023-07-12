@@ -12,6 +12,7 @@ import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
 import com.guardy.guardyapp.model.Alarm.Alarm
 import com.guardy.guardyapp.model.Alarm.TimeBasedAlarm
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.dashboard.DashboardViewModel
 
 
@@ -75,15 +76,16 @@ class CreateRoutineFragment : Fragment() {
             val designatedContact = binding.designatedContact.text
             val textShared = binding.infoToShare.text
 
-            val alarm: Alarm = when (binding.alarmOptions.checkedRadioButtonId) {
-                binding.alarmTypeAutomatic.id -> TimeBasedAlarm(binding.timePicker.hour * 60 + binding.timePicker.minute)
-                else -> Alarm()
+            val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
+                binding.alarmTypeAutomatic.id -> TriggerType.SCHEDULED
+                else -> TriggerType.MANUAL
             }
 
-            val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString())
+            val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             viewModel.addRoutine(routine)
+
 
             // navigate to dashboard fragment
             val action = CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()

@@ -1,6 +1,7 @@
 package com.guardy.guardyapp
 
 import android.os.Bundle
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.databinding.DataBindingUtil
 import androidx.navigation.NavController
@@ -16,13 +17,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
 
-    private var isBottomNavigationVisible = true
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
-        //binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
 
         setContentView(binding.root)
 
@@ -47,5 +45,16 @@ class MainActivity : AppCompatActivity() {
         return navController.navigateUp() || super.onSupportNavigateUp()
     }
 
+
+    fun showNavigationOptions(show: Boolean) {
+        Log.d("MainActivity", "showNavigationOptions: $show")
+        if (show) {
+            binding.navView.visibility = BottomNavigationView.VISIBLE
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        } else {
+            binding.navView.visibility = BottomNavigationView.GONE
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        }
+    }
 
 }

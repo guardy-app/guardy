@@ -24,6 +24,13 @@ class DashboardViewModel : ViewModel() {
 
         // TODO: guardar en la DB y en el backend
     }
+
+    fun saveRoutineToDB(r:Routine){
+        // Gets a routine and persists to android local DB
+
+
+
+    }
     fun getRoutines():MutableList<Routine>?{
         return routinesLiveData.value
     }
