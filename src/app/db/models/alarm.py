@@ -1,15 +1,15 @@
 import uuid
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import Enum
-from typing import Optional
 
-from sqlalchemy import Column, DateTime, ForeignKey, Table
+from sqlalchemy import Column, ForeignKey, Table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
 
 from . import Base, guardy_models, metadata_obj, routine
+from .routine import TriggerType
 
 
 class AlarmStatus(Enum):
@@ -59,3 +59,17 @@ class Alarm(Base):  # pylint: disable=R0903
         self.execution_time = datetime.utcnow()
         self.status = AlarmStatus.TRIGGERED
         session.commit()
+
+    def should_trigger(self) -> bool:
+        return (
+            self.status == AlarmStatus.ACTIVE
+            and self.routine.trigger_type == TriggerType.SCHEDULED
+            and self.routine.alarm_minutes is not None
+            and self.routine.created_time
+            + timedelta(minutes=self.routine.alarm_minutes)
+            <= datetime.utcnow()
+        )
+
+    @classmethod
+    def list_all_active(cls, session: Session) -> list["Alarm"]:
+        return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()

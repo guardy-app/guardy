@@ -1,11 +1,12 @@
 """General Models"""
+import uuid
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import List, Optional
 
 from sqlalchemy import Column, Integer, String, Table
 from sqlalchemy.dialects import postgresql
-from sqlalchemy.orm import relationship
+from sqlalchemy.orm import Session, relationship
 
 from . import (Base, UserIdColumn, alarm, contact, guardy_models, metadata_obj,
                user)
@@ -34,7 +35,7 @@ class Routine(Base):  # pylint: disable=R0903
 
     __table__ = routines_table
 
-    user_id: str
+    user_id: uuid.UUID
     name: str
     trigger_type: TriggerType
     information: Optional[str]
@@ -52,3 +53,7 @@ class Routine(Base):  # pylint: disable=R0903
             "alarms": relationship("Alarm", uselist=True),
         }
     }
+
+    @classmethod
+    def get_by_user_id(cls, id: uuid.UUID, session: Session) -> list["Routine"]:
+        return session.query(cls).filter_by(user_id=id).all()

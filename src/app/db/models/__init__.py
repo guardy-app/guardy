@@ -5,7 +5,7 @@ from typing import List, Optional
 
 from sqlalchemy import Column, DateTime, ForeignKey, MetaData, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import declarative_base
+from sqlalchemy.orm import Session, declarative_base
 
 
 @dataclass
@@ -17,7 +17,7 @@ class GuardyModel:
     updated_time: datetime = field(default_factory=datetime.utcnow)
 
     @classmethod
-    def get_by_id(cls, id: uuid.UUID, session) -> Optional["GuardyModel"]:
+    def get_by_id(cls, id: uuid.UUID, session: Session) -> Optional["GuardyModel"]:
         return session.query(cls).filter_by(id=id).first()
 
 

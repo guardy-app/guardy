@@ -31,6 +31,18 @@ async def get_routine(
     return RoutineResponse.from_db(routine=routine)
 
 
+@router.get("/", response_model=list[RoutineResponse])
+async def get_routines(
+    auth_user: User = Depends(get_current_user),
+    db_session: Session = Depends(get_db),
+) -> list[RoutineResponse]:
+    """Get a specific routine"""
+    routines = Routine.get_by_user_id(id=auth_user.id, session=db_session)
+    if not routines:
+        return []
+    return [RoutineResponse.from_db(routine=routine) for routine in routines]
+
+
 @router.post("/", response_model=RoutineResponse)
 async def create_routine(
     routine: RoutineCreate,

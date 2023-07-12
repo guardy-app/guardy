@@ -53,14 +53,13 @@ async def create_alarm(
 
 @router.delete("/{alarm_id}", response_model=AlarmResponse)
 async def delete_alarm(
-    alarm_id: uuid.UUID, db_session: Session = Depends(get_db)
+    alarm_id: uuid.UUID, session: Session = Depends(get_db)
 ) -> AlarmResponse:
     """Generate a new alarm"""
-    alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
+    alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
         raise InvalidRequest()
 
-    alarm.status = AlarmStatus.CANCELED
-    db_session.commit()
+    alarm.cancel(session=session)
 
     return AlarmResponse.from_db(alarm=alarm)
