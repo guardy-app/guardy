@@ -15,7 +15,6 @@
     <string name="alarm_type_manual">Activación manual</string>
     <string name="alarm_type_automatic">Activación automatica</string>
 
-
     <!-- PARA EL FRAGMENT LOGIN -->
     <string name="button_login">Iniciar Sesion</string>
     <string name="dontHaveAccount">¿No tienes una cuenta?</string>
@@ -25,6 +24,5 @@
     <!-- PARA EL FRAGMENT SIGNUP -->
     <string name="button_signup">Hecho</string>
     <string name="putYourInformation">Ingresa tus datos:</string>
-    <string name="backToLogin">Volver</string>
 
 </resources>

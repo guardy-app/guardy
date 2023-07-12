@@ -44,7 +44,7 @@ class HomeFragment : Fragment() {
         Log.d("HomeFragment", "onDestroyView")
         binding = null
     }
-
+/*
     fun signupScreen(){
         Log.d("HomeFragment", "Called signupScreen()")
         findNavController().navigate(R.id.action_navigation_home_to_navigation_signup)
@@ -53,4 +53,6 @@ class HomeFragment : Fragment() {
         Log.d("HomeFragment", "Called loginScreen()")
         findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
     }
+
+ */
 }

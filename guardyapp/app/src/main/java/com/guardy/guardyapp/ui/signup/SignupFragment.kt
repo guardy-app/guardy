@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.signup
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -31,6 +32,7 @@ class SignupFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentSignupBinding.inflate(inflater, container, false)
+
         return binding.root
     }
 
@@ -39,15 +41,17 @@ class SignupFragment : Fragment() {
         signUpViewModel = ViewModelProvider(this).get(SignUpViewModel::class.java)
 
         signUpViewModel.signUpResult.observe(viewLifecycleOwner, Observer { signUpResult ->
-            // Realiza las acciones correspondientes según el resultado del registro
             when (signUpResult) {
                 is SignUpResult.Success -> {
                     // El registro fue exitoso
-                    // Realiza las acciones necesarias, como navegar a la siguiente pantalla
+                    // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
+                    Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
+                    goToLogin()
                 }
                 is SignUpResult.Error -> {
                     // El registro falló
                     // Muestra un mensaje de error o realiza las acciones necesarias
+                    Toast.makeText(requireContext(), signUpResult.message, Toast.LENGTH_SHORT).show()
                 }
             }
         })
@@ -63,44 +67,31 @@ class SignupFragment : Fragment() {
 
     }
 
-    override fun onDestroyView() {
+    override fun onStart() {
+        super.onStart()
+        Log.d("SignUpFragment", "onStart")
+        // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
         ac.showNavigationOptions(false)
+    }
+    override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
 
+    private fun goToLogin() {
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_signup_to_navigation_login)
+    }
+
     fun register(){
         val name = binding.inputNameSignUp.text.toString()
-        val lastname = binding.inputLastNameSignUp.text.toString()
+        val lastName = binding.inputLastNameSignUp.text.toString()
         val mail = binding.inputEmailSignUp.text.toString()
         val username = binding.inputUsernameSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
-
-        // Aquí puedes implementar la lógica de registro y manejar el resultado
-        // Guarda las credenciales en una base de datos o una API
-        var signUpResult : Boolean = viewModel.signUp(name,lastname,mail,username,password)
-
-        if(signUpResult){
-            // Por ejemplo, muestra un mensaje de registro exitoso
-            Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
-
-            // O navega a otra pantalla después del registro
-            // val navController = findNavController()
-            // navController.navigate(R.id.action_signupFragment_to_anotherFragment)
-
-            val navController = findNavController()
-            navController.navigate(R.id.action_navigation_signup_to_navigation_login)
-        } else {
-            Toast.makeText(requireContext(), "Registro no exitoso, pruebe volviendo a registrarse.", Toast.LENGTH_SHORT).show()
-        }
-        
-    }
-
-    fun backToLogin(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_signup_to_navigation_login)
+        signUpViewModel.signUp(name, lastName, mail, username, password)
     }
 
 }

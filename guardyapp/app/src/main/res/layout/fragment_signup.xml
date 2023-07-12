@@ -192,21 +192,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/txtPasswordSignUp" />
 
-        <TextView
-            android:id="@+id/txtBackToLogin"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="20dp"
-            android:text="@string/backToLogin"
-            android:textColor="#3BA8BE"
-            android:textSize="20sp"
-            android:textStyle="normal|bold"
-            android:clickable="true"
-            android:onClick="@{() -> signUpFragment.backToLogin()}"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
-
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
