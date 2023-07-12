@@ -98,4 +98,9 @@ class SignupFragment : Fragment() {
         
     }
 
+    fun backToLogin(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_signup_to_navigation_login)
+    }
+
 }

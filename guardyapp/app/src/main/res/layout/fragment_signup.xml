@@ -16,11 +16,43 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <TextView
+            android:id="@+id/titleSignUp"
+            android:layout_width="match_parent"
+            android:layout_height="63dp"
+            android:text="@string/app_name"
+            android:textAlignment="center"
+            android:textColor="#4E4E4E"
+            android:textSize="24sp"
+            android:textStyle="normal|bold"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="1.0"
+            app:layout_constraintStart_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.108" />
+
+        <TextView
+            android:id="@+id/putYourInformation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="70dp"
+            android:layout_marginTop="60dp"
+            android:layout_marginEnd="70dp"
+            android:text="@string/putYourInformation"
+            android:textAlignment="textStart"
+            android:textColor="#4E4E4E"
+            android:textSize="17sp"
+            android:textStyle="normal|bold"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="@id/titleSignUp"/>
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtNameSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="271dp"
+            android:layout_height="63dp"
             android:layout_marginStart="70dp"
             android:layout_marginTop="100dp"
             android:layout_marginEnd="70dp"
@@ -44,8 +76,8 @@
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtLastNameSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="271dp"
+            android:layout_height="63dp"
             android:layout_marginStart="70dp"
             android:layout_marginTop="70dp"
             android:layout_marginEnd="70dp"
@@ -69,8 +101,8 @@
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtEmailSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="271dp"
+            android:layout_height="63dp"
             android:layout_marginStart="70dp"
             android:layout_marginTop="70dp"
             android:layout_marginEnd="70dp"
@@ -94,8 +126,8 @@
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtUsernameSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="271dp"
+            android:layout_height="63dp"
             android:layout_marginStart="70dp"
             android:layout_marginTop="70dp"
             android:layout_marginEnd="70dp"
@@ -119,22 +151,23 @@
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtPasswordSignUp"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="271dp"
+            android:layout_height="63dp"
             android:layout_marginStart="70dp"
             android:layout_marginTop="70dp"
             android:layout_marginEnd="70dp"
-            android:hint="Contraseña"
+            android:hint="Password"
             android:textColorHint="#A7A7A7"
+            app:endIconMode="password_toggle"
             app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtUsernameSignUp">
+            app:layout_constraintTop_toTopOf="@+id/txtUsernameSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputPasswordSignUp"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent"
+                android:layout_height="55dp"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
@@ -160,20 +193,19 @@
             app:layout_constraintTop_toTopOf="@id/txtPasswordSignUp" />
 
         <TextView
-            android:id="@+id/titleSignUp"
+            android:id="@+id/txtBackToLogin"
             android:layout_width="match_parent"
-            android:layout_height="63dp"
-            android:text="@string/app_name"
-            android:textAlignment="center"
-            android:textColor="#4E4E4E"
-            android:textSize="24sp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="20dp"
+            android:text="@string/backToLogin"
+            android:textColor="#3BA8BE"
+            android:textSize="20sp"
             android:textStyle="normal|bold"
-            app:layout_constraintBottom_toBottomOf="parent"
+            android:clickable="true"
+            android:onClick="@{() -> signUpFragment.backToLogin()}"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="1.0"
-            app:layout_constraintStart_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.108" />
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.signup
 
+import android.annotation.SuppressLint
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -10,6 +11,7 @@ class SignUpViewModel : ViewModel() {
     private val _signUpResult = MutableLiveData<SignUpResult>()
     val signUpResult: LiveData<SignUpResult> = _signUpResult
 
+    @SuppressLint("SuspiciousIndentation")
     fun signUp(name: String, lastName : String, mail: String, username: String, password: String) : Boolean {
         // Aquí puedes implementar la lógica de registro y manejar el resultado
         // Guarda las credenciales en una base de datos o una API
