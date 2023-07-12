@@ -42,6 +42,9 @@
         <action
             android:id="@+id/action_navigation_dashboard_to_createRoutineFragment"
             app:destination="@id/createRoutineFragment" />
+        <action
+            android:id="@+id/action_navigation_dashboard_to_routineFragment"
+            app:destination="@id/routineFragment" />
     </fragment>
 
     <fragment
@@ -57,6 +60,15 @@
         tools:layout="@layout/fragment_create_routine" >
         <action
             android:id="@+id/action_createRoutineFragment_to_navigation_dashboard"
+            app:destination="@id/navigation_dashboard" />
+    </fragment>
+    <fragment
+        android:id="@+id/routineFragment"
+        android:name="com.guardy.guardyapp.ui.routine.RoutineFragment"
+        android:label="fragment_routine"
+        tools:layout="@layout/fragment_routine" >
+        <action
+            android:id="@+id/action_routineFragment_to_navigation_dashboard"
             app:destination="@id/navigation_dashboard" />
     </fragment>
 
