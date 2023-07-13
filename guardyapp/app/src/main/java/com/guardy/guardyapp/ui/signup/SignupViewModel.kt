@@ -1,11 +1,10 @@
 package com.guardy.guardyapp.ui.signup
 
-import android.annotation.SuppressLint
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.guardy.guardyapp.model.Usuario.RepoUsuarios
-import com.guardy.guardyapp.model.Usuario.Usuario
+import com.guardy.guardyapp.model.repositorios.RepoUsuarios
+import com.guardy.guardyapp.model.usuario.Usuario
 
 class SignUpViewModel : ViewModel() {
     private val _signUpResult = MutableLiveData<SignUpResult>()

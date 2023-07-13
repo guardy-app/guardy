@@ -9,8 +9,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
-import com.guardy.guardyapp.model.Alarm.Alarm
-import com.guardy.guardyapp.model.Alarm.TimeBasedAlarm
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.dashboard.DashboardViewModel

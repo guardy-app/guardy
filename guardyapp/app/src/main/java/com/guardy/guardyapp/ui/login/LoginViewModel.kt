@@ -3,7 +3,7 @@ package com.guardy.guardyapp.ui.login
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import com.guardy.guardyapp.model.Usuario.RepoUsuarios
+import com.guardy.guardyapp.model.repositorios.RepoUsuarios
 
 class LoginViewModel : ViewModel() {
     private val _loginResult = MutableLiveData<LoginResult>()

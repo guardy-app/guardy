@@ -1,4 +1,6 @@
-package com.guardy.guardyapp.model.Usuario
+package com.guardy.guardyapp.model.repositorios
+
+import com.guardy.guardyapp.model.usuario.Usuario
 
 object RepoUsuarios {
     var usuarios : MutableList<Usuario> = mutableListOf()
