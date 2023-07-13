@@ -3,6 +3,7 @@ import uuid
 from api.auth import get_current_user
 from api.exceptions import Forbidden, InvalidRequest, NotFound, ResourceExists
 from api.router import get_api_router
+from common.aws import AWS
 from db import get_db
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.routine import Routine
@@ -61,5 +62,20 @@ async def delete_alarm(
         raise InvalidRequest()
 
     alarm.cancel(session=session)
+
+    return AlarmResponse.from_db(alarm=alarm)
+
+
+@router.post("/{alarm_id}", response_model=AlarmResponse)
+async def trigger_alarm(
+    alarm_id: uuid.UUID, session: Session = Depends(get_db), aws: AWS = Depends(AWS)
+) -> AlarmResponse:
+    """Triggers an alarm"""
+    alarm = Alarm.get_by_id(id=alarm_id, session=session)
+    if not alarm:
+        raise InvalidRequest()
+
+    if alarm.should_trigger():
+        alarm.trigger(session=session, ses_client=aws.ses())
 
     return AlarmResponse.from_db(alarm=alarm)
