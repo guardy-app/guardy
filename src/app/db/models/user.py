@@ -7,7 +7,7 @@ from db.types.password import Password, PasswordHash
 from sqlalchemy import Column, String, Table
 from sqlalchemy.orm import Session, relationship, validates
 
-from . import Base, guardy_models, metadata_obj, routine
+from . import Base, guardy_models, metadata_obj
 
 users_table = Table(
     "users",
@@ -27,7 +27,7 @@ class User(Base):  # pylint: disable=R0903
     email: str
     password: PasswordHash
 
-    routines: List[routine.Routine] = field(init=False)
+    routines: List["Routine"] = field(init=False)
 
     __mapper_args__ = {  # type: ignore
         "properties": {

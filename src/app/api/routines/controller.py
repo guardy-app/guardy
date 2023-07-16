@@ -3,7 +3,6 @@ import uuid
 from api.auth import get_current_user
 from api.exceptions import Forbidden, NotFound, ResourceExists
 from api.router import get_api_router
-from db import get_db
 from db.models.contact import Contact
 from db.models.routine import Routine
 from db.models.user import User
@@ -11,6 +10,7 @@ from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import get_db
 from .types import RoutineCreate, RoutineResponse
 
 router = get_api_router()

@@ -5,7 +5,7 @@ from sqlalchemy import Column, ForeignKey, String, Table
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship, validates
 
-from . import Base, UserIdColumn, guardy_models, metadata_obj, routine
+from . import Base, guardy_models, metadata_obj, routine
 
 contacts_table = Table(
     "contacts",

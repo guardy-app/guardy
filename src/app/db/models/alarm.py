@@ -3,12 +3,14 @@ from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
 
+from common.notifications.email import send_email
+from mypy_boto3_ses.client import SESClient
 from sqlalchemy import Column, ForeignKey, Table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
 
-from . import Base, guardy_models, metadata_obj, routine
+from . import Base, guardy_models, metadata_obj
 from .routine import TriggerType
 
 
@@ -43,7 +45,7 @@ class Alarm(Base):  # pylint: disable=R0903
     routine_id: uuid.UUID
     status: AlarmStatus
 
-    routine: "routine.Routine" = field(init=False)  # noqa: F811
+    routine: "Routine" = field(init=False)  # type: ignore
 
     __mapper_args__ = {  # type: ignore
         "properties": {
@@ -55,8 +57,18 @@ class Alarm(Base):  # pylint: disable=R0903
         self.status = AlarmStatus.CANCELED
         session.commit()
 
-    def trigger(self, session: Session):
+    def trigger(
+        self, session: Session, ses_client: SESClient, sender_email: str
+    ) -> None:
         self.execution_time = datetime.utcnow()
+        for contact in self.routine.contacts:
+            send_email(
+                ses_client=ses_client,
+                recipient=contact.email,
+                html_body=f"<h1>{self.routine.information}</h1>",
+                subject="Tremendo lio",
+                sender_email=sender_email,
+            )
         self.status = AlarmStatus.TRIGGERED
         session.commit()
 

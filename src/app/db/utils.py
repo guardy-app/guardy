@@ -1,18 +1,16 @@
 """Initial Database"""
 import json
 import os
-from functools import lru_cache
 
-from api.settings import settings
 from common.aws import AWS
-from fastapi_utils.session import FastAPISessionMaker
+from settings import GuardySettings
 
 
-def get_db_uri() -> str:
+def get_db_uri(settings: GuardySettings) -> str:
     """
     Generator function for dependency injection to fetch a new session.
     """
-    if os.environ["environment"] == "production":
+    if settings.environment == "production":
         os.environ["SQLALCHEMY_WARN_20"] = "true"
         secrets = AWS().secretsmanager()
         secrets_string = secrets.get_secret_value(
@@ -36,9 +34,3 @@ def get_db_uri() -> str:
         )
 
     return f"postgresql://{username}:{password}@{host}:5432/guardy"
-
-
-@lru_cache()
-def get_fastapi_sessionmaker() -> FastAPISessionMaker:
-    """This function could be replaced with a global variable if preferred"""
-    return FastAPISessionMaker(get_db_uri())
