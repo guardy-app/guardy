@@ -2,11 +2,11 @@ from mypy_boto3_ses.client import SESClient
 
 
 def send_email(
-    ses_client: SESClient,
-    recipient: str,
-    html_body: str,
-    subject: str,
-    sender_email: str,
+        ses_client: SESClient,
+        recipient: str,
+        html_body: str,
+        subject: str,
+        sender_email: str,
 ) -> None:
     ses_client.send_email(
         ConfigurationSetName="",
