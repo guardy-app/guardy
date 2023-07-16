@@ -4,7 +4,6 @@ from api.auth import get_current_user
 from api.exceptions import Forbidden, InvalidRequest, NotFound, ResourceExists
 from api.router import get_api_router
 from common.aws import AWS
-from db import get_db
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.routine import Routine
 from db.models.user import User
@@ -12,6 +11,8 @@ from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from .. import get_db
+from ..settings import settings
 from .types import AlarmCreate, AlarmResponse
 
 router = get_api_router()
@@ -76,6 +77,8 @@ async def trigger_alarm(
         raise InvalidRequest()
 
     if alarm.should_trigger():
-        alarm.trigger(session=session, ses_client=aws.ses())
+        alarm.trigger(
+            session=session, ses_client=aws.ses(), sender_email=settings.sendder_email
+        )
 
     return AlarmResponse.from_db(alarm=alarm)

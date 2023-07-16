@@ -1,9 +1,9 @@
 """Authentication module."""
 import traceback
 
+from api import get_db
 from api.exceptions import Unauthorized
 from api.settings import settings
-from db import get_db
 from db.models.user import User
 from fastapi import Depends
 from fastapi.security import OAuth2PasswordBearer
