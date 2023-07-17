@@ -1,11 +1,14 @@
 package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.usuario.Usuario
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 
 
 private const val BASE_URL = "https://mocki.io/v1/c31b1c34-3a71-4385-8872-929f5b352917/"
@@ -40,6 +43,16 @@ interface ServerApiService {
     //@GET("routines")
     @GET("")
     suspend fun getRoutines(): List<Routine>
+
+    @GET("users")
+    suspend fun getUsers(): List<Usuario>
+
+    @POST("users")
+    suspend fun postSignUp(@Body email : String, @Body password : String): Usuario
+
+    @POST("login")
+    suspend fun postLogin(@Body username : String, @Body password : String): Usuario
+
 }
 
 /**
@@ -47,4 +60,5 @@ interface ServerApiService {
  */
 object ServerApi {
     val retrofitService: ServerApiService by lazy { retrofit.create(ServerApiService::class.java) }
+
 }

@@ -1,6 +1,8 @@
 package com.guardy.guardyapp.model.repositorios
 
+import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.model.usuario.Usuario
+import kotlinx.coroutines.launch
 
 object RepoUsuarios {
     var usuarios : MutableList<Usuario> = mutableListOf()
@@ -16,6 +18,11 @@ object RepoUsuarios {
     fun existeElUsuario(mail: String) : Boolean{
         return usuarios.map { usuario: Usuario -> usuario.mail }.contains(mail)
     }
+
+    fun existeElUsuarioEnElServer(mail: String) : Boolean{
+        return usuarios.map { usuario: Usuario -> usuario.mail }.contains(mail)
+    }
+
 
     fun agregarUsuario(usuario: Usuario){
         usuarios.add(usuario)

@@ -1,5 +1,13 @@
 package com.guardy.guardyapp.model.usuario
 
-class Usuario (val name : String, val lastName : String, val mail : String, var password : String ) {
+import com.squareup.moshi.Json
+
+data class Usuario(
+                                val name: String,
+                                var lastName: String,
+    @Json(name = "email")       var mail: String,
+    @Json(name = "password")    var password: String
+) {
+    private val id: Int? = null
 
 }
