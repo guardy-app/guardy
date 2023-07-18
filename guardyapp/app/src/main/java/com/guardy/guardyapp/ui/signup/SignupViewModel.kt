@@ -1,10 +1,12 @@
 package com.guardy.guardyapp.ui.signup
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.model.repositorios.RepoUsuarios
+import com.guardy.guardyapp.model.signUp.SignupRequest
 import com.guardy.guardyapp.model.usuario.Usuario
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.ServerApiService
@@ -14,8 +16,8 @@ import kotlinx.coroutines.launch
 class SignUpViewModel : ViewModel() {
     private val _signUpResult = MutableLiveData<SignUpResult>()
     val signUpResult: LiveData<SignUpResult> = _signUpResult
-
-/*    fun signUp(
+/*
+    fun signUp(
         name: String,
         lastName: String,
         mail: String,
@@ -29,7 +31,7 @@ class SignUpViewModel : ViewModel() {
         if (name.isNotEmpty() && lastName.isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
             if (!RepoUsuarios.existeElUsuario(mail)) {
                 RepoUsuarios.agregarUsuario(
-                    usuario = Usuario(
+                    usuario = Usuario(0,
                         name,
                         lastName,
                         mail,
@@ -60,40 +62,34 @@ class SignUpViewModel : ViewModel() {
 
         // Supongamos una lógica básica de registro
         if (name.isNotEmpty() && lastName.isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
-            if (this.existeElUsuario(mail)) {
-                viewModelScope.launch {
-                    try {
-                        ServerApi.retrofitService.postSignUp(mail,password)
-                    } catch (e: Exception) {
+            viewModelScope.launch {
+                try {
+                    val response =
+                        ServerApi.retrofitService.postSignUp(SignupRequest(mail, password))
+                    if (response.isSuccessful && RepoUsuarios.verificarCredenciales(mail,password)) {
+                        val usuario = Usuario(response.body()!!.id.toString().toInt(),
+                            name,
+                            lastName,
+                            mail,
+                            password
+                        )
+                        RepoUsuarios.agregarUsuario(usuario)
 
-                    }
-                }
-                _signUpResult.value = SignUpResult.Success
-            } else {
-                _signUpResult.value =
+                        _signUpResult.value = SignUpResult.Success
+
+                }else{
+                    _signUpResult.value =
                     SignUpResult.Error("El usuario ya existe, elija uno distinto.")
+            }
+                }
+                 catch (e: Exception) {
+                    Log.d("SignUpViewModel","Estoy en el catch del signUp porque hubo un error con la API")
+                    _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor")
+                }
             }
         } else {
             _signUpResult.value = SignUpResult.Error("Por favor, completa todos los campos")
         }
-    }
-
-    private fun getUsuariosDelServer(): List<Usuario> {
-        var users : List<Usuario> = mutableListOf()
-
-        viewModelScope.launch {
-            try {
-                users = ServerApi.retrofitService.getUsers()
-            } catch (e: Exception) {
-
-            }
-        }
-
-        return users
-    }
-
-    private fun existeElUsuario(mail : String) : Boolean{
-        return getUsuariosDelServer().map { usuario: Usuario -> usuario.mail }.contains(mail)
     }
 
 }
