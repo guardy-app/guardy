@@ -3,11 +3,7 @@ import uuid
 from api.auth import get_current_user
 from api.exceptions import Forbidden, InvalidRequest, NotFound, ResourceExists
 from api.router import get_api_router
-<<<<<<< HEAD
 from common.aws import AWS
-=======
-from db import get_db
->>>>>>> parent of 507740a (Merge branch 'dev' of https://github.com/guardy-app/guardy into dev)
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.routine import Routine
 from db.models.user import User
@@ -69,7 +65,6 @@ async def delete_alarm(
     alarm.cancel(session=session)
 
     return AlarmResponse.from_db(alarm=alarm)
-<<<<<<< HEAD
 
 
 @router.post("/{alarm_id}", response_model=AlarmResponse)
@@ -87,5 +82,3 @@ async def trigger_alarm(
         )
 
     return AlarmResponse.from_db(alarm=alarm)
-=======
->>>>>>> parent of 507740a (Merge branch 'dev' of https://github.com/guardy-app/guardy into dev)
