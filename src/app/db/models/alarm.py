@@ -2,6 +2,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
+from typing import List
 
 from common.notifications.email import send_email
 from mypy_boto3_ses.client import SESClient
@@ -83,5 +84,5 @@ class Alarm(Base):  # pylint: disable=R0903
         )
 
     @classmethod
-    def list_all_active(cls, session: Session) -> list["Alarm"]:
+    def list_all_active(cls, session: Session) -> List["Alarm"]:
         return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()

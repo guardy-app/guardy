@@ -55,5 +55,5 @@ class Routine(Base):  # pylint: disable=R0903
     }
 
     @classmethod
-    def get_by_user_id(cls, id: uuid.UUID, session: Session) -> list["Routine"]:
+    def get_by_user_id(cls, id: uuid.UUID, session: Session) -> List["Routine"]:
         return session.query(cls).filter_by(user_id=id).all()

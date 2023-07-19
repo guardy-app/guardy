@@ -1,6 +1,6 @@
 """Login controller."""
 from datetime import datetime, timedelta
-from typing import Annotated
+from typing import Optional
 
 from api import get_db
 from api.exceptions import Unauthorized
@@ -12,6 +12,7 @@ from fastapi import Depends
 from fastapi.security import OAuth2PasswordRequestForm
 from jose import jwt
 from sqlalchemy.orm import Session
+from typing_extensions import Annotated
 
 router = get_api_router()
 
@@ -34,7 +35,7 @@ async def login_for_access_token(
     return Token(access_token=access_token, token_type="bearer")
 
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None) -> str:
+def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.utcnow() + expires_delta

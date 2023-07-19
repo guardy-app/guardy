@@ -1,4 +1,5 @@
 import uuid
+from typing import List
 
 from api.auth import get_current_user
 from api.exceptions import Forbidden, NotFound, ResourceExists
@@ -31,11 +32,11 @@ async def get_routine(
     return RoutineResponse.from_db(routine=routine)
 
 
-@router.get("/", response_model=list[RoutineResponse])
+@router.get("/", response_model=List[RoutineResponse])
 async def get_routines(
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
-) -> list[RoutineResponse]:
+) -> List[RoutineResponse]:
     """Get a specific routine"""
     routines = Routine.get_by_user_id(id=auth_user.id, session=db_session)
     if not routines:

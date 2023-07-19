@@ -1,6 +1,6 @@
 import enum
 import uuid
-from typing import Optional
+from typing import List, Optional
 
 from db.models.routine import Routine, TriggerType
 from pydantic import BaseModel
@@ -38,7 +38,7 @@ class RoutineCreate(BaseModel):
     trigger_type: ApiTriggerType
     information: Optional[str]
     alarm_minutes: Optional[int]
-    contacts: list[str]
+    contacts: List[str]
 
 
 class RoutineResponse(BaseModel):
@@ -49,7 +49,7 @@ class RoutineResponse(BaseModel):
     trigger_type: ApiTriggerType
     information: Optional[str]
     alarm_minutes: Optional[int]
-    contacts: list[str]
+    contacts: List[str]
 
     @classmethod
     def from_db(cls, routine: Routine) -> "RoutineResponse":

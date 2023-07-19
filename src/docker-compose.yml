@@ -1,4 +1,7 @@
-version: '3.10'
+version: '3.8'
+secrets:
+  aws_creds:
+    external: true
 services:
 
   alarms:
