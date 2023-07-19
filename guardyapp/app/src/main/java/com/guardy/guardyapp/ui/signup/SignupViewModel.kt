@@ -66,8 +66,9 @@ class SignUpViewModel : ViewModel() {
                 try {
                     val response =
                         ServerApi.retrofitService.postSignUp(SignupRequest(mail, password))
-                    if (response.isSuccessful && RepoUsuarios.verificarCredenciales(mail,password)) {
-                        val usuario = Usuario(response.body()!!.id.toString().toInt(),
+                    if (response.isSuccessful) {
+                        if(RepoUsuarios.verificarCredenciales(mail,password)){
+                        val usuario = Usuario(response.body()!!.id.toInt(),
                             name,
                             lastName,
                             mail,
@@ -76,13 +77,18 @@ class SignUpViewModel : ViewModel() {
                         RepoUsuarios.agregarUsuario(usuario)
 
                         _signUpResult.value = SignUpResult.Success
-
+                        Log.d("SignUpViewModel","GUARDÓ EL USUARIO Y ANDA LA API")
+                        } else {
+                            _signUpResult.value =
+                                SignUpResult.Error("El usuario ya existe, elija uno distinto.")
+                        }
                 }else{
                     _signUpResult.value =
-                    SignUpResult.Error("El usuario ya existe, elija uno distinto.")
+                    SignUpResult.Error("Ha ocurrido un error con el servidor -> ERROR ${response.code()}.")
             }
                 }
                  catch (e: Exception) {
+                     Log.d("Excepcion",e.message.toString())
                     Log.d("SignUpViewModel","Estoy en el catch del signUp porque hubo un error con la API")
                     _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor")
                 }

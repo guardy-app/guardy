@@ -16,7 +16,7 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 
 
-private const val BASE_URL = "https://mocki.io/v1/c31b1c34-3a71-4385-8872-929f5b352917/"
+private const val BASE_URL = "http://192.168.0.12:80/"
 
 
 /**

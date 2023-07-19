@@ -43,7 +43,7 @@ class LoginViewModel : ViewModel() {
                     val response =
                         ServerApi.retrofitService.postLogin(mail, password)
                     if (response.isSuccessful) {
-                        RepoUsuarios.getUsuario(response.body()!!.id.toString().toInt())
+                        RepoUsuarios.getUsuario(response.body()!!.id.toInt())
                             .asignarToken(response.body()!!.token)
 
                         _loginResult.value = LoginResult.Success
