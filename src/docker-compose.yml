@@ -10,7 +10,7 @@ services:
       dockerfile: Dockerfile
     depends_on:
       - database
-    command: bash -c 'sleep 1; python -m tasks.trigger_alarms'
+    command: bash -c 'sleep 5; python -m tasks.trigger_alarms'
     environment:
       - DB_USERNAME=postgres
       - DB_PASSWORD=password
@@ -27,7 +27,7 @@ services:
       - 80:80
     depends_on:
       - database
-    command: bash -c 'sleep 2; uvicorn main:app --host 0.0.0.0 --port 80 --reload'
+    command: bash -c 'sleep 5; uvicorn main:app --host 0.0.0.0 --port 80 --reload'
     environment:
       - DB_USERNAME=postgres
       - DB_PASSWORD=password
