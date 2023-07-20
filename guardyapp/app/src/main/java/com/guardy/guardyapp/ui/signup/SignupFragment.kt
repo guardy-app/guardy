@@ -14,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
+import java.lang.Thread.sleep
 
 class SignupFragment : Fragment() {
 
@@ -45,8 +46,8 @@ class SignupFragment : Fragment() {
                 is SignUpResult.Success -> {
                     // El registro fue exitoso
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
-                    Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
                     goToLogin()
+                    Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
                 }
                 is SignUpResult.Error -> {
                     // El registro falló

@@ -5,5 +5,5 @@ import com.squareup.moshi.JsonClass
 import java.util.UUID
 
 @JsonClass(generateAdapter = true)
-data class LoginResponse (@Json(name = "id") var id: String,
-                          @Json(name = "token") var token: String)
+data class LoginResponse (@Json(name = "access_token") var access_token: String,
+                          @Json(name = "token_type") var token_type: String)

@@ -67,11 +67,9 @@ class SignUpViewModel : ViewModel() {
                     val signUpRequest = SignupRequest(mail, password)
                     val response =
                         ServerApi.retrofitService.postSignUp(signUpRequest)
-                    _signUpResult.value =
-                        SignUpResult.Error("A ver que esta pasando, ${response.code()}")
                     if (response.isSuccessful) {
-                        if(RepoUsuarios.verificarCredenciales(mail,password)){
-                        val usuario = Usuario(/*response.body()!!.id.toInt()*/0,
+                        val usuario = Usuario(
+                            response.body()!!.id,
                             name,
                             lastName,
                             mail,
@@ -80,21 +78,14 @@ class SignUpViewModel : ViewModel() {
                         RepoUsuarios.agregarUsuario(usuario)
 
                         _signUpResult.value = SignUpResult.Success
-                        Log.d("SignUpViewModel","GUARDÓ EL USUARIO Y ANDA LA API")
-                        } else {
-                            _signUpResult.value =
-                                SignUpResult.Error("El usuario ya existe, elija uno distinto., $response.message()")
-                            Log.d("SignUpViewModel",response.message())
-                        }
-                }else{
-                  //  _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor -> ERROR ${response.code()}.")
-                        Log.d("SignUpViewModel",response.message())
-            }
+                        Log.d("SignUpViewModel", "GUARDÓ EL USUARIO Y ANDA LA API ${response.code()} ${response.message()} ")
+                    } else if (response.code() == 409) {
+                        _signUpResult.value =
+                            SignUpResult.Error("El usuario ya existe, elija uno distinto., ${response.message()} ${response.message()}")
+                    }
                 }
                  catch (e: Exception) {
-                     Log.d("Excepcion",e.message.toString())
-                    Log.d("SignUpViewModel","Estoy en el catch del signUp porque hubo un error con la API")
-                    _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor")
+                    _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor ${e.message.toString()}")
                 }
             }
         } else {

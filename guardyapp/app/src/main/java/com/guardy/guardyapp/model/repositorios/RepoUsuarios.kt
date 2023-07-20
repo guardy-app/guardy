@@ -9,7 +9,7 @@ object RepoUsuarios {
     var usuarios : MutableList<Usuario> = mutableListOf()
 
     init {
-        agregarUsuario(usuario = Usuario(1000,"a","a","a","a"))
+        agregarUsuario(usuario = Usuario("1000","a","a","a","a"))
     }
 
     fun verificarCredenciales(mail: String, password: String): Boolean {

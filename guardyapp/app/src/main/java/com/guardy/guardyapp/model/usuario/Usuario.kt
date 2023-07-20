@@ -1,7 +1,7 @@
 package com.guardy.guardyapp.model.usuario
 
 data class Usuario(
-    val id : Int,
+    val id : String,
     val name: String,
     val lastName: String,
     val mail: String,
