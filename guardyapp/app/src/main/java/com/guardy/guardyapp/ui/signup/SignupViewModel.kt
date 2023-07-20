@@ -65,13 +65,13 @@ class SignUpViewModel : ViewModel() {
             viewModelScope.launch {
                 try {
                     val signUpRequest = SignupRequest(mail, password)
-                    _signUpResult.value =
-                        SignUpResult.Error("A ver que esta pasando, ${ServerApi.retrofitService.postSignUp(signUpRequest).raw().body()}")
                     val response =
                         ServerApi.retrofitService.postSignUp(signUpRequest)
+                    _signUpResult.value =
+                        SignUpResult.Error("A ver que esta pasando, ${response.code()}")
                     if (response.isSuccessful) {
                         if(RepoUsuarios.verificarCredenciales(mail,password)){
-                        val usuario = Usuario(response.body()!!.id.toInt(),
+                        val usuario = Usuario(/*response.body()!!.id.toInt()*/0,
                             name,
                             lastName,
                             mail,

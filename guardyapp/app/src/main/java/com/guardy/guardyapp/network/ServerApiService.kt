@@ -50,7 +50,7 @@ interface ServerApiService {
     @GET("")
     suspend fun getRoutines(): List<Routine>
 
-    @POST("users")
+    @POST("users/")
     suspend fun postSignUp(@Body signupRequest: SignupRequest) : Response<SignupResponse>
 
     @POST("login")
