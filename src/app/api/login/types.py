@@ -27,4 +27,6 @@ class Token(BaseModel):
     """Token model"""
 
     access_token: str
-    token_type: str
+    email: str
+    id: uuid.UUID
+    token_type: str = "bearer"

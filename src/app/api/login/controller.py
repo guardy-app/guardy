@@ -32,7 +32,7 @@ async def login_for_access_token(
     access_token = create_access_token(
         data={"sub": user.email}, expires_delta=access_token_expires
     )
-    return Token(access_token=access_token, token_type="bearer")
+    return Token(access_token=access_token, email=user.email, id=user.id)
 
 
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
