@@ -37,6 +37,11 @@ class LoginViewModel : ViewModel() {
 
         // Supongamos una lógica de autenticación básica
 
+        // TODO: esto es solo temporario
+        if (mail == "admin"){
+            _loginResult.value = LoginResult.Success
+            return
+        }
 
         if (mail.isNotEmpty() && password.isNotEmpty()) {
             viewModelScope.launch {
@@ -62,7 +67,7 @@ class LoginViewModel : ViewModel() {
             _loginResult.value = LoginResult.Error("Credenciales vacías")
         }
 
-        _loginResult.value = LoginResult.Success // TODO: remove
+
     }
 
 
