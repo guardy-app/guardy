@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.login
 
+import android.content.Context
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -36,6 +37,7 @@ class LoginViewModel : ViewModel() {
 
         // Supongamos una lógica de autenticación básica
 
+
         if (mail.isNotEmpty() && password.isNotEmpty()) {
             viewModelScope.launch {
                 try {
@@ -59,6 +61,8 @@ class LoginViewModel : ViewModel() {
         } else {
             _loginResult.value = LoginResult.Error("Credenciales vacías")
         }
+
+        _loginResult.value = LoginResult.Success // TODO: remove
     }
 
 

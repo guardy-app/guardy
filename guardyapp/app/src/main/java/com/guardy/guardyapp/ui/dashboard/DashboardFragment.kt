@@ -8,33 +8,34 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.DbApplication
 import com.guardy.guardyapp.databinding.FragmentDashboardBinding
 
 class DashboardFragment : Fragment() {
+    private val viewModel: DashboardViewModel by activityViewModels {
+        DashboardViewModelFactory(
+            (activity?.application as DbApplication).database.routineDao()
+        )
+    }
 
     private var _binding: FragmentDashboardBinding? = null
-
     private val binding get() = _binding!!
-    private val viewModel: DashboardViewModel by activityViewModels()
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val dashboardViewModel =
-            ViewModelProvider(this)[DashboardViewModel::class.java]
-
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
-        val root: View = binding.root
 
+        // TODO: Esto no se para que es
         val textView: TextView = binding.textDashboard
-        dashboardViewModel.text.observe(viewLifecycleOwner) {
+        viewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
         }
-        return root
+
+        return binding.root
     }
 
 
@@ -42,13 +43,11 @@ class DashboardFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         Log.d("DashboardFragment", "onViewCreated")
 
-        binding?.apply {
+        binding.apply {
             lifecycleOwner = viewLifecycleOwner
             dashboardFragment = this@DashboardFragment
             dashboardViewModel = viewModel
         }
-
-
     }
 
     fun createNewRoutine(){

@@ -55,7 +55,7 @@
 
     <fragment
         android:id="@+id/createRoutineFragment"
-        android:name="com.guardy.guardyapp.ui.routineCreation.CreateRoutineFragment"
+        android:name="com.guardy.guardyapp.ui.dashboard.CreateRoutineFragment"
         android:label="Crear nueva rutina"
         tools:layout="@layout/fragment_create_routine" >
         <action

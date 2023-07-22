@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.routineCreation
+package com.guardy.guardyapp.ui.dashboard
 
 import android.os.Bundle
 import android.util.Log
@@ -11,7 +11,8 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
-import com.guardy.guardyapp.ui.dashboard.DashboardViewModel
+import com.guardy.guardyapp.DbApplication
+import com.guardy.guardyapp.ui.dashboard.CreateRoutineFragmentDirections
 
 
 class CreateRoutineFragment : Fragment() {
@@ -20,8 +21,11 @@ class CreateRoutineFragment : Fragment() {
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
-    private val viewModel: DashboardViewModel by activityViewModels()
-
+    private val viewModel: DashboardViewModel by activityViewModels {
+        DashboardViewModelFactory(
+            (activity?.application as DbApplication).database.routineDao()
+        )
+    }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -79,14 +83,15 @@ class CreateRoutineFragment : Fragment() {
                 else -> TriggerType.MANUAL
             }
 
-            val routine = Routine(routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute, 0)
+            val routine = Routine(0, routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             viewModel.addRoutine(routine)
 
 
             // navigate to dashboard fragment
-            val action = CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
+            val action =
+                CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
             findNavController().navigate(action)
 
 
