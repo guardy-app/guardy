@@ -8,10 +8,21 @@ data class Usuario(
     var password: String
 ) {
     private var token : String? = null
+    private var isLogged : Boolean? = null
+
 
 
     fun asignarToken(token : String){
         this.token = token
+    }
+
+    fun logear(){
+        this.isLogged = true
+    }
+
+    fun deslogear(){
+        this.isLogged = false
+        this.token = null
     }
 
 
