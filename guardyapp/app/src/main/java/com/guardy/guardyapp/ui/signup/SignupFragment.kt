@@ -39,9 +39,9 @@ class SignupFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        signUpViewModel = ViewModelProvider(this).get(SignUpViewModel::class.java)
+        signUpViewModel = ViewModelProvider(this)[SignUpViewModel::class.java]
 
-        signUpViewModel.signUpResult.observe(viewLifecycleOwner, Observer { signUpResult ->
+        signUpViewModel.signUpResult.observe(viewLifecycleOwner) { signUpResult ->
             when (signUpResult) {
                 is SignUpResult.Success -> {
                     // El registro fue exitoso
@@ -49,13 +49,15 @@ class SignupFragment : Fragment() {
                     goToLogin()
                     Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
                 }
+
                 is SignUpResult.Error -> {
                     // El registro falló
                     // Muestra un mensaje de error o realiza las acciones necesarias
-                    Toast.makeText(requireContext(), signUpResult.message, Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), signUpResult.message, Toast.LENGTH_SHORT)
+                        .show()
                 }
             }
-        })
+        }
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(false)

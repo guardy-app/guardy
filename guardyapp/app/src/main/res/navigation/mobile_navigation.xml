@@ -35,9 +35,9 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
+        android:id="@+id/navigation_routines"
         android:name="com.guardy.guardyapp.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
+        android:label="@string/title_routines"
         tools:layout="@layout/fragment_dashboard" >
         <action
             android:id="@+id/action_navigation_dashboard_to_createRoutineFragment"
@@ -48,9 +48,9 @@
     </fragment>
 
     <fragment
-        android:id="@+id/navigation_notifications"
+        android:id="@+id/navigation_profile"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
+        android:label="@string/title_profile"
         tools:layout="@layout/fragment_notifications" />
 
     <fragment
@@ -60,7 +60,7 @@
         tools:layout="@layout/fragment_create_routine" >
         <action
             android:id="@+id/action_createRoutineFragment_to_navigation_dashboard"
-            app:destination="@id/navigation_dashboard" />
+            app:destination="@id/navigation_routines" />
     </fragment>
     <fragment
         android:id="@+id/routineFragment"
@@ -69,7 +69,7 @@
         tools:layout="@layout/fragment_routine" >
         <action
             android:id="@+id/action_routineFragment_to_navigation_dashboard"
-            app:destination="@id/navigation_dashboard" />
+            app:destination="@id/navigation_routines" />
     </fragment>
 
 </navigation>

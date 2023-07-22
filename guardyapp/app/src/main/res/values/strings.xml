@@ -4,8 +4,8 @@
 
     <!-- PARA MOBILE NAVIGATION -->
     <string name="title_home">Home</string>
-    <string name="title_dashboard">Dashboard</string>
-    <string name="title_notifications">Notifications</string>
+    <string name="title_routines">Rutinas</string>
+    <string name="title_profile">Perfil</string>
     <string name="title_create_routine">Crear nueva rutina</string>
     <string name="title_login">Iniciar Sesion</string>
     <string name="title_signup">Registrarse</string>
@@ -24,5 +24,9 @@
     <!-- PARA EL FRAGMENT SIGNUP -->
     <string name="button_signup">Hecho</string>
     <string name="putYourInformation">Ingresa tus datos:</string>
+    <string name="name_signup">Nombre <font color='#FF0000'>*</font></string>
+    <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
+    <string name="email_signup">Email <font color='#FF0000'>*</font></string>
+    <string name="password_signup">Password <font color='#FF0000'>*</font></string>
 
 </resources>
