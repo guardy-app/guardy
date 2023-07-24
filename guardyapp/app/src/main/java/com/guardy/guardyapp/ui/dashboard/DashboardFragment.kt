@@ -9,6 +9,9 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.DbApplication
 import com.guardy.guardyapp.databinding.FragmentDashboardBinding
 
@@ -21,28 +24,31 @@ class DashboardFragment : Fragment() {
 
     private var _binding: FragmentDashboardBinding? = null
     private val binding get() = _binding!!
-
+    private lateinit var recyclerView: RecyclerView
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentDashboardBinding.inflate(inflater, container, false)
+        val view = binding.root
 
-        // TODO: Esto no se para que es
-        val textView: TextView = binding.textDashboard
+       /* val textView: TextView = binding.textDashboard
         viewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
         }
 
-        return binding.root
+        return binding.root*/
+        return view
     }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("DashboardFragment", "onViewCreated")
-
+        recyclerView = binding.recyclerView
+        recyclerView.layoutManager = GridLayoutManager(context, 3)
+        recyclerView.adapter = RoutineListAdapter(routineElements.routinesElementsList)
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             dashboardFragment = this@DashboardFragment
@@ -55,6 +61,12 @@ class DashboardFragment : Fragment() {
         val action = DashboardFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
         findNavController().navigate(action)
     }
+    fun showAllRoutines(){
+        Log.d("DashboardFragment", "show all routines button pressed")
+        //val action = DashboardFragmentDirections.actionNavigationDashboardToRoutineListFragment()
+        //findNavController().navigate(action)
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
