@@ -25,7 +25,5 @@ class RoutineListAdapter(val listOfRoutines:List<Routine>) :RecyclerView.Adapter
         val item = listOfRoutines.get(position)
         holder.render(item)
 
-        //hacer logica de que cuando se presione el boton se abra la rutina
-
     }
 }
