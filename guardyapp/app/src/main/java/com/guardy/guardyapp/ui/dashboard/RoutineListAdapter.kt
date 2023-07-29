@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.model.Routine
 
-class RoutineListAdapter(val listOfRoutines:List<Routine>) :RecyclerView.Adapter<RoutineListViewHolder>(){
+class RoutineListAdapter(val listOfRoutines:MutableList<Routine>, private val onClickListener:(Routine)->Unit) :RecyclerView.Adapter<RoutineListViewHolder>(){
 
 
     //agarra la lista y lo convierte en recycleview
@@ -23,7 +23,7 @@ class RoutineListAdapter(val listOfRoutines:List<Routine>) :RecyclerView.Adapter
     }
     override fun onBindViewHolder(holder: RoutineListViewHolder, position: Int) {
         val item = listOfRoutines.get(position)
-        holder.render(item)
+        holder.render(item, onClickListener)
 
     }
 }

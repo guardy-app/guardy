@@ -32,7 +32,7 @@ tools:context=".RoutineFragment">
                 android:textSize="20sp" />
 
             <TextView
-                android:id="@+id/routine_name"
+                android:id="@+id/routine_name_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Cita con Federico"
@@ -50,7 +50,7 @@ tools:context=".RoutineFragment">
                 android:textSize="20sp" />
 
             <TextView
-                android:id="@+id/alarm_options"
+                android:id="@+id/alarm_options_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:paddingTop="16dp"
@@ -70,7 +70,7 @@ tools:context=".RoutineFragment">
                 android:textSize="20sp" />
 
             <TextView
-                android:id="@+id/info_to_share"
+                android:id="@+id/info_to_share_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Me voy a encontrar con Federico el 14/7 en Rabieta"
@@ -88,7 +88,7 @@ tools:context=".RoutineFragment">
                 android:textSize="20sp" />
 
             <TextView
-                android:id="@+id/designated_contact"
+                android:id="@+id/designated_contact_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="mimama@gmail.com"

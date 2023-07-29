@@ -5,15 +5,17 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.DbApplication
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentDashboardBinding
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.ui.routine.RoutineFragment
 
 class DashboardFragment : Fragment() {
     private val viewModel: DashboardViewModel by activityViewModels {
@@ -36,9 +38,7 @@ class DashboardFragment : Fragment() {
        /* val textView: TextView = binding.textDashboard
         viewModel.text.observe(viewLifecycleOwner) {
             textView.text = it
-        }
-
-        return binding.root*/
+        }*/
         return view
     }
 
@@ -48,12 +48,18 @@ class DashboardFragment : Fragment() {
         Log.d("DashboardFragment", "onViewCreated")
         recyclerView = binding.recyclerView
         recyclerView.layoutManager = GridLayoutManager(context, 3)
-        recyclerView.adapter = RoutineListAdapter(routineElements.routinesElementsList)
+        recyclerView.adapter = RoutineListAdapter(routineElements.routinesElementsList){ routine -> onRoutineSelected(routine)}
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             dashboardFragment = this@DashboardFragment
             dashboardViewModel = viewModel
         }
+    }
+    private fun onRoutineSelected(routine: Routine){
+        Log.d("DashboardFragment", "onRoutineSelected")
+        viewModel.selectRoutine(routine)
+        val action = DashboardFragmentDirections.actionNavigationDashboardToRoutineFragment()
+        findNavController().navigate(action)
     }
 
     fun createNewRoutine(){
@@ -66,7 +72,6 @@ class DashboardFragment : Fragment() {
         //val action = DashboardFragmentDirections.actionNavigationDashboardToRoutineListFragment()
         //findNavController().navigate(action)
     }
-
 
     override fun onDestroyView() {
         super.onDestroyView()

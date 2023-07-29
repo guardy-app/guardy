@@ -10,11 +10,10 @@ import com.guardy.guardyapp.model.Routine
 class RoutineListViewHolder(view:View): RecyclerView.ViewHolder(view) {
 
     val button = view.findViewById<Button>(R.id.button_item)
-    fun render(routine: Routine) {
+    fun render(routine: Routine, onClickListener:(Routine)->Unit) {
         button.text = routine.name
         button.setOnClickListener {
-            val action = DashboardFragmentDirections.actionNavigationDashboardToRoutineFragment()
-            button.findNavController().navigate(action)
+            onClickListener(routine)
         }
     }
 }

@@ -18,13 +18,18 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private val allRoutines: LiveData<MutableList<Routine>> = routineDao.getRoutines().asLiveData()
 
-    private val _text = MutableLiveData<String>().apply {
+    private val _routineSelected = MutableLiveData<Routine>()
+    val routineSelected: LiveData<Routine> get() = _routineSelected
+
+    /*private val _text = MutableLiveData<String>().apply {
         value = "This is dashboard Fragment"
     }
     val text: LiveData<String> = _text
-
+*/
     fun addRoutine(r:Routine){
         Log.d("DashboardViewModel", "routine added to viewmodel: $r")
+        allRoutines.value?.add(r)
+        routineElements.add(r)
         viewModelScope.launch {
             // TODO: guardar en el backend primero, asi tengo el id
             val id = sendRoutineToServer(r)
@@ -33,7 +38,9 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
             Log.d("DashboardViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
         }
     }
-
+    fun selectRoutine(r:Routine){
+        _routineSelected.value = r
+    }
 
     fun updateRoutine(r:Routine){
         // Updates a routine in the android local DB
@@ -41,7 +48,6 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
             routineDao.update(r)
         }
     }
-
 
     private fun sendRoutineToServer(routine: Routine):Int{
         //TODO
@@ -67,6 +73,7 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun getRoutines():MutableList<Routine>?{
         return allRoutines.value
     }
+
 }
 
 /**
