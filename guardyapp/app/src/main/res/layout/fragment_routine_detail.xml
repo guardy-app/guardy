@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:tools="http://schemas.android.com/tools"
+tools:context=".RoutineDetailFragment">
+
+    <data>
+        <variable
+            name="routineDetailFragment"
+            type="com.guardy.guardyapp.ui.routines.RoutineDetailFragment" />
+    </data>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/routine_name_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Nombre de la rutina"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="18sp"/>
+
+            <TextView
+                android:id="@+id/routine_name_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp" />
+
+            <TextView
+                android:id="@+id/alarm_type_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Tipo de alarma:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="18sp"/>
+
+            <TextView
+                android:id="@+id/alarm_options_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:padding="16dp"/>
+
+            <TextView
+                android:id="@+id/info_to_share_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Información a compartir:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="18sp"/>
+
+            <TextView
+                android:id="@+id/info_to_share_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp" />
+
+            <TextView
+                android:id="@+id/designated_contact_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="Contacto designado:"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textSize="18sp" />
+
+            <TextView
+                android:id="@+id/designated_contact_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:padding="16dp" />
+        </LinearLayout>
+
+    </ScrollView>
+</layout>

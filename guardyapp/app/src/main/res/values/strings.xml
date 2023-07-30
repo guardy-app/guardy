@@ -1,15 +1,33 @@
 <resources>
-    <string name="app_name">guardy</string>
+    <!-- STRINGS GENERALES -->
+    <string name="app_name">Guardy</string>
+
+    <!-- PARA MOBILE NAVIGATION -->
+    <string name="title_home">Home</string>
+    <string name="title_routines">Rutinas</string>
+    <string name="title_profile">Perfil</string>
+    <string name="title_create_routine">Crear nueva rutina</string>
+    <string name="title_detail_routine">Detalle rutina</string>
     <string name="title_login">Iniciar Sesion</string>
     <string name="title_signup">Registrarse</string>
-    <string name="title_home">Home</string>
-    <string name="title_dashboard">Dashboard</string>
-    <string name="title_notifications">Notifications</string>
-    <string name="title_create_routine">Crear nueva rutina</string>
-    <string name="button_login">Iniciar Sesion</string>
-    <string name="button_signup">Registrarse</string>
+
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="alarm_type_manual">Activación manual</string>
     <string name="alarm_type_automatic">Activación automatica</string>
+
+    <!-- PARA EL FRAGMENT LOGIN -->
+    <string name="button_login">Iniciar Sesion</string>
+    <string name="dontHaveAccount">¿No tienes una cuenta?</string>
+    <string name="createAnAccount">Crear una cuenta</string>
+    <string name="forgotYourAccount">¿Olvidaste tu contraseña?</string>
+
+    <!-- PARA EL FRAGMENT SIGNUP -->
+    <string name="button_signup">Hecho</string>
+    <string name="putYourInformation">Ingresa tus datos:</string>
+    <string name="name_signup">Nombre <font color='#FF0000'>*</font></string>
+    <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
+    <string name="email_signup">Email <font color='#FF0000'>*</font></string>
+    <string name="password_signup">Password <font color='#FF0000'>*</font></string>
+
 </resources>

@@ -3,53 +3,73 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@+id/navigation_home">
+    app:startDestination="@id/navigation_login">
 
     <fragment
         android:id="@+id/navigation_signup"
         android:name="com.guardy.guardyapp.ui.signup.SignupFragment"
         android:label="@string/title_signup"
-        tools:layout="@layout/fragment_signup" />
+        tools:layout="@layout/fragment_signup" >
+        <action
+            android:id="@+id/action_navigation_signup_to_navigation_login"
+            app:destination="@id/navigation_login" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_login"
         android:name="com.guardy.guardyapp.ui.login.LoginFragment"
         android:label="@string/title_login"
-        tools:layout="@layout/fragment_login" />
+        tools:layout="@layout/fragment_login" >
+        <action
+            android:id="@+id/action_navigation_login_to_navigation_signup"
+            app:destination="@id/navigation_signup" />
+        <action
+            android:id="@+id/action_navigation_login_to_navigation_home"
+            app:destination="@id/navigation_home" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_home"
         android:name="com.guardy.guardyapp.ui.home.HomeFragment"
         android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" >
-        <action
-            android:id="@+id/action_navigation_home_to_navigation_login"
-            app:destination="@id/navigation_login" />
-        <action
-            android:id="@+id/action_navigation_home_to_navigation_signup"
-            app:destination="@id/navigation_signup" />
-    </fragment>
+        tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/navigation_dashboard"
-        android:name="com.guardy.guardyapp.ui.dashboard.DashboardFragment"
-        android:label="@string/title_dashboard"
-        tools:layout="@layout/fragment_dashboard" >
+        android:id="@+id/navigation_routines"
+        android:name="com.guardy.guardyapp.ui.routines.RoutinesFragment"
+        android:label="@string/title_routines"
+        tools:layout="@layout/fragment_routines" >
         <action
             android:id="@+id/action_navigation_dashboard_to_createRoutineFragment"
             app:destination="@id/createRoutineFragment" />
+        <action
+            android:id="@+id/action_navigation_dashboard_to_routineFragment"
+            app:destination="@id/routineFragment" />
     </fragment>
 
     <fragment
-        android:id="@+id/navigation_notifications"
-        android:name="com.guardy.guardyapp.ui.notifications.NotificationsFragment"
-        android:label="@string/title_notifications"
-        tools:layout="@layout/fragment_notifications" />
+        android:id="@+id/navigation_profile"
+        android:name="com.guardy.guardyapp.ui.profile.ProfileFragment"
+        android:label="@string/title_profile"
+        tools:layout="@layout/fragment_profile" />
 
     <fragment
         android:id="@+id/createRoutineFragment"
-        android:name="com.guardy.guardyapp.ui.CreateRoutineFragment"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineCreateFragment"
         android:label="Crear nueva rutina"
-        tools:layout="@layout/fragment_create_routine" />
+        tools:layout="@layout/fragment_routine_create" >
+        <action
+            android:id="@+id/action_createRoutineFragment_to_navigation_dashboard"
+            app:destination="@id/navigation_routines" />
+    </fragment>
+    <fragment
+        android:id="@+id/routineFragment"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineDetailFragment"
+        android:label="Detalle Rutina"
+        tools:layout="@layout/fragment_routine_detail" >
+        <action
+            android:id="@+id/action_routineFragment_to_navigation_dashboard"
+            app:destination="@id/navigation_routines" />
+    </fragment>
 
 </navigation>

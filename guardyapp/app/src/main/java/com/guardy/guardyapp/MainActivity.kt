@@ -1,8 +1,8 @@
 package com.guardy.guardyapp
 
 import android.os.Bundle
+import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
-import androidx.databinding.DataBindingUtil
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
@@ -10,6 +10,7 @@ import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.data.TokenManager
 
 class MainActivity : AppCompatActivity() {
 
@@ -20,7 +21,6 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         binding = ActivityMainBinding.inflate(layoutInflater)
-        //binding = DataBindingUtil.setContentView(this, R.layout.activity_main)
 
         setContentView(binding.root)
 
@@ -32,11 +32,13 @@ class MainActivity : AppCompatActivity() {
 
         val appBarConfiguration = AppBarConfiguration(
             setOf(
-                R.id.navigation_home, R.id.navigation_dashboard, R.id.navigation_notifications
+                R.id.navigation_home, R.id.navigation_routines, R.id.navigation_profile
             )
         )
         setupActionBarWithNavController(navController, appBarConfiguration)
         navView.setupWithNavController(navController)
+
+        TokenManager.initialize(this)
 
 
     }
@@ -45,5 +47,16 @@ class MainActivity : AppCompatActivity() {
         return navController.navigateUp() || super.onSupportNavigateUp()
     }
 
+
+    fun showNavigationOptions(show: Boolean) {
+        Log.d("MainActivity", "showNavigationOptions: $show")
+        if (show) {
+            binding.navView.visibility = BottomNavigationView.VISIBLE
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        } else {
+            binding.navView.visibility = BottomNavigationView.GONE
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        }
+    }
 
 }
