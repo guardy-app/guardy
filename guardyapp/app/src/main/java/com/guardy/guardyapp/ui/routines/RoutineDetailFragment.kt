@@ -8,7 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
-import com.guardy.guardyapp.DbApplication
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 

@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.RoutineDao
+import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
 import kotlinx.coroutines.launch
 import kotlin.random.Random

@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.signup
+package com.guardy.guardyapp.network.signup
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass

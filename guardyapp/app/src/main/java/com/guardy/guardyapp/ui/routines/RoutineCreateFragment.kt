@@ -11,7 +11,7 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.routine.TriggerType
-import com.guardy.guardyapp.DbApplication
+import com.guardy.guardyapp.data.DbApplication
 
 
 class RoutineCreateFragment : Fragment() {

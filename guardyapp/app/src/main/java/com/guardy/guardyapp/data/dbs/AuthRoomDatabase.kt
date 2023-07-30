@@ -1,12 +1,11 @@
-package com.guardy.guardyapp.data
+package com.guardy.guardyapp.data.dbs
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.guardy.guardyapp.model.routine.RoutineDao
 import com.guardy.guardyapp.model.user.User
-import com.guardy.guardyapp.model.user.UserDao
+import com.guardy.guardyapp.data.daos.UserDao
 
 @Database(entities = [User::class], version = 2, exportSchema = false)
 abstract class AuthRoomDatabase : RoomDatabase(){

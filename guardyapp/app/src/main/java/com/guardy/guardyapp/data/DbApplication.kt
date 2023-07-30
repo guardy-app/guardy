@@ -1,8 +1,8 @@
-package com.guardy.guardyapp
+package com.guardy.guardyapp.data
 
 import android.app.Application
-import com.guardy.guardyapp.data.AuthRoomDatabase
-import com.guardy.guardyapp.data.RoutineRoomDatabase
+import com.guardy.guardyapp.data.dbs.AuthRoomDatabase
+import com.guardy.guardyapp.data.dbs.RoutineRoomDatabase
 
 class DbApplication : Application() {
     // Using by lazy so the database is only created when needed

@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.user
+package com.guardy.guardyapp.data
 
 import android.content.Context
 import android.content.SharedPreferences

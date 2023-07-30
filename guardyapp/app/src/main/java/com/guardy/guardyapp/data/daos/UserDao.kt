@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.user
+package com.guardy.guardyapp.data.daos
 
 import androidx.room.Dao
 import androidx.room.Delete
@@ -6,6 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
+import com.guardy.guardyapp.model.user.User
 import kotlinx.coroutines.flow.Flow
 
 @Dao

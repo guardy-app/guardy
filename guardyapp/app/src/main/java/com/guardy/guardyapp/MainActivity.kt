@@ -10,7 +10,7 @@ import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.databinding.ActivityMainBinding
-import com.guardy.guardyapp.model.user.TokenManager
+import com.guardy.guardyapp.data.TokenManager
 
 class MainActivity : AppCompatActivity() {
 

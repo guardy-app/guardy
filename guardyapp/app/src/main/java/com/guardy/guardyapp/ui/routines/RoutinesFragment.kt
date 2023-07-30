@@ -10,10 +10,10 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.guardy.guardyapp.DbApplication
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutinesBinding
 import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.user.TokenManager
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineListAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
 

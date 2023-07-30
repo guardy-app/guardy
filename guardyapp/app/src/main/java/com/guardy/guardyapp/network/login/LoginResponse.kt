@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.login
+package com.guardy.guardyapp.network.login
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass

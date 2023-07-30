@@ -1,11 +1,11 @@
-package com.guardy.guardyapp.data
+package com.guardy.guardyapp.data.dbs
 
 import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.RoutineDao
+import com.guardy.guardyapp.data.daos.RoutineDao
 
 @Database(entities = [Routine::class], version = 1, exportSchema = false)
 abstract class RoutineRoomDatabase: RoomDatabase() {

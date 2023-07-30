@@ -1,10 +1,11 @@
-package com.guardy.guardyapp.model.routine
+package com.guardy.guardyapp.data.daos
 
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import com.guardy.guardyapp.model.routine.Routine
 import kotlinx.coroutines.flow.Flow
 
 @Dao
