@@ -57,14 +57,14 @@ class RoutinesFragment : Fragment() {
     private fun onRoutineSelected(routine: Routine){
         Log.d("DashboardFragment", "onRoutineSelected")
         viewModel.selectRoutine(routine)
-        val action = RoutinesFragmentDirections.actionNavigationDashboardToRoutineFragment()
+        val action = RoutinesFragmentDirections.actionNavigationRoutinesToNavigationRoutineDetail()
         findNavController().navigate(action)
     }
 
     fun createNewRoutine(){
         Log.d("DashboardFragment", "floating button pressed")
         Log.d("DashboardFragment", "Current token is ${TokenManager.getToken()}")
-        val action = RoutinesFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
+        val action = RoutinesFragmentDirections.actionNavigationRoutinesToNavigationRoutineCreate()
         findNavController().navigate(action)
     }
     fun showAllRoutines(){

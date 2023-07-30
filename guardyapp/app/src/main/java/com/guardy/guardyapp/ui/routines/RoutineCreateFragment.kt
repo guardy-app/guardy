@@ -88,18 +88,18 @@ class RoutineCreateFragment : Fragment() {
             viewModel.addRoutine(routine)
 
 
-            // navigate to dashboard fragment
+            // navigate to routines fragment
             val action =
-                RoutineCreateFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
+                RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
             findNavController().navigate(action)
 
 
         }
     }
     fun cancelButtonPressed(){
-        // navigate to dashboard fragment
+        // navigate to routines fragment
         val action =
-            RoutineCreateFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
+            RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
         findNavController().navigate(action)
     }
 

@@ -24,7 +24,7 @@
             android:id="@+id/action_navigation_login_to_navigation_signup"
             app:destination="@id/navigation_signup" />
         <action
-            android:id="@+id/action_navigation_login_to_navigation_home"
+            android:id="@+id/action_navigation_login_to_navigation_routines"
             app:destination="@id/navigation_home" />
     </fragment>
 
@@ -40,11 +40,11 @@
         android:label="@string/title_routines"
         tools:layout="@layout/fragment_routines" >
         <action
-            android:id="@+id/action_navigation_dashboard_to_createRoutineFragment"
-            app:destination="@id/createRoutineFragment" />
+            android:id="@+id/action_navigation_routines_to_navigation_routine_create"
+            app:destination="@id/navigation_routine_create" />
         <action
-            android:id="@+id/action_navigation_dashboard_to_routineFragment"
-            app:destination="@id/routineFragment" />
+            android:id="@+id/action_navigation_routines_to_navigation_routine_detail"
+            app:destination="@id/navigation_routine_detail" />
     </fragment>
 
     <fragment
@@ -54,21 +54,21 @@
         tools:layout="@layout/fragment_profile" />
 
     <fragment
-        android:id="@+id/createRoutineFragment"
+        android:id="@+id/navigation_routine_create"
         android:name="com.guardy.guardyapp.ui.routines.RoutineCreateFragment"
         android:label="Crear nueva rutina"
         tools:layout="@layout/fragment_routine_create" >
         <action
-            android:id="@+id/action_createRoutineFragment_to_navigation_dashboard"
+            android:id="@+id/action_navigation_routine_create_to_navigation_routines"
             app:destination="@id/navigation_routines" />
     </fragment>
     <fragment
-        android:id="@+id/routineFragment"
+        android:id="@+id/navigation_routine_detail"
         android:name="com.guardy.guardyapp.ui.routines.RoutineDetailFragment"
         android:label="Detalle Rutina"
         tools:layout="@layout/fragment_routine_detail" >
         <action
-            android:id="@+id/action_routineFragment_to_navigation_dashboard"
+            android:id="@+id/action_navigation_routine_details_to_navigation_routines"
             app:destination="@id/navigation_routines" />
     </fragment>
 

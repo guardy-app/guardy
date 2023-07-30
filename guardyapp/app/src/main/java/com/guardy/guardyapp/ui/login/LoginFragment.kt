@@ -77,7 +77,7 @@ class LoginFragment:Fragment(){
 
     private fun goToHome() {
         val navController = findNavController()
-        navController.navigate(R.id.action_navigation_login_to_navigation_home)
+        navController.navigate(R.id.action_navigation_login_to_navigation_routines)
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(true)
