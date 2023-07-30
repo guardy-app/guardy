@@ -70,8 +70,8 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun getRoutines():MutableList<Routine>?{
-        return allRoutines.value
+    fun getRoutines():LiveData<MutableList<Routine>>{
+        return allRoutines
     }
 
 }
