@@ -7,9 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.RoutineDao
-import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.RoutineDao
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -26,7 +25,7 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
     val text: LiveData<String> = _text
 */
-    fun addRoutine(r:Routine){
+    fun addRoutine(r: Routine){
         Log.d("DashboardViewModel", "routine added to viewmodel: $r")
         allRoutines.value?.add(r)
         routineElements.add(r)
@@ -38,11 +37,11 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
             Log.d("DashboardViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
         }
     }
-    fun selectRoutine(r:Routine){
+    fun selectRoutine(r: Routine){
         _routineSelected.value = r
     }
 
-    fun updateRoutine(r:Routine){
+    fun updateRoutine(r: Routine){
         // Updates a routine in the android local DB
         viewModelScope.launch {
             routineDao.update(r)

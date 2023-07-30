@@ -23,8 +23,6 @@ class SignupFragment : Fragment() {
     // onDestroyView.
     private val binding get() = _binding!!
 
-    private lateinit var signUpViewModel: SignUpViewModel
-
     private val viewModel: SignUpViewModel by viewModels()
 
     override fun onCreateView(
@@ -39,9 +37,8 @@ class SignupFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        signUpViewModel = ViewModelProvider(this)[SignUpViewModel::class.java]
 
-        signUpViewModel.signUpResult.observe(viewLifecycleOwner) { signUpResult ->
+        viewModel.signUpResult.observe(viewLifecycleOwner) { signUpResult ->
             when (signUpResult) {
                 is SignUpResult.Success -> {
                     // El registro fue exitoso
@@ -93,7 +90,7 @@ class SignupFragment : Fragment() {
         val mail = binding.inputEmailSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
-        signUpViewModel.signUp(name, lastName, mail, password)
+        viewModel.signUp(name, lastName, mail, password)
     }
 
 }

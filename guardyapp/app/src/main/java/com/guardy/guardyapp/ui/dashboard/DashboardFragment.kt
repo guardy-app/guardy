@@ -5,23 +5,19 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.os.bundleOf
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.DbApplication
-import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentDashboardBinding
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.ui.routine.RoutineFragment
+import com.guardy.guardyapp.model.routine.Routine
 
 class DashboardFragment : Fragment() {
     private val viewModel: DashboardViewModel by activityViewModels {
         DashboardViewModelFactory(
-            (activity?.application as DbApplication).database.routineDao()
+            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
         )
     }
 

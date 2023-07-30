@@ -1,10 +1,9 @@
 package com.guardy.guardyapp.network
 
-import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.login.LoginResponse
 import com.guardy.guardyapp.model.signUp.SignupRequest
 import com.guardy.guardyapp.model.signUp.SignupResponse
-import com.guardy.guardyapp.model.usuario.Usuario
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import okhttp3.RequestBody
@@ -12,10 +11,7 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.Body
-import retrofit2.http.FormUrlEncoded
 import retrofit2.http.GET
-import retrofit2.http.Header
-import retrofit2.http.Headers
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part

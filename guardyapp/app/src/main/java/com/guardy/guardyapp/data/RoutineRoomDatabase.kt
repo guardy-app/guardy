@@ -4,13 +4,14 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.RoutineDao
+import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.RoutineDao
 
 @Database(entities = [Routine::class], version = 1, exportSchema = false)
 abstract class RoutineRoomDatabase: RoomDatabase() {
 
     abstract fun routineDao(): RoutineDao
+
 
     companion object {
         @Volatile

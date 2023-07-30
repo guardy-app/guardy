@@ -9,10 +9,9 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
+import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.TriggerType
 import com.guardy.guardyapp.DbApplication
-import com.guardy.guardyapp.ui.dashboard.CreateRoutineFragmentDirections
 
 
 class CreateRoutineFragment : Fragment() {
@@ -23,7 +22,7 @@ class CreateRoutineFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: DashboardViewModel by activityViewModels {
         DashboardViewModelFactory(
-            (activity?.application as DbApplication).database.routineDao()
+            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
         )
     }
     override fun onCreateView(

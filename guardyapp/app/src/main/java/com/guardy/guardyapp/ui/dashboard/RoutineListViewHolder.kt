@@ -2,10 +2,9 @@ package com.guardy.guardyapp.ui.dashboard
 
 import android.view.View
 import android.widget.Button
-import androidx.navigation.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.routine.Routine
 
 class RoutineListViewHolder(view:View): RecyclerView.ViewHolder(view) {
 

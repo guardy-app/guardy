@@ -5,11 +5,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.model.repositorios.RepoUsuarios
 import com.guardy.guardyapp.model.signUp.SignupRequest
-import com.guardy.guardyapp.model.usuario.Usuario
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.ServerApiService
 import kotlinx.coroutines.launch
 
 
@@ -68,15 +65,6 @@ class SignUpViewModel : ViewModel() {
                     val response =
                         ServerApi.retrofitService.postSignUp(signUpRequest)
                     if (response.isSuccessful) {
-                        val usuario = Usuario(
-                            response.body()!!.id,
-                            name,
-                            lastName,
-                            mail,
-                            password
-                        )
-                        RepoUsuarios.agregarUsuario(usuario)
-
                         _signUpResult.value = SignUpResult.Success
                         Log.d("SignUpViewModel", "GUARDÓ EL USUARIO Y ANDA LA API ${response.code()} ${response.message()} ")
                     } else if (response.code() == 409) {

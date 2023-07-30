@@ -8,7 +8,7 @@
             name="signUpFragment"
             type="com.guardy.guardyapp.ui.signup.SignupFragment" />
         <variable
-            name="loginViewModel"
+            name="signUpViewModel"
             type="com.guardy.guardyapp.ui.signup.SignUpViewModel" />
     </data>
 
