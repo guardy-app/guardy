@@ -8,7 +8,7 @@ import com.guardy.guardyapp.model.routine.RoutineDao
 import com.guardy.guardyapp.model.user.User
 import com.guardy.guardyapp.model.user.UserDao
 
-@Database(entities = [User::class], version = 1, exportSchema = false)
+@Database(entities = [User::class], version = 2, exportSchema = false)
 abstract class AuthRoomDatabase : RoomDatabase(){
 
     abstract fun userDao(): UserDao

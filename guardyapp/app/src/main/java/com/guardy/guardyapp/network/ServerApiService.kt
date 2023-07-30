@@ -2,8 +2,8 @@ package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.login.LoginResponse
-import com.guardy.guardyapp.model.signUp.SignupRequest
-import com.guardy.guardyapp.model.signUp.SignupResponse
+import com.guardy.guardyapp.ui.signup.SignupRequest
+import com.guardy.guardyapp.ui.signup.SignupResponse
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import okhttp3.RequestBody

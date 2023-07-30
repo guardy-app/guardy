@@ -38,6 +38,8 @@
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
+                android:imeOptions="actionNext"
+                android:inputType="textEmailAddress"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -64,6 +66,8 @@
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
+                android:imeOptions="actionNext"
+                android:inputType="textPassword"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
