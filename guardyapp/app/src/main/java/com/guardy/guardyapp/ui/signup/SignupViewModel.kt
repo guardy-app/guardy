@@ -5,7 +5,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.model.signUp.SignupRequest
+import com.guardy.guardyapp.ui.signup.SignupRequest
 import com.guardy.guardyapp.network.ServerApi
 import kotlinx.coroutines.launch
 

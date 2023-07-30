@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.DbApplication
 import com.guardy.guardyapp.databinding.FragmentDashboardBinding
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.user.TokenManager
 
 class DashboardFragment : Fragment() {
     private val viewModel: DashboardViewModel by activityViewModels {
@@ -60,6 +61,7 @@ class DashboardFragment : Fragment() {
 
     fun createNewRoutine(){
         Log.d("DashboardFragment", "floating button pressed")
+        Log.d("DashboardFragment", "Current token is ${TokenManager.getToken()}")
         val action = DashboardFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
         findNavController().navigate(action)
     }
