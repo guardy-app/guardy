@@ -1,8 +1,8 @@
 package com.guardy.guardyapp.ui.dashboard
 
 import android.util.Log
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
+import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.TriggerType
 
 class routineElements {
     companion object{
@@ -13,7 +13,7 @@ class routineElements {
             Routine(4, "Rutina 4", "Contacto 4", TriggerType.SCHEDULED, "Informacion 4", 4),
             Routine(5, "Rutina 5", "Contacto 5", TriggerType.MANUAL, "Informacion 5", 5)
         )
-        fun add(r:Routine){
+        fun add(r: Routine){
             routinesElementsList.add(r)
             Log.d("routineElement", "routine added routineElement: $routinesElementsList")
         }

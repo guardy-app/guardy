@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.routine
 
-import androidx.lifecycle.ViewModelProvider
 import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment
@@ -9,17 +8,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.get
-import androidx.recyclerview.widget.DividerItemDecoration
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.DbApplication
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentRoutineBinding
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.ui.dashboard.DashboardFragment
 import com.guardy.guardyapp.ui.dashboard.DashboardViewModel
 import com.guardy.guardyapp.ui.dashboard.DashboardViewModelFactory
-import com.guardy.guardyapp.ui.dashboard.routineElements
 
 class RoutineFragment : Fragment() {
 
@@ -35,7 +28,7 @@ class RoutineFragment : Fragment() {
     //private lateinit var viewModel : DashboardViewModel
     private val viewModel: DashboardViewModel by activityViewModels {
         DashboardViewModelFactory(
-            (activity?.application as DbApplication).database.routineDao()
+            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
         )
     }
 

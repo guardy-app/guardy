@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model
+package com.guardy.guardyapp.model.routine
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -37,4 +37,4 @@ data class Routine(
     var minutes: Int,
 
 
-)
+    )

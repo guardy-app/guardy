@@ -11,6 +11,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.DbApplication
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
@@ -19,8 +20,11 @@ class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
-    private lateinit var loginViewModel: LoginViewModel
-    private val viewModel: LoginViewModel by viewModels()
+    private val viewModel: LoginViewModel by viewModels{
+        LoginViewModelFactory(
+            (activity?.application as DbApplication).authRoomDatabase.userDao()
+        )
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -33,11 +37,9 @@ class LoginFragment:Fragment(){
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        loginViewModel = ViewModelProvider(this).get(LoginViewModel::class.java)
-
 
         // Observa el resultado del login
-        loginViewModel.loginResult.observe(viewLifecycleOwner, Observer { loginResult ->
+        viewModel.loginResult.observe(viewLifecycleOwner, Observer { loginResult ->
             // Realiza las acciones correspondientes según el resultado del inicio de sesión
             when (loginResult) {
                 is LoginResult.Success -> {
@@ -90,7 +92,7 @@ class LoginFragment:Fragment(){
         val mail = binding.inputMailLogin.text.toString()
         val password = binding.inputPasswordLogin.text.toString()
 
-        loginViewModel.login(mail, password)
+        viewModel.login(mail, password)
         }
 
     private fun showErrorMessage(errorMessage: String) {

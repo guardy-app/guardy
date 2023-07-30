@@ -4,7 +4,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.routine.Routine
 
 class RoutineListAdapter(val listOfRoutines:MutableList<Routine>, private val onClickListener:(Routine)->Unit) :RecyclerView.Adapter<RoutineListViewHolder>(){
 
