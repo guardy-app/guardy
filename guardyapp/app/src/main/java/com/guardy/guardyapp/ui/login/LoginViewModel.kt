@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.model.routine.RoutineDao
+import com.guardy.guardyapp.model.user.TokenManager
 import com.guardy.guardyapp.model.user.User
 import com.guardy.guardyapp.model.user.UserDao
 import com.guardy.guardyapp.network.ServerApi
@@ -94,10 +94,12 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
         // TODO: esto es solo temporario
         if (mail == "admin"){
-            if(!existeElUsuarioEnLaBaseMobile()){
+            if(!userExistsInDB()){
                 addUser("sad","sadsa",mail,"sadasd")
             }else{
-                updateUser(1,"asdsa","asdsa",mail, "asdsannkkkkkkkk")
+                val dummyToken = "adssdas"
+                updateUser(1,"asdsa","asdsa",mail, dummyToken)
+                TokenManager.saveToken(dummyToken)
             }
             _loginResult.value = LoginResult.Success
             return
@@ -111,11 +113,12 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     _loginResult.value =
                         LoginResult.Error("Que codigo tira: ${response.code()}")
                     if (response.isSuccessful) {
-                        if(!existeElUsuarioEnLaBaseMobile()){
+                        if(!userExistsInDB()){
                             addUser("sad","sadsa",mail,response.body()!!.access_token)
                         }else{
                             updateUser(1,"asdsa","asdsa",mail, response.body()!!.access_token)
                         }
+                        TokenManager.saveToken(response.body()!!.access_token)
                         _loginResult.value = LoginResult.Success
                     } else {
                         _loginResult.value =
@@ -132,8 +135,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
     }
 
-    fun existeElUsuarioEnLaBaseMobile() : Boolean{
-        return retrieveUser()!=null
+    private fun userExistsInDB() : Boolean{
+        return retrieveUser().value != null
     }
 
 
