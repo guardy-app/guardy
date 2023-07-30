@@ -11,15 +11,13 @@ tools:context=".RoutineFragment">
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="656dp">
+        android:layout_height="match_parent"
+        android:padding="16dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="64dp"
-            android:orientation="vertical"
-            android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:orientation="vertical">
 
             <TextView
                 android:id="@+id/routine_name_title"
@@ -29,14 +27,12 @@ tools:context=".RoutineFragment">
                 android:paddingBottom="8dp"
                 android:text="Nombre de la rutina"
                 android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="20sp" />
+                android:textSize="18sp"/>
 
             <TextView
                 android:id="@+id/routine_name_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Cita con Federico"
-                android:inputType="text"
                 android:padding="16dp" />
 
             <TextView
@@ -47,7 +43,7 @@ tools:context=".RoutineFragment">
                 android:paddingBottom="8dp"
                 android:text="Tipo de alarma:"
                 android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="20sp" />
+                android:textSize="18sp"/>
 
             <TextView
                 android:id="@+id/alarm_options_detail"
@@ -55,8 +51,6 @@ tools:context=".RoutineFragment">
                 android:layout_height="wrap_content"
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
-                android:hint="Manual"
-                android:inputType="text"
                 android:padding="16dp"/>
 
             <TextView
@@ -67,14 +61,12 @@ tools:context=".RoutineFragment">
                 android:paddingBottom="8dp"
                 android:text="Información a compartir:"
                 android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="20sp" />
+                android:textSize="18sp"/>
 
             <TextView
                 android:id="@+id/info_to_share_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Me voy a encontrar con Federico el 14/7 en Rabieta"
-                android:inputType="text"
                 android:padding="16dp" />
 
             <TextView
@@ -85,23 +77,13 @@ tools:context=".RoutineFragment">
                 android:paddingBottom="8dp"
                 android:text="Contacto designado:"
                 android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="20sp" />
+                android:textSize="18sp" />
 
             <TextView
                 android:id="@+id/designated_contact_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="mimama@gmail.com"
-                android:inputType="text"
                 android:padding="16dp" />
-
-            <TimePicker
-                android:id="@+id/timePicker"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:format24Hour='True'
-                android:timePickerMode="spinner"
-                android:visibility="gone" />
         </LinearLayout>
 
     </ScrollView>

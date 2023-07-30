@@ -65,7 +65,7 @@
     <fragment
         android:id="@+id/routineFragment"
         android:name="com.guardy.guardyapp.ui.routine.RoutineFragment"
-        android:label="fragment_routine"
+        android:label="Detalle Rutina"
         tools:layout="@layout/fragment_routine" >
         <action
             android:id="@+id/action_routineFragment_to_navigation_dashboard"

@@ -97,6 +97,17 @@ class CreateRoutineFragment : Fragment() {
 
         }
     }
+    fun cancelButtonPressed(){
+        // navigate to dashboard fragment
+        val action =
+            CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
+        findNavController().navigate(action)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
 
 
 

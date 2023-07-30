@@ -12,5 +12,4 @@
         android:padding="8dp"
         tools:layout_editor_absoluteX="4dp" />
 
-
 </androidx.constraintlayout.widget.ConstraintLayout>

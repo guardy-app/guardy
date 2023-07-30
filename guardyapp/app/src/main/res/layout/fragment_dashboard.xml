@@ -45,14 +45,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end|bottom"
-            android:layout_margin="16dp"
-            android:layout_marginEnd="16dp"
+            android:layout_margin="70dp"
             android:contentDescription="Crear nueva rutina"
             android:onClick="@{()-> dashboardFragment.createNewRoutine()}"
             android:src="@drawable/baseline_add_24"
-
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintVertical_weight="50"
-            tools:layout_editor_absoluteY="440dp" />
+            tools:layout_editor_absoluteY="440dp"/>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
