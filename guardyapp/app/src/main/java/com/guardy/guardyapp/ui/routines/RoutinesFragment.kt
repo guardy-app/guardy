@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.dashboard
+package com.guardy.guardyapp.ui.routines
 
 import android.os.Bundle
 import android.util.Log
@@ -11,18 +11,20 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.DbApplication
-import com.guardy.guardyapp.databinding.FragmentDashboardBinding
+import com.guardy.guardyapp.databinding.FragmentRoutinesBinding
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.user.TokenManager
+import com.guardy.guardyapp.ui.routines.recyclerview.RoutineListAdapter
+import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
 
-class DashboardFragment : Fragment() {
-    private val viewModel: DashboardViewModel by activityViewModels {
-        DashboardViewModelFactory(
+class RoutinesFragment : Fragment() {
+    private val viewModel: RoutinesViewModel by activityViewModels {
+        RoutinesViewModelFactory(
             (activity?.application as DbApplication).routineRoomDatabase.routineDao()
         )
     }
 
-    private var _binding: FragmentDashboardBinding? = null
+    private var _binding: FragmentRoutinesBinding? = null
     private val binding get() = _binding!!
     private lateinit var recyclerView: RecyclerView
     override fun onCreateView(
@@ -30,7 +32,7 @@ class DashboardFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentDashboardBinding.inflate(inflater, container, false)
+        _binding = FragmentRoutinesBinding.inflate(inflater, container, false)
         val view = binding.root
        /* val textView: TextView = binding.textDashboard
         viewModel.text.observe(viewLifecycleOwner) {
@@ -48,26 +50,26 @@ class DashboardFragment : Fragment() {
         recyclerView.adapter = RoutineListAdapter(routineElements.routinesElementsList){ routine -> onRoutineSelected(routine)}
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            dashboardFragment = this@DashboardFragment
-            dashboardViewModel = viewModel
+            routinesFragment = this@RoutinesFragment
+            routinesViewModel = viewModel
         }
     }
     private fun onRoutineSelected(routine: Routine){
         Log.d("DashboardFragment", "onRoutineSelected")
         viewModel.selectRoutine(routine)
-        val action = DashboardFragmentDirections.actionNavigationDashboardToRoutineFragment()
+        val action = RoutinesFragmentDirections.actionNavigationDashboardToRoutineFragment()
         findNavController().navigate(action)
     }
 
     fun createNewRoutine(){
         Log.d("DashboardFragment", "floating button pressed")
         Log.d("DashboardFragment", "Current token is ${TokenManager.getToken()}")
-        val action = DashboardFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
+        val action = RoutinesFragmentDirections.actionNavigationDashboardToCreateRoutineFragment()
         findNavController().navigate(action)
     }
     fun showAllRoutines(){
         Log.d("DashboardFragment", "show all routines button pressed")
-        //val action = DashboardFragmentDirections.actionNavigationDashboardToRoutineListFragment()
+        //val action = RoutinesFragmentDirections.actionNavigationDashboardToRoutineListFragment()
         //findNavController().navigate(action)
     }
 

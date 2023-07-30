@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
 xmlns:tools="http://schemas.android.com/tools"
-tools:context=".RoutineFragment">
+tools:context=".RoutineDetailFragment">
 
     <data>
         <variable
-            name="routineFragment"
-            type="com.guardy.guardyapp.ui.routine.RoutineFragment" />
+            name="routineDetailFragment"
+            type="com.guardy.guardyapp.ui.routines.RoutineDetailFragment" />
     </data>
 
     <ScrollView

@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.dashboard
+package com.guardy.guardyapp.ui.routines
 
 import android.util.Log
 import androidx.lifecycle.LiveData
@@ -9,10 +9,11 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.routine.RoutineDao
+import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
-class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
+class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
     private val allRoutines: LiveData<MutableList<Routine>> = routineDao.getRoutines().asLiveData()
@@ -20,13 +21,8 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val _routineSelected = MutableLiveData<Routine>()
     val routineSelected: LiveData<Routine> get() = _routineSelected
 
-    /*private val _text = MutableLiveData<String>().apply {
-        value = "This is dashboard Fragment"
-    }
-    val text: LiveData<String> = _text
-*/
     fun addRoutine(r: Routine){
-        Log.d("DashboardViewModel", "routine added to viewmodel: $r")
+        Log.d("RoutinesViewModel", "routine added to viewmodel: $r")
         allRoutines.value?.add(r)
         routineElements.add(r)
         viewModelScope.launch {
@@ -34,7 +30,7 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
             val id = sendRoutineToServer(r)
             r.id = id
             routineDao.insert(r)
-            Log.d("DashboardViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
+            Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
         }
     }
     fun selectRoutine(r: Routine){
@@ -59,12 +55,12 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
         // Gets all routines from the server API
         viewModelScope.launch {
             try {
-                Log.d("DashboardViewModel", "Snapping from API")
+                Log.d("RoutinesViewModel", "Snapping from API")
                 //allRoutines.value = ServerApi.retrofitService.getRoutines().toMutableList()
                 // Traer todas las rutinas de la API y sobreescribir lo de la db?
             }
             catch (e: Exception) {
-                Log.d("DashboardViewModel", "Error getting routines from server API")
+                Log.d("RoutinesViewModel", "Error getting routines from server API")
             }
         }
     }
@@ -78,11 +74,11 @@ class DashboardViewModel(private val routineDao: RoutineDao) : ViewModel() {
 /**
  * Factory class to instantiate the [ViewModel] instance.
  */
-class DashboardViewModelFactory(private val routineDao: RoutineDao) : ViewModelProvider.Factory {
+class RoutinesViewModelFactory(private val routineDao: RoutineDao) : ViewModelProvider.Factory {
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
-        if (modelClass.isAssignableFrom(DashboardViewModel::class.java)) {
+        if (modelClass.isAssignableFrom(RoutinesViewModel::class.java)) {
             @Suppress("UNCHECKED_CAST")
-            return DashboardViewModel(routineDao) as T
+            return RoutinesViewModel(routineDao) as T
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }

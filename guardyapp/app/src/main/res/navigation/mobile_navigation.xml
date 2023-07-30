@@ -36,9 +36,9 @@
 
     <fragment
         android:id="@+id/navigation_routines"
-        android:name="com.guardy.guardyapp.ui.dashboard.DashboardFragment"
+        android:name="com.guardy.guardyapp.ui.routines.RoutinesFragment"
         android:label="@string/title_routines"
-        tools:layout="@layout/fragment_dashboard" >
+        tools:layout="@layout/fragment_routines" >
         <action
             android:id="@+id/action_navigation_dashboard_to_createRoutineFragment"
             app:destination="@id/createRoutineFragment" />
@@ -55,18 +55,18 @@
 
     <fragment
         android:id="@+id/createRoutineFragment"
-        android:name="com.guardy.guardyapp.ui.dashboard.CreateRoutineFragment"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineCreateFragment"
         android:label="Crear nueva rutina"
-        tools:layout="@layout/fragment_create_routine" >
+        tools:layout="@layout/fragment_routine_create" >
         <action
             android:id="@+id/action_createRoutineFragment_to_navigation_dashboard"
             app:destination="@id/navigation_routines" />
     </fragment>
     <fragment
         android:id="@+id/routineFragment"
-        android:name="com.guardy.guardyapp.ui.routine.RoutineFragment"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineDetailFragment"
         android:label="Detalle Rutina"
-        tools:layout="@layout/fragment_routine" >
+        tools:layout="@layout/fragment_routine_detail" >
         <action
             android:id="@+id/action_routineFragment_to_navigation_dashboard"
             app:destination="@id/navigation_routines" />

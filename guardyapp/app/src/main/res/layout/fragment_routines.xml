@@ -2,15 +2,15 @@
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    tools:context=".DashboardFragment">
+    tools:context=".RoutinesFragment">
 
     <data>
         <variable
-            name="dashboardFragment"
-            type="com.guardy.guardyapp.ui.dashboard.DashboardFragment" />
+            name="routinesFragment"
+            type="com.guardy.guardyapp.ui.routines.RoutinesFragment" />
         <variable
-            name="dashboardViewModel"
-            type="com.guardy.guardyapp.ui.dashboard.DashboardViewModel" />
+            name="routinesViewModel"
+            type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -47,7 +47,7 @@
             android:layout_gravity="end|bottom"
             android:layout_margin="70dp"
             android:contentDescription="Crear nueva rutina"
-            android:onClick="@{()-> dashboardFragment.createNewRoutine()}"
+            android:onClick="@{()-> routinesFragment.createNewRoutine()}"
             android:src="@drawable/baseline_add_24"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

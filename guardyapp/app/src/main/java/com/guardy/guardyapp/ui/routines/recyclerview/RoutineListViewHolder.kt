@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.dashboard
+package com.guardy.guardyapp.ui.routines.recyclerview
 
 import android.view.View
 import android.widget.Button

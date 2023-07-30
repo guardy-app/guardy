@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.routine
+package com.guardy.guardyapp.ui.routines
 
 import android.os.Bundle
 import android.util.Log
@@ -10,54 +10,35 @@ import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import com.guardy.guardyapp.DbApplication
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.databinding.FragmentRoutineBinding
-import com.guardy.guardyapp.ui.dashboard.DashboardViewModel
-import com.guardy.guardyapp.ui.dashboard.DashboardViewModelFactory
+import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 
-class RoutineFragment : Fragment() {
+class RoutineDetailFragment : Fragment() {
 
     companion object {
-        fun newInstance() = RoutineFragment()
+        fun newInstance() = RoutineDetailFragment()
     }
-    private var _binding: FragmentRoutineBinding? = null
+    private var _binding: FragmentRoutineDetailBinding? = null
 
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
 
     //private lateinit var viewModel : DashboardViewModel
-    private val viewModel: DashboardViewModel by activityViewModels {
-        DashboardViewModelFactory(
+    private val viewModel: RoutinesViewModel by activityViewModels {
+        RoutinesViewModelFactory(
             (activity?.application as DbApplication).routineRoomDatabase.routineDao()
         )
     }
 
-    /*override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        // Retrieve the LETTER from the Fragment arguments
-       arguments?.let {
-            routineName = it.getString("routineName").toString()
-
-            Log.d("RoutineFragment", "que es lo que tiene itemRoutine: $routineName")
-        }
-    }*/
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        _binding = FragmentRoutineBinding.inflate(inflater, container, false)
+        _binding = FragmentRoutineDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
 
 
-    /*override fun onActivityCreated(savedInstanceState: Bundle?) {
-        super.onActivityCreated(savedInstanceState)
-        val dashboarFragment = activity as DashboardFragment
-        viewModel = ViewModelProvider(dashboarFragment).get(DashboardViewModel::class.java)
-
-        // TODO: Use the ViewModel
-    }*/
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         /*binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -77,7 +58,7 @@ class RoutineFragment : Fragment() {
         }
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            routineFragment = this@RoutineFragment
+            routineDetailFragment = this@RoutineDetailFragment
         }
 
         //routineName.text = itemRoutine.routineName

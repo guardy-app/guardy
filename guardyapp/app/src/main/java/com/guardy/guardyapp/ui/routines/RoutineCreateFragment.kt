@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.dashboard
+package com.guardy.guardyapp.ui.routines
 
 import android.os.Bundle
 import android.util.Log
@@ -8,20 +8,20 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import com.guardy.guardyapp.databinding.FragmentCreateRoutineBinding
+import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.routine.TriggerType
 import com.guardy.guardyapp.DbApplication
 
 
-class CreateRoutineFragment : Fragment() {
-    private var _binding: FragmentCreateRoutineBinding? = null
+class RoutineCreateFragment : Fragment() {
+    private var _binding: FragmentRoutineCreateBinding? = null
 
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
-    private val viewModel: DashboardViewModel by activityViewModels {
-        DashboardViewModelFactory(
+    private val viewModel: RoutinesViewModel by activityViewModels {
+        RoutinesViewModelFactory(
             (activity?.application as DbApplication).routineRoomDatabase.routineDao()
         )
     }
@@ -30,7 +30,7 @@ class CreateRoutineFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         // Inflate the layout for this fragment
-        _binding = FragmentCreateRoutineBinding.inflate(inflater, container, false)
+        _binding = FragmentRoutineCreateBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -39,7 +39,7 @@ class CreateRoutineFragment : Fragment() {
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            createRoutineFragment = this@CreateRoutineFragment
+            routineCreateFragment = this@RoutineCreateFragment
         }
     }
 
@@ -90,7 +90,7 @@ class CreateRoutineFragment : Fragment() {
 
             // navigate to dashboard fragment
             val action =
-                CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
+                RoutineCreateFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
             findNavController().navigate(action)
 
 
@@ -99,7 +99,7 @@ class CreateRoutineFragment : Fragment() {
     fun cancelButtonPressed(){
         // navigate to dashboard fragment
         val action =
-            CreateRoutineFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
+            RoutineCreateFragmentDirections.actionCreateRoutineFragmentToNavigationDashboard()
         findNavController().navigate(action)
     }
 
