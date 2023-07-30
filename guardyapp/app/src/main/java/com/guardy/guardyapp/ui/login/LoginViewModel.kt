@@ -132,8 +132,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
     }
 
-    fun existeElUsuarioEnLaBaseMobile() : Boolean{
-        return retrieveUser()!=null
+    private fun existeElUsuarioEnLaBaseMobile() : Boolean{
+        return retrieveUser().value!=null
     }
 
 
