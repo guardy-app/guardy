@@ -42,12 +42,12 @@ class DashboardFragment : Fragment() {
         return view
     }
 
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("DashboardFragment", "onViewCreated")
         recyclerView = binding.recyclerView
         recyclerView.layoutManager = GridLayoutManager(context, 3)
+        //aca en vez de traer la lista de elementos que cree hay que traerla de la base de datos
         recyclerView.adapter = RoutineListAdapter(routineElements.routinesElementsList){ routine -> onRoutineSelected(routine)}
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
