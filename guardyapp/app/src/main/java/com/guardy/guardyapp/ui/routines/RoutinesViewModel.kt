@@ -48,7 +48,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    private fun sendRoutineToServer(routine: Routine){
+    private fun sendRoutineToServer(routine: Routine) : String{
 
         viewModelScope.launch {
             try {
@@ -68,6 +68,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
             }
         }
+        return routine.id
     }
 
      fun activeAlarm(id : String){
