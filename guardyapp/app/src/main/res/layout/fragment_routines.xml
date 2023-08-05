@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    tools:context=".RoutinesFragment">
+    xmlns:tools="http://schemas.android.com/tools">
 
     <data>
+
         <variable
             name="routinesFragment"
             type="com.guardy.guardyapp.ui.routines.RoutinesFragment" />
+
         <variable
             name="routinesViewModel"
             type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
@@ -69,6 +70,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintVertical_weight="50"
-            tools:layout_editor_absoluteY="440dp"/>
+            tools:layout_editor_absoluteY="440dp" />
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

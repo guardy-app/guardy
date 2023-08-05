@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
 tools:context=".RoutineDetailFragment">
 
     <data>
         <variable
             name="routineDetailFragment"
             type="com.guardy.guardyapp.ui.routines.RoutineDetailFragment" />
+        <variable
+            name="routinesViewModel"
+            type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
     </data>
 
     <ScrollView
@@ -84,6 +88,23 @@ tools:context=".RoutineDetailFragment">
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="16dp" />
+
+            <Button
+                android:id="@+id/button_trigger"
+                android:layout_width="271dp"
+                android:layout_height="55dp"
+                android:layout_marginTop="50dp"
+                android:text="@string/button_trigger"
+                android:textAlignment="center"
+                android:textColor="#FFFFFF"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:onClick="@{() -> routinesViewModel.notifyTrigger(routineDetailFragment.routine)}"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
         </LinearLayout>
 
     </ScrollView>

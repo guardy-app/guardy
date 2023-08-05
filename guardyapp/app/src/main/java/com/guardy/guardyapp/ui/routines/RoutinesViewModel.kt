@@ -7,12 +7,21 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
+import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
+import com.guardy.guardyapp.ui.signup.SignUpResult
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
+
+    /**
+     ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
+     */
+    private val _signUpResult = MutableLiveData<SignUpResult>()
+    val signUpResult: LiveData<SignUpResult> = _signUpResult
 
 
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
@@ -45,6 +54,25 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         // Sends routine to server with ID = 0
         // Returns the ID of the created routine in the server
         return Random.nextInt(10000).toString()
+    }
+
+     fun notifyTrigger(routine : Routine){
+         viewModelScope.launch {
+             try {
+                 val notifyAlarmRequest = NotifyAlarmRequest(routine.id)
+                 val response =
+                     ServerApi.retrofitService.postAlarms(notifyAlarmRequest)
+                 if (response.isSuccessful) {
+                     _signUpResult.value = SignUpResult.Success
+                 } else {
+                     _signUpResult.value =
+                         SignUpResult.Error("No se pudo disparar la alarma: ${response.message()}, ${response.message()}")
+                 }
+             }
+             catch (e: Exception) {
+                 _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor")
+             }
+         }
     }
 
     private fun getRoutinesFromServerApi(){

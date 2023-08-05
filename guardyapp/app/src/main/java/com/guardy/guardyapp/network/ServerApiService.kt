@@ -2,6 +2,8 @@ package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
+import com.guardy.guardyapp.network.routines.NotifyAlarmResponse
 import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
@@ -18,7 +20,7 @@ import retrofit2.http.Part
 
 
 private const val BASE_URL = "http://10.0.2.2:80/"
-
+//private const val BASE_URL = "http://192.168.0.12:80/"
 
 /**
  * Build the Moshi object that Retrofit will be using, making sure to add the Kotlin adapter for
@@ -57,6 +59,8 @@ interface ServerApiService {
     @POST("login/")
     suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
 
+    @POST("alarms/")
+    suspend fun postAlarms(@Body notifyAlarmRequest: NotifyAlarmRequest) : Response<NotifyAlarmResponse>
 }
 
 /**
