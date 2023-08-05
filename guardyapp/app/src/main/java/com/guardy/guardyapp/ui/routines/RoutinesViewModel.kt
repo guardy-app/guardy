@@ -9,7 +9,10 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
+import com.guardy.guardyapp.ui.signup.SignUpResult
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -49,6 +52,28 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         // Sends routine to server with ID = 0
         // Returns the ID of the created routine in the server
         return Random.nextInt(100)
+    }
+
+    private fun notifyTrigger(){
+/*
+            viewModelScope.launch {
+                try {
+                    val signUpRequest = SignupRequest(mail, password)
+                    val response =
+                        ServerApi.retrofitService.postSignUp(signUpRequest)
+                    if (response.isSuccessful) {
+                        _signUpResult.value = SignUpResult.Success
+                        Log.d("SignUpViewModel", "GUARDÓ EL USUARIO Y ANDA LA API ${response.code()} ${response.message()} ")
+                    } else if (response.code() == 409) {
+                        _signUpResult.value =
+                            SignUpResult.Error("El usuario ya existe, elija uno distinto.")
+                    }
+                }
+                catch (e: Exception) {
+                    _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor ${e.message.toString()}")
+                }
+            }
+*/
     }
 
     private fun getRoutinesFromServerApi(){

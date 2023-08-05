@@ -32,7 +32,11 @@
         android:id="@+id/navigation_home"
         android:name="com.guardy.guardyapp.ui.home.HomeFragment"
         android:label="@string/title_home"
-        tools:layout="@layout/fragment_home" />
+        tools:layout="@layout/fragment_home" >
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_routines"
+            app:destination="@id/navigation_routines" />
+    </fragment>
 
     <fragment
         android:id="@+id/navigation_routines"
@@ -53,6 +57,10 @@
         android:label="@string/title_profile"
         tools:layout="@layout/fragment_profile" />
 
+    <fragment
+        android:id="@+id/navigation_contacts"
+        android:name="com.guardy.guardyapp.ui.contacts.ContactsFragment"
+        android:label="@string/title_contacts" />
     <fragment
         android:id="@+id/navigation_routine_create"
         android:name="com.guardy.guardyapp.ui.routines.RoutineCreateFragment"

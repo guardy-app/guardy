@@ -69,7 +69,7 @@ class SignUpViewModel : ViewModel() {
                         Log.d("SignUpViewModel", "GUARDÓ EL USUARIO Y ANDA LA API ${response.code()} ${response.message()} ")
                     } else if (response.code() == 409) {
                         _signUpResult.value =
-                            SignUpResult.Error("El usuario ya existe, elija uno distinto., ${response.message()} ${response.message()}")
+                            SignUpResult.Error("El usuario ya existe, elija uno distinto.")
                     }
                 }
                  catch (e: Exception) {
