@@ -89,23 +89,48 @@ tools:context=".RoutineDetailFragment">
                 android:layout_height="wrap_content"
                 android:padding="16dp" />
 
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+        <Button
+
+            android:id="@+id/button_active_alarm"
+            android:layout_width="180dp"
+            android:layout_height="55dp"
+            android:text="@string/button_active_alarm"
+            android:textAlignment="center"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:onClick="@{() -> routineDetailFragment.activeAlarm()}"
+            android:layout_weight="1"
+            android:layout_marginStart="10dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
             <Button
-                android:id="@+id/button_active_alarm"
-                android:layout_width="170dp"
+                android:id="@+id/button_desactive_alarm"
+                android:layout_width="180dp"
                 android:layout_height="55dp"
-                android:layout_marginTop="50dp"
-                android:text="@string/button_active_alarm"
+                android:text="@string/button_desactive_alarm"
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:onClick="@{() -> routineDetailFragment.activeAlarm()}"
                 android:layout_weight="1"
                 android:layout_marginStart="10dp"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
+
+
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -129,10 +154,10 @@ tools:context=".RoutineDetailFragment">
                 app:layout_constraintTop_toTopOf="parent" />
 
             <Button
-                android:id="@+id/button_cancel_alarm"
+                android:id="@+id/button_abort_alarm"
                 android:layout_width="180dp"
                 android:layout_height="55dp"
-                android:text="@string/button_cancel_alarm"
+                android:text="@string/button_abort_alarm"
                 android:textAlignment="center"
                 android:textColor="#FFFFFF"
                 android:textSize="16sp"

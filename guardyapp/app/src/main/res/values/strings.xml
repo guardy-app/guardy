@@ -17,8 +17,9 @@
 
     <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
     <string name="button_active_alarm">ACTIVAR</string>
+    <string name="button_desactive_alarm">DESACTIVAR</string>
     <string name="button_trigger_alarm">DISPARAR</string>
-    <string name="button_cancel_alarm">CANCELAR</string>
+    <string name="button_abort_alarm">ABORTAR</string>
 
 
     <!-- TODO: Remove or change this placeholder text -->
