@@ -2,6 +2,8 @@ package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
+import com.guardy.guardyapp.network.routines.CreateRoutineResponse
 import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
 import com.guardy.guardyapp.network.routines.NotifyAlarmResponse
 import com.guardy.guardyapp.network.signup.SignupRequest
@@ -44,21 +46,33 @@ private val retrofit = Retrofit.Builder()
  */
 interface ServerApiService {
     /**
-     * Returns a [List] of [Routine] and this method can be called from a Coroutine.
-     * The @GET annotation indicates that the "Routine" endpoint will be requested with the GET
-     * HTTP method
+     ** OBTENER TODAS LAS RUTINAS
      */
-    //@GET("routines")
     @GET("")
     suspend fun getRoutines(): List<Routine>
 
+    /**
+     ** CREACION DE RUTINA
+     */
+    @POST("routines/")
+    suspend fun postCreateRoutine(@Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
+
+    /**
+     ** SIGNUP
+     */
     @POST("users/")
     suspend fun postSignUp(@Body signupRequest: SignupRequest) : Response<SignupResponse>
 
+    /**
+     ** LOGIN
+     */
     @Multipart
     @POST("login/")
     suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
 
+    /**
+    ** AVISO PARA ACTIVACIÓN DE ALARMA
+     */
     @POST("alarms/")
     suspend fun postAlarms(@Body notifyAlarmRequest: NotifyAlarmRequest) : Response<NotifyAlarmResponse>
 }

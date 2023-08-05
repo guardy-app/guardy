@@ -10,18 +10,17 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
-import com.guardy.guardyapp.ui.signup.SignUpResult
 import kotlinx.coroutines.launch
-import kotlin.random.Random
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     /**
      ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
      */
-    private val _signUpResult = MutableLiveData<SignUpResult>()
-    val signUpResult: LiveData<SignUpResult> = _signUpResult
+    private val _routineResult = MutableLiveData<RoutineResult>()
+    val routineResult: LiveData<RoutineResult> = _routineResult
 
 
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
@@ -49,28 +48,44 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    private fun sendRoutineToServer(routine: Routine):String{
-        //TODO
-        // Sends routine to server with ID = 0
-        // Returns the ID of the created routine in the server
-        return Random.nextInt(10000).toString()
+    private fun sendRoutineToServer(routine: Routine){
+
+        viewModelScope.launch {
+            try {
+                val createRoutineRequest =
+                    CreateRoutineRequest(routine.name,routine.triggerType.toString(),routine.textInformation,routine.minutes,
+                        mutableListOf(routine.designatedContact))
+                val response =
+                    ServerApi.retrofitService.postCreateRoutine(createRoutineRequest)
+                if (response.isSuccessful) {
+                    _routineResult.value = RoutineResult.Success
+                } else {
+                    _routineResult.value =
+                        RoutineResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
+                }
+            }
+            catch (e: Exception) {
+                _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+            }
+        }
     }
 
-     fun notifyTrigger(routine : Routine){
+     fun activeAlarm(id : String){
+         Log.d(String(),"llego aca")
          viewModelScope.launch {
              try {
-                 val notifyAlarmRequest = NotifyAlarmRequest(routine.id)
+                 val notifyAlarmRequest = NotifyAlarmRequest(id)
                  val response =
                      ServerApi.retrofitService.postAlarms(notifyAlarmRequest)
                  if (response.isSuccessful) {
-                     _signUpResult.value = SignUpResult.Success
+                     _routineResult.value = RoutineResult.Success
                  } else {
-                     _signUpResult.value =
-                         SignUpResult.Error("No se pudo disparar la alarma: ${response.message()}, ${response.message()}")
+                     _routineResult.value =
+                         RoutineResult.Error("No se pudo disparar la alarma: ${response.message()}, ${response.message()}")
                  }
              }
              catch (e: Exception) {
-                 _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor")
+                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
              }
          }
     }
@@ -103,5 +118,10 @@ class RoutinesViewModelFactory(private val routineDao: RoutineDao) : ViewModelPr
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
+}
+
+sealed class RoutineResult {
+    object Success : RoutineResult()
+    data class Error(val message: String) : RoutineResult()
 }
 

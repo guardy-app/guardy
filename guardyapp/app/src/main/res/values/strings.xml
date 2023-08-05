@@ -16,7 +16,10 @@
     <string name="button_to_routines">Ver todas las rutinas</string>
 
     <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
-    <string name="button_trigger">DISPARAR</string>
+    <string name="button_active_alarm">ACTIVAR</string>
+    <string name="button_trigger_alarm">DISPARAR</string>
+    <string name="button_cancel_alarm">CANCELAR</string>
+
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>

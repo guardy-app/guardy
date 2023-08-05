@@ -11,11 +11,11 @@ import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.ui.signup.SignUpResult
 
 class RoutineDetailFragment : Fragment() {
 
     lateinit var routine: Routine
+    lateinit var idRoutine : String
     private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
 
     private var _binding: FragmentRoutineDetailBinding? = null
@@ -47,26 +47,30 @@ class RoutineDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         val id = navigationArgs.routineId
 
-        viewModel.getRoutineById(id).observe(this.viewLifecycleOwner) { routine ->
+        idRoutine = id
+
+        viewModel.getRoutineById(id).observe(this.viewLifecycleOwner) { selectedItem ->
+            routine = selectedItem
             bind(routine)
         }
+
+
+       // routine = viewModel.getRoutineById(id).value!!
 
 
         /**
         ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
          */
-        viewModel.signUpResult.observe(viewLifecycleOwner) { signUpResult ->
-            when (signUpResult) {
-                is SignUpResult.Success -> {
-                    // El registro fue exitoso
+        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
+            when (routineResult) {
+                is RoutineResult.Success -> {
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
                     Toast.makeText(requireContext(), "Disparo exitoso", Toast.LENGTH_SHORT).show()
                 }
 
-                is SignUpResult.Error -> {
-                    // El registro falló
+                is RoutineResult.Error -> {
                     // Muestra un mensaje de error o realiza las acciones necesarias
-                    Toast.makeText(requireContext(), signUpResult.message, Toast.LENGTH_SHORT)
+                    Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
                         .show()
                 }
             }
@@ -91,6 +95,10 @@ class RoutineDetailFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    fun activeAlarm(){
+        viewModel.activeAlarm(idRoutine)
     }
 
 }

@@ -5,13 +5,14 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.routine.TriggerType
-import com.guardy.guardyapp.data.DbApplication
 
 
 class RoutineCreateFragment : Fragment() {
@@ -36,6 +37,27 @@ class RoutineCreateFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+
+        /**
+         ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
+         */
+        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
+            when (routineResult) {
+                is RoutineResult.Success -> {
+                    // El registro fue exitoso
+                    // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
+                    Toast.makeText(requireContext(), "Creación exitosa", Toast.LENGTH_SHORT).show()
+                }
+
+                is RoutineResult.Error -> {
+                    // El registro falló
+                    // Muestra un mensaje de error o realiza las acciones necesarias
+                    Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
+                        .show()
+                }
+            }
+        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
