@@ -121,19 +121,28 @@
 
         <TextView
             android:id="@+id/titleLogin"
-            android:layout_width="286dp"
-            android:layout_height="66dp"
+            android:layout_width="100dp"
+            android:layout_height="40dp"
             android:text="@string/app_name"
             android:textAlignment="center"
             android:textColor="#4E4E4E"
             android:textSize="24sp"
             android:textStyle="normal|bold"
+            app:layout_constraintVertical_bias="0.2"
             app:layout_constraintBottom_toTopOf="@+id/txtMailLogin"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.496"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.407" />
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ImageView
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_gravity="center_horizontal"
+            android:src="@drawable/logo_guardy"
+            app:layout_constraintTop_toBottomOf="@+id/titleLogin"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.5"/>
 
         <TextView
             android:id="@+id/txtForgotYourPwdLogin"
