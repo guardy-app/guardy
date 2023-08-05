@@ -7,9 +7,10 @@
         android:title="@string/title_home" />
 
     <item
-        android:id="@+id/navigation_routines"
+        android:id="@+id/navigation_contacts"
         android:icon="@drawable/ic_dashboard_black_24dp"
-        android:title="@string/title_routines" />
+        android:title="@string/title_contacts" />
+
 
     <item
         android:id="@+id/navigation_profile"

@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         TokenManager.initialize(this)
 
 
+
     }
 
     override fun onSupportNavigateUp(): Boolean {

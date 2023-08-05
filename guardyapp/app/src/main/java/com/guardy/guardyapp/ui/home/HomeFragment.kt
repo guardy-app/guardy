@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 
@@ -43,6 +44,11 @@ class HomeFragment : Fragment() {
         super.onDestroyView()
         Log.d("HomeFragment", "onDestroyView")
         binding = null
+    }
+
+    fun goToViewAllRoutines(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_home_to_navigation_routines)
     }
 /*
     fun signupScreen(){

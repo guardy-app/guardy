@@ -17,7 +17,7 @@ import retrofit2.http.POST
 import retrofit2.http.Part
 
 
-private const val BASE_URL = "http://192.168.0.12:80/"
+private const val BASE_URL = "http://10.0.2.2:80/"
 
 
 /**

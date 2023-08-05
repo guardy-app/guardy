@@ -73,8 +73,6 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 try {
                     val response =
                         ServerApi.retrofitService.postLogin(RequestBody.create(null, mail),RequestBody.create(null, password))
-                    _loginResult.value =
-                        LoginResult.Error("Que codigo tira: ${response.code()}")
                     if (response.isSuccessful) {
                         upsertUser("asdsa","asdsa",mail)
                         TokenManager.saveToken(response.body()!!.access_token)
