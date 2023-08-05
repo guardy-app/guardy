@@ -44,7 +44,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         //TODO
         // Sends routine to server with ID = 0
         // Returns the ID of the created routine in the server
-        return Random.nextInt(100).toString()
+        return Random.nextInt(10000).toString()
     }
 
     private fun getRoutinesFromServerApi(){
