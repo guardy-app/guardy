@@ -1,36 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="48dp"
-    android:descendantFocusability="blocksDescendants">
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <TextView
-        android:id="@+id/routine_item_name"
-        android:gravity="center_vertical"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
         android:layout_height="48dp"
-        android:layout_width="180dp"
-        android:layout_marginStart="@dimen/margin_between_elements"
-        android:fontFamily="sans-serif"
-        app:layout_constraintEnd_toStartOf="@+id/routine_item_designated_contact"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="Gimnasio" />
+        android:descendantFocusability="blocksDescendants">
 
-    <TextView
-        android:id="@+id/routine_item_designated_contact"
-        android:gravity="center_vertical"
-        android:layout_height="48dp"
-        android:layout_width="100dp"
-        android:layout_below="@+id/routine_item_name"
-        android:layout_marginStart="@dimen/margin_between_elements"
-        android:fontFamily="sans-serif-medium"
-        app:layout_constraintHorizontal_weight="1"
-        app:layout_constraintStart_toEndOf="@+id/routine_item_name"
-        app:layout_constraintTop_toTopOf="parent"
-        tools:text="Juan Martinez" />
+        <TextView
+            android:id="@+id/routine_item_name"
+            android:gravity="center_vertical"
+            android:layout_height="48dp"
+            android:layout_width="180dp"
+            android:layout_marginStart="@dimen/margin_between_elements"
+            android:fontFamily="sans-serif"
+            app:layout_constraintEnd_toStartOf="@+id/routine_item_designated_contact"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Gimnasio" />
+
+        <TextView
+            android:id="@+id/routine_item_designated_contact"
+            android:gravity="center_vertical"
+            android:layout_height="48dp"
+            android:layout_width="100dp"
+            android:layout_below="@+id/routine_item_name"
+            android:layout_marginStart="@dimen/margin_between_elements"
+            android:fontFamily="sans-serif-medium"
+            app:layout_constraintHorizontal_weight="1"
+            app:layout_constraintStart_toEndOf="@+id/routine_item_name"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:text="Juan Martinez" />
 
 
-</androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>

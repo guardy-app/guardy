@@ -6,8 +6,6 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.model.routine.Routine
-
-
 import com.guardy.guardyapp.databinding.RoutineListItemBinding
 
 class RoutineAdapter(private val onItemClicked: (Routine) -> Unit) :
