@@ -14,7 +14,7 @@ data class Routine(
 
     @Json(name = "id")
     @PrimaryKey
-    var id: Int,
+    var id: String,
 
     @Json(name = "name")
     @ColumnInfo(name = "name")

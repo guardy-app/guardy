@@ -15,7 +15,7 @@ interface RoutineDao {
     fun getRoutines(): Flow<MutableList<Routine>> // TODO: esto era FLOW<LIST>
 
     @Query("SELECT * from routines WHERE id = :id")
-    fun getRoutine(id: Int): Flow<Routine>
+    fun getRoutine(id: String): Flow<Routine>
 
     @Insert
     suspend fun insert(routine: Routine)

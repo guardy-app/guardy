@@ -9,22 +9,17 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
-import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
-    private val allRoutines: LiveData<MutableList<Routine>> = routineDao.getRoutines().asLiveData()
-
-    private val _routineSelected = MutableLiveData<Routine>()
-    val routineSelected: LiveData<Routine> get() = _routineSelected
+    val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
 
     fun addRoutine(r: Routine){
         Log.d("RoutinesViewModel", "routine added to viewmodel: $r")
-        allRoutines.value?.add(r)
-        routineElements.add(r)
+
         viewModelScope.launch {
             // TODO: guardar en el backend primero, asi tengo el id
             val id = sendRoutineToServer(r)
@@ -33,8 +28,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
         }
     }
-    fun selectRoutine(r: Routine){
-        _routineSelected.value = r
+
+    fun getRoutineById(id: String): LiveData<Routine> {
+        return routineDao.getRoutine(id).asLiveData()
     }
 
     fun updateRoutine(r: Routine){
@@ -44,11 +40,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    private fun sendRoutineToServer(routine: Routine):Int{
+    private fun sendRoutineToServer(routine: Routine):String{
         //TODO
         // Sends routine to server with ID = 0
         // Returns the ID of the created routine in the server
-        return Random.nextInt(100)
+        return Random.nextInt(100).toString()
     }
 
     private fun getRoutinesFromServerApi(){
@@ -65,9 +61,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun getRoutines():LiveData<MutableList<Routine>>{
-        return allRoutines
-    }
 
 }
 

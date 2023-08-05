@@ -8,22 +8,22 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
+import com.guardy.guardyapp.model.routine.Routine
 
 class RoutineDetailFragment : Fragment() {
 
-    companion object {
-        fun newInstance() = RoutineDetailFragment()
-    }
+    lateinit var routine: Routine
+    private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
+
     private var _binding: FragmentRoutineDetailBinding? = null
 
-    // This property is only valid between onCreateView and
-    // onDestroyView.
+
     private val binding get() = _binding!!
 
-    //private lateinit var viewModel : DashboardViewModel
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
             (activity?.application as DbApplication).routineRoomDatabase.routineDao()
@@ -33,7 +33,7 @@ class RoutineDetailFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentRoutineDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -44,24 +44,29 @@ class RoutineDetailFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineFragment = this@RoutineFragment
         }*/
-        val routineName = view.findViewById<TextView>(R.id.routine_name_detail)
-        val routineAlarm = view.findViewById<TextView>(R.id.alarm_options_detail)
-        val routineInfo = view.findViewById<TextView>(R.id.info_to_share_detail)
-        val routineContact = view.findViewById<TextView>(R.id.designated_contact_detail)
-        viewModel.routineSelected.observe(viewLifecycleOwner) { routine ->
-            routineName.text = routine.name
-            Log.d("Detalle de rutina ", "nombre: $routine.name")
-            routineAlarm.text = routine.triggerType.toString()
-            routineInfo.text = routine.textInformation
-            routineAlarm.text = routine.triggerType.toString()
-            routineContact.text = routine.designatedContact
+
+        super.onViewCreated(view, savedInstanceState)
+        val id = navigationArgs.routineId
+
+        viewModel.getRoutineById(id).observe(this.viewLifecycleOwner) { routine ->
+            bind(routine)
         }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineDetailFragment = this@RoutineDetailFragment
         }
 
         //routineName.text = itemRoutine.routineName
+    }
+
+    private fun bind(routine: Routine) {
+        binding.apply {
+            routineNameDetail.text = routine.name
+            alarmOptionsDetail.text = routine.triggerType.toString()
+            infoToShareDetail.text = routine.textInformation
+            designatedContactDetail.text = routine.designatedContact
+        }
     }
     override fun onDestroyView() {
         super.onDestroyView()
