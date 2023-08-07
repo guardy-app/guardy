@@ -62,6 +62,10 @@
         android:name="com.guardy.guardyapp.ui.contacts.ContactsFragment"
         android:label="@string/title_contacts" />
     <fragment
+        android:id="@+id/navigation_notifications"
+        android:name="com.guardy.guardyapp.ui.notifications.NotificationsFragment"
+        android:label="@string/title_notifications" />
+    <fragment
         android:id="@+id/navigation_routine_create"
         android:name="com.guardy.guardyapp.ui.routines.RoutineCreateFragment"
         android:label="Crear nueva rutina"

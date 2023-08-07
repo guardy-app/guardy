@@ -4,6 +4,7 @@
 
     <!-- PARA MOBILE NAVIGATION -->
     <string name="title_home">Home</string>
+    <string name="title_notifications">Notificaciones</string>
     <string name="title_routines">Rutinas</string>
     <string name="title_profile">Perfil</string>
     <string name="title_contacts">Contactos</string>
