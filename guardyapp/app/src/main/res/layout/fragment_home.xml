@@ -8,6 +8,7 @@
         <variable
             name="homeFragment"
             type="com.guardy.guardyapp.ui.home.HomeFragment" />
+
         <variable
             name="homeViewModel"
             type="com.guardy.guardyapp.ui.home.HomeViewModel" />
@@ -27,6 +28,7 @@
             android:elevation="4dp"
             android:background="@drawable/baseline_add_24"
             android:drawablePadding="8dp"
+            android:onClick="@{() -> homeFragment.goToViewAllRoutines()}"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             android:layout_marginStart="16dp"
