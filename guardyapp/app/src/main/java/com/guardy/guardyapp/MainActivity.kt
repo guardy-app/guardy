@@ -50,6 +50,11 @@ class MainActivity : AppCompatActivity() {
             TokenManager.saveToken("")
         }
 
+        /**
+         * Aparentemente esto soluciona el tema de que aprietes home desde cualquier lado, y efectivamente te mande a home,
+         * temo igual porque puede pasar que las pantallas en donde hayas estado antes no las destruya y coma memoria
+         */
+        setupBottomNavigationBar()
 
     }
 
@@ -67,5 +72,38 @@ class MainActivity : AppCompatActivity() {
             supportActionBar?.setDisplayHomeAsUpEnabled(false)
         }
     }
+
+    private fun setupBottomNavigationBar() {
+        binding.navView.setOnNavigationItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.navigation_home -> {
+                    // Navega a la pantalla de inicio
+                    navController.navigate(R.id.navigation_home)
+                    true
+                }
+                R.id.navigation_notifications -> {
+                    // Navega a la pantalla de notificaciones
+                    navController.navigate(R.id.navigation_notifications)
+                    true
+                }
+                R.id.navigation_contacts -> {
+                    // Navega a la pantalla de contactos
+                    navController.navigate(R.id.navigation_contacts)
+                    true
+                }
+                R.id.navigation_profile -> {
+                    // Navega a la pantalla de perfil
+                    navController.navigate(R.id.navigation_profile)
+                    true
+                }
+                else -> false
+            }
+        }
+
+}
+
+
+
+
 
 }
