@@ -43,6 +43,12 @@ class MainActivity : AppCompatActivity() {
 
         TokenManager.initialize(this)
 
+        if(!TokenManager.tokenIsValid()){
+            /**
+             * Nahue: Le agrego esto para que cuando arranque la app no vaya directo al home, primero te tenes que loguear
+             */
+            TokenManager.saveToken("")
+        }
 
 
     }
