@@ -56,6 +56,11 @@ class HomeFragment : Fragment() {
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_home_to_navigation_routines)
     }
+
+    fun goToCreateRoutines(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
+    }
 /*
     fun signupScreen(){
         Log.d("HomeFragment", "Called signupScreen()")

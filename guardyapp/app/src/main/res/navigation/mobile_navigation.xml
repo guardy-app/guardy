@@ -39,6 +39,9 @@
         <action
             android:id="@+id/action_navigation_home_to_navigation_login"
             app:destination="@id/navigation_login" />
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_routine_create"
+            app:destination="@id/navigation_routine_create" />
     </fragment>
 
     <fragment
