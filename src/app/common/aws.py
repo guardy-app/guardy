@@ -1,3 +1,4 @@
+import os
 from typing import Any, Literal
 
 import boto3
@@ -21,7 +22,10 @@ AwsService = Literal[
 class AWS:
     def __init__(self) -> None:
         self.clients: dict[str, Any] = {}
-        self.session = boto3.session.Session()
+        self.session = boto3.session.Session(
+            aws_access_key_id=os.environ.get("AWS_ACCESS_KEY_ID"),
+            aws_secret_access_key=os.environ.get("AWS_SECRET_ACCESS_KEY"),
+        )
 
     def client(self, service: AwsService, **kw: Any) -> Any:
         return self.clients.setdefault(service, self.session.client(service, **kw))
