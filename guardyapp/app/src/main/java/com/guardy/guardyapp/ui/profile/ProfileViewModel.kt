@@ -3,11 +3,12 @@ package com.guardy.guardyapp.ui.profile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import com.guardy.guardyapp.data.TokenManager
 
 class ProfileViewModel : ViewModel() {
 
-    private val _text = MutableLiveData<String>().apply {
-        value = "This is Profile Fragment"
+    fun logout(){
+        TokenManager.saveToken("")
     }
-    val text: LiveData<String> = _text
+
 }

@@ -4,7 +4,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <data>
-
+        <variable
+            name="profileFragment"
+            type="com.guardy.guardyapp.ui.profile.ProfileFragment" />
+        <variable
+            name="profileViewModel"
+            type="com.guardy.guardyapp.ui.profile.ProfileViewModel" />
     </data>
 
     <androidx.constraintlayout.widget.ConstraintLayout
@@ -76,12 +81,24 @@
         <!-- Botón de editar perfil -->
         <Button
             android:id="@+id/button_edit_profile"
-            android:layout_width="wrap_content"
+            android:layout_width="170dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="Editar Perfil"
+            android:layout_marginRight="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_email" />
+
+        <!-- Botón de logout -->
+        <Button
+            android:id="@+id/button_logout"
+            android:layout_width="170dp"
+            android:layout_height="wrap_content"
+            android:text="Cerrar sesion"
+            android:onClick="@{() -> profileFragment.exitSession()}"
+            android:layout_marginRight="10dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/button_edit_profile" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

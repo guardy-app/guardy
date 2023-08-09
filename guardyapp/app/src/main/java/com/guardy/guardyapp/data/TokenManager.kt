@@ -24,11 +24,11 @@ object TokenManager {
 
     // Function to retrieve the token
     fun getToken(): String? {
-        return sharedPreferences?.getString(TOKEN_KEY, null)
+        return sharedPreferences?.getString(TOKEN_KEY, "")
     }
 
     fun tokenIsValid(): Boolean {
-        if (getToken() == null) {
+        if (getToken() == "") {
             return false
         }
         // TODO: should ping the server to check if the token is still valid
