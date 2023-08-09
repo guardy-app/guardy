@@ -95,7 +95,7 @@
             android:layout_width="170dp"
             android:layout_height="wrap_content"
             android:text="Cerrar sesion"
-            android:onClick="@{() -> profileFragment.exitSession()}"
+            android:onClick="@{() -> profileFragment.showLogoutDialog()}"
             android:layout_marginRight="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/button_edit_profile" />

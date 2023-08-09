@@ -35,11 +35,11 @@
                 android:id="@+id/inputMailLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
+                android:imeOptions="actionNext"
+                android:inputType="textEmailAddress"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:imeOptions="actionNext"
-                android:inputType="textEmailAddress"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -53,8 +53,8 @@
             android:layout_marginEnd="70dp"
             android:hint="Contraseña"
             android:textColorHint="#A7A7A7"
-            app:endIconMode="password_toggle"
             app:boxStrokeColor="#EAEAEE"
+            app:endIconMode="password_toggle"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -63,11 +63,11 @@
                 android:id="@+id/inputPasswordLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
+                android:imeOptions="actionNext"
+                android:inputType="textPassword"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:imeOptions="actionNext"
-                android:inputType="textPassword"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -76,12 +76,12 @@
             android:layout_width="271dp"
             android:layout_height="55dp"
             android:layout_marginTop="200dp"
+            android:onClick="@{() -> loginFragment.login()}"
             android:text="@string/button_login"
             android:textAlignment="center"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:onClick="@{() -> loginFragment.login()}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -109,12 +109,12 @@
             android:layout_marginStart="30dp"
             android:layout_marginTop="9dp"
             android:layout_marginEnd="68dp"
+            android:clickable="true"
+            android:onClick="@{() -> loginFragment.goToCreateAccount()}"
             android:text="@string/createAnAccount"
             android:textColor="#3BA8BE"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:clickable="true"
-            android:onClick="@{() -> loginFragment.goToCreateAccount()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/txtNotHaveAccountLogin"
             app:layout_constraintTop_toBottomOf="@+id/button_login" />
@@ -128,21 +128,21 @@
             android:textColor="#4E4E4E"
             android:textSize="24sp"
             android:textStyle="normal|bold"
-            app:layout_constraintVertical_bias="0.2"
             app:layout_constraintBottom_toTopOf="@+id/txtMailLogin"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.2" />
 
         <ImageView
             android:layout_width="130dp"
             android:layout_height="130dp"
             android:layout_gravity="center_horizontal"
             android:src="@drawable/logo_guardy"
-            app:layout_constraintTop_toBottomOf="@+id/titleLogin"
-            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.5"/>
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/titleLogin" />
 
         <TextView
             android:id="@+id/txtForgotYourPwdLogin"

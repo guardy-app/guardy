@@ -11,6 +11,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.databinding.ActivityMainBinding
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.ui.login.LoginFragment
 
 class MainActivity : AppCompatActivity() {
 
@@ -49,7 +50,6 @@ class MainActivity : AppCompatActivity() {
     override fun onSupportNavigateUp(): Boolean {
         return navController.navigateUp() || super.onSupportNavigateUp()
     }
-
 
     fun showNavigationOptions(show: Boolean) {
         Log.d("MainActivity", "showNavigationOptions: $show")

@@ -39,16 +39,16 @@ class ProfileFragment : Fragment() {
     }
 
     fun exitSession(){
-        showLogoutDialog()
+        viewModel.logout()
+        findNavController().navigate(R.id.action_navigation_profile_to_navigation_login)
     }
 
-    private fun showLogoutDialog() {
+    fun showLogoutDialog() {
         val builder: AlertDialog.Builder = AlertDialog.Builder(requireContext())
         builder.setTitle("Cerrar Sesión")
         builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
         builder.setPositiveButton("Cerrar Sesión") { dialog, which ->
-            viewModel.logout()
-            findNavController().navigate(R.id.action_navigation_profile_to_navigation_login)}
+            exitSession()}
         builder.setNegativeButton("Cancelar") { dialog, which -> dialog.dismiss() }
         builder.show()
     }

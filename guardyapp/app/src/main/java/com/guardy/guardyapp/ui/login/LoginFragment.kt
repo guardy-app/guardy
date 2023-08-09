@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -53,6 +54,16 @@ class LoginFragment:Fragment(){
                 }
             }
         })
+
+        // Agregar un callback para interceptar el evento de retroceso
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Aquí puedes mostrar un cuadro de diálogo de confirmación o tomar otras acciones.
+                // Por ejemplo:
+                // showExitConfirmationDialog()
+            }
+        }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
