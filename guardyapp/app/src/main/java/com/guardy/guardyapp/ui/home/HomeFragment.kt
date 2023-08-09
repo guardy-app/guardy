@@ -8,8 +8,8 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
-import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 
 class HomeFragment : Fragment() {
@@ -22,7 +22,7 @@ class HomeFragment : Fragment() {
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         val homeBinding = FragmentHomeBinding.inflate(inflater, container, false)
         binding = homeBinding
         Log.d("HomeFragment", "onCreateView")
@@ -32,6 +32,12 @@ class HomeFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("HomeFragment", "onViewCreated")
+
+        // If token is not valid, go to login screen
+        if (!TokenManager.tokenIsValid()) {
+            Log.d("HomeFragment", "Token is not valid")
+            findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
+        }
 
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner
