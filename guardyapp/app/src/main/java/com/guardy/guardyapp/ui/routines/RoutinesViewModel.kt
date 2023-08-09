@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.ServerApi
@@ -30,10 +31,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         viewModelScope.launch {
             // TODO: guardar en el backend primero, asi tengo el id
+            // TODO 2: Nahue: Revisar esto que en esta instancia anda mal, no en la pegada al server backend
+            /*
             val id = sendRoutineToServer(r)
             r.id = id
             routineDao.insert(r)
             Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
+        */
         }
     }
 
@@ -48,15 +52,15 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    private fun sendRoutineToServer(routine: Routine) : String{
-
+    private fun sendRoutineToServer(routine: Routine) // : String{
+    {
         viewModelScope.launch {
             try {
                 val createRoutineRequest =
                     CreateRoutineRequest(routine.name,routine.triggerType.toString(),routine.textInformation,routine.minutes,
                         mutableListOf(routine.designatedContact))
                 val response =
-                    ServerApi.retrofitService.postCreateRoutine(createRoutineRequest)
+                    ServerApi.retrofitService.postCreateRoutine("Bearer ${TokenManager.getToken().toString()}",createRoutineRequest)
                 if (response.isSuccessful) {
                     _routineResult.value = RoutineResult.Success
                 } else {
@@ -68,7 +72,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
             }
         }
-        return routine.id
+       // return id
     }
 
      fun activeAlarm(id : String){

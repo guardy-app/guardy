@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.network
 
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
@@ -16,6 +17,8 @@ import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.Headers
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
@@ -55,7 +58,9 @@ interface ServerApiService {
      ** CREACION DE RUTINA
      */
     @POST("routines/")
-    suspend fun postCreateRoutine(@Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
+    suspend fun postCreateRoutine(
+        @Header("Authorization") authorization: String,
+        @Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
 
     /**
      ** SIGNUP
