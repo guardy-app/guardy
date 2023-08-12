@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.RoutineStateEnum
+import com.guardy.guardyapp.model.routine.setState
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
@@ -32,12 +34,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         viewModelScope.launch {
             // TODO: guardar en el backend primero, asi tengo el id
             // TODO 2: Nahue: Revisar esto que en esta instancia anda mal, no en la pegada al server backend
-            /*
-            val id = sendRoutineToServer(r)
-            r.id = id
+
+            r.id = java.util.UUID.randomUUID().toString()
             routineDao.insert(r)
+
+            r.setState(RoutineStateEnum.STAND_BY, routineDao)
             Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
-        */
+
         }
     }
 
