@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -42,19 +43,21 @@ class RoutineCreateFragment : Fragment() {
         /**
          ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
          */
-        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
+        viewModel.routineCreateResult.observe(viewLifecycleOwner) { routineResult ->
             when (routineResult) {
-                is RoutineResult.Success -> {
-                    // El registro fue exitoso
+                is RoutineCreateResult.Success -> {
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
+                    goToAllRoutines()
                     Toast.makeText(requireContext(), "Creación exitosa", Toast.LENGTH_SHORT).show()
+                    viewModel.resetRoutineCreateResult()
                 }
 
-                is RoutineResult.Error -> {
+                is RoutineCreateResult.Error -> {
                     // El registro falló
                     // Muestra un mensaje de error o realiza las acciones necesarias
                     Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
                         .show()
+                    viewModel.resetRoutineCreateResult()
                 }
             }
         }
@@ -108,15 +111,12 @@ class RoutineCreateFragment : Fragment() {
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             viewModel.addRoutine(routine)
-
-
-            // navigate to routines fragment
-            val action =
-                RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
-            findNavController().navigate(action)
-
-
         }
+    }
+
+    private fun goToAllRoutines(){
+        val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
+        findNavController().navigate(action)
     }
     fun cancelButtonPressed(){
         // navigate to routines fragment

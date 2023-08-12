@@ -12,7 +12,9 @@
         tools:layout="@layout/fragment_signup" >
         <action
             android:id="@+id/action_navigation_signup_to_navigation_login"
-            app:destination="@id/navigation_login" />
+            app:destination="@id/navigation_login"
+            app:popUpTo="@+id/navigation_signup"
+            app:popUpToInclusive="true"/>
     </fragment>
 
     <fragment
@@ -22,10 +24,14 @@
         tools:layout="@layout/fragment_login" >
         <action
             android:id="@+id/action_navigation_login_to_navigation_signup"
-            app:destination="@id/navigation_signup" />
+            app:destination="@id/navigation_signup"
+            app:popUpTo="@+id/navigation_login"
+            app:popUpToInclusive="true"/>
         <action
-            android:id="@+id/action_navigation_login_to_navigation_routines"
-            app:destination="@id/navigation_home" />
+            android:id="@+id/action_navigation_login_to_navigation_home"
+            app:destination="@id/navigation_home"
+            app:popUpTo="@+id/navigation_login"
+            app:popUpToInclusive="true"/>
     </fragment>
 
     <fragment
@@ -37,11 +43,13 @@
             android:id="@+id/action_navigation_home_to_navigation_routines"
             app:destination="@id/navigation_routines" />
         <action
-            android:id="@+id/action_navigation_home_to_navigation_login"
-            app:destination="@id/navigation_login" />
-        <action
             android:id="@+id/action_navigation_home_to_navigation_routine_create"
             app:destination="@id/navigation_routine_create" />
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_login"
+            app:destination="@id/navigation_login"
+            app:popUpTo="@+id/navigation_home"
+            app:popUpToInclusive="true"/>
     </fragment>
 
     <fragment
@@ -51,10 +59,15 @@
         tools:layout="@layout/fragment_routines" >
         <action
             android:id="@+id/action_navigation_routines_to_navigation_routine_create"
-            app:destination="@id/navigation_routine_create" />
+            app:destination="@id/navigation_routine_create"/>
         <action
             android:id="@+id/action_navigation_routines_to_navigation_routine_detail"
-            app:destination="@id/navigation_routine_detail" />
+            app:destination="@id/navigation_routine_detail"/>
+        <action
+            android:id="@+id/action_navigation_routines_to_navigation_home"
+            app:destination="@id/navigation_home"
+            app:popUpTo="@+id/navigation_routines"
+            app:popUpToInclusive="true"/>
     </fragment>
 
     <fragment
@@ -64,7 +77,9 @@
         tools:layout="@layout/fragment_profile" >
         <action
             android:id="@+id/action_navigation_profile_to_navigation_login"
-            app:destination="@id/navigation_login" />
+            app:destination="@id/navigation_login"
+            app:popUpTo="@+id/navigation_profile"
+            app:popUpToInclusive="true"/>
     </fragment>
 
     <fragment
@@ -82,7 +97,9 @@
         tools:layout="@layout/fragment_routine_create" >
         <action
             android:id="@+id/action_navigation_routine_create_to_navigation_routines"
-            app:destination="@id/navigation_routines" />
+            app:destination="@id/navigation_routines"
+            app:popUpTo="@+id/navigation_routine_create"
+            app:popUpToInclusive="true"/>
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_detail"
@@ -94,7 +111,9 @@
             app:argType="string" />
         <action
             android:id="@+id/action_navigation_routine_details_to_navigation_routines"
-            app:destination="@id/navigation_routines" />
+            app:destination="@id/navigation_routines"
+            app:popUpTo="@+id/navigation_routine_detail"
+            app:popUpToInclusive="true"/>
     </fragment>
 
 </navigation>

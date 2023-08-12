@@ -55,15 +55,6 @@ class LoginFragment:Fragment(){
             }
         })
 
-        // Agregar un callback para interceptar el evento de retroceso
-        val callback = object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                // Aquí puedes mostrar un cuadro de diálogo de confirmación o tomar otras acciones.
-                // Por ejemplo:
-                // showExitConfirmationDialog()
-            }
-        }
-        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -88,7 +79,7 @@ class LoginFragment:Fragment(){
 
     private fun goToHome() {
         val navController = findNavController()
-        navController.navigate(R.id.action_navigation_login_to_navigation_routines)
+        navController.navigate(R.id.action_navigation_login_to_navigation_home)
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(true)

@@ -79,7 +79,10 @@ interface ServerApiService {
     ** AVISO PARA ACTIVACIÓN DE ALARMA
      */
     @POST("alarms/")
-    suspend fun postAlarms(@Body notifyAlarmRequest: NotifyAlarmRequest) : Response<NotifyAlarmResponse>
+    suspend fun postAlarms(
+        @Header("Authorization") authorization: String,
+        @Body notifyAlarmRequest: NotifyAlarmRequest) : Response<NotifyAlarmResponse>
+
 }
 
 /**

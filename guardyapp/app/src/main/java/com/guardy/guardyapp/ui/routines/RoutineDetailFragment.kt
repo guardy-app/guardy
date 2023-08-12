@@ -5,8 +5,10 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
@@ -15,7 +17,7 @@ import com.guardy.guardyapp.model.routine.Routine
 class RoutineDetailFragment : Fragment() {
 
     lateinit var routine: Routine
-    lateinit var idRoutine : String
+    private lateinit var idRoutine : String
     private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
 
     private var _binding: FragmentRoutineDetailBinding? = null
@@ -61,17 +63,19 @@ class RoutineDetailFragment : Fragment() {
         /**
         ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
          */
-        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
+        viewModel.routineTriggerResult.observe(viewLifecycleOwner) { routineResult ->
             when (routineResult) {
-                is RoutineResult.Success -> {
+                is RoutineTriggerResult.Success -> {
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
                     Toast.makeText(requireContext(), "Disparo exitoso", Toast.LENGTH_SHORT).show()
+                    viewModel.resetTriggerResult()
                 }
 
-                is RoutineResult.Error -> {
+                is RoutineTriggerResult.Error -> {
                     // Muestra un mensaje de error o realiza las acciones necesarias
                     Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
                         .show()
+                    viewModel.resetTriggerResult()
                 }
             }
         }

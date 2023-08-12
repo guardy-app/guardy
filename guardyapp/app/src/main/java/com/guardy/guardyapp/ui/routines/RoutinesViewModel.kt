@@ -10,8 +10,6 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.TriggerType
-import com.guardy.guardyapp.model.user.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
@@ -20,10 +18,18 @@ import kotlinx.coroutines.launch
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     /**
-     ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
+     ** ESTO LO HAGO PARA VER COMO FUNCIONA LA CREACIÓN DE LA RUTINA
      */
-    private val _routineResult = MutableLiveData<RoutineResult>()
-    val routineResult: LiveData<RoutineResult> = _routineResult
+    private var _routineCreateResult = MutableLiveData<RoutineCreateResult>()
+    var routineCreateResult: LiveData<RoutineCreateResult> = _routineCreateResult
+
+    /**
+     ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO DE LA RUTINA
+     */
+    private var _routineTriggerResult = MutableLiveData<RoutineTriggerResult>()
+    var routineTriggerResult: LiveData<RoutineTriggerResult> = _routineTriggerResult
+
+
 
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
 
@@ -32,10 +38,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         Log.d("RoutinesViewModel", "routine added to viewmodel: $r")
 
         viewModelScope.launch {
-            // TODO: guardar en el backend primero, asi tengo el id
-            // TODO 2: Nahue: Revisar esto que en esta instancia anda mal, no en la pegada al server backend
-
+            // Mandar la rutina al SV
             sendRoutineToServer(r)
+            // Guardar la rutina en la bd local
             insertRoutine(r)
             Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
         }
@@ -59,44 +64,65 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     private suspend fun sendRoutineToServer(routine: Routine){
-
-        try {
-            val createRoutineRequest =
-                CreateRoutineRequest(routine.name,routine.triggerType.toString(),routine.textInformation,routine.minutes,
-                    mutableListOf(routine.designatedContact))
-            val response =
-                ServerApi.retrofitService.postCreateRoutine("Bearer ${TokenManager.getToken().toString()}",createRoutineRequest)
-            if (response.isSuccessful) {
-                _routineResult.value = RoutineResult.Success
-                routine.id = response.body()!!.id
-            } else {
-                _routineResult.value =
-                    RoutineResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
+            try {
+                val createRoutineRequest =
+                    CreateRoutineRequest(
+                        routine.name,
+                        routine.triggerType.toString(),
+                        routine.textInformation,
+                        routine.minutes,
+                        mutableListOf(routine.designatedContact)
+                    )
+                val response =
+                    ServerApi.retrofitService.postCreateRoutine(
+                        "Bearer ${
+                            TokenManager.getToken().toString()
+                        }", createRoutineRequest
+                    )
+                if (response.isSuccessful) {
+                    _routineCreateResult.value = RoutineCreateResult.Success
+                    routine.id = response.body()!!.id
+                } else {
+                    _routineCreateResult.value =
+                        RoutineCreateResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
+                }
+            } catch (e: Exception) {
+                _routineCreateResult.value =
+                    RoutineCreateResult.Error("Ha ocurrido un error con el servidor")
             }
-        }
-        catch (e: Exception) {
-            _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
-        }
     }
 
+    /**
+     * FUNCIONA, HAY QUE VER QUE HACER AHORA CON EL RESPONSE, CON EL STATUS QUE CAMBIA
+     */
      fun activeAlarm(id : String){
          Log.d(String(),"llego aca")
          viewModelScope.launch {
              try {
                  val notifyAlarmRequest = NotifyAlarmRequest(id)
                  val response =
-                     ServerApi.retrofitService.postAlarms(notifyAlarmRequest)
+                     ServerApi.retrofitService.postAlarms("Bearer ${TokenManager.getToken().toString()}", notifyAlarmRequest)
                  if (response.isSuccessful) {
-                     _routineResult.value = RoutineResult.Success
+                     _routineTriggerResult.value = RoutineTriggerResult.Success
                  } else {
-                     _routineResult.value =
-                         RoutineResult.Error("No se pudo disparar la alarma: ${response.message()}, ${response.message()}")
+                     _routineTriggerResult.value =
+                         RoutineTriggerResult.Error("No se pudo disparar la alarma: ${response.message()}, ${response.message()}")
                  }
              }
              catch (e: Exception) {
-                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+                 _routineTriggerResult.value = RoutineTriggerResult.Error("Ha ocurrido un error con el servidor")
              }
          }
+    }
+
+    fun resetRoutineCreateResult(){
+        _routineCreateResult = MutableLiveData<RoutineCreateResult>()
+        routineCreateResult = _routineCreateResult
+    }
+
+    fun resetTriggerResult(){
+        _routineTriggerResult = MutableLiveData<RoutineTriggerResult>()
+        routineTriggerResult  = _routineTriggerResult
     }
 
 
@@ -115,8 +141,13 @@ class RoutinesViewModelFactory(private val routineDao: RoutineDao) : ViewModelPr
     }
 }
 
-sealed class RoutineResult {
-    object Success : RoutineResult()
-    data class Error(val message: String) : RoutineResult()
+sealed class RoutineCreateResult {
+    object Success : RoutineCreateResult()
+    data class Error(val message: String) : RoutineCreateResult()
+}
+
+sealed class RoutineTriggerResult {
+    object Success : RoutineTriggerResult()
+    data class Error(val message: String) : RoutineTriggerResult()
 }
 
