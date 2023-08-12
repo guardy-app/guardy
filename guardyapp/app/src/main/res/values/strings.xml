@@ -16,6 +16,7 @@
     <!-- PARA EL FRAGMENT HOME -->
     <string name="button_to_routines">Ver rutinas</string>
     <string name="text_Fav_Routines">Tus rutinas favoritas</string>
+    <string name="text_All_Routines">Todas tus rutinas</string>
 
     <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
     <string name="button_active_alarm">ACTIVAR</string>

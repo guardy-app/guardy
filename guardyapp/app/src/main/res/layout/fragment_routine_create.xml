@@ -28,6 +28,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Nombre de la rutina"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="20sp" />
 
@@ -37,6 +38,7 @@
                 android:layout_height="wrap_content"
                 android:hint="Nombre"
                 android:inputType="text"
+                android:fontFamily="@font/work_sans_medium"
                 android:padding="16dp" />
 
             <TextView
@@ -46,6 +48,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Tipo de alarma:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="20sp" />
 
@@ -59,6 +62,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:checked="true"
+                    android:fontFamily="@font/work_sans_medium"
                     android:onClick="@{() -> routineCreateFragment.showTimePicker(false)}"
                     android:text="@string/alarm_type_manual" />
 
@@ -66,6 +70,7 @@
                     android:id="@+id/alarm_type_automatic"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:fontFamily="@font/work_sans_medium"
                     android:onClick="@{() -> routineCreateFragment.showTimePicker(true)}"
                     android:text="@string/alarm_type_automatic" />
 
@@ -78,6 +83,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Información a compartir:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="20sp" />
 
@@ -86,6 +92,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Texto para compartir"
+                android:fontFamily="@font/work_sans_medium"
                 android:inputType="text"
                 android:padding="16dp" />
 
@@ -96,6 +103,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Contacto designado:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="20sp" />
 
@@ -104,6 +112,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:hint="Mail del contacto designado"
+                android:fontFamily="@font/work_sans_medium"
                 android:inputType="text"
                 android:padding="16dp" />
 
@@ -114,6 +123,7 @@
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Horario para disparar alarma:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="20sp"
                 android:visibility="gone" />
@@ -136,6 +146,7 @@
                 android:onClick="@{() -> routineCreateFragment.saveRoutineButtonPressed()}"
                 android:padding="12dp"
                 android:text="Guardar"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textColor="@android:color/white"
                 android:translationX="-115dp" />
@@ -150,6 +161,7 @@
                 android:onClick="@{() -> routineCreateFragment.cancelButtonPressed()}"
                 android:padding="12dp"
                 android:text="Cancelar"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textColor="@android:color/white"
                 android:translationX="-115dp" />

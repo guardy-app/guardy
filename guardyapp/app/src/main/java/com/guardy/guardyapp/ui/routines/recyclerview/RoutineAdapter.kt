@@ -36,7 +36,7 @@ class RoutineAdapter(private val onItemClicked: (Routine) -> Unit) :
 
         fun bind(routine: Routine) {
             binding.routineItemName.text = routine.name
-            binding.routineItemDesignatedContact.text = routine.designatedContact
+            // binding.routineItemDesignatedContact.text = routine.designatedContact
         }
     }
 

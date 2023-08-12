@@ -30,6 +30,7 @@ tools:context=".RoutineDetailFragment">
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Nombre de la rutina"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="18sp"/>
 
@@ -37,6 +38,7 @@ tools:context=".RoutineDetailFragment">
                 android:id="@+id/routine_name_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/work_sans_medium"
                 android:padding="16dp" />
 
             <TextView
@@ -46,6 +48,7 @@ tools:context=".RoutineDetailFragment">
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Tipo de alarma:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="18sp"/>
 
@@ -55,6 +58,7 @@ tools:context=".RoutineDetailFragment">
                 android:layout_height="wrap_content"
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
+                android:fontFamily="@font/work_sans_medium"
                 android:padding="16dp"/>
 
             <TextView
@@ -64,6 +68,7 @@ tools:context=".RoutineDetailFragment">
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Información a compartir:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="18sp"/>
 
@@ -71,6 +76,7 @@ tools:context=".RoutineDetailFragment">
                 android:id="@+id/info_to_share_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/work_sans_medium"
                 android:padding="16dp" />
 
             <TextView
@@ -80,6 +86,7 @@ tools:context=".RoutineDetailFragment">
                 android:paddingTop="16dp"
                 android:paddingBottom="8dp"
                 android:text="Contacto designado:"
+                android:fontFamily="@font/work_sans_medium"
                 android:textAppearance="?android:attr/textAppearanceMedium"
                 android:textSize="18sp" />
 
@@ -87,6 +94,7 @@ tools:context=".RoutineDetailFragment">
                 android:id="@+id/designated_contact_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:fontFamily="@font/work_sans_medium"
                 android:padding="16dp" />
 
 
@@ -108,6 +116,7 @@ tools:context=".RoutineDetailFragment">
                 android:onClick="@{() -> routineDetailFragment.activeAlarm()}"
                 android:layout_weight="1"
                 android:layout_marginStart="10dp"
+                android:fontFamily="@font/work_sans_medium"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -124,6 +133,7 @@ tools:context=".RoutineDetailFragment">
                 android:textStyle="bold"
                 android:layout_weight="1"
                 android:layout_marginStart="10dp"
+                android:fontFamily="@font/work_sans_medium"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -148,6 +158,7 @@ tools:context=".RoutineDetailFragment">
                 android:textStyle="bold"
                 android:layout_weight="1"
                 android:layout_marginStart="10dp"
+                android:fontFamily="@font/work_sans_medium"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
@@ -164,6 +175,7 @@ tools:context=".RoutineDetailFragment">
                 android:textStyle="bold"
                 android:layout_weight="1"
                 android:layout_marginStart="10dp"
+                android:fontFamily="@font/work_sans_medium"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"

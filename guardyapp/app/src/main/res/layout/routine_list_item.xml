@@ -1,40 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools">
+xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <androidx.constraintlayout.widget.ConstraintLayout
+<androidx.cardview.widget.CardView
+android:layout_width="match_parent"
+android:layout_height="wrap_content"
+android:layout_margin="10dp"
+app:cardBackgroundColor="#8A56AC"
+app:cardCornerRadius="8dp"
+app:cardElevation="4dp"
+app:contentPadding="16dp"
+    android:paddingBottom="10dp">
+
+<LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/routine_item_name"
         android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:background="?android:attr/selectableItemBackground"
-        android:descendantFocusability="blocksDescendants">
-
-        <TextView
-            android:id="@+id/routine_item_name"
-            android:gravity="center_vertical"
-            android:layout_height="48dp"
-            android:layout_width="180dp"
-            android:layout_marginStart="@dimen/margin_between_elements"
-            android:fontFamily="sans-serif"
-            app:layout_constraintEnd_toStartOf="@+id/routine_item_designated_contact"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Gimnasio" />
-
-        <TextView
-            android:id="@+id/routine_item_designated_contact"
-            android:gravity="center_vertical"
-            android:layout_height="48dp"
-            android:layout_width="100dp"
-            android:layout_below="@+id/routine_item_name"
-            android:layout_marginStart="@dimen/margin_between_elements"
-            android:fontFamily="sans-serif-medium"
-            app:layout_constraintHorizontal_weight="1"
-            app:layout_constraintStart_toEndOf="@+id/routine_item_name"
-            app:layout_constraintTop_toTopOf="parent"
-            tools:text="Juan Martinez" />
+        android:layout_height="match_parent"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp"
+        android:fontFamily="@font/work_sans_medium"
+        android:text="ALERTA" />
 
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
+</androidx.cardview.widget.CardView>
 </layout>
-
