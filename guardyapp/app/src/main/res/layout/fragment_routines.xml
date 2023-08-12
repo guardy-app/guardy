@@ -71,5 +71,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintVertical_weight="50"
             tools:layout_editor_absoluteY="440dp" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
