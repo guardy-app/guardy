@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.guardy.guardyapp.model.user.User
 import com.guardy.guardyapp.data.daos.UserDao
 
-@Database(entities = [User::class], version = 2, exportSchema = false)
+@Database(entities = [User::class], version = 1, exportSchema = false)
 abstract class AuthRoomDatabase : RoomDatabase(){
 
     abstract fun userDao(): UserDao

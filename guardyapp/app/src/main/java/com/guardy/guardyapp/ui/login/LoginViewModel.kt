@@ -56,8 +56,6 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
         // TODO: esto es solo temporario
         if (mail == "admin"){
-
-
             upsertUser("asdsa","asdsa",mail)
 
             // TODO: reemplazar con token de API

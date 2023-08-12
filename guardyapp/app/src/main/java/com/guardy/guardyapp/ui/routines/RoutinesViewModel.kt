@@ -10,6 +10,8 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.TriggerType
+import com.guardy.guardyapp.model.user.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
@@ -23,8 +25,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val _routineResult = MutableLiveData<RoutineResult>()
     val routineResult: LiveData<RoutineResult> = _routineResult
 
-
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
+
 
     fun addRoutine(r: Routine){
         Log.d("RoutinesViewModel", "routine added to viewmodel: $r")
@@ -32,12 +34,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         viewModelScope.launch {
             // TODO: guardar en el backend primero, asi tengo el id
             // TODO 2: Nahue: Revisar esto que en esta instancia anda mal, no en la pegada al server backend
-            /*
-            val id = sendRoutineToServer(r)
-            r.id = id
-            routineDao.insert(r)
+
+            sendRoutineToServer(r)
+            insertRoutine(r)
             Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
-        */
         }
     }
 
@@ -52,27 +52,31 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    private fun sendRoutineToServer(routine: Routine) // : String{
-    {
+    private fun insertRoutine(routine : Routine) {
         viewModelScope.launch {
-            try {
-                val createRoutineRequest =
-                    CreateRoutineRequest(routine.name,routine.triggerType.toString(),routine.textInformation,routine.minutes,
-                        mutableListOf(routine.designatedContact))
-                val response =
-                    ServerApi.retrofitService.postCreateRoutine("Bearer ${TokenManager.getToken().toString()}",createRoutineRequest)
-                if (response.isSuccessful) {
-                    _routineResult.value = RoutineResult.Success
-                } else {
-                    _routineResult.value =
-                        RoutineResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
-                }
-            }
-            catch (e: Exception) {
-                _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+            routineDao.insert(routine)
+        }
+    }
+
+    private suspend fun sendRoutineToServer(routine: Routine){
+
+        try {
+            val createRoutineRequest =
+                CreateRoutineRequest(routine.name,routine.triggerType.toString(),routine.textInformation,routine.minutes,
+                    mutableListOf(routine.designatedContact))
+            val response =
+                ServerApi.retrofitService.postCreateRoutine("Bearer ${TokenManager.getToken().toString()}",createRoutineRequest)
+            if (response.isSuccessful) {
+                _routineResult.value = RoutineResult.Success
+                routine.id = response.body()!!.id
+            } else {
+                _routineResult.value =
+                    RoutineResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
             }
         }
-       // return id
+        catch (e: Exception) {
+            _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+        }
     }
 
      fun activeAlarm(id : String){
@@ -93,20 +97,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
              }
          }
-    }
-
-    private fun getRoutinesFromServerApi(){
-        // Gets all routines from the server API
-        viewModelScope.launch {
-            try {
-                Log.d("RoutinesViewModel", "Snapping from API")
-                //allRoutines.value = ServerApi.retrofitService.getRoutines().toMutableList()
-                // Traer todas las rutinas de la API y sobreescribir lo de la db?
-            }
-            catch (e: Exception) {
-                Log.d("RoutinesViewModel", "Error getting routines from server API")
-            }
-        }
     }
 
 
