@@ -12,7 +12,7 @@ import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
-import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.launch
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
@@ -117,9 +117,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
          Log.d(String(),"llego aca")
          viewModelScope.launch {
              try {
-                 val notifyAlarmRequest = NotifyAlarmRequest(id)
+                 val activeRoutineRequest = ActiveRoutineRequest(id)
                  val response =
-                     ServerApi.retrofitService.postAlarms("Bearer ${TokenManager.getToken().toString()}", notifyAlarmRequest)
+                     ServerApi.retrofitService.postAlarms("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
                  if (response.isSuccessful) {
                      _routineResult.value = RoutineResult.Success
                  } else {
@@ -131,6 +131,24 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
              }
          }
+    }
+
+    fun desactiveAlarm(id : String){
+        viewModelScope.launch {
+            try {
+                val response =
+                    ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", "")
+                if (response.isSuccessful) {
+                    _routineResult.value = RoutineResult.Success
+                } else {
+                    _routineResult.value =
+                        RoutineResult.Error("No se pudo desactivar la alarma")
+                }
+            }
+            catch (e: Exception) {
+                _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+            }
+        }
     }
 
     fun resetRoutineResult(){

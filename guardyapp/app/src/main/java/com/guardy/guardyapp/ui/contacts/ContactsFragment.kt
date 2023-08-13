@@ -6,10 +6,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModelProvider
+import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.databinding.FragmentAddContactBinding
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
+import com.guardy.guardyapp.ui.routines.RoutinesViewModel
+import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 
 class ContactsFragment : Fragment() {
+
+    private val viewModel: ContactsViewModel by activityViewModels()
 
     private var _binding: FragmentContactsBinding? = null
 
@@ -22,13 +31,22 @@ class ContactsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val contactsViewModel =
-            ViewModelProvider(this).get(ContactsViewModel::class.java)
-
         _binding = FragmentContactsBinding.inflate(inflater, container, false)
-        val root: View = binding.root
+        return binding.root
+    }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
 
-        return root
+        binding.apply {
+            lifecycleOwner = viewLifecycleOwner
+            contactsFragment = this@ContactsFragment
+            contactsViewModel = viewModel
+        }
+    }
+
+    fun goToAddContact(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_contacts_to_navigation_add_contact)
     }
 }

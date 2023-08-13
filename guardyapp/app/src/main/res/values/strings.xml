@@ -8,6 +8,7 @@
     <string name="title_routines">Rutinas</string>
     <string name="title_profile">Perfil</string>
     <string name="title_contacts">Contactos</string>
+    <string name="title_add_contact">Añadir contacto</string>
     <string name="title_create_routine">Crear nueva rutina</string>
     <string name="title_detail_routine">Detalle rutina</string>
     <string name="title_login">Iniciar Sesion</string>
@@ -24,7 +25,12 @@
     <string name="button_desactive_alarm">DESACTIVAR</string>
     <string name="button_trigger_alarm">DISPARAR</string>
     <string name="button_abort_alarm">ABORTAR</string>
-
+    <string name="button_delete_routine">Eliminar</string>
+    <string name="button_edit_routine">Editar</string>
+    <string name="routine_detail_name">Nombre</string>
+    <string name="routine_detail_type_alarm">Tipo de alarma</string>
+    <string name="routine_detail_designated_contact">Contacto designado</string>
+    <string name="routine_detail_shared_information">Informacion a compartir</string>
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
@@ -47,4 +53,9 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
     <string name="text_All_Notifications">Tus notificaciones</string>
+
+    <!-- PARA EL FRAGMENT ADD CONTACT -->
+    <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>
+    <string name="text_Send_Invitation">Enviar solicitud</string>
+
 </resources>

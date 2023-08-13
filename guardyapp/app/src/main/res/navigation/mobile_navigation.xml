@@ -85,7 +85,15 @@
     <fragment
         android:id="@+id/navigation_contacts"
         android:name="com.guardy.guardyapp.ui.contacts.ContactsFragment"
-        android:label="@string/title_contacts" />
+        android:label="@string/title_contacts" >
+        <action
+            android:id="@+id/action_navigation_contacts_to_navigation_add_contact"
+            app:destination="@id/navigation_add_contact" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_add_contact"
+        android:name="com.guardy.guardyapp.ui.contacts.AddContactFragment"
+        android:label="@string/title_add_contact" />
     <fragment
         android:id="@+id/navigation_notifications"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationsFragment"

@@ -91,6 +91,7 @@ class RoutineDetailFragment : Fragment() {
     private fun bind(routine: Routine) {
         binding.apply {
             routineNameDetail.text = routine.name
+            routineTitle.text = routine.name
             alarmOptionsDetail.text = routine.triggerType.toString()
             infoToShareDetail.text = routine.textInformation
             designatedContactDetail.text = routine.designatedContact
@@ -103,6 +104,10 @@ class RoutineDetailFragment : Fragment() {
 
     fun activeAlarm(){
         viewModel.activeAlarm(idRoutine)
+    }
+
+    fun desactiveAlarm(){
+        viewModel.desactiveAlarm(idRoutine)
     }
 
 }

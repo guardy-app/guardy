@@ -4,8 +4,8 @@ import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
-import com.guardy.guardyapp.network.routines.NotifyAlarmRequest
-import com.guardy.guardyapp.network.routines.NotifyAlarmResponse
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
@@ -15,11 +15,13 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.Part
+import retrofit2.http.Path
 
 
 private const val BASE_URL = "http://10.0.2.2:80/"
@@ -80,7 +82,12 @@ interface ServerApiService {
     @POST("alarms/")
     suspend fun postAlarms(
         @Header("Authorization") authorization: String,
-        @Body notifyAlarmRequest: NotifyAlarmRequest) : Response<NotifyAlarmResponse>
+        @Body activeRoutineRequest: ActiveRoutineRequest) : Response<StateRoutineResponse>
+
+    @DELETE("alarms/{id}")
+    suspend fun deleteAlarm(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<StateRoutineResponse>
 
 }
 

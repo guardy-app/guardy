@@ -75,6 +75,7 @@
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
                 tools:ignore="TouchTargetSizeCheck" />
+
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.textfield.TextInputLayout
@@ -125,6 +126,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:textColor="#5B5B5B"
+                android:inputType="textEmailAddress"
+                android:imeOptions="actionNext"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
@@ -173,6 +176,7 @@
             android:textSize="16sp"
             android:textStyle="bold"
             android:fontFamily="@font/work_sans_medium"
+            android:backgroundTint="#745F9A"
             android:onClick="@{() -> signUpFragment.register()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
