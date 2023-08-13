@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     tools:context=".ui.routines.RoutineCreateFragment">
@@ -11,7 +10,7 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="650dp">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -19,7 +18,8 @@
             android:layout_marginBottom="64dp"
             android:orientation="vertical"
             android:paddingStart="16dp"
-            android:paddingEnd="16dp">
+            android:paddingEnd="16dp"
+            android:paddingBottom="64dp">
 
             <TextView
                 android:id="@+id/routine_name_title"
@@ -136,35 +136,47 @@
                 android:timePickerMode="spinner"
                 android:visibility="gone" />
 
-            <Button
-                android:id="@+id/button_save"
-                android:layout_width="150dp"
+            <LinearLayout
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginTop="32dp"
-                android:elevation="4dp"
-                android:onClick="@{() -> routineCreateFragment.saveRoutineButtonPressed()}"
-                android:padding="12dp"
-                android:text="Guardar"
-                android:fontFamily="@font/work_sans_medium"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textColor="@android:color/white"
-                android:translationX="-115dp" />
+                android:layout_gravity="center_horizontal"
+                android:gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:layout_marginTop="50dp">
 
-            <Button
-                android:id="@+id/button_cancel"
-                android:layout_width="150dp"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:backgroundTint="@color/gray"
-                android:elevation="4dp"
-                android:onClick="@{() -> routineCreateFragment.cancelButtonPressed()}"
-                android:padding="12dp"
-                android:text="Cancelar"
-                android:fontFamily="@font/work_sans_medium"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textColor="@android:color/white"
-                android:translationX="-115dp" />
+                <Button
+                    android:id="@+id/button_cancel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/gray"
+                    android:elevation="4dp"
+                    android:onClick="@{() -> routineCreateFragment.cancelButtonPressed()}"
+                    android:padding="12dp"
+                    android:text="Cancelar"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="@android:color/white" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="0dp" />
+
+                <Button
+                    android:id="@+id/button_save"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:elevation="4dp"
+                    android:onClick="@{() -> routineCreateFragment.saveRoutineButtonPressed()}"
+                    android:padding="12dp"
+                    android:text="Guardar"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="@android:color/white" />
+
+            </LinearLayout>
+
 
         </LinearLayout>
     </ScrollView>

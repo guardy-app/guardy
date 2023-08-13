@@ -42,50 +42,38 @@
             android:text="@string/button_to_routines"
             android:textAlignment="center"
             android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:textSize="13sp"
             android:layout_marginTop="15dp"
-            app:layout_constraintBottom_toTopOf="@+id/button_add_routine"
+            app:layout_constraintBottom_toTopOf="@+id/routineFav1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
             app:layout_constraintTop_toTopOf="parent" />
 
         <Button
-            android:id="@+id/button_add_routine"
-            android:layout_width="110dp"
-            android:layout_height="110dp"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="15dp"
-            android:background="@drawable/baseline_add_24"
-            android:drawablePadding="8dp"
-            android:elevation="4dp"
-            android:onClick="@{() -> homeFragment.goToCreateRoutines()}"
-            android:padding="8dp"
-            android:textColor="#FFFFFF"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
-
-        <Button
             android:id="@+id/routineFav1"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Rutina Favorita 1"
-            android:textColor="#FFFFFF"
+            android:text="Slot vacio"
+            android:textColor="#ADACAC"
             android:textSize="16sp"
             android:padding="8dp"
             android:elevation="4dp"
-            app:layout_constraintStart_toEndOf="@+id/button_add_routine"
-            app:layout_constraintTop_toTopOf="@+id/button_add_routine"
-            android:layout_marginStart="16dp"/>
+            android:background="@drawable/custom_square_background"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="15dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
 
         <Button
             android:id="@+id/routineFav2"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Rutina Favorita 2"
-            android:textColor="#FFFFFF"
+            android:text="Slot vacio"
+            android:textColor="#ADACAC"
             android:textSize="16sp"
             android:padding="8dp"
             android:elevation="4dp"
+            android:background="@drawable/custom_square_background"
             app:layout_constraintStart_toEndOf="@+id/routineFav1"
             app:layout_constraintTop_toTopOf="@+id/routineFav1"
             android:layout_marginStart="16dp"/>
@@ -94,39 +82,72 @@
             android:id="@+id/routineFav3"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Rutina Favorita 3"
-            android:textColor="#FFFFFF"
+            android:text="Slot vacio"
+            android:textColor="#ADACAC"
             android:textSize="16sp"
             android:padding="8dp"
             android:elevation="4dp"
-            app:layout_constraintStart_toStartOf="@+id/button_add_routine"
-            app:layout_constraintTop_toBottomOf="@+id/button_add_routine" />
+            android:background="@drawable/custom_square_background"
+            app:layout_constraintStart_toEndOf="@+id/routineFav2"
+            app:layout_constraintTop_toTopOf="@+id/routineFav2"
+            android:layout_marginStart="16dp"/>
 
         <Button
             android:id="@+id/routineFav4"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Rutina Favorita 4"
-            android:textColor="#FFFFFF"
+            android:text="Slot vacio"
+            android:textColor="#ADACAC"
             android:textSize="16sp"
             android:padding="8dp"
             android:elevation="4dp"
-            app:layout_constraintStart_toEndOf="@+id/routineFav3"
-            app:layout_constraintTop_toTopOf="@+id/routineFav3"
-            android:layout_marginStart="16dp"/>
+            android:background="@drawable/custom_square_background"
+            android:layout_marginTop="10dp"
+            app:layout_constraintStart_toStartOf="@+id/routineFav1"
+            app:layout_constraintTop_toBottomOf="@+id/routineFav1" />
 
         <Button
             android:id="@+id/routineFav5"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Rutina Favorita 5"
-            android:textColor="#FFFFFF"
+            android:text="Slot vacio"
+            android:textColor="#ADACAC"
             android:textSize="16sp"
             android:padding="8dp"
             android:elevation="4dp"
+            android:background="@drawable/custom_square_background"
             app:layout_constraintStart_toEndOf="@+id/routineFav4"
             app:layout_constraintTop_toTopOf="@+id/routineFav4"
             android:layout_marginStart="16dp"/>
+
+        <Button
+            android:id="@+id/routineFav6"
+            android:layout_width="110dp"
+            android:layout_height="110dp"
+            android:text="Slot vacio"
+            android:textColor="#ADACAC"
+            android:textSize="16sp"
+            android:padding="8dp"
+            android:elevation="4dp"
+            android:background="@drawable/custom_square_background"
+            app:layout_constraintStart_toEndOf="@+id/routineFav5"
+            app:layout_constraintTop_toTopOf="@+id/routineFav5"
+            android:layout_marginStart="16dp"/>
+
+        <Button
+            android:id="@+id/button_add_routine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/work_sans_medium"
+            android:onClick="@{() -> homeFragment.goToCreateRoutines()}"
+            android:text="@string/text_Add_New_Routines"
+            android:textAlignment="center"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:layout_marginTop="15dp"
+            app:layout_constraintStart_toStartOf="@+id/routineFav4"
+            app:layout_constraintTop_toBottomOf="@+id/routineFav4"/>
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
