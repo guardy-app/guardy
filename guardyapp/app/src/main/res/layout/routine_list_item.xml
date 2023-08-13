@@ -27,6 +27,7 @@ app:contentPadding="16dp"
         android:text="ALERTA" />
 
 
+
 </LinearLayout>
 </androidx.cardview.widget.CardView>
 </layout>

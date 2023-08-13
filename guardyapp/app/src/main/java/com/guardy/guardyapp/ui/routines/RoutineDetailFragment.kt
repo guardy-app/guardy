@@ -63,19 +63,19 @@ class RoutineDetailFragment : Fragment() {
         /**
         ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
          */
-        viewModel.routineTriggerResult.observe(viewLifecycleOwner) { routineResult ->
+        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
             when (routineResult) {
-                is RoutineTriggerResult.Success -> {
+                is RoutineResult.Success -> {
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
-                    Toast.makeText(requireContext(), "Disparo exitoso", Toast.LENGTH_SHORT).show()
-                    viewModel.resetTriggerResult()
+                    Toast.makeText(requireContext(), "Operación exitosa", Toast.LENGTH_SHORT).show()
+                    viewModel.resetRoutineResult()
                 }
 
-                is RoutineTriggerResult.Error -> {
+                is RoutineResult.Error -> {
                     // Muestra un mensaje de error o realiza las acciones necesarias
                     Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
                         .show()
-                    viewModel.resetTriggerResult()
+                    viewModel.resetRoutineResult()
                 }
             }
         }

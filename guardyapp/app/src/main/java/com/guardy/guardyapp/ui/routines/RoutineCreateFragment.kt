@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -43,21 +42,21 @@ class RoutineCreateFragment : Fragment() {
         /**
          ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
          */
-        viewModel.routineCreateResult.observe(viewLifecycleOwner) { routineResult ->
+        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
             when (routineResult) {
-                is RoutineCreateResult.Success -> {
+                is RoutineResult.Success -> {
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
                     goToAllRoutines()
                     Toast.makeText(requireContext(), "Creación exitosa", Toast.LENGTH_SHORT).show()
-                    viewModel.resetRoutineCreateResult()
+                    viewModel.resetRoutineResult()
                 }
 
-                is RoutineCreateResult.Error -> {
+                is RoutineResult.Error -> {
                     // El registro falló
                     // Muestra un mensaje de error o realiza las acciones necesarias
                     Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
                         .show()
-                    viewModel.resetRoutineCreateResult()
+                    viewModel.resetRoutineResult()
                 }
             }
         }

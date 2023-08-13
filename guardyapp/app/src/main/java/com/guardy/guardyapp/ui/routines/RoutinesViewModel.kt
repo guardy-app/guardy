@@ -20,18 +20,14 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     /**
      ** ESTO LO HAGO PARA VER COMO FUNCIONA LA CREACIÓN DE LA RUTINA
      */
-    private var _routineCreateResult = MutableLiveData<RoutineCreateResult>()
-    var routineCreateResult: LiveData<RoutineCreateResult> = _routineCreateResult
-
-    /**
-     ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO DE LA RUTINA
-     */
-    private var _routineTriggerResult = MutableLiveData<RoutineTriggerResult>()
-    var routineTriggerResult: LiveData<RoutineTriggerResult> = _routineTriggerResult
-
-
+    private var _routineResult = MutableLiveData<RoutineResult>()
+    var routineResult: LiveData<RoutineResult> = _routineResult
 
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
+
+    private var _allAPIRoutines = MutableLiveData<List<Routine>>()
+
+    private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
 
 
     fun addRoutine(r: Routine){
@@ -46,9 +42,31 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
+
+    fun getRoutinesFromAPI() {
+        viewModelScope.launch {
+            try {
+                val response =
+                    ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken().toString()}")
+                if (response.isSuccessful) {
+                    _routineResult.value = RoutineResult.Success
+                    _allAPIRoutines.value = response.body()
+                } else {
+                    _routineResult.value =
+                        RoutineResult.Error("No se pudieron mostrar las rutinas")
+                }
+            }
+            catch (e: Exception) {
+                _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+            }
+        }
+    }
+
     fun getRoutineById(id: String): LiveData<Routine> {
         return routineDao.getRoutine(id).asLiveData()
     }
+
+
 
     fun updateRoutine(r: Routine){
         // Updates a routine in the android local DB
@@ -80,15 +98,15 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                         }", createRoutineRequest
                     )
                 if (response.isSuccessful) {
-                    _routineCreateResult.value = RoutineCreateResult.Success
+                    _routineResult.value = RoutineResult.Success
                     routine.id = response.body()!!.id
                 } else {
-                    _routineCreateResult.value =
-                        RoutineCreateResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
+                    _routineResult.value =
+                        RoutineResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
                 }
             } catch (e: Exception) {
-                _routineCreateResult.value =
-                    RoutineCreateResult.Error("Ha ocurrido un error con el servidor")
+                _routineResult.value =
+                    RoutineResult.Error("Ha ocurrido un error con el servidor")
             }
     }
 
@@ -103,26 +121,21 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  val response =
                      ServerApi.retrofitService.postAlarms("Bearer ${TokenManager.getToken().toString()}", notifyAlarmRequest)
                  if (response.isSuccessful) {
-                     _routineTriggerResult.value = RoutineTriggerResult.Success
+                     _routineResult.value = RoutineResult.Success
                  } else {
-                     _routineTriggerResult.value =
-                         RoutineTriggerResult.Error("No se pudo disparar la alarma: ${response.message()}, ${response.message()}")
+                     _routineResult.value =
+                         RoutineResult.Error("No se pudo activar la alarma: ${response.message()}, ${response.message()}")
                  }
              }
              catch (e: Exception) {
-                 _routineTriggerResult.value = RoutineTriggerResult.Error("Ha ocurrido un error con el servidor")
+                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
              }
          }
     }
 
-    fun resetRoutineCreateResult(){
-        _routineCreateResult = MutableLiveData<RoutineCreateResult>()
-        routineCreateResult = _routineCreateResult
-    }
-
-    fun resetTriggerResult(){
-        _routineTriggerResult = MutableLiveData<RoutineTriggerResult>()
-        routineTriggerResult  = _routineTriggerResult
+    fun resetRoutineResult(){
+        _routineResult = MutableLiveData<RoutineResult>()
+        routineResult = _routineResult
     }
 
 
@@ -141,13 +154,7 @@ class RoutinesViewModelFactory(private val routineDao: RoutineDao) : ViewModelPr
     }
 }
 
-sealed class RoutineCreateResult {
-    object Success : RoutineCreateResult()
-    data class Error(val message: String) : RoutineCreateResult()
+sealed class RoutineResult {
+    object Success : RoutineResult()
+    data class Error(val message: String) : RoutineResult()
 }
-
-sealed class RoutineTriggerResult {
-    object Success : RoutineTriggerResult()
-    data class Error(val message: String) : RoutineTriggerResult()
-}
-
