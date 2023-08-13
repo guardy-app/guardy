@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.model.routine
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 import com.squareup.moshi.Json
@@ -36,5 +37,25 @@ data class Routine(
     @ColumnInfo(name = "minutes")
     var minutes: Int,
 
+    @Embedded(prefix = "state_")
+    var state: State = State(StateType.STAND_BY, System.currentTimeMillis()),
 
-    )
+    @ColumnInfo(name = "creation_time")
+    var creationTime: Long = System.currentTimeMillis()
+
+    ){
+    fun setState(stateType: StateType){
+        state = State(stateType, System.currentTimeMillis())
+    }
+
+}
+
+
+enum class StateType {
+    STAND_BY, ACTIVE, ALARMED, DEACTIVATED
+}
+
+data class State(
+    val stateType: StateType,
+    val time: Long
+)

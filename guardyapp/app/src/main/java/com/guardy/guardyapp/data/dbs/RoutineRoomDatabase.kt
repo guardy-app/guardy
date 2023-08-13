@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
 
-@Database(entities = [Routine::class], version = 1, exportSchema = false)
+@Database(entities = [Routine::class], version = 2, exportSchema = false)
 abstract class RoutineRoomDatabase: RoomDatabase() {
 
     abstract fun routineDao(): RoutineDao
