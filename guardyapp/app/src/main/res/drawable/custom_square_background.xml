@@ -9,7 +9,7 @@
     <corners android:radius="8dp" />
 
     <stroke
-        android:color="#ADACAC"
+        android:color="#745F9A"
         android:width="2dp"
         android:dashGap="6dp"
         android:dashWidth="9dp" />

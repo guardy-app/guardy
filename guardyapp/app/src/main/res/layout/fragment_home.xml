@@ -50,90 +50,168 @@
             app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <Button
+        <RelativeLayout
             android:id="@+id/routineFav1"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Slot vacio"
-            android:textColor="#ADACAC"
-            android:textSize="16sp"
-            android:padding="8dp"
-            android:elevation="4dp"
-            android:background="@drawable/custom_square_background"
             android:layout_marginStart="16dp"
             android:layout_marginTop="15dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
+            app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines">
 
-        <Button
+            <!-- Fondo de imagen -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/custom_square_background" />
+
+            <!-- Texto superpuesto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slot vacio"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#ADACAC"
+                android:textSize="18sp"
+                android:padding="8dp"
+                android:elevation="4dp"
+                android:layout_centerInParent="true" />
+        </RelativeLayout>
+
+        <RelativeLayout
             android:id="@+id/routineFav2"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Slot vacio"
-            android:textColor="#ADACAC"
-            android:textSize="16sp"
-            android:padding="8dp"
-            android:elevation="4dp"
-            android:background="@drawable/custom_square_background"
+            android:layout_marginStart="16dp"
             app:layout_constraintStart_toEndOf="@+id/routineFav1"
-            app:layout_constraintTop_toTopOf="@+id/routineFav1"
-            android:layout_marginStart="16dp"/>
+            app:layout_constraintTop_toTopOf="@+id/routineFav1">
 
-        <Button
+            <!-- Fondo de imagen -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/custom_square_background" />
+
+            <!-- Texto superpuesto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slot vacio"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#ADACAC"
+                android:textSize="18sp"
+                android:padding="8dp"
+                android:elevation="4dp"
+                android:layout_centerInParent="true" />
+        </RelativeLayout>
+
+        <RelativeLayout
             android:id="@+id/routineFav3"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Slot vacio"
-            android:textColor="#ADACAC"
-            android:textSize="16sp"
-            android:padding="8dp"
-            android:elevation="4dp"
-            android:background="@drawable/custom_square_background"
+            android:layout_marginStart="16dp"
             app:layout_constraintStart_toEndOf="@+id/routineFav2"
-            app:layout_constraintTop_toTopOf="@+id/routineFav2"
-            android:layout_marginStart="16dp"/>
+            app:layout_constraintTop_toTopOf="@+id/routineFav2">
 
-        <Button
+            <!-- Fondo de imagen -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/custom_square_background" />
+
+            <!-- Texto superpuesto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slot vacio"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#ADACAC"
+                android:textSize="18sp"
+                android:padding="8dp"
+                android:elevation="4dp"
+                android:layout_centerInParent="true" />
+        </RelativeLayout>
+
+        <RelativeLayout
             android:id="@+id/routineFav4"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Slot vacio"
-            android:textColor="#ADACAC"
-            android:textSize="16sp"
-            android:padding="8dp"
-            android:elevation="4dp"
-            android:background="@drawable/custom_square_background"
             android:layout_marginTop="10dp"
             app:layout_constraintStart_toStartOf="@+id/routineFav1"
-            app:layout_constraintTop_toBottomOf="@+id/routineFav1" />
+            app:layout_constraintTop_toBottomOf="@+id/routineFav1">
 
-        <Button
+            <!-- Fondo de imagen -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/custom_square_background" />
+
+            <!-- Texto superpuesto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slot vacio"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#ADACAC"
+                android:textSize="18sp"
+                android:padding="8dp"
+                android:elevation="4dp"
+                android:layout_centerInParent="true" />
+        </RelativeLayout>
+
+        <RelativeLayout
             android:id="@+id/routineFav5"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Slot vacio"
-            android:textColor="#ADACAC"
-            android:textSize="16sp"
-            android:padding="8dp"
-            android:elevation="4dp"
-            android:background="@drawable/custom_square_background"
             app:layout_constraintStart_toEndOf="@+id/routineFav4"
             app:layout_constraintTop_toTopOf="@+id/routineFav4"
-            android:layout_marginStart="16dp"/>
+            android:layout_marginStart="16dp">
 
-        <Button
+            <!-- Fondo de imagen -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/custom_square_background" />
+
+            <!-- Texto superpuesto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slot vacio"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#ADACAC"
+                android:textSize="18sp"
+                android:padding="8dp"
+                android:elevation="4dp"
+                android:layout_centerInParent="true" />
+        </RelativeLayout>
+
+        <RelativeLayout
             android:id="@+id/routineFav6"
             android:layout_width="110dp"
             android:layout_height="110dp"
-            android:text="Slot vacio"
-            android:textColor="#ADACAC"
-            android:textSize="16sp"
-            android:padding="8dp"
-            android:elevation="4dp"
-            android:background="@drawable/custom_square_background"
             app:layout_constraintStart_toEndOf="@+id/routineFav5"
             app:layout_constraintTop_toTopOf="@+id/routineFav5"
-            android:layout_marginStart="16dp"/>
+            android:layout_marginStart="16dp">
+
+            <!-- Fondo de imagen -->
+            <ImageView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/custom_square_background" />
+
+            <!-- Texto superpuesto -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Slot vacio"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#ADACAC"
+                android:textSize="18sp"
+                android:padding="8dp"
+                android:elevation="4dp"
+                android:layout_centerInParent="true" />
+        </RelativeLayout>
 
         <Button
             android:id="@+id/button_add_routine"
