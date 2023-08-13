@@ -18,7 +18,11 @@ import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 
 class ContactsFragment : Fragment() {
 
-    private val viewModel: ContactsViewModel by activityViewModels()
+    private val viewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).contactDatabase.contactDao()
+        )
+    }
 
     private var _binding: FragmentContactsBinding? = null
 

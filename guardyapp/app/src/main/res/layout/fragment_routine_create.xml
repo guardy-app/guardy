@@ -178,6 +178,14 @@
 
             </LinearLayout>
 
+            <Spinner
+                android:id="@+id/spinner_contacts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="Selecciona un contacto"
+                android:fontFamily="@font/work_sans_medium"
+                android:spinnerMode="dropdown"
+                android:padding="16dp" />
 
         </LinearLayout>
     </ScrollView>
