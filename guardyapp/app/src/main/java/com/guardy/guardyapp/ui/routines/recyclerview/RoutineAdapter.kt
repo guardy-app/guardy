@@ -8,31 +8,32 @@ import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.databinding.RoutineListItemBinding
 
-class RoutineAdapter(private val onItemClicked: (Routine) -> Unit) :
-        ListAdapter<Routine, RoutineAdapter.RoutineViewHolder>(DiffCallback) {
-
+class RoutineAdapter(private val onImageClicked: (Routine) -> Unit) :
+    ListAdapter<Routine, RoutineAdapter.RoutineViewHolder>(DiffCallback) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RoutineViewHolder {
-        return RoutineViewHolder(
-            RoutineListItemBinding.inflate(
-                LayoutInflater.from(
-                    parent.context
-                )
-            )
-        )
+        val inflater = LayoutInflater.from(parent.context)
+        val binding = RoutineListItemBinding.inflate(inflater, parent, false)
+        return RoutineViewHolder(binding)
     }
 
     override fun onBindViewHolder(holder: RoutineViewHolder, position: Int) {
         val current = getItem(position)
-        holder.itemView.setOnClickListener {
-            onItemClicked(current)
-        }
         holder.bind(current)
-
     }
 
-    class RoutineViewHolder(private var binding: RoutineListItemBinding) :
+    inner class RoutineViewHolder(private val binding: RoutineListItemBinding) :
         RecyclerView.ViewHolder(binding.root) {
+
+        init {
+            binding.arrowImageView.setOnClickListener {
+                val position = adapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    val routine = getItem(position)
+                    onImageClicked(routine)
+                }
+            }
+        }
 
         fun bind(routine: Routine) {
             binding.routineItemName.text = routine.name
@@ -51,5 +52,5 @@ class RoutineAdapter(private val onItemClicked: (Routine) -> Unit) :
             }
         }
     }
-
 }
+
