@@ -22,8 +22,12 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private var _contactResult = MutableLiveData<ContactResult>()
     var contactResult: LiveData<ContactResult> = _contactResult
 
+    val allContacts: LiveData<MutableList<Contact>> = contactDao.getContacts().asLiveData()
 
 
+    /**
+     * ACÁ HAY QUE MANDAR LA INFO AL SV, Y CUANDO EL SV NOS MANDE EL OK, RECIEN AHI AGREGAR EL CONTACTO
+     */
     fun addContact(mail : String){
         if (!mail.isEmpty() && isValidEmail(mail)) {
 

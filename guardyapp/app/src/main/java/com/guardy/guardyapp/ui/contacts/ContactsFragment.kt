@@ -4,17 +4,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
-import com.guardy.guardyapp.databinding.FragmentAddContactBinding
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
-import com.guardy.guardyapp.ui.routines.RoutinesViewModel
-import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 class ContactsFragment : Fragment() {
 
@@ -41,6 +39,38 @@ class ContactsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
+        val adapter = ContactAdapter()
+
+        binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewContacts.adapter = adapter
+
+        viewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
+            contacts.let {
+                adapter.submitList(it)
+            }
+        }
+
+        /**
+         * Esto es para el filtrado de contactos
+         */
+        binding.searchContacts.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                if (newText.isNullOrEmpty()) {
+                    adapter.submitList(viewModel.allContacts.value)
+                } else {
+                    val filteredList = viewModel.allContacts.value?.filter { contact ->
+                        contact.mail.contains(newText, ignoreCase = true)
+                    }
+                    adapter.submitList(filteredList)
+                }
+                return true
+            }
+        })
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
