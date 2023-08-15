@@ -8,6 +8,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.Navigation.findNavController
+import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
@@ -54,6 +56,10 @@ class RoutineActivatedFragment : Fragment() {
     fun stopAlarm(){
         //cambiar el estado de la alarma
         Toast.makeText(requireContext(), "Alarma desactivada", Toast.LENGTH_SHORT).show()
+    }
+    fun showAllRoutines(){
+        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationRoutines()
+        findNavController().navigate(action)
     }
 
     override fun onDestroyView() {
