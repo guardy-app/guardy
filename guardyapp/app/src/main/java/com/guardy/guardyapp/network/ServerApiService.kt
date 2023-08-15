@@ -88,7 +88,7 @@ interface ServerApiService {
     ** AVISO PARA ACTIVACIÓN DE ALARMA
      */
     @POST("alarms/")
-    suspend fun postAlarms(
+    suspend fun postActiveRoutine(
         @Header("Authorization") authorization: String,
         @Body activeRoutineRequest: ActiveRoutineRequest) : Response<StateRoutineResponse>
 

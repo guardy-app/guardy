@@ -25,6 +25,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
 
+    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines().asLiveData()
+
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
     private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
@@ -44,11 +46,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     fun deleteRoutine(idRoutine: String){
         Log.d("RoutineDelete", "routine deleted to viewmodel: ${idRoutine}")
-        /*viewModelScope.launch {
-            val routine = routineDao.getRoutine(idRoutine).asLiveData().value
-            deleteRoutineFromServer(routine!!)
-            deleteRoutine(routine!!)
-        }*/
+        /*
+        viewModelScope.launch {
+            val routine = routineDao.getRoutine(idRoutine).asLiveData().value!!
+            deleteRoutineFromServer(routine)
+            deleteRoutine(routine)
+        }
+         */
     }
 
     /*private suspend fun deleteRoutineFromServer(routine: Routine){
@@ -70,10 +74,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
         }
     }*/
-
-    private suspend fun deleteRoutine(routine: Routine){
-        routineDao.delete(routine)
-    }
 
     fun getRoutinesFromAPI() {
         viewModelScope.launch {
@@ -99,6 +99,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
+    private fun deleteRoutine(r: Routine){
+        viewModelScope.launch {
+            routineDao.delete(r)
+        }
+    }
 
     fun updateRoutine(r: Routine){
         // Updates a routine in the android local DB
@@ -151,7 +156,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
              try {
                  val activeRoutineRequest = ActiveRoutineRequest(id)
                  val response =
-                     ServerApi.retrofitService.postAlarms("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
+                     ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
                  if (response.isSuccessful) {
                      _routineResult.value = RoutineResult.Success
                  } else {
@@ -165,6 +170,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
          }
     }
 
+    /**
+     * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
+     */
     fun desactiveAlarm(id : String){
         viewModelScope.launch {
             try {
@@ -186,6 +194,16 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun resetRoutineResult(){
         _routineResult = MutableLiveData<RoutineResult>()
         routineResult = _routineResult
+    }
+
+    fun addToFavorites(routine: Routine) {
+        routine.isFavourite=true
+        updateRoutine(routine)
+    }
+
+    fun removeFromFavorites(routine: Routine) {
+        routine.isFavourite=false
+        updateRoutine(routine)
     }
 
 

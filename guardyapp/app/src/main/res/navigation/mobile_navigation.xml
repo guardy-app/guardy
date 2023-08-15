@@ -50,6 +50,9 @@
             app:destination="@id/navigation_login"
             app:popUpTo="@+id/navigation_home"
             app:popUpToInclusive="true"/>
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_routine_detail"
+            app:destination="@id/navigation_routine_detail" />
     </fragment>
 
     <fragment

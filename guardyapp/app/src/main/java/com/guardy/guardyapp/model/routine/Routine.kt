@@ -37,6 +37,9 @@ data class Routine(
     @ColumnInfo(name = "minutes")
     var minutes: Int,
 
+    @ColumnInfo(name = "isFavourite")
+    var isFavourite: Boolean,
+
     @Embedded(prefix = "state_")
     var state: State = State(StateType.STAND_BY, System.currentTimeMillis()),
 

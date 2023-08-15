@@ -23,13 +23,41 @@ tools:context=".RoutineDetailFragment">
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/routine_title"
+
+
+            <!-- ... (código anterior) ... -->
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="26dp"/>
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/routine_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9D65C9"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="26sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/favorite_button"
+                    app:layout_constraintHorizontal_bias="0"
+                    android:layout_marginStart="16dp" />
+
+                <ImageView
+                    android:id="@+id/favorite_button"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="end"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginTop="16dp"
+                    android:onClick="@{() -> routineDetailFragment.favouriteRoutine()}"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- ... (código posterior) ... -->
 
             <TextView
                 android:id="@+id/routine_name_title"

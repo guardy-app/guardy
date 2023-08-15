@@ -4,12 +4,15 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.routine.Routine
@@ -88,6 +91,20 @@ class RoutineDetailFragment : Fragment() {
         //routineName.text = itemRoutine.routineName
     }
 
+    fun favouriteRoutine() {
+
+        if(!routine.isFavourite){
+            val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+            binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable)}
+            viewModel.addToFavorites(routine)
+        } else{
+            val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+            binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable)}
+            viewModel.removeFromFavorites(routine)
+        }
+    }
+
+
     private fun bind(routine: Routine) {
         binding.apply {
             routineNameDetail.text = routine.name
@@ -95,6 +112,15 @@ class RoutineDetailFragment : Fragment() {
             alarmOptionsDetail.text = routine.triggerType.toString()
             infoToShareDetail.text = routine.textInformation
             designatedContactDetail.text = routine.designatedContact
+
+            if(!routine.isFavourite){
+                val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+                favoriteButton.setImageDrawable(emptyHeartDrawable)
+            } else{
+                val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+                favoriteButton.setImageDrawable(emptyHeartDrawable)
+            }
+
         }
     }
     override fun onDestroyView() {
