@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    tools:context=".ui.routines.RoutineActivatedFragment">
+    <data>
+        <variable
+            name="routineActivatedFragment"
+            type="com.guardy.guardyapp.ui.routines.RoutineActivatedFragment" />
+    </data>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="650dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="64dp"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+            <Button
+                android:id="@+id/button_trigger_alarm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:onClick="@{() -> routineActivatedFragment.showDetailRoutine()}"
+                android:padding="50dp"
+                android:text="Nombre rutina"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="@android:color/white" />
+            <Button
+                android:id="@+id/button_disabled_alarm"
+                android:layout_width="270dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:backgroundTint="@color/green_trigger"
+                android:onClick="@{() -> routineActivatedFragment.triggerAlarm()}"
+                android:padding="40dp"
+                android:text="Disparar Manualmente"
+                android:textAppearance="?android:attr/textAppearanceMedium"
+                android:textColor="@android:color/white" />
+
+        </LinearLayout>
+    </ScrollView>
+</layout>
