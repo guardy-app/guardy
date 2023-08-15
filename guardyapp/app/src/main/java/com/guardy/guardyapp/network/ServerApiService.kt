@@ -62,6 +62,14 @@ interface ServerApiService {
     suspend fun postCreateRoutine(
         @Header("Authorization") authorization: String,
         @Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
+    /**
+     ** ELIMINAR RUTINA
+     */
+    /*@DELETE("routines/{id}")
+    suspend fun deleteRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<CreateRoutineResponse>
+    */
 
     /**
      ** SIGNUP

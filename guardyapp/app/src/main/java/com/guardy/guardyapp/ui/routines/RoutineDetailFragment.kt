@@ -109,5 +109,12 @@ class RoutineDetailFragment : Fragment() {
     fun desactiveAlarm(){
         viewModel.desactiveAlarm(idRoutine)
     }
+    fun deleteRoutine(){
+        viewModel.deleteRoutine(idRoutine)
+        //navigate to routines
+        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
+        findNavController().navigate(action)
+    }
+
 
 }

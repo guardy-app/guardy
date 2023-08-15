@@ -42,6 +42,38 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
+    fun deleteRoutine(idRoutine: String){
+        Log.d("RoutineDelete", "routine deleted to viewmodel: ${idRoutine}")
+        /*viewModelScope.launch {
+            val routine = routineDao.getRoutine(idRoutine).asLiveData().value
+            deleteRoutineFromServer(routine!!)
+            deleteRoutine(routine!!)
+        }*/
+    }
+
+    /*private suspend fun deleteRoutineFromServer(routine: Routine){
+        try {
+            val response =
+                ServerApi.retrofitService.deleteRoutine(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }", routine.id
+                )
+            if (response.isSuccessful) {
+                _routineResult.value = RoutineResult.Success
+            } else {
+                _routineResult.value =
+                    RoutineResult.Error("No se pudo eliminar la rutina")
+            }
+        }
+        catch (e: Exception) {
+            _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+        }
+    }*/
+
+    private suspend fun deleteRoutine(routine: Routine){
+        routineDao.delete(routine)
+    }
 
     fun getRoutinesFromAPI() {
         viewModelScope.launch {

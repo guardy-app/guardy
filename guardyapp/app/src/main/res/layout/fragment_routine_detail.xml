@@ -156,6 +156,7 @@ tools:context=".RoutineDetailFragment">
                 android:textColor="#FFFFFF"
                 android:textSize="13sp"
                 android:textStyle="bold"
+                android:onClick="@{() -> routineDetailFragment.deleteRoutine()}"
                 android:fontFamily="@font/work_sans_medium"
                 android:backgroundTint="#ADACAC"/>
 
