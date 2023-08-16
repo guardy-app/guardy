@@ -20,6 +20,7 @@ import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
 
@@ -48,28 +49,6 @@ private val retrofit = Retrofit.Builder()
  * A public interface that exposes the [getRoutines] method
  */
 interface ServerApiService {
-    /**
-     ** OBTENER TODAS LAS RUTINAS
-     */
-    @GET("routines/")
-    suspend fun getRoutines(
-        @Header("Authorization") authorization: String): Response<List<Routine>>
-
-    /**
-     ** CREACION DE RUTINA
-     */
-    @POST("routines/")
-    suspend fun postCreateRoutine(
-        @Header("Authorization") authorization: String,
-        @Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
-    /**
-     ** ELIMINAR RUTINA
-     */
-    /*@DELETE("routines/{id}")
-    suspend fun deleteRoutine(
-        @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<CreateRoutineResponse>
-    */
 
     /**
      ** SIGNUP
@@ -85,17 +64,104 @@ interface ServerApiService {
     suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
 
     /**
-    ** AVISO PARA ACTIVACIÓN DE ALARMA
+     ** OBTENER RUTINAS
+     */
+    @GET("routines/")
+    suspend fun getRoutines(
+        @Header("Authorization") authorization: String): Response<List<Routine>>
+
+    /**
+     ** CREAR RUTINA
+     */
+    @POST("routines/")
+    suspend fun postCreateRoutine(
+        @Header("Authorization") authorization: String,
+        @Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
+
+    /**
+     ** MODIFICAR RUTINA
+     */
+    @PUT("routines/{id}")
+    suspend fun putRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+
+    /**
+     ** ELIMINAR RUTINA
+     */
+    /*@DELETE("routines/{id}")
+    suspend fun deleteRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<CreateRoutineResponse>
+    */
+
+    /**
+    ** ACTIVACIÓN DE RUTINA
      */
     @POST("alarms/")
     suspend fun postActiveRoutine(
         @Header("Authorization") authorization: String,
         @Body activeRoutineRequest: ActiveRoutineRequest) : Response<StateRoutineResponse>
 
+    /**
+     * DESACTIVACION DE RUTINA
+     */
     @DELETE("alarms/{id}")
     suspend fun deleteAlarm(
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<StateRoutineResponse>
+
+    /**
+     * DISPARO DE ALARMA
+     */
+    @POST("alarms/{id}")
+    suspend fun postTriggerAlarm(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+    /**
+     * AVISO DE FALSA ALARMA --> TODO
+     */
+
+    /**
+     * OBTENER CONTACTOS
+     */
+    @GET("contacts/")
+    suspend fun getContacts(
+        @Header("Authorization") authorization: String)
+
+    /**
+     * CREAR CONTACTOS
+     */
+    @POST("contacts/")
+    suspend fun postContact(
+        @Header("Authorization") authorization: String)
+
+    /**
+     * MODIFICAR CONTACTOS
+     */
+    @PUT("contacts/{id}")
+    suspend fun putContact(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+    /**
+     * BORRAR CONTACTOS
+     */
+    @DELETE("contacts/{id}")
+    suspend fun deleteContact(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+    /**
+     * OBTENER NOTIFICACIONES
+     */
+    @GET("notifications/")
+    suspend fun getNotifications(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
 
 }
 
