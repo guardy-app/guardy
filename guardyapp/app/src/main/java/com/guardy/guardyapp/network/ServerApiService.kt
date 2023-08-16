@@ -71,6 +71,14 @@ interface ServerApiService {
         @Header("Authorization") authorization: String): Response<List<Routine>>
 
     /**
+     ** OBTENER RUTINA
+     */
+    @GET("routines/{id}")
+    suspend fun getRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String): Response<Routine>
+
+    /**
      ** CREAR RUTINA
      */
     @POST("routines/")
