@@ -16,6 +16,7 @@ import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
@@ -29,8 +30,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
 
     val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines().asLiveData()
-
-    val allActiveRoutines: LiveData<List<Routine>> = routineDao.getActiveRoutines().asLiveData()
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
@@ -106,7 +105,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
-    private fun deleteRoutine(r: Routine){
+    fun deleteRoutine(r: Routine){
         viewModelScope.launch {
             routineDao.delete(r)
         }
@@ -157,19 +156,17 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     /**
      * FUNCIONA, HAY QUE VER QUE HACER AHORA CON EL RESPONSE, CON EL STATUS QUE CAMBIA
      */
-     fun activeAlarm(id : String){
+     fun activeAlarm(routine : Routine){
          Log.d(String(),"llego aca")
 
          viewModelScope.launch {
              try {
-                 val activeRoutineRequest = ActiveRoutineRequest(id)
+                 val activeRoutineRequest = ActiveRoutineRequest(routine.id)
                  val response =
                      ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
                  if (response.isSuccessful) {
-                     getRoutineById(id).collect { routine ->
                          routine.state.stateType = StateType.ACTIVE
                          updateRoutine(routine)
-                     }
                      _routineResult.value = RoutineResult.Success
                  } else {
                      _routineResult.value =
@@ -185,13 +182,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     /**
      * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
      */
-    fun desactiveAlarm(id : String){
+    fun desactiveAlarm(routine: Routine){
 
         viewModelScope.launch {
-            getRoutineById(id).collect{ routine ->
             routine.state.stateType = StateType.DESACTIVATED
             updateRoutine(routine)
-        } }
+        }
 
         /*
         viewModelScope.launch {
@@ -231,6 +227,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         routine.isFavourite=false
         updateRoutine(routine)
     }
+
+    fun areActiveRoutines(): Flow<Boolean> {
+        return routineDao.getActiveRoutines().map { activeRoutinesList ->
+            activeRoutinesList.isNotEmpty()
+        }
+    }
+
 
 }
 

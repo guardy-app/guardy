@@ -2,6 +2,7 @@ package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -21,7 +22,6 @@ import com.guardy.guardyapp.model.routine.StateType
 class RoutineDetailFragment : Fragment() {
 
     lateinit var routine: Routine
-    private lateinit var idRoutine : String
     private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
 
     private var _binding: FragmentRoutineDetailBinding? = null
@@ -52,8 +52,6 @@ class RoutineDetailFragment : Fragment() {
 
         super.onViewCreated(view, savedInstanceState)
         val id = navigationArgs.routineId
-
-        idRoutine = id
 
         viewModel.getRoutineById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             routine = selectedItem
@@ -88,8 +86,6 @@ class RoutineDetailFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineDetailFragment = this@RoutineDetailFragment
         }
-
-        //routineName.text = itemRoutine.routineName
     }
 
     fun favouriteRoutine() {
@@ -130,18 +126,21 @@ class RoutineDetailFragment : Fragment() {
 
         }
     }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
     }
 
     fun activeAlarm(){
-        if(viewModel.allActiveRoutines.value?.isEmpty() == true) {
-            viewModel.activeAlarm(idRoutine)
-        } else if (routine.state.stateType == StateType.ACTIVE){
-            showErrorMessage("Aviso","La rutina ya está activada.")
-        } else {
-            showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+        viewModel.areActiveRoutines().asLiveData().observe(viewLifecycleOwner) { areActive ->
+            if (!areActive) {
+                viewModel.activeAlarm(routine)
+            } else if (routine.state.stateType == StateType.ACTIVE){
+                showErrorMessage("Aviso","La rutina ya está activada.")
+            } else {
+                showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+            }
         }
     }
 
@@ -150,13 +149,13 @@ class RoutineDetailFragment : Fragment() {
         if(routine.state.stateType == StateType.DESACTIVATED || routine.state.stateType == StateType.STAND_BY){
             showErrorMessage("Aviso", "La rutina ya esta desactivada.")
         } else{
-             viewModel.desactiveAlarm(idRoutine)
+            viewModel.desactiveAlarm(routine)
         }
     }
 
 
     fun deleteRoutine(){
-        viewModel.deleteRoutine(idRoutine)
+        // viewModel.deleteRoutine(routine)
         //navigate to routines
         val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
         findNavController().navigate(action)
