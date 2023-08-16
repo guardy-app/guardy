@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -92,15 +93,20 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun favouriteRoutine() {
-
-        if(!routine.isFavourite){
-            val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
-            binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable)}
-            viewModel.addToFavorites(routine)
-        } else{
-            val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
-            binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable)}
-            viewModel.removeFromFavorites(routine)
+        if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
+            if (!routine.isFavourite) {
+                val emptyHeartDrawable =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+                binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+                viewModel.addToFavorites(routine)
+            } else {
+                val emptyHeartDrawable =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+                binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+                viewModel.removeFromFavorites(routine)
+            }
+        } else {
+            showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
         }
     }
 
@@ -140,6 +146,14 @@ class RoutineDetailFragment : Fragment() {
         //navigate to routines
         val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
         findNavController().navigate(action)
+    }
+
+    private fun showErrorMessage(title : String, errorMessage: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(errorMessage)
+            .setPositiveButton("Aceptar", null)
+            .show()
     }
 
 

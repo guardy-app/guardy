@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.AlertDialog
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -205,7 +206,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         routine.isFavourite=false
         updateRoutine(routine)
     }
-
 
 }
 

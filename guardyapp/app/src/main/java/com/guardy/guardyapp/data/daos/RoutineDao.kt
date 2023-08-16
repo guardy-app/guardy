@@ -11,11 +11,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface RoutineDao {
 
-    @Query("SELECT * from routines ORDER BY name ASC")
+    @Query("SELECT * from routines")
     fun getRoutines(): Flow<MutableList<Routine>> // TODO: esto era FLOW<LIST>
 
     @Query("SELECT * from routines WHERE isFavourite=1")
-    fun getFavouritesRoutines(): Flow<MutableList<Routine>> // TODO: esto era FLOW<LIST>
+    fun getFavouritesRoutines(): Flow<MutableList<Routine>>
 
     @Query("SELECT * from routines WHERE id = :id")
     fun getRoutine(id: String): Flow<Routine>
