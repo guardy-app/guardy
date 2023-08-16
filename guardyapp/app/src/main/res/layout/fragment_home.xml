@@ -236,12 +236,10 @@
             android:layout_height="0dp"
             android:layout_marginStart="11dp"
             android:layout_marginTop="10dp"
-            android:nestedScrollingEnabled="false"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines"
-            tools:listitem="@layout/routine_list_item_grid" />
+            app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines"/>
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

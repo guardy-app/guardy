@@ -26,7 +26,7 @@ class HomeFragment : Fragment() {
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: HomeViewModel by viewModels()
+    private val viewModel: HomeViewModel by activityViewModels()
 
     private val routinesViewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
@@ -75,7 +75,7 @@ class HomeFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        Log.d("HomeFragment", "onDestroyView")
+        _binding = null
     }
 
     fun goToViewAllRoutines(){

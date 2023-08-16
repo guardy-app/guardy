@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.contact.Contact
 
-@Database(entities = [Contact::class], version = 1, exportSchema = false)
+@Database(entities = [Contact::class], version = 4, exportSchema = false)
 abstract class ContactDatabase: RoomDatabase() {
 
     abstract fun contactDao(): ContactDao
