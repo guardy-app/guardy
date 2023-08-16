@@ -58,30 +58,6 @@ class RoutineDetailFragment : Fragment() {
             bind(routine)
         }
 
-
-       // routine = viewModel.getRoutineById(id).value!!
-
-
-        /**
-        ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
-         */
-        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
-            when (routineResult) {
-                is RoutineResult.Success -> {
-                    // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
-                    Toast.makeText(requireContext(), "Operación exitosa", Toast.LENGTH_SHORT).show()
-                    viewModel.resetRoutineResult()
-                }
-
-                is RoutineResult.Error -> {
-                    // Muestra un mensaje de error o realiza las acciones necesarias
-                    Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
-                        .show()
-                    viewModel.resetRoutineResult()
-                }
-            }
-        }
-
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineDetailFragment = this@RoutineDetailFragment
@@ -134,25 +110,42 @@ class RoutineDetailFragment : Fragment() {
 
     fun activeAlarm(){
         viewModel.areActiveRoutines().asLiveData().observe(viewLifecycleOwner) { areActive ->
-            if (!areActive) {
-                viewModel.activeAlarm(routine)
-            } else if (routine.state.stateType == StateType.ACTIVE){
-                showErrorMessage("Aviso","La rutina ya está activada.")
+            if(routine.state.stateType != StateType.ACTIVE){
+                if (!areActive) {
+                    if(viewModel.activeAlarm(routine)){
+                        goToAllRoutines()
+                        showErrorMessage("Aviso","Rutina ${routine.name} activada.")
+                    } else {
+                        showErrorMessage("Error","La rutina ${routine.name} no se pudo activar.")
+                    }
+                } else {
+                    showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+                }
             } else {
-                showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+                showErrorMessage("Aviso","La rutina ya está activada.")
             }
         }
     }
 
     fun desactiveAlarm(){
 
-        if(routine.state.stateType == StateType.DESACTIVATED || routine.state.stateType == StateType.STAND_BY){
-            showErrorMessage("Aviso", "La rutina ya esta desactivada.")
-        } else{
-            viewModel.desactiveAlarm(routine)
+        if(routine.state.stateType != StateType.DESACTIVATED){
+                if(viewModel.desactiveAlarm(routine)){
+                    goToAllRoutines()
+                    showErrorMessage("Aviso","Rutina ${routine.name} desactivada.")
+                } else {
+                    showErrorMessage("Error","La rutina ${routine.name} no se pudo desactivar.")
+                }
+        } else {
+            showErrorMessage("Aviso","La rutina ya está desactivada.")
         }
+
     }
 
+    private fun goToAllRoutines(){
+        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
+        findNavController().navigate(action)
+    }
 
     fun deleteRoutine(){
         // viewModel.deleteRoutine(routine)

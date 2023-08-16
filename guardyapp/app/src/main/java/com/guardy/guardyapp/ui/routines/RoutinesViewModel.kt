@@ -156,8 +156,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     /**
      * FUNCIONA, HAY QUE VER QUE HACER AHORA CON EL RESPONSE, CON EL STATUS QUE CAMBIA
      */
-     fun activeAlarm(routine : Routine){
-         Log.d(String(),"llego aca")
+     fun activeAlarm(routine : Routine) : Boolean{
+         var result = false
 
          viewModelScope.launch {
              try {
@@ -167,26 +167,26 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  if (response.isSuccessful) {
                          routine.state.stateType = StateType.ACTIVE
                          updateRoutine(routine)
-                     _routineResult.value = RoutineResult.Success
-                 } else {
-                     _routineResult.value =
-                         RoutineResult.Error("No se pudo activar la alarma: ${response.message()}, ${response.message()}")
+                         result = true
                  }
              }
-             catch (e: Exception) {
-                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+             catch (_: Exception) {
+
              }
          }
+        return result
     }
 
     /**
      * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
      */
-    fun desactiveAlarm(routine: Routine){
+    fun desactiveAlarm(routine: Routine) : Boolean{
+        var result = false
 
         viewModelScope.launch {
             routine.state.stateType = StateType.DESACTIVATED
             updateRoutine(routine)
+            result = true
         }
 
         /*
@@ -211,6 +211,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
 
          */
+
+        return result
     }
 
     fun resetRoutineResult(){
