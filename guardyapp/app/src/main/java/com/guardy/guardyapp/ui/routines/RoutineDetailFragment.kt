@@ -17,6 +17,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.StateType
 
 class RoutineDetailFragment : Fragment() {
 
@@ -93,21 +94,22 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun favouriteRoutine() {
-        if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
+
             if (!routine.isFavourite) {
-                val emptyHeartDrawable =
-                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
-                binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
-                viewModel.addToFavorites(routine)
+                if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
+                    val emptyHeartDrawable =
+                        ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+                    binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+                    viewModel.addToFavorites(routine)}
+                else {
+                    showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
+                }
             } else {
                 val emptyHeartDrawable =
                     ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
                 binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
                 viewModel.removeFromFavorites(routine)
             }
-        } else {
-            showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
-        }
     }
 
 
@@ -135,12 +137,32 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun activeAlarm(){
-        viewModel.activeAlarm(idRoutine)
+        if(viewModel.getActiveRoutines.value?.isEmpty() == true) {
+            viewModel.activeAlarm(idRoutine)
+        } else if (routine.state.stateType == StateType.ACTIVE){
+            showErrorMessage("Aviso","La rutina ya está activada.")
+        } else {
+            showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+        }
     }
 
     fun desactiveAlarm(){
-        viewModel.desactiveAlarm(idRoutine)
+
+        if(routine.state.stateType == StateType.DESACTIVATED || routine.state.stateType == StateType.STAND_BY){
+            showErrorMessage("Aviso", "La rutina ya esta desactivada.")
+        } else{
+
+            /**
+             * TODO estas dos primeras lineas que vienen no van, lo hice solo para probar sin que rompa
+             */
+            routine.state.stateType = StateType.DESACTIVATED
+            viewModel.updateRoutine(routine)
+
+            viewModel.desactiveAlarm(idRoutine)
+        }
     }
+
+
     fun deleteRoutine(){
         viewModel.deleteRoutine(idRoutine)
         //navigate to routines

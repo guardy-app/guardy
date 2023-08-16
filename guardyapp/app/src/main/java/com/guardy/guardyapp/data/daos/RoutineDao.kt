@@ -17,6 +17,9 @@ interface RoutineDao {
     @Query("SELECT * from routines WHERE isFavourite=1")
     fun getFavouritesRoutines(): Flow<MutableList<Routine>>
 
+    @Query("SELECT * from routines WHERE state_stateType='ACTIVE'")
+    fun getActiveRoutines(): Flow<MutableList<Routine>>
+
     @Query("SELECT * from routines WHERE id = :id")
     fun getRoutine(id: String): Flow<Routine>
 

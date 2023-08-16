@@ -11,6 +11,7 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.StateType
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
@@ -27,6 +28,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
 
     val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines().asLiveData()
+
+    val getActiveRoutines: LiveData<List<Routine>> = routineDao.getActiveRoutines().asLiveData()
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
@@ -153,12 +156,16 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      */
      fun activeAlarm(id : String){
          Log.d(String(),"llego aca")
+        var routine = getRoutineById(id).value!!
+
          viewModelScope.launch {
              try {
                  val activeRoutineRequest = ActiveRoutineRequest(id)
                  val response =
                      ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
                  if (response.isSuccessful) {
+                     routine.state.stateType = StateType.ACTIVE
+                     updateRoutine(routine)
                      _routineResult.value = RoutineResult.Success
                  } else {
                      _routineResult.value =
@@ -175,11 +182,15 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
      */
     fun desactiveAlarm(id : String){
+        var routine = getRoutineById(id).value!!
+
         viewModelScope.launch {
             try {
                 val response =
                     ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", "")
                 if (response.isSuccessful) {
+                    routine.state.stateType = StateType.DESACTIVATED
+                    updateRoutine(routine)
                     _routineResult.value = RoutineResult.Success
                 } else {
                     _routineResult.value =

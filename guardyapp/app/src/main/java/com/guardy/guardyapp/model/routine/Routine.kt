@@ -55,10 +55,10 @@ data class Routine(
 
 
 enum class StateType {
-    STAND_BY, ACTIVE, ALARMED, DEACTIVATED
+    STAND_BY, ACTIVE, ALARMED, DESACTIVATED
 }
 
 data class State(
-    val stateType: StateType,
+    var stateType: StateType,
     val time: Long
 )
