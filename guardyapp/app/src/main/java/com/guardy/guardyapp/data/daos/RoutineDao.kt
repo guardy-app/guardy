@@ -12,13 +12,13 @@ import kotlinx.coroutines.flow.Flow
 interface RoutineDao {
 
     @Query("SELECT * from routines")
-    fun getRoutines(): Flow<MutableList<Routine>> // TODO: esto era FLOW<LIST>
+    fun getRoutines(): Flow<List<Routine>>
 
     @Query("SELECT * from routines WHERE isFavourite=1")
-    fun getFavouritesRoutines(): Flow<MutableList<Routine>>
+    fun getFavouritesRoutines(): Flow<List<Routine>>
 
     @Query("SELECT * from routines WHERE state_stateType='ACTIVE'")
-    fun getActiveRoutines(): Flow<MutableList<Routine>>
+    fun getActiveRoutines(): Flow<List<Routine>>
 
     @Query("SELECT * from routines WHERE id = :id")
     fun getRoutine(id: String): Flow<Routine>
@@ -32,3 +32,4 @@ interface RoutineDao {
     @Delete
     suspend fun delete(routine: Routine)
 }
+

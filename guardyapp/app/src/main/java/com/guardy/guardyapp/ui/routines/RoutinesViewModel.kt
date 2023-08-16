@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.app.AlertDialog
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
@@ -15,6 +14,8 @@ import com.guardy.guardyapp.model.routine.StateType
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
@@ -29,11 +30,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines().asLiveData()
 
-    val getActiveRoutines: LiveData<List<Routine>> = routineDao.getActiveRoutines().asLiveData()
+    val allActiveRoutines: LiveData<List<Routine>> = routineDao.getActiveRoutines().asLiveData()
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
     private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
+
 
 
     fun addRoutine(r: Routine){
@@ -44,8 +46,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             sendRoutineToServer(r)
             // Guardar la rutina en la bd local
             insertRoutine(r)
-            Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
         }
+
+        Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
     }
 
     fun deleteRoutine(idRoutine: String){
@@ -98,8 +101,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun getRoutineById(id: String): LiveData<Routine> {
-        return routineDao.getRoutine(id).asLiveData()
+    fun getRoutineById(id: String): Flow<Routine> {
+        return routineDao.getRoutine(id)
     }
 
 
@@ -156,7 +159,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      */
      fun activeAlarm(id : String){
          Log.d(String(),"llego aca")
-        var routine = getRoutineById(id).value!!
 
          viewModelScope.launch {
              try {
@@ -164,8 +166,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  val response =
                      ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
                  if (response.isSuccessful) {
-                     routine.state.stateType = StateType.ACTIVE
-                     updateRoutine(routine)
+                     getRoutineById(id).collect { routine ->
+                         routine.state.stateType = StateType.ACTIVE
+                         updateRoutine(routine)
+                     }
                      _routineResult.value = RoutineResult.Success
                  } else {
                      _routineResult.value =
@@ -182,15 +186,23 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
      */
     fun desactiveAlarm(id : String){
-        var routine = getRoutineById(id).value!!
 
+        viewModelScope.launch {
+            getRoutineById(id).collect{ routine ->
+            routine.state.stateType = StateType.DESACTIVATED
+            updateRoutine(routine)
+        } }
+
+        /*
         viewModelScope.launch {
             try {
                 val response =
                     ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", "")
                 if (response.isSuccessful) {
-                    routine.state.stateType = StateType.DESACTIVATED
-                    updateRoutine(routine)
+                    getRoutineById(id).collect{ routine ->
+                        routine.state.stateType = StateType.DESACTIVATED
+                        updateRoutine(routine)
+                    }
                     _routineResult.value = RoutineResult.Success
                 } else {
                     _routineResult.value =
@@ -201,6 +213,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
             }
         }
+
+         */
     }
 
     fun resetRoutineResult(){

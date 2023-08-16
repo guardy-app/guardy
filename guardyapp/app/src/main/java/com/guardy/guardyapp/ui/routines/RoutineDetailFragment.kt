@@ -5,12 +5,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
@@ -56,7 +55,7 @@ class RoutineDetailFragment : Fragment() {
 
         idRoutine = id
 
-        viewModel.getRoutineById(id).observe(this.viewLifecycleOwner) { selectedItem ->
+        viewModel.getRoutineById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             routine = selectedItem
             bind(routine)
         }
@@ -137,7 +136,7 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun activeAlarm(){
-        if(viewModel.getActiveRoutines.value?.isEmpty() == true) {
+        if(viewModel.allActiveRoutines.value?.isEmpty() == true) {
             viewModel.activeAlarm(idRoutine)
         } else if (routine.state.stateType == StateType.ACTIVE){
             showErrorMessage("Aviso","La rutina ya está activada.")
@@ -151,14 +150,7 @@ class RoutineDetailFragment : Fragment() {
         if(routine.state.stateType == StateType.DESACTIVATED || routine.state.stateType == StateType.STAND_BY){
             showErrorMessage("Aviso", "La rutina ya esta desactivada.")
         } else{
-
-            /**
-             * TODO estas dos primeras lineas que vienen no van, lo hice solo para probar sin que rompa
-             */
-            routine.state.stateType = StateType.DESACTIVATED
-            viewModel.updateRoutine(routine)
-
-            viewModel.desactiveAlarm(idRoutine)
+             viewModel.desactiveAlarm(idRoutine)
         }
     }
 
