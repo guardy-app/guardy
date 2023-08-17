@@ -12,10 +12,9 @@ import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.model.routine.StateType
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -27,9 +26,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private var _routineResult = MutableLiveData<RoutineResult>()
     var routineResult: LiveData<RoutineResult> = _routineResult
 
-    val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
+    val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines(TokenManager.getUserMail()).asLiveData()
 
-    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines().asLiveData()
+    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines(TokenManager.getUserMail()).asLiveData()
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
@@ -231,7 +230,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     fun areActiveRoutines(): Flow<Boolean> {
-        return routineDao.getActiveRoutines().map { activeRoutinesList ->
+        return routineDao.getActiveRoutines(TokenManager.getUserMail()).map { activeRoutinesList ->
             activeRoutinesList.isNotEmpty()
         }
     }

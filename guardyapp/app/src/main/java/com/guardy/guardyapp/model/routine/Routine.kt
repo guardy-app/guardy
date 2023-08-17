@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import com.guardy.guardyapp.data.TokenManager
 import com.squareup.moshi.Json
 
 enum class TriggerType {
@@ -44,7 +45,10 @@ data class Routine(
     var state: State = State(StateType.STAND_BY, System.currentTimeMillis()),
 
     @ColumnInfo(name = "creation_time")
-    var creationTime: Long = System.currentTimeMillis()
+    var creationTime: Long = System.currentTimeMillis(),
+
+    @ColumnInfo(name = "owner_mail")
+    val ownerMail: String = TokenManager.getUserMail()
 
     ){
     fun setState(stateType: StateType){

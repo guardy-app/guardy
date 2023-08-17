@@ -58,9 +58,9 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         if (mail == "admin"){
             upsertUser("asdsa","asdsa",mail)
 
-            // TODO: reemplazar con token de API
             val dummyToken = "adssdas"
             TokenManager.saveToken(dummyToken)
+            TokenManager.saveUserMail(mail)
 
             _loginResult.value = LoginResult.Success
             return
@@ -74,6 +74,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     if (response.isSuccessful) {
                         upsertUser("asdsa","asdsa",mail)
                         TokenManager.saveToken(response.body()!!.access_token)
+                        TokenManager.saveUserMail(mail)
                         _loginResult.value = LoginResult.Success
                     } else {
                         _loginResult.value =
