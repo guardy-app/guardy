@@ -53,6 +53,8 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
+        //findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
+
         val adapter = RoutineAdapter(true) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.id)
             this.findNavController().navigate(action)
