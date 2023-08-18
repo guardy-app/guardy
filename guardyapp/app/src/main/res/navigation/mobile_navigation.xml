@@ -145,6 +145,11 @@
         <action
             android:id="@+id/action_navigation_routine_activated_to_navigation_routines"
             app:destination="@id/navigation_routines" />
+        <action
+            android:id="@+id/action_navigation_routine_activated_to_navigation_home"
+            app:destination="@id/navigation_home"
+            app:popUpTo="@+id/navigation_routine_activated"
+            app:popUpToInclusive="true"/>
     </fragment>
 
 </navigation>
