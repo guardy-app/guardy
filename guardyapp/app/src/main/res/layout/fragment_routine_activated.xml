@@ -3,10 +3,15 @@
     xmlns:tools="http://schemas.android.com/tools"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     tools:context=".ui.routines.RoutineActivatedFragment">
+
     <data>
         <variable
             name="routineActivatedFragment"
             type="com.guardy.guardyapp.ui.routines.RoutineActivatedFragment" />
+
+        <variable
+            name="routineActivatedViewModel"
+            type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
     </data>
 
         <androidx.constraintlayout.widget.ConstraintLayout

@@ -175,6 +175,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     result = false
              }
          }
+
         return result
     }
 
@@ -182,12 +183,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
      */
     fun desactiveAlarm(routine: Routine) : Boolean{
-        var result = false
+        var result = true
 
         viewModelScope.launch {
             routine.state.stateType = StateType.DESACTIVATED
             updateRoutine(routine)
-            result = true
         }
 
         /*
@@ -196,23 +196,17 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 val response =
                     ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", "")
                 if (response.isSuccessful) {
-                    getRoutineById(id).collect{ routine ->
                         routine.state.stateType = StateType.DESACTIVATED
                         updateRoutine(routine)
-                    }
-                    _routineResult.value = RoutineResult.Success
-                } else {
-                    _routineResult.value =
-                        RoutineResult.Error("No se pudo desactivar la alarma")
+                    } else {
+                    result = false
                 }
             }
             catch (e: Exception) {
-                _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+                result = false
             }
         }
-
-         */
-
+        */
         return result
     }
 

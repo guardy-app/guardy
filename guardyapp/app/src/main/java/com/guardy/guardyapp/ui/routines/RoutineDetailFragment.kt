@@ -129,7 +129,7 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun deleteRoutine(){
-        // viewModel.deleteRoutine(routine)
+        //viewModel.deleteRoutine(routine)
         //navigate to routines
         val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
         findNavController().navigate(action)
@@ -152,11 +152,6 @@ class RoutineDetailFragment : Fragment() {
             binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
             viewModel.removeFromFavorites(routine)
         }
-    }
-
-    private fun goToAllRoutines(){
-        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
-        findNavController().navigate(action)
     }
 
     private fun showErrorMessage(title : String, errorMessage: String) {

@@ -16,6 +16,7 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 import com.guardy.guardyapp.databinding.FragmentRoutinesBinding
+import com.guardy.guardyapp.model.routine.StateType
 import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
@@ -53,8 +54,19 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-        //findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
+        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { routines ->
+            if (routines.any { it.state.stateType == StateType.ACTIVE }) {
+                findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
+            }
+        }
 
+        if(routinesViewModel.areActiveRoutines()){
+            findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
+        }
+
+        /**
+         * CODIGO PARA RECYCLER VIEW DEL GRID
+         */
         val adapter = RoutineAdapter(true) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.id)
             this.findNavController().navigate(action)
@@ -67,6 +79,8 @@ class HomeFragment : Fragment() {
                 adapter.submitList(it)
             }
         }
+        /**
+         */
 
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner
