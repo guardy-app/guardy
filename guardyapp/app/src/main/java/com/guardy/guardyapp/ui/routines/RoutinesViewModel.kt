@@ -157,7 +157,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * FUNCIONA, HAY QUE VER QUE HACER AHORA CON EL RESPONSE, CON EL STATUS QUE CAMBIA
      */
      fun activeAlarm(routine : Routine) : Boolean{
-         var result = false
+         var result = true
 
          viewModelScope.launch {
              try {
@@ -167,11 +167,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  if (response.isSuccessful) {
                          routine.state.stateType = StateType.ACTIVE
                          updateRoutine(routine)
-                         result = true
+                 } else {
+                     result = false
                  }
              }
              catch (_: Exception) {
-
+                    result = false
              }
          }
         return result
@@ -230,10 +231,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         updateRoutine(routine)
     }
 
-    fun areActiveRoutines(): Flow<Boolean> {
-        return routineDao.getActiveRoutines().map { activeRoutinesList ->
-            activeRoutinesList.isNotEmpty()
-        }
+    fun areActiveRoutines(): Boolean {
+        return !routineDao.getActiveRoutines().asLiveData().value.isNullOrEmpty()
     }
 
 

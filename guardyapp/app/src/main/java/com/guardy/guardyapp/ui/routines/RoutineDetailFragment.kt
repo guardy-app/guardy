@@ -2,11 +2,9 @@ package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -17,6 +15,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.routine.State
 import com.guardy.guardyapp.model.routine.StateType
 
 class RoutineDetailFragment : Fragment() {
@@ -64,25 +63,6 @@ class RoutineDetailFragment : Fragment() {
         }
     }
 
-    fun favouriteRoutine() {
-
-            if (!routine.isFavourite) {
-                if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
-                    val emptyHeartDrawable =
-                        ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
-                    binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
-                    viewModel.addToFavorites(routine)}
-                else {
-                    showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
-                }
-            } else {
-                val emptyHeartDrawable =
-                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
-                binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
-                viewModel.removeFromFavorites(routine)
-            }
-    }
-
 
     private fun bind(routine: Routine) {
         binding.apply {
@@ -109,47 +89,72 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun activeAlarm(){
-        viewModel.areActiveRoutines().asLiveData().observe(viewLifecycleOwner) { areActive ->
-            if(routine.state.stateType != StateType.ACTIVE){
-                if (!areActive) {
-                    if(viewModel.activeAlarm(routine)){
-                        goToAllRoutines()
-                        showErrorMessage("Aviso","Rutina ${routine.name} activada.")
-                    } else {
-                        showErrorMessage("Error","La rutina ${routine.name} no se pudo activar.")
-                    }
-                } else {
-                    showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
-                }
-            } else {
-                showErrorMessage("Aviso","La rutina ya está activada.")
-            }
-        }
+
+        if(!areActiveRoutines() && !routineIsActive()){
+            var activeRoutine = viewModel.activeAlarm(routine)
+
+            if(activeRoutine)
+                showErrorMessage("Aviso","Rutina ${routine.name} activada.")
+            else
+                showErrorMessage("Error","La rutina ${routine.name} no se pudo activar.")
+        }  else if(routineIsActive())
+            showErrorMessage("Aviso","La rutina ya está activada.")
+         else
+            showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+
+    }
+
+    private fun routineIsActive() : Boolean{
+        return routine.state.stateType == StateType.ACTIVE
+    }
+
+    private fun routineIsDesactivated() : Boolean{
+        return routine.state.stateType == StateType.DESACTIVATED
+    }
+
+    private fun areActiveRoutines(): Boolean {
+        return viewModel.areActiveRoutines()
     }
 
     fun desactiveAlarm(){
+        if(!routineIsDesactivated()){
+            var desactiveRoutine = viewModel.desactiveAlarm(routine)
 
-        if(routine.state.stateType != StateType.DESACTIVATED){
-                if(viewModel.desactiveAlarm(routine)){
-                    goToAllRoutines()
-                    showErrorMessage("Aviso","Rutina ${routine.name} desactivada.")
-                } else {
-                    showErrorMessage("Error","La rutina ${routine.name} no se pudo desactivar.")
-                }
-        } else {
+            if(desactiveRoutine)
+                showErrorMessage("Aviso","Rutina ${routine.name} desactivada.")
+            else
+                showErrorMessage("Error","La rutina ${routine.name} no se pudo desactivar.")
+        } else
             showErrorMessage("Aviso","La rutina ya está desactivada.")
-        }
-
-    }
-
-    private fun goToAllRoutines(){
-        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
-        findNavController().navigate(action)
     }
 
     fun deleteRoutine(){
         // viewModel.deleteRoutine(routine)
         //navigate to routines
+        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
+        findNavController().navigate(action)
+    }
+
+    fun favouriteRoutine() {
+
+        if (!routine.isFavourite) {
+            if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
+                val emptyHeartDrawable =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+                binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+                viewModel.addToFavorites(routine)}
+            else {
+                showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
+            }
+        } else {
+            val emptyHeartDrawable =
+                ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+            binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+            viewModel.removeFromFavorites(routine)
+        }
+    }
+
+    private fun goToAllRoutines(){
         val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
         findNavController().navigate(action)
     }
@@ -161,6 +166,5 @@ class RoutineDetailFragment : Fragment() {
             .setPositiveButton("Aceptar", null)
             .show()
     }
-
 
 }
