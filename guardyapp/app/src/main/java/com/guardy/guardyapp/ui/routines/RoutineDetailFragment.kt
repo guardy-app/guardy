@@ -15,7 +15,6 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.State
 import com.guardy.guardyapp.model.routine.StateType
 
 class RoutineDetailFragment : Fragment() {
@@ -44,11 +43,6 @@ class RoutineDetailFragment : Fragment() {
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        /*binding.apply {
-            lifecycleOwner = viewLifecycleOwner
-            routineFragment = this@RoutineFragment
-        }*/
-
         super.onViewCreated(view, savedInstanceState)
         val id = navigationArgs.routineId
 
@@ -129,12 +123,23 @@ class RoutineDetailFragment : Fragment() {
     }
 
     fun deleteRoutine(){
-        //viewModel.deleteRoutine(routine)
-        //navigate to routines
+        var routineDeleted = false
+
+        if(!routineIsActive())
+            routineDeleted = viewModel.dropRoutine(routine)
+
+        if(routineDeleted){
+            goToAllRoutines()
+            showErrorMessage("Aviso","La rutina fue eliminada.")
+        } else
+            showErrorMessage("Aviso","La rutina no se pudo eliminar.")
+
+    }
+
+    private fun goToAllRoutines(){
         val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
         findNavController().navigate(action)
     }
-
     fun favouriteRoutine() {
 
         if (!routine.isFavourite) {

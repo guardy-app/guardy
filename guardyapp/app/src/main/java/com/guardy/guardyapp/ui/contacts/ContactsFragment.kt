@@ -13,6 +13,8 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
+import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
 
 class ContactsFragment : Fragment() {
 
@@ -36,6 +38,7 @@ class ContactsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+
 
         val adapter = ContactAdapter()
 

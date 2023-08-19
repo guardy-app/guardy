@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -27,27 +26,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
 
-
-    /*private suspend fun deleteRoutineFromServer(routine: Routine){
-        try {
-            val response =
-                ServerApi.retrofitService.deleteRoutine(
-                    "Bearer ${
-                        TokenManager.getToken().toString()
-                    }", routine.id
-                )
-            if (response.isSuccessful) {
-                _routineResult.value = RoutineResult.Success
-            } else {
-                _routineResult.value =
-                    RoutineResult.Error("No se pudo eliminar la rutina")
-            }
-        }
-        catch (e: Exception) {
-            _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
-        }
-    }*/
-
     fun getRoutinesFromAPI() {
         viewModelScope.launch {
             try {
@@ -57,7 +35,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     _allAPIRoutines.value = response.body()
                 }
             }
-            catch (e: Exception) {
+            catch (_: Exception) {
 
             }
         }
@@ -68,9 +46,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
-    fun deleteRoutine(r: Routine){
+    private fun deleteRoutine(routine: Routine){
         viewModelScope.launch {
-            routineDao.delete(r)
+            routineDao.delete(routine)
         }
     }
 
@@ -182,15 +160,32 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     /**
      * Borrar rutina
      */
-    fun deleteRoutine(idRoutine: String){
-        Log.d("RoutineDelete", "routine deleted to viewmodel: ${idRoutine}")
-        /*
+    fun dropRoutine(routine: Routine) : Boolean{
+        var result = true
+
         viewModelScope.launch {
-            val routine = routineDao.getRoutine(idRoutine).asLiveData().value!!
-            deleteRoutineFromServer(routine)
             deleteRoutine(routine)
         }
-         */
+
+/*
+        viewModelScope.launch {
+            try {
+                val response =
+                    ServerApi.retrofitService.deleteRoutine(
+                        "Bearer ${
+                            TokenManager.getToken().toString()
+                        }", routine.id)
+
+                if (response.isSuccessful)
+                    deleteRoutine(routine)
+                 else
+                    result = false
+            } catch (_: Exception) {
+                result = false
+            }
+        }
+ */
+        return result
     }
 
     fun addToFavorites(routine: Routine) {

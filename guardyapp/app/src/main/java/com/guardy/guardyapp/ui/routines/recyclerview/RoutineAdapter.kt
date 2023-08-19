@@ -9,7 +9,7 @@ import com.guardy.guardyapp.model.routine.Routine
 import com.guardy.guardyapp.databinding.RoutineListItemBinding
 import com.guardy.guardyapp.databinding.RoutineListItemGridBinding
 
-class RoutineAdapter(    private val isGridLayout: Boolean,
+class RoutineAdapter(private val isGridLayout: Boolean,
     private val onImageClicked: (Routine) -> Unit
 ) : ListAdapter<Routine, RecyclerView.ViewHolder>(DiffCallback) {
 

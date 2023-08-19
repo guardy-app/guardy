@@ -105,15 +105,4 @@ class HomeFragment : Fragment() {
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
     }
 
-/*
-    fun signupScreen(){
-        Log.d("HomeFragment", "Called signupScreen()")
-        findNavController().navigate(R.id.action_navigation_home_to_navigation_signup)
-    }
-
-    fun loginScreen(){
-        Log.d("HomeFragment", "Called loginScreen()")
-        findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
-    }
- */
 }

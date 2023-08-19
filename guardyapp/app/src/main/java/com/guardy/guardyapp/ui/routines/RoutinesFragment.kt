@@ -44,6 +44,7 @@ class RoutinesFragment : Fragment() {
             val action = RoutinesFragmentDirections.actionNavigationRoutinesToNavigationRoutineDetail(it.id)
             this.findNavController().navigate(action)
         }
+
         binding.recyclerView.layoutManager = LinearLayoutManager(this.context)
         binding.recyclerView.adapter = adapter
 

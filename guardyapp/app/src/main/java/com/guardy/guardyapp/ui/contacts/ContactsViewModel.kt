@@ -5,8 +5,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.contact.Contact
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.contacts.CreateContactRequest
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -25,7 +29,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
 
             viewModelScope.launch {
                 if (contactDao.getContact(mail).firstOrNull() == null) {
-                    val contact = Contact(mail)
+                    val contact = Contact("a","s","s",mail)
                     insertContact(contact)
                 } else {
                     result = false
@@ -36,12 +40,67 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
             result = false
         }
 
+        /*
+        viewModelScope.launch {
+            try {
+                var createContactRequest = CreateContactRequest("a","a","")
+
+                val response =
+                    ServerApi.retrofitService.postContact("Bearer ${TokenManager.getToken().toString()}",createContactRequest )
+                if (response.isSuccessful) {
+                    deleteContact(contact)
+                } else {
+                    result = false
+                }
+            }
+            catch (e: Exception) {
+                result = false
+            }
+        }
+
+         */
+
+
+        return result
+    }
+
+    fun removeContact(contact: Contact) : Boolean{
+        var result = true
+
+        viewModelScope.launch {
+            deleteContact(contact)
+        }
+
+        /*
+        viewModelScope.launch {
+            try {
+                val response =
+                    ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}", contact.id)
+                if (response.isSuccessful) {
+                    deleteContact(contact)
+                } else {
+                    result = false
+                }
+            }
+            catch (e: Exception) {
+                result = false
+            }
+        }
+
+         */
+
         return result
     }
 
     private fun insertContact(contact : Contact) {
         viewModelScope.launch {
             contactDao.insert(contact)
+        }
+    }
+
+    private fun deleteContact(contact : Contact) {
+        viewModelScope.launch {
+            contactDao.delete(contact)
         }
     }
 

@@ -1,6 +1,8 @@
 package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.network.contacts.CreateContactRequest
+import com.guardy.guardyapp.network.contacts.CreateContactResponse
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
@@ -98,11 +100,10 @@ interface ServerApiService {
     /**
      ** ELIMINAR RUTINA
      */
-    /*@DELETE("routines/{id}")
+    @DELETE("routines/{id}")
     suspend fun deleteRoutine(
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<CreateRoutineResponse>
-    */
 
     /**
     ** ACTIVACIÓN DE RUTINA
@@ -144,7 +145,8 @@ interface ServerApiService {
      */
     @POST("contacts/")
     suspend fun postContact(
-        @Header("Authorization") authorization: String)
+        @Header("Authorization") authorization: String,
+        @Body createContactRequest: CreateContactRequest) : Response<CreateContactResponse>
 
     /**
      * MODIFICAR CONTACTOS
