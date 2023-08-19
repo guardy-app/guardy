@@ -21,7 +21,6 @@ import com.guardy.guardyapp.model.routine.StateType
 class RoutineActivatedFragment : Fragment() {
 
     lateinit var routine: Routine
-    private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
 
     private var _binding: FragmentRoutineActivatedBinding? = null
     private val binding get() = _binding!!
@@ -44,20 +43,31 @@ class RoutineActivatedFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        /*
-        val id = navigationArgs.routineId
+        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { allRoutines ->
+            val activeRoutine = allRoutines.find { it.state.stateType == StateType.ACTIVE }
 
-        routinesViewModel.getRoutineById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            routine = selectedItem
+            if (activeRoutine != null) {
+                routine = activeRoutine
+                bind(routine)
+            } else {
+                goToHome()
+                showErrorMessage("Error","Ha ocurrido un error.")
+            }
         }
-         */
 
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner
-            routineActivatedViewModel = routinesViewModel
             routineActivatedFragment = this@RoutineActivatedFragment
         }
     }
+
+    private fun bind(routine: Routine) {
+        binding.apply {
+            buttonActiveRoutine.text = routine.name
+        }
+    }
+
+
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -83,8 +93,8 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun showDetailRoutine(){
-        //val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationRoutineDetail(idRoutine)
-        //findNavController().navigate(action)
+        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationRoutineDetail(routine.id)
+        findNavController().navigate(action)
     }
 
     fun triggerAlarm(){
@@ -92,17 +102,12 @@ class RoutineActivatedFragment : Fragment() {
         Toast.makeText(requireContext(), "Alarma disparada", Toast.LENGTH_SHORT).show()
     }
 
-    fun stopAlarm(){
-        //cambiar el estado de la alarma
-        Toast.makeText(requireContext(), "Alarma desactivada", Toast.LENGTH_SHORT).show()
+    fun goToViewAllRoutines(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_routine_activated_to_navigation_routines)
     }
 
-    fun showAllRoutines(){
-        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationRoutines()
-        findNavController().navigate(action)
-    }
-
-    fun goToHome(){
+    private fun goToHome(){
         val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationHome()
         findNavController().navigate(action)
     }

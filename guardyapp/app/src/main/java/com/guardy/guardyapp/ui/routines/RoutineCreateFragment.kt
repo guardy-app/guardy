@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -37,29 +38,6 @@ class RoutineCreateFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-
-        /**
-         ** ESTO LO HAGO PARA VER COMO FUNCIONA EL DISPARO, SI DA BIEN O MAL
-         */
-        viewModel.routineResult.observe(viewLifecycleOwner) { routineResult ->
-            when (routineResult) {
-                is RoutineResult.Success -> {
-                    // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
-                    goToAllRoutines()
-                    Toast.makeText(requireContext(), "Creación exitosa", Toast.LENGTH_SHORT).show()
-                    viewModel.resetRoutineResult()
-                }
-
-                is RoutineResult.Error -> {
-                    // El registro falló
-                    // Muestra un mensaje de error o realiza las acciones necesarias
-                    Toast.makeText(requireContext(), routineResult.message, Toast.LENGTH_SHORT)
-                        .show()
-                    viewModel.resetRoutineResult()
-                }
-            }
-        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -109,9 +87,21 @@ class RoutineCreateFragment : Fragment() {
             val routine = Routine("", routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
-            viewModel.addRoutine(routine)
+            createRoutine(routine)
         }
     }
+
+    private fun createRoutine(routine: Routine){
+        var routineCreated = viewModel.createRoutine(routine)
+
+        if(routineCreated){
+            goToAllRoutines()
+            showErrorMessage("Aviso","Rutina ${routine.name} creada.")
+        }
+        else
+            showErrorMessage("Error","La rutina no se pudo crear.")
+    }
+
 
     private fun goToAllRoutines(){
         val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
@@ -129,6 +119,13 @@ class RoutineCreateFragment : Fragment() {
         _binding = null
     }
 
+    private fun showErrorMessage(title : String, errorMessage: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(errorMessage)
+            .setPositiveButton("Aceptar", null)
+            .show()
+    }
 
 
 }

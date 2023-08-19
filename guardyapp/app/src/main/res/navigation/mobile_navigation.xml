@@ -101,7 +101,13 @@
     <fragment
         android:id="@+id/navigation_add_contact"
         android:name="com.guardy.guardyapp.ui.contacts.AddContactFragment"
-        android:label="@string/title_add_contact" />
+        android:label="@string/title_add_contact" >
+        <action
+            android:id="@+id/action_navigation_add_contact_to_navigation_contacts"
+            app:destination="@id/navigation_contacts"
+            app:popUpTo="@+id/navigation_add_contact"
+            app:popUpToInclusive="true"/>
+    </fragment>
     <fragment
         android:id="@+id/navigation_notifications"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationsFragment"
@@ -136,9 +142,6 @@
         android:name="com.guardy.guardyapp.ui.routines.RoutineActivatedFragment"
         android:label="Rutina Activada"
         tools:layout="@layout/fragment_routine_activated" >
-        <argument
-            android:name="routine_id"
-            app:argType="string" />
         <action
             android:id="@+id/action_navigation_routine_activated_to_navigation_routine_detail"
             app:destination="@id/navigation_routine_detail" />

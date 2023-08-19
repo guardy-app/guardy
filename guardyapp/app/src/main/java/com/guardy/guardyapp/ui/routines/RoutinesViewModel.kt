@@ -15,17 +15,9 @@ import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
-
-    /**
-     ** ESTO LO HAGO PARA VER COMO FUNCIONA LA CREACIÓN DE LA RUTINA
-     */
-    private var _routineResult = MutableLiveData<RoutineResult>()
-    var routineResult: LiveData<RoutineResult> = _routineResult
 
     val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
 
@@ -35,31 +27,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
 
-
-
-    fun addRoutine(r: Routine){
-        Log.d("RoutinesViewModel", "routine added to viewmodel: $r")
-
-        viewModelScope.launch {
-            // Mandar la rutina al SV
-            sendRoutineToServer(r)
-            // Guardar la rutina en la bd local
-            insertRoutine(r)
-        }
-
-        Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
-    }
-
-    fun deleteRoutine(idRoutine: String){
-        Log.d("RoutineDelete", "routine deleted to viewmodel: ${idRoutine}")
-        /*
-        viewModelScope.launch {
-            val routine = routineDao.getRoutine(idRoutine).asLiveData().value!!
-            deleteRoutineFromServer(routine)
-            deleteRoutine(routine)
-        }
-         */
-    }
 
     /*private suspend fun deleteRoutineFromServer(routine: Routine){
         try {
@@ -87,15 +54,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 val response =
                     ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken().toString()}")
                 if (response.isSuccessful) {
-                    _routineResult.value = RoutineResult.Success
                     _allAPIRoutines.value = response.body()
-                } else {
-                    _routineResult.value =
-                        RoutineResult.Error("No se pudieron mostrar las rutinas")
                 }
             }
             catch (e: Exception) {
-                _routineResult.value = RoutineResult.Error("Ha ocurrido un error con el servidor")
+
             }
         }
     }
@@ -111,7 +74,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun updateRoutine(r: Routine){
+    private fun updateRoutine(r: Routine){
         // Updates a routine in the android local DB
         viewModelScope.launch {
             routineDao.update(r)
@@ -124,33 +87,39 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    private suspend fun sendRoutineToServer(routine: Routine){
-            try {
-                val createRoutineRequest =
-                    CreateRoutineRequest(
-                        routine.name,
-                        routine.triggerType.toString(),
-                        routine.textInformation,
-                        routine.minutes,
-                        mutableListOf(routine.designatedContact)
-                    )
-                val response =
-                    ServerApi.retrofitService.postCreateRoutine(
-                        "Bearer ${
-                            TokenManager.getToken().toString()
-                        }", createRoutineRequest
-                    )
-                if (response.isSuccessful) {
-                    _routineResult.value = RoutineResult.Success
-                    routine.id = response.body()!!.id
-                } else {
-                    _routineResult.value =
-                        RoutineResult.Error("No se pudo crear la rutina: ${response.message()}, ${response.message()}")
+    /**
+     * Crear una rutina, tanto en el SV como el la bd local
+     */
+    fun createRoutine(routine: Routine) : Boolean{
+        var result = true
+
+        val createRoutineRequest = CreateRoutineRequest(
+            routine.name,
+            routine.triggerType.toString(),
+            routine.textInformation,
+            routine.minutes,
+            mutableListOf(routine.designatedContact))
+
+            viewModelScope.launch {
+                try {
+                    val response =
+                        ServerApi.retrofitService.postCreateRoutine(
+                            "Bearer ${
+                                TokenManager.getToken().toString()
+                            }", createRoutineRequest)
+
+                    if (response.isSuccessful) {
+                        routine.id = response.body()!!.id
+                        insertRoutine(routine)
+                    } else {
+                        result = false
+                    }
+                } catch (_: Exception) {
+                    result = false
                 }
-            } catch (e: Exception) {
-                _routineResult.value =
-                    RoutineResult.Error("Ha ocurrido un error con el servidor")
             }
+
+        return result
     }
 
     /**
@@ -210,9 +179,18 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return result
     }
 
-    fun resetRoutineResult(){
-        _routineResult = MutableLiveData<RoutineResult>()
-        routineResult = _routineResult
+    /**
+     * Borrar rutina
+     */
+    fun deleteRoutine(idRoutine: String){
+        Log.d("RoutineDelete", "routine deleted to viewmodel: ${idRoutine}")
+        /*
+        viewModelScope.launch {
+            val routine = routineDao.getRoutine(idRoutine).asLiveData().value!!
+            deleteRoutineFromServer(routine)
+            deleteRoutine(routine)
+        }
+         */
     }
 
     fun addToFavorites(routine: Routine) {
@@ -243,9 +221,4 @@ class RoutinesViewModelFactory(private val routineDao: RoutineDao) : ViewModelPr
         }
         throw IllegalArgumentException("Unknown ViewModel class")
     }
-}
-
-sealed class RoutineResult {
-    object Success : RoutineResult()
-    data class Error(val message: String) : RoutineResult()
 }

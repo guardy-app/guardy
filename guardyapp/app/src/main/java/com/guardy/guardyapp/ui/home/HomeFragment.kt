@@ -71,6 +71,7 @@ class HomeFragment : Fragment() {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.id)
             this.findNavController().navigate(action)
         }
+
         binding.recyclerViewFavouritesRoutines.layoutManager = GridLayoutManager(this.context,3)
         binding.recyclerViewFavouritesRoutines.adapter = adapter
 
@@ -103,15 +104,16 @@ class HomeFragment : Fragment() {
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
     }
+
 /*
     fun signupScreen(){
         Log.d("HomeFragment", "Called signupScreen()")
         findNavController().navigate(R.id.action_navigation_home_to_navigation_signup)
     }
+
     fun loginScreen(){
         Log.d("HomeFragment", "Called loginScreen()")
         findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
     }
-
  */
 }
