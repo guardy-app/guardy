@@ -15,7 +15,7 @@ import okhttp3.RequestBody
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
-    private val user: LiveData<User> = userDao.getUser().asLiveData()
+    private val user: LiveData<User> = userDao.getUser(TokenManager.getUserId()).asLiveData()
 
     private val _loginResult = MutableLiveData<LoginResult>()
     val loginResult: LiveData<LoginResult> = _loginResult
@@ -24,7 +24,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
      * Retrieves the user
      */
     fun retrieveUser(): LiveData<User> {
-        return userDao.getUser().asLiveData()
+        return userDao.getUser(TokenManager.getUserId()).asLiveData()
     }
 
     /**
@@ -34,8 +34,9 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         name: String,
         lastName: String,
         mail: String,
+        id: String
     ) {
-        val updatedUser =  User(1,name,lastName,mail)
+        val updatedUser =  User(id, name, lastName, mail)
         upsertUser(updatedUser)
     }
 
@@ -55,12 +56,13 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         // Supongamos una lógica de autenticación básica
 
         // TODO: esto es solo temporario
-        if (mail == "admin"){
-            upsertUser("asdsa","asdsa",mail)
+        if (mail.startsWith("admin")){
+            val dummyId = java.util.UUID.randomUUID().toString()
+            val dummyToken = java.util.UUID.randomUUID().toString()
+            upsertUser("randomName_$dummyId", "randomLastName_$dummyId", mail, dummyId)
 
-            // TODO: reemplazar con token de API
-            val dummyToken = "adssdas"
             TokenManager.saveToken(dummyToken)
+            TokenManager.saveUserId(dummyId)
 
             _loginResult.value = LoginResult.Success
             return
@@ -72,8 +74,14 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     val response =
                         ServerApi.retrofitService.postLogin(RequestBody.create(null, mail),RequestBody.create(null, password))
                     if (response.isSuccessful) {
-                        upsertUser("asdsa","asdsa",mail)
+
+                        // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
+                        val dummyId = java.util.UUID.randomUUID().toString()
+                        upsertUser("randomName_$dummyId", "randomLastName_$dummyId", mail, dummyId)
+
                         TokenManager.saveToken(response.body()!!.access_token)
+                        TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
+
                         _loginResult.value = LoginResult.Success
                     } else {
                         _loginResult.value =

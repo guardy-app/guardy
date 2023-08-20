@@ -22,7 +22,7 @@ class LoginFragment:Fragment(){
 
     private val viewModel: LoginViewModel by viewModels{
         LoginViewModelFactory(
-            (activity?.application as DbApplication).authRoomDatabase.userDao()
+            (activity?.application as DbApplication).routineRoomDatabase.userDao()
         )
     }
 

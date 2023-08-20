@@ -54,6 +54,8 @@ class RoutinesFragment : Fragment() {
             }
         }
 
+        viewModel.loadRoutines()
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinesFragment = this@RoutinesFragment

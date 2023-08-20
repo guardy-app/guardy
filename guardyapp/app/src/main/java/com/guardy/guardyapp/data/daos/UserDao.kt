@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface UserDao {
 
-    @Query("SELECT * from users where id=1")
-    fun getUser(): Flow<User>
+    @Query("SELECT * from users where id=:id")
+    fun getUser(id:String): Flow<User>
 
     @Insert
     suspend fun insert(user: User)

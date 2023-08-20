@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 object TokenManager {
     private const val PREF_NAME = "MyAppPrefs"
     private const val TOKEN_KEY = "token"
+    private const val USER = "user"
 
     // Lazily initialize the shared preferences instance
     private var sharedPreferences: SharedPreferences? = null
@@ -25,6 +26,14 @@ object TokenManager {
     // Function to retrieve the token
     fun getToken(): String? {
         return sharedPreferences?.getString(TOKEN_KEY, "")
+    }
+
+    fun saveUserId(token: String) {
+        sharedPreferences?.edit()?.putString(USER, token)?.apply()
+    }
+
+    fun getUserId(): String {
+        return sharedPreferences!!.getString(USER, "")!!
     }
 
     fun tokenIsValid(): Boolean {

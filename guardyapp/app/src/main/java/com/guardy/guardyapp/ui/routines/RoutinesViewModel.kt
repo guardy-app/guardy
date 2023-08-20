@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -18,19 +19,30 @@ import kotlinx.coroutines.launch
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
-    val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines().asLiveData()
+    private val _allRoutines = MutableLiveData<List<Routine>>()
+    val allRoutines: LiveData<List<Routine>> get() = _allRoutines
 
-    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines().asLiveData()
+
+    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutinesForUser(TokenManager.getUserId()).asLiveData()
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
     private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
 
+
+    fun loadRoutines() {
+        Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
+        _allRoutines.value = emptyList()
+        routineDao.getRoutinesForUser(TokenManager.getUserId()).asLiveData().observeForever { routines ->
+            _allRoutines.value = routines
+        }
+    }
+
     fun getRoutinesFromAPI() {
         viewModelScope.launch {
             try {
                 val response =
-                    ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken().toString()}")
+                    ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken()}")
                 if (response.isSuccessful) {
                     _allAPIRoutines.value = response.body()
                 }
@@ -199,7 +211,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     fun areActiveRoutines(): Boolean {
-        return !routineDao.getActiveRoutines().asLiveData().value.isNullOrEmpty()
+        return !routineDao.getActiveRoutinesForUser(TokenManager.getUserId()).asLiveData().value.isNullOrEmpty()
     }
 
 

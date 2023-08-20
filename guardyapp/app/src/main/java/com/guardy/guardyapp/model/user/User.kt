@@ -10,7 +10,7 @@ data class User(
 
     @PrimaryKey
     @ColumnInfo(name = "id")
-    val id : Int = 1,
+    val id : String,
     @ColumnInfo(name = "name")
     val name: String,
     @ColumnInfo(name = "lastName")
