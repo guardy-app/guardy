@@ -26,7 +26,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private var _routineResult = MutableLiveData<RoutineResult>()
     var routineResult: LiveData<RoutineResult> = _routineResult
 
-    val allRoutines: LiveData<List<Routine>> = routineDao.getRoutines(TokenManager.getUserMail()).asLiveData()
+    private val _allRoutines = MutableLiveData<List<Routine>>()
+    val allRoutines: LiveData<List<Routine>> get() = _allRoutines
+
 
     val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutines(TokenManager.getUserMail()).asLiveData()
 
@@ -34,6 +36,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
 
+    fun loadRoutines() {
+        Log.d("RoutinesViewModel", "loadRoutines for user ${TokenManager.getUserMail()}")
+        _allRoutines.value = emptyList()
+        routineDao.getRoutines(TokenManager.getUserMail()).asLiveData().observeForever { routines ->
+            _allRoutines.value = routines
+        }
+    }
 
 
     fun addRoutine(r: Routine){
@@ -41,7 +50,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         viewModelScope.launch {
             // Mandar la rutina al SV
-            sendRoutineToServer(r)
+            val online = false
+            if (online){
+                sendRoutineToServer(r)
+            } else {
+                r.id = java.util.UUID.randomUUID().toString()
+            }
             // Guardar la rutina en la bd local
             insertRoutine(r)
         }

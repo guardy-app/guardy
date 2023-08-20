@@ -55,7 +55,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         // Supongamos una lógica de autenticación básica
 
         // TODO: esto es solo temporario
-        if (mail == "admin"){
+        if (mail.startsWith("admin")){
             upsertUser("asdsa","asdsa",mail)
 
             val dummyToken = "adssdas"

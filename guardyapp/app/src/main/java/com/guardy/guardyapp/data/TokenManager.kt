@@ -29,7 +29,7 @@ object TokenManager {
     }
 
     fun saveUserMail(token: String) {
-        sharedPreferences?.edit()?.putString(TOKEN_KEY, token)?.apply()
+        sharedPreferences?.edit()?.putString(USER, token)?.apply()
     }
 
     fun getUserMail(): String {

@@ -1,12 +1,10 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -53,13 +51,16 @@ class RoutinesFragment : Fragment() {
             }
         }
 
+        viewModel.loadRoutines()
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinesFragment = this@RoutinesFragment
             routinesViewModel = viewModel
         }
-    }
 
+
+    }
     fun createNewRoutine(){
         Log.d("DashboardFragment", "floating button pressed")
         Log.d("DashboardFragment", "Current token is ${TokenManager.getToken()}")
