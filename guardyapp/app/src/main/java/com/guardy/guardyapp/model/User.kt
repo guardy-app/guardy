@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.user
+package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -10,7 +10,7 @@ data class User(
 
     @PrimaryKey
     @ColumnInfo(name = "id")
-    val id : Int = 1,
+    val id : String,
     @ColumnInfo(name = "name")
     val name: String,
     @ColumnInfo(name = "lastName")

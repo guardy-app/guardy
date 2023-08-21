@@ -5,9 +5,6 @@ WORKDIR /app
 
 COPY Pipfile Pipfile.lock ./
 
-RUN mkdir ./.aws
-COPY credentials ./.aws/credentials
-
 RUN python -m pip install --upgrade pip
 RUN pip install pipenv && pipenv install --dev --system --deploy
 

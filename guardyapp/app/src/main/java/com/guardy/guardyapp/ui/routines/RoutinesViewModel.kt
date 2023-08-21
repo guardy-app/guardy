@@ -3,96 +3,277 @@ package com.guardy.guardyapp.ui.routines
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.StateType
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.signup.SignupRequest
-import com.guardy.guardyapp.ui.routines.recyclerview.routineElements
-import com.guardy.guardyapp.ui.signup.SignUpResult
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import kotlin.random.Random
+import com.guardy.guardyapp.data.GuardyTransactionResult
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
+    private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
+    val allRoutines: LiveData<List<Routine>> get() = _allRoutines
 
-    private val allRoutines: LiveData<MutableList<Routine>> = routineDao.getRoutines().asLiveData()
 
-    private val _routineSelected = MutableLiveData<Routine>()
-    val routineSelected: LiveData<Routine> get() = _routineSelected
+    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutinesForUser(TokenManager.getUserId()).asLiveData()
 
-    fun addRoutine(r: Routine){
-        Log.d("RoutinesViewModel", "routine added to viewmodel: $r")
-        allRoutines.value?.add(r)
-        routineElements.add(r)
+    private var _allAPIRoutines = MutableLiveData<List<Routine>>()
+
+    private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
+
+    // This LiveData is updated to reflect the current status of the saveRoutine operation
+    private val _saveRoutineStatus = MutableLiveData<GuardyTransactionResult<Routine>>()
+    val saveRoutineStatus: LiveData<GuardyTransactionResult<Routine>> get() = _saveRoutineStatus
+
+    private val routinesObserver = Observer<List<Routine>> { routines ->
+        _allRoutines.value = routines
+    }
+
+    fun loadRoutines() {
+        Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
+
+        // Set the LiveData to an empty list initially.
+        _allRoutines.value = emptyList()
+
+        // Observe the routines from the database for the current user.
+        // The routinesObserver will update _allRoutines LiveData whenever the data changes.
+        routineDao.getRoutinesForUser(TokenManager.getUserId()).asLiveData().observeForever(routinesObserver)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        // Remove the observer when the ViewModel is cleared to prevent memory leaks
+        // and unwanted updates when the ViewModel is no longer in use.
+        _allRoutines.removeObserver(routinesObserver)
+    }
+
+    fun getRoutinesFromAPI() {
         viewModelScope.launch {
-            // TODO: guardar en el backend primero, asi tengo el id
-            val id = sendRoutineToServer(r)
-            r.id = id
-            routineDao.insert(r)
-            Log.d("RoutinesViewModel", "Amount of routines in viewmodel: " + allRoutines.value?.size)
+            try {
+                val response =
+                    ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken()}")
+                if (response.isSuccessful) {
+                    _allAPIRoutines.value = response.body()
+                }
+            }
+            catch (_: Exception) {
+
+            }
         }
     }
-    fun selectRoutine(r: Routine){
-        _routineSelected.value = r
+
+    fun getRoutineById(id: String): Flow<Routine> {
+        return routineDao.getRoutine(id)
     }
 
-    fun updateRoutine(r: Routine){
+
+    private fun deleteRoutine(routine: Routine){
+        viewModelScope.launch {
+            routineDao.delete(routine)
+        }
+    }
+
+    private fun updateRoutine(r: Routine){
         // Updates a routine in the android local DB
         viewModelScope.launch {
             routineDao.update(r)
         }
     }
 
-    private fun sendRoutineToServer(routine: Routine):Int{
-        //TODO
-        // Sends routine to server with ID = 0
-        // Returns the ID of the created routine in the server
-        return Random.nextInt(100)
+    private suspend fun insertRoutine(routine : Routine) {
+        routineDao.insert(routine)
     }
 
-    private fun notifyTrigger(){
-/*
-            viewModelScope.launch {
-                try {
-                    val signUpRequest = SignupRequest(mail, password)
-                    val response =
-                        ServerApi.retrofitService.postSignUp(signUpRequest)
-                    if (response.isSuccessful) {
-                        _signUpResult.value = SignUpResult.Success
-                        Log.d("SignUpViewModel", "GUARDÓ EL USUARIO Y ANDA LA API ${response.code()} ${response.message()} ")
-                    } else if (response.code() == 409) {
-                        _signUpResult.value =
-                            SignUpResult.Error("El usuario ya existe, elija uno distinto.")
-                    }
-                }
-                catch (e: Exception) {
-                    _signUpResult.value = SignUpResult.Error("Ha ocurrido un error con el servidor ${e.message.toString()}")
-                }
-            }
-*/
-    }
-
-    private fun getRoutinesFromServerApi(){
-        // Gets all routines from the server API
+    /**
+     * Saves a routine both to the backend server and the local database.
+     *
+     * This function initiates the process of saving a routine in two steps:
+     * 1. Sends the routine to the backend server for creation and retrieves its ID.
+     * 2. If the backend operation is successful, the routine (with its ID) is saved to the local database.
+     *
+     * The function updates the `_saveRoutineStatus` LiveData to reflect the current status of the operation:
+     * - [GuardyTransactionResult.Loading] when the process starts.
+     * - [GuardyTransactionResult.Success] when the routine is successfully saved.
+     * - [GuardyTransactionResult.Error] if there's an error during the process.
+     *
+     * @param routine The [Routine] object to be saved.
+     */
+    fun saveRoutine(routine: Routine) {
+        _saveRoutineStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
-                Log.d("RoutinesViewModel", "Snapping from API")
-                //allRoutines.value = ServerApi.retrofitService.getRoutines().toMutableList()
-                // Traer todas las rutinas de la API y sobreescribir lo de la db?
-            }
-            catch (e: Exception) {
-                Log.d("RoutinesViewModel", "Error getting routines from server API")
+                val id = sendRoutineToBackend(routine)
+                if (id != null) {
+                    routine.id = id
+                    insertRoutine(routine)
+                    _saveRoutineStatus.value = GuardyTransactionResult.Success(routine)
+                } else {
+                    _saveRoutineStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
+                }
+            } catch (e: Exception) {
+                _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
             }
         }
     }
 
-    fun getRoutines():LiveData<MutableList<Routine>>{
-        return allRoutines
+    /**
+     * Sends a routine to the backend server for creation.
+     *
+     * This function takes a [Routine] object, constructs a [CreateRoutineRequest] from it, and sends
+     * the request to the backend server. If the request is successful, the ID of the created routine
+     * is returned. In case of any errors (either server-side or network-related), the function logs the
+     * error and returns null.
+     *
+     * @param routine The [Routine] object to be sent to the backend.
+     * @return The ID of the created routine if the request is successful, or null otherwise.
+     */
+    private suspend fun sendRoutineToBackend(routine: Routine): String? {
+
+        // TODO: this is only temporary, for testing purposes
+        if (TokenManager.getDebugMode()){
+            return java.util.UUID.randomUUID().toString()
+        }
+
+        val createRoutineRequest = CreateRoutineRequest(
+            routine.name,
+            routine.triggerType.toString(),
+            routine.textInformation,
+            routine.minutes,
+            mutableListOf(routine.designatedContact))
+
+        return try {
+            val response =
+                ServerApi.retrofitService.postCreateRoutine(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }", createRoutineRequest)
+
+            if (response.isSuccessful) {
+                response.body()!!.id
+            } else {
+                Log.d("RoutinesViewModel", "Error creating routine in backend: ${response.errorBody()}")
+                null
+            }
+
+        } catch (e: Exception) {
+            Log.d("RoutinesViewModel", "Error creating routine in backend: ${e.message}")
+            null
+        }
     }
+
+
+    /**
+     * FUNCIONA, HAY QUE VER QUE HACER AHORA CON EL RESPONSE, CON EL STATUS QUE CAMBIA
+     */
+     fun activeAlarm(routine : Routine) : Boolean{
+         var result = true
+
+         viewModelScope.launch {
+             try {
+                 val activeRoutineRequest = ActiveRoutineRequest(routine.id)
+                 val response =
+                     ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
+                 if (response.isSuccessful) {
+                         routine.state.stateType = StateType.ACTIVE
+                         updateRoutine(routine)
+                 } else {
+                     result = false
+                 }
+             }
+             catch (_: Exception) {
+                    result = false
+             }
+         }
+
+        return result
+    }
+
+    /**
+     * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
+     */
+    fun desactiveAlarm(routine: Routine) : Boolean{
+        var result = true
+
+        viewModelScope.launch {
+            routine.state.stateType = StateType.DESACTIVATED
+            updateRoutine(routine)
+        }
+
+        /*
+        viewModelScope.launch {
+            try {
+                val response =
+                    ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", "")
+                if (response.isSuccessful) {
+                        routine.state.stateType = StateType.DESACTIVATED
+                        updateRoutine(routine)
+                    } else {
+                    result = false
+                }
+            }
+            catch (e: Exception) {
+                result = false
+            }
+        }
+        */
+        return result
+    }
+
+    /**
+     * Borrar rutina
+     */
+    fun dropRoutine(routine: Routine) : Boolean{
+        var result = true
+
+        viewModelScope.launch {
+            deleteRoutine(routine)
+        }
+
+/*
+        viewModelScope.launch {
+            try {
+                val response =
+                    ServerApi.retrofitService.deleteRoutine(
+                        "Bearer ${
+                            TokenManager.getToken().toString()
+                        }", routine.id)
+
+                if (response.isSuccessful)
+                    deleteRoutine(routine)
+                 else
+                    result = false
+            } catch (_: Exception) {
+                result = false
+            }
+        }
+ */
+        return result
+    }
+
+    fun addToFavorites(routine: Routine) {
+        routine.isFavourite=true
+        updateRoutine(routine)
+    }
+
+    fun removeFromFavorites(routine: Routine) {
+        routine.isFavourite=false
+        updateRoutine(routine)
+    }
+
+    fun areActiveRoutines(): Boolean {
+        return !routineDao.getActiveRoutinesForUser(TokenManager.getUserId()).asLiveData().value.isNullOrEmpty()
+    }
+
 
 }
 
@@ -108,4 +289,3 @@ class RoutinesViewModelFactory(private val routineDao: RoutineDao) : ViewModelPr
         throw IllegalArgumentException("Unknown ViewModel class")
     }
 }
-

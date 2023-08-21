@@ -18,7 +18,9 @@ services:
       - DB_PORT=5432
       - DB_NAME=guardy
       - environment=local
-      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-2
+      - AWS_ACCESS_KEY_ID=XXX
+      - AWS_SECRET_ACCESS_KEY=XXX
   app:
     build:
       context: .
@@ -37,7 +39,9 @@ services:
       - environment=local
       - SSL_SECRET_KEY=d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7 # openssl rand -hex 32
       - SSL_ALGORITHM=HS256
-      - AWS_DEFAULT_REGION=us-east-1
+      - AWS_DEFAULT_REGION=us-east-2
+      - AWS_ACCESS_KEY_ID=XXX
+      - AWS_SECRET_ACCESS_KEY=XXX
 
 
   database:

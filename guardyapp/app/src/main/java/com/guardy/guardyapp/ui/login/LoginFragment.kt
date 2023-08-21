@@ -21,7 +21,7 @@ class LoginFragment:Fragment(){
 
     private val viewModel: LoginViewModel by viewModels{
         LoginViewModelFactory(
-            (activity?.application as DbApplication).authRoomDatabase.userDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.userDao()
         )
     }
 
@@ -54,6 +54,7 @@ class LoginFragment:Fragment(){
             }
         })
 
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             loginViewModel = viewModel
@@ -77,7 +78,7 @@ class LoginFragment:Fragment(){
 
     private fun goToHome() {
         val navController = findNavController()
-        navController.navigate(R.id.action_navigation_login_to_navigation_routines)
+        navController.navigate(R.id.action_navigation_login_to_navigation_home)
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(true)

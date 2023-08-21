@@ -1,12 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
 tools:context=".RoutineDetailFragment">
 
     <data>
         <variable
             name="routineDetailFragment"
             type="com.guardy.guardyapp.ui.routines.RoutineDetailFragment" />
+        <variable
+            name="routinesViewModel"
+            type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
     </data>
 
     <ScrollView
@@ -19,71 +23,187 @@ tools:context=".RoutineDetailFragment">
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+
+
+            <!-- ... (código anterior) ... -->
+
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <TextView
+                    android:id="@+id/routine_title"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9D65C9"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="26sp"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/favorite_button"
+                    app:layout_constraintHorizontal_bias="0"
+                    android:layout_marginStart="16dp" />
+
+                <ImageView
+                    android:id="@+id/favorite_button"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_gravity="end"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginTop="16dp"
+                    android:onClick="@{() -> routineDetailFragment.favouriteRoutine()}"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintTop_toTopOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
+            <!-- ... (código posterior) ... -->
+
             <TextView
                 android:id="@+id/routine_name_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp"
-                android:text="Nombre de la rutina"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="18sp"/>
+                android:text="@string/routine_detail_name"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="20dp"/>
 
             <TextView
                 android:id="@+id/routine_name_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp" />
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"/>
 
             <TextView
                 android:id="@+id/alarm_type_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp"
-                android:text="Tipo de alarma:"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="18sp"/>
+                android:text="@string/routine_detail_type_alarm"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
 
             <TextView
                 android:id="@+id/alarm_options_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp"
-                android:padding="16dp"/>
-
-            <TextView
-                android:id="@+id/info_to_share_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp"
-                android:text="Información a compartir:"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="18sp"/>
-
-            <TextView
-                android:id="@+id/info_to_share_detail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="16dp" />
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"/>
 
             <TextView
                 android:id="@+id/designated_contact_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:paddingTop="16dp"
-                android:paddingBottom="8dp"
-                android:text="Contacto designado:"
-                android:textAppearance="?android:attr/textAppearanceMedium"
-                android:textSize="18sp" />
+                android:text="@string/routine_detail_designated_contact"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
 
             <TextView
                 android:id="@+id/designated_contact_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:padding="16dp" />
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"/>
+
+            <TextView
+                android:id="@+id/info_to_share_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/routine_detail_shared_information"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/info_to_share_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp" />
+
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="180dp">
+
+                <Button
+                    android:id="@+id/button_edit_routine"
+                    android:layout_width="130dp"
+                    android:layout_height="55dp"
+                    android:text="@string/button_edit_routine"
+                    android:textAlignment="center"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:backgroundTint="#745F9A"/>
+
+                <Button
+                    android:id="@+id/button_active_alarm"
+                    android:layout_width="130dp"
+                    android:layout_height="55dp"
+                    android:text="@string/button_active_alarm"
+                    android:textAlignment="center"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:onClick="@{() -> routineDetailFragment.activeAlarm()}"
+                    android:layout_marginStart="90dp"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:backgroundTint="#348140"/>
+
+            </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/button_delete_routine"
+                android:layout_width="130dp"
+                android:layout_height="55dp"
+                android:text="@string/button_delete_routine"
+                android:textAlignment="center"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:onClick="@{() -> routineDetailFragment.deleteRoutine()}"
+                android:fontFamily="@font/work_sans_medium"
+                android:backgroundTint="#ADACAC"/>
+
+            <Button
+                android:id="@+id/button_desactive_alarm"
+                android:layout_width="130dp"
+                android:layout_height="55dp"
+                android:text="@string/button_desactive_alarm"
+                android:textAlignment="center"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:onClick="@{() -> routineDetailFragment.desactiveAlarm()}"
+                android:layout_marginStart="90dp"
+                android:fontFamily="@font/work_sans_medium"
+                android:backgroundTint="#FD0000"/>
+
+        </LinearLayout>
+
         </LinearLayout>
 
     </ScrollView>

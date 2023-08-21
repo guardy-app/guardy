@@ -1,17 +1,20 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
-import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.TriggerType
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.TriggerType
 
 
 class RoutineCreateFragment : Fragment() {
@@ -22,7 +25,7 @@ class RoutineCreateFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
-            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
     override fun onCreateView(
@@ -82,19 +85,41 @@ class RoutineCreateFragment : Fragment() {
                 else -> TriggerType.MANUAL
             }
 
-            val routine = Routine(0, routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute)
+            val routine = Routine("", routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
-            viewModel.addRoutine(routine)
-
-
-            // navigate to routines fragment
-            val action =
-                RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
-            findNavController().navigate(action)
-
-
+            createRoutine(routine)
         }
+    }
+
+    private fun createRoutine(routine: Routine) {
+        viewModel.saveRoutine(routine)
+
+        viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Loading -> {
+                    binding.loadingSpinner.visibility = ProgressBar.VISIBLE
+                    Log.d("CreateRoutineFragment", "Loading...")
+                }
+                is GuardyTransactionResult.Success -> {
+                    binding.loadingSpinner.visibility = ProgressBar.GONE
+                    goToAllRoutines()
+                    showErrorMessage("Aviso", "Rutina ${routine.name} creada.")
+                }
+                is GuardyTransactionResult.Error -> {
+                    binding.loadingSpinner.visibility = ProgressBar.GONE
+                    Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
+                    showErrorMessage("Error", "La rutina no se pudo crear.")
+                }
+            }
+        }
+    }
+
+
+
+    private fun goToAllRoutines(){
+        val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
+        findNavController().navigate(action)
     }
     fun cancelButtonPressed(){
         // navigate to routines fragment
@@ -108,6 +133,13 @@ class RoutineCreateFragment : Fragment() {
         _binding = null
     }
 
+    private fun showErrorMessage(title : String, errorMessage: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(errorMessage)
+            .setPositiveButton("Aceptar", null)
+            .show()
+    }
 
 
 }

@@ -1,7 +1,13 @@
 package com.guardy.guardyapp.network
 
-import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.network.contacts.CreateContactRequest
+import com.guardy.guardyapp.network.contacts.CreateContactResponse
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
+import com.guardy.guardyapp.network.routines.CreateRoutineResponse
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
@@ -11,14 +17,18 @@ import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.Multipart
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Part
+import retrofit2.http.Path
 
 
 private const val BASE_URL = "http://10.0.2.2:80/"
-
+//private const val BASE_URL = "http://192.168.0.12:80/"
 
 /**
  * Build the Moshi object that Retrofit will be using, making sure to add the Kotlin adapter for
@@ -41,21 +51,127 @@ private val retrofit = Retrofit.Builder()
  * A public interface that exposes the [getRoutines] method
  */
 interface ServerApiService {
-    /**
-     * Returns a [List] of [Routine] and this method can be called from a Coroutine.
-     * The @GET annotation indicates that the "Routine" endpoint will be requested with the GET
-     * HTTP method
-     */
-    //@GET("routines")
-    @GET("")
-    suspend fun getRoutines(): List<Routine>
 
+    /**
+     ** SIGNUP
+     */
     @POST("users/")
     suspend fun postSignUp(@Body signupRequest: SignupRequest) : Response<SignupResponse>
 
+    /**
+     ** LOGIN
+     */
     @Multipart
     @POST("login/")
     suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
+
+    /**
+     ** OBTENER RUTINAS
+     */
+    @GET("routines/")
+    suspend fun getRoutines(
+        @Header("Authorization") authorization: String): Response<List<Routine>>
+
+    /**
+     ** OBTENER RUTINA
+     */
+    @GET("routines/{id}")
+    suspend fun getRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String): Response<Routine>
+
+    /**
+     ** CREAR RUTINA
+     */
+    @POST("routines/")
+    suspend fun postCreateRoutine(
+        @Header("Authorization") authorization: String,
+        @Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
+
+    /**
+     ** MODIFICAR RUTINA
+     */
+    @PUT("routines/{id}")
+    suspend fun putRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+
+    /**
+     ** ELIMINAR RUTINA
+     */
+    @DELETE("routines/{id}")
+    suspend fun deleteRoutine(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<CreateRoutineResponse>
+
+    /**
+    ** ACTIVACIÓN DE RUTINA
+     */
+    @POST("alarms/")
+    suspend fun postActiveRoutine(
+        @Header("Authorization") authorization: String,
+        @Body activeRoutineRequest: ActiveRoutineRequest) : Response<StateRoutineResponse>
+
+    /**
+     * DESACTIVACION DE RUTINA
+     */
+    @DELETE("alarms/{id}")
+    suspend fun deleteAlarm(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<StateRoutineResponse>
+
+    /**
+     * DISPARO DE ALARMA
+     */
+    @POST("alarms/{id}")
+    suspend fun postTriggerAlarm(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+    /**
+     * AVISO DE FALSA ALARMA --> TODO
+     */
+
+    /**
+     * OBTENER CONTACTOS
+     */
+    @GET("contacts/")
+    suspend fun getContacts(
+        @Header("Authorization") authorization: String)
+
+    /**
+     * CREAR CONTACTOS
+     */
+    @POST("contacts/")
+    suspend fun postContact(
+        @Header("Authorization") authorization: String,
+        @Body createContactRequest: CreateContactRequest) : Response<CreateContactResponse>
+
+    /**
+     * MODIFICAR CONTACTOS
+     */
+    @PUT("contacts/{id}")
+    suspend fun putContact(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+    /**
+     * BORRAR CONTACTOS
+     */
+    @DELETE("contacts/{id}")
+    suspend fun deleteContact(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
+    /**
+     * OBTENER NOTIFICACIONES
+     */
+    @GET("notifications/")
+    suspend fun getNotifications(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<String>
+
 
 }
 

@@ -27,6 +27,7 @@
             android:hint="Email"
             android:textColorHint="#A7A7A7"
             app:boxStrokeColor="#EAEAEE"
+            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -35,11 +36,12 @@
                 android:id="@+id/inputMailLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
+                android:inputType="textEmailAddress"
+                android:imeOptions="actionNext"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:imeOptions="actionNext"
-                android:inputType="textEmailAddress"
+                android:fontFamily="@font/work_sans_medium"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -53,8 +55,9 @@
             android:layout_marginEnd="70dp"
             android:hint="Contraseña"
             android:textColorHint="#A7A7A7"
-            app:endIconMode="password_toggle"
             app:boxStrokeColor="#EAEAEE"
+            app:endIconMode="password_toggle"
+            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -63,11 +66,12 @@
                 android:id="@+id/inputPasswordLogin"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
+                android:imeOptions="actionNext"
+                android:inputType="textPassword"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:imeOptions="actionNext"
-                android:inputType="textPassword"
+                android:fontFamily="@font/work_sans_medium"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -76,12 +80,14 @@
             android:layout_width="271dp"
             android:layout_height="55dp"
             android:layout_marginTop="200dp"
+            android:onClick="@{() -> loginFragment.login()}"
             android:text="@string/button_login"
             android:textAlignment="center"
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:onClick="@{() -> loginFragment.login()}"
+            android:fontFamily="@font/work_sans_medium"
+            android:backgroundTint="#745F9A"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -89,14 +95,15 @@
 
         <TextView
             android:id="@+id/txtNotHaveAccountLogin"
-            android:layout_width="139dp"
-            android:layout_height="15dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
             android:layout_marginStart="70dp"
             android:layout_marginTop="8dp"
             android:layout_marginEnd="283dp"
             android:text="@string/dontHaveAccount"
             android:textColor="#A7A7A7"
             android:textSize="13sp"
+            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
@@ -106,34 +113,45 @@
             android:id="@+id/txtCreateAccountLogin"
             android:layout_width="135dp"
             android:layout_height="16dp"
-            android:layout_marginStart="30dp"
+            android:layout_marginStart="80dp"
             android:layout_marginTop="9dp"
             android:layout_marginEnd="68dp"
+            android:clickable="true"
+            android:onClick="@{() -> loginFragment.goToCreateAccount()}"
             android:text="@string/createAnAccount"
             android:textColor="#3BA8BE"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:clickable="true"
-            android:onClick="@{() -> loginFragment.goToCreateAccount()}"
+            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toEndOf="@id/txtNotHaveAccountLogin"
             app:layout_constraintTop_toBottomOf="@+id/button_login" />
 
         <TextView
             android:id="@+id/titleLogin"
-            android:layout_width="286dp"
-            android:layout_height="66dp"
+            android:layout_width="100dp"
+            android:layout_height="40dp"
             android:text="@string/app_name"
             android:textAlignment="center"
             android:textColor="#4E4E4E"
             android:textSize="24sp"
             android:textStyle="normal|bold"
+            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintBottom_toTopOf="@+id/txtMailLogin"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.496"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.407" />
+            app:layout_constraintVertical_bias="0.2" />
+
+        <ImageView
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_gravity="center_horizontal"
+            android:src="@drawable/logo_guardy"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.5"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/titleLogin" />
 
         <TextView
             android:id="@+id/txtForgotYourPwdLogin"
@@ -144,6 +162,7 @@
             android:layout_marginEnd="70dp"
             android:text="@string/forgotYourAccount"
             android:textColor="#3BA8BE"
+            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintBottom_toTopOf="@+id/button_login"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

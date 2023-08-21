@@ -4,17 +4,30 @@
 
     <!-- PARA MOBILE NAVIGATION -->
     <string name="title_home">Home</string>
+    <string name="title_notifications">Notificaciones</string>
     <string name="title_routines">Rutinas</string>
     <string name="title_profile">Perfil</string>
     <string name="title_contacts">Contactos</string>
+    <string name="title_add_contact">Añadir contacto</string>
     <string name="title_create_routine">Crear nueva rutina</string>
     <string name="title_detail_routine">Detalle rutina</string>
     <string name="title_login">Iniciar Sesion</string>
     <string name="title_signup">Registrarse</string>
 
     <!-- PARA EL FRAGMENT HOME -->
-    <string name="button_to_routines">Ver todas las rutinas</string>
+    <string name="button_to_routines">Ver rutinas</string>
+    <string name="text_Fav_Routines">Tus rutinas favoritas</string>
+    <string name="text_All_Routines">Todas tus rutinas</string>
+    <string name="text_Add_New_Routines">Agregar nueva rutina</string>
 
+    <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
+    <string name="button_active_alarm">ACTIVAR</string>
+    <string name="button_delete_routine">Eliminar</string>
+    <string name="button_edit_routine">Editar</string>
+    <string name="routine_detail_name">Nombre</string>
+    <string name="routine_detail_type_alarm">Tipo de alarma</string>
+    <string name="routine_detail_designated_contact">Contacto designado</string>
+    <string name="routine_detail_shared_information">Informacion a compartir</string>
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
@@ -34,5 +47,19 @@
     <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
     <string name="email_signup">Email <font color='#FF0000'>*</font></string>
     <string name="password_signup">Password <font color='#FF0000'>*</font></string>
+
+    <!-- PARA EL FRAGMENT NOTIFICATIONS -->
+    <string name="text_All_Notifications">Tus notificaciones</string>
+
+    <!-- PARA EL FRAGMENT ADD CONTACT -->
+    <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>
+    <string name="text_Send_Invitation">Enviar solicitud</string>
+
+    <!-- PARA EL FRAGMENT ACTIVE ROUTINE -->
+    <string name="go_to_all_routines">Ir a todas tus rutinas</string>
+    <string name="routine_activated_name">Nombre de la rutina</string>
+    <string name="button_desactive_alarm">DESACTIVAR</string>
+    <string name="button_trigger_alarm">DISPARAR MANUALMENTE</string>
+    <string name="button_abort_alarm">ABORTAR</string>
 
 </resources>

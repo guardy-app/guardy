@@ -4,17 +4,25 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 class ContactsFragment : Fragment() {
 
-    private var _binding: FragmentContactsBinding? = null
+    private val viewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+    }
 
-    // This property is only valid between onCreateView and
-    // onDestroyView.
+    private var _binding: FragmentContactsBinding? = null
     private val binding get() = _binding!!
 
     override fun onCreateView(
@@ -22,16 +30,57 @@ class ContactsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        val contactsViewModel =
-            ViewModelProvider(this).get(ContactsViewModel::class.java)
-
         _binding = FragmentContactsBinding.inflate(inflater, container, false)
-        val root: View = binding.root
+        return binding.root
+    }
 
-        val textView: TextView = binding.textContacts
-        contactsViewModel.text.observe(viewLifecycleOwner) {
-            textView.text = it
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+
+        val adapter = ContactAdapter()
+
+        binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewContacts.adapter = adapter
+
+        viewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
+            contacts.let {
+                adapter.submitList(it)
+            }
         }
-        return root
+
+        viewModel.loadContacts()
+
+        /**
+         * Esto es para el filtrado de contactos
+         */
+        binding.searchContacts.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                if (newText.isNullOrEmpty()) {
+                    adapter.submitList(viewModel.allContacts.value)
+                } else {
+                    val filteredList = viewModel.allContacts.value?.filter { contact ->
+                        contact.mail.contains(newText, ignoreCase = true)
+                    }
+                    adapter.submitList(filteredList)
+                }
+                return true
+            }
+        })
+
+        binding.apply {
+            lifecycleOwner = viewLifecycleOwner
+            contactsFragment = this@ContactsFragment
+            contactsViewModel = viewModel
+        }
+    }
+
+    fun goToAddContact(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_contacts_to_navigation_add_contact)
     }
 }

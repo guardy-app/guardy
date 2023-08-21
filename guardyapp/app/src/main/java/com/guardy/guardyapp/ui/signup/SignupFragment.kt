@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Observer
@@ -58,6 +59,14 @@ class SignupFragment : Fragment() {
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(false)
+
+        // Agregar un callback para interceptar el evento de retroceso
+        val callback = object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                goToLogin()
+            }
+        }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
         binding?.apply {
             lifecycleOwner = viewLifecycleOwner

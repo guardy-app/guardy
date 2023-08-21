@@ -1,71 +1,170 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.AlertDialog
 import android.os.Bundle
-import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import com.guardy.guardyapp.data.DbApplication
+import androidx.lifecycle.asLiveData
+import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.StateType
 
 class RoutineDetailFragment : Fragment() {
 
-    companion object {
-        fun newInstance() = RoutineDetailFragment()
-    }
+    lateinit var routine: Routine
+    private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
+
     private var _binding: FragmentRoutineDetailBinding? = null
 
-    // This property is only valid between onCreateView and
-    // onDestroyView.
+
     private val binding get() = _binding!!
 
-    //private lateinit var viewModel : DashboardViewModel
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
-            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
-    ): View? {
+    ): View {
         _binding = FragmentRoutineDetailBinding.inflate(inflater, container, false)
         return binding.root
     }
 
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        /*binding.apply {
-            lifecycleOwner = viewLifecycleOwner
-            routineFragment = this@RoutineFragment
-        }*/
-        val routineName = view.findViewById<TextView>(R.id.routine_name_detail)
-        val routineAlarm = view.findViewById<TextView>(R.id.alarm_options_detail)
-        val routineInfo = view.findViewById<TextView>(R.id.info_to_share_detail)
-        val routineContact = view.findViewById<TextView>(R.id.designated_contact_detail)
-        viewModel.routineSelected.observe(viewLifecycleOwner) { routine ->
-            routineName.text = routine.name
-            Log.d("Detalle de rutina ", "nombre: $routine.name")
-            routineAlarm.text = routine.triggerType.toString()
-            routineInfo.text = routine.textInformation
-            routineAlarm.text = routine.triggerType.toString()
-            routineContact.text = routine.designatedContact
+        super.onViewCreated(view, savedInstanceState)
+        val id = navigationArgs.routineId
+
+        viewModel.getRoutineById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
+            routine = selectedItem
+            bind(routine)
         }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineDetailFragment = this@RoutineDetailFragment
         }
-
-        //routineName.text = itemRoutine.routineName
     }
+
+
+    private fun bind(routine: Routine) {
+        binding.apply {
+            routineNameDetail.text = routine.name
+            routineTitle.text = routine.name
+            alarmOptionsDetail.text = routine.triggerType.toString()
+            infoToShareDetail.text = routine.textInformation
+            designatedContactDetail.text = routine.designatedContact
+
+            if(!routine.isFavourite){
+                val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+                favoriteButton.setImageDrawable(emptyHeartDrawable)
+            } else{
+                val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+                favoriteButton.setImageDrawable(emptyHeartDrawable)
+            }
+
+        }
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    fun activeAlarm(){
+
+        if(!areActiveRoutines() && !routineIsActive()){
+            var activeRoutine = viewModel.activeAlarm(routine)
+
+            if(activeRoutine)
+                showErrorMessage("Aviso","Rutina ${routine.name} activada.")
+            else
+                showErrorMessage("Error","La rutina ${routine.name} no se pudo activar.")
+        }  else if(routineIsActive())
+            showErrorMessage("Aviso","La rutina ya está activada.")
+         else
+            showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+
+    }
+
+    private fun routineIsActive() : Boolean{
+        return routine.state.stateType == StateType.ACTIVE
+    }
+
+    private fun routineIsDesactivated() : Boolean{
+        return routine.state.stateType == StateType.DESACTIVATED
+    }
+
+    private fun areActiveRoutines(): Boolean {
+        return viewModel.areActiveRoutines()
+    }
+
+    fun desactiveAlarm(){
+        if(!routineIsDesactivated()){
+            var desactiveRoutine = viewModel.desactiveAlarm(routine)
+
+            if(desactiveRoutine)
+                showErrorMessage("Aviso","Rutina ${routine.name} desactivada.")
+            else
+                showErrorMessage("Error","La rutina ${routine.name} no se pudo desactivar.")
+        } else
+            showErrorMessage("Aviso","La rutina ya está desactivada.")
+    }
+
+    fun deleteRoutine(){
+        var routineDeleted = false
+
+        if(!routineIsActive())
+            routineDeleted = viewModel.dropRoutine(routine)
+
+        if(routineDeleted){
+            goToAllRoutines()
+            showErrorMessage("Aviso","La rutina fue eliminada.")
+        } else
+            showErrorMessage("Aviso","La rutina no se pudo eliminar.")
+
+    }
+
+    private fun goToAllRoutines(){
+        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
+        findNavController().navigate(action)
+    }
+    fun favouriteRoutine() {
+
+        if (!routine.isFavourite) {
+            if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
+                val emptyHeartDrawable =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+                binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+                viewModel.addToFavorites(routine)}
+            else {
+                showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
+            }
+        } else {
+            val emptyHeartDrawable =
+                ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+            binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
+            viewModel.removeFromFavorites(routine)
+        }
+    }
+
+    private fun showErrorMessage(title : String, errorMessage: String) {
+        AlertDialog.Builder(requireContext())
+            .setTitle(title)
+            .setMessage(errorMessage)
+            .setPositiveButton("Aceptar", null)
+            .show()
     }
 
 }
