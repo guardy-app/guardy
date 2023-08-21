@@ -5,11 +5,11 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import com.guardy.guardyapp.data.daos.ContactDao
-import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.daos.UserDao
-import com.guardy.guardyapp.model.contact.Contact
-import com.guardy.guardyapp.model.user.User
+import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.User
 
 @Database(entities = [Routine::class, User::class, Contact::class], version = 7, exportSchema = false)
 abstract class GuardyRoomDatabase: RoomDatabase() {

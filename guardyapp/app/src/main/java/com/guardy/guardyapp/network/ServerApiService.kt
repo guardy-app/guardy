@@ -1,6 +1,6 @@
 package com.guardy.guardyapp.network
 
-import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.network.contacts.CreateContactRequest
 import com.guardy.guardyapp.network.contacts.CreateContactResponse
 import com.guardy.guardyapp.network.login.LoginResponse

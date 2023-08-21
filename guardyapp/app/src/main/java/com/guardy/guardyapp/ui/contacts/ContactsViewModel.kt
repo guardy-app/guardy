@@ -5,12 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.ContactDao
-import com.guardy.guardyapp.model.contact.Contact
-import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.contacts.CreateContactRequest
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import com.guardy.guardyapp.model.Contact
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 

@@ -10,8 +10,8 @@ import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
-import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.StateType
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.StateType
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest

@@ -14,8 +14,8 @@ import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
-import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.StateType
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.StateType
 
 class RoutineDetailFragment : Fragment() {
 

@@ -6,7 +6,7 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
-import com.guardy.guardyapp.model.user.User
+import com.guardy.guardyapp.model.User
 import kotlinx.coroutines.flow.Flow
 
 @Dao

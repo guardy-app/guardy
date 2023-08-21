@@ -8,7 +8,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.user.User
+import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.data.daos.UserDao
 import com.guardy.guardyapp.network.ServerApi
 import kotlinx.coroutines.launch

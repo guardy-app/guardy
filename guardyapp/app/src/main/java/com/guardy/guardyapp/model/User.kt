@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.user
+package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity

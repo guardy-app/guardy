@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.routine
+package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Embedded
@@ -6,7 +6,6 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.user.User
 import com.squareup.moshi.Json
 
 enum class TriggerType {

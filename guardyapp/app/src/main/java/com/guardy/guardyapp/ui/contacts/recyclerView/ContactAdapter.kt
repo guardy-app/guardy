@@ -6,7 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.databinding.ContactCardBinding
-import com.guardy.guardyapp.model.contact.Contact
+import com.guardy.guardyapp.model.Contact
 
 class ContactAdapter :
     ListAdapter<Contact, ContactAdapter.ContactViewHolder>(ContactAdapter.DiffCallback) {

@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.model.contact
+package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
