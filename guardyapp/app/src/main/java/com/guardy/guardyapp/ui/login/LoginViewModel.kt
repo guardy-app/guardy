@@ -83,6 +83,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
                         TokenManager.saveToken(response.body()!!.access_token)
                         TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
+                        TokenManager.setDebugMode(false)
+
 
                         _loginResult.value = LoginResult.Success
                     } else {

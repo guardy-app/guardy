@@ -7,6 +7,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
@@ -24,8 +25,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
     val allRoutines: LiveData<List<Routine>> get() = _allRoutines
 
+    val allFavouritesRoutines: LiveData<List<Routine>> = _allRoutines.map { routines ->
+        routines.filter { it.isFavourite }
+    }
 
-    val allFavouritesRoutines: LiveData<List<Routine>> = routineDao.getFavouritesRoutinesForUser(TokenManager.getUserId()).asLiveData()
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
