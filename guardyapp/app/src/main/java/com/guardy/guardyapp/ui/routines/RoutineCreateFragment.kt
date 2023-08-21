@@ -6,14 +6,15 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
-import com.guardy.guardyapp.model.routine.Routine
-import com.guardy.guardyapp.model.routine.TriggerType
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.TriggerType
 
 
 class RoutineCreateFragment : Fragment() {
@@ -24,7 +25,7 @@ class RoutineCreateFragment : Fragment() {
     private val binding get() = _binding!!
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
-            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
     override fun onCreateView(
@@ -91,16 +92,29 @@ class RoutineCreateFragment : Fragment() {
         }
     }
 
-    private fun createRoutine(routine: Routine){
-        var routineCreated = viewModel.createRoutine(routine)
+    private fun createRoutine(routine: Routine) {
+        viewModel.saveRoutine(routine)
 
-        if(routineCreated){
-            goToAllRoutines()
-            showErrorMessage("Aviso","Rutina ${routine.name} creada.")
+        viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Loading -> {
+                    binding.loadingSpinner.visibility = ProgressBar.VISIBLE
+                    Log.d("CreateRoutineFragment", "Loading...")
+                }
+                is GuardyTransactionResult.Success -> {
+                    binding.loadingSpinner.visibility = ProgressBar.GONE
+                    goToAllRoutines()
+                    showErrorMessage("Aviso", "Rutina ${routine.name} creada.")
+                }
+                is GuardyTransactionResult.Error -> {
+                    binding.loadingSpinner.visibility = ProgressBar.GONE
+                    Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
+                    showErrorMessage("Error", "La rutina no se pudo crear.")
+                }
+            }
         }
-        else
-            showErrorMessage("Error","La rutina no se pudo crear.")
     }
+
 
 
     private fun goToAllRoutines(){

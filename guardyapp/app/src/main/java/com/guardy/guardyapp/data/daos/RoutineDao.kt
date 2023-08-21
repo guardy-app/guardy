@@ -5,20 +5,20 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
-import com.guardy.guardyapp.model.routine.Routine
+import com.guardy.guardyapp.model.Routine
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface RoutineDao {
 
-    @Query("SELECT * from routines")
-    fun getRoutines(): Flow<List<Routine>>
+    @Query("SELECT * from routines WHERE owner_user_id = :userId")
+    fun getRoutinesForUser(userId: String): Flow<List<Routine>>
 
-    @Query("SELECT * from routines WHERE isFavourite=1")
-    fun getFavouritesRoutines(): Flow<List<Routine>>
+    @Query("SELECT * from routines WHERE isFavourite=1 AND owner_user_id = :userId")
+    fun getFavouritesRoutinesForUser(userId: String): Flow<List<Routine>>
 
-    @Query("SELECT * from routines WHERE state_stateType='ACTIVE'")
-    fun getActiveRoutines(): Flow<List<Routine>>
+    @Query("SELECT * from routines WHERE state_stateType='ACTIVE' AND owner_user_id = :userId")
+    fun getActiveRoutinesForUser(userId: String): Flow<List<Routine>>
 
     @Query("SELECT * from routines WHERE id = :id")
     fun getRoutine(id: String): Flow<Routine>

@@ -6,14 +6,17 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import androidx.room.Upsert
-import com.guardy.guardyapp.model.user.User
+import com.guardy.guardyapp.model.User
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface UserDao {
 
-    @Query("SELECT * from users where id=1")
-    fun getUser(): Flow<User>
+    @Query("SELECT * from users where id=:id")
+    fun getUser(id:String): Flow<User>
+
+    @Query("SELECT * from users where mail=:mail")
+    fun getUserByMail(mail:String): Flow<User>
 
     @Insert
     suspend fun insert(user: User)

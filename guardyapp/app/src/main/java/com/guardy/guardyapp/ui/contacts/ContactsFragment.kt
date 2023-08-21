@@ -13,14 +13,12 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
-import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
-import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
 
 class ContactsFragment : Fragment() {
 
     private val viewModel: ContactsViewModel by activityViewModels {
         ContactsViewModelFactory(
-            (activity?.application as DbApplication).contactDatabase.contactDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
 
@@ -50,6 +48,8 @@ class ContactsFragment : Fragment() {
                 adapter.submitList(it)
             }
         }
+
+        viewModel.loadContacts()
 
         /**
          * Esto es para el filtrado de contactos
