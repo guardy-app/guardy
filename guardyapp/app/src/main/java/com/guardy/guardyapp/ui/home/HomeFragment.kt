@@ -7,17 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
-import com.guardy.guardyapp.databinding.FragmentRoutinesBinding
 import com.guardy.guardyapp.model.routine.StateType
-import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
@@ -31,7 +27,7 @@ class HomeFragment : Fragment() {
 
     private val routinesViewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
-            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
 

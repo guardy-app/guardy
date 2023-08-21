@@ -15,7 +15,7 @@ class AddContactFragment  : Fragment(){
 
     private val viewModel: ContactsViewModel by activityViewModels {
         ContactsViewModelFactory(
-            (activity?.application as DbApplication).contactDatabase.contactDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
 

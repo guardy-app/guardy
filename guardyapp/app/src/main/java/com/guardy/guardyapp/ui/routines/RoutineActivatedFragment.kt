@@ -7,11 +7,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
@@ -27,7 +24,7 @@ class RoutineActivatedFragment : Fragment() {
 
     private val routinesViewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
-            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
 

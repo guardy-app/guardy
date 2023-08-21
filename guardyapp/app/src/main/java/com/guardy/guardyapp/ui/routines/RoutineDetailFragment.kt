@@ -29,7 +29,7 @@ class RoutineDetailFragment : Fragment() {
 
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
-            (activity?.application as DbApplication).routineRoomDatabase.routineDao()
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
 
