@@ -7,26 +7,21 @@ import androidx.room.Relation
 
 @Entity(primaryKeys = ["routineId", "contactId"])
 data class RoutineContactCrossRef(
-    val routineId: String,
-    val contactId: String
+    val routineId: String, // This should match the primary key of the Routine entity
+    val contactId: String  // This should match the primary key of the Contact entity
 )
+
 
 data class RoutineWithContacts(
     @Embedded val routine: Routine,
     @Relation(
-        parentColumn = "routineId",
-        entityColumn = "contactId",
-        associateBy = Junction(RoutineContactCrossRef::class)
+        parentColumn = "id", // This refers to the column in the Routine entity
+        entityColumn = "id", // This refers to the column in the Contact entity
+        associateBy = Junction(
+            value = RoutineContactCrossRef::class,
+            parentColumn = "routineId", // This should match the column name in RoutineContactCrossRef that refers to Routine
+            entityColumn = "contactId"  // This should match the column name in RoutineContactCrossRef that refers to Contact
+        )
     )
     val contacts: List<Contact>
-)
-
-data class ContactsWithRoutines(
-    @Embedded val contact: Contact,
-    @Relation(
-        parentColumn = "contactId",
-        entityColumn = "routineId",
-        associateBy = Junction(RoutineContactCrossRef::class)
-    )
-    val routines: List<Routine>
 )
