@@ -1,18 +1,48 @@
 package com.guardy.guardyapp.ui.contacts
 
+import android.util.Log
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.Routine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
 
-    val allContacts: LiveData<MutableList<Contact>> = contactDao.getContacts().asLiveData()
+
+    private val _allContacts by lazy { MutableLiveData<List<Contact>>() }
+    val allContacts: LiveData<List<Contact>> get() = _allContacts
+
+    private val contactsObserver = Observer<List<Contact>> { contacts ->
+        _allContacts.value = contacts
+    }
+
+    fun loadContacts() {
+        Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
+
+        // Set the LiveData to an empty list initially.
+        _allContacts.value = emptyList()
+
+        // Observe the routines from the database for the current user.
+        // The routinesObserver will update _allRoutines LiveData whenever the data changes.
+        contactDao.getContactsForUser(TokenManager.getUserId()).asLiveData().observeForever(contactsObserver)
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        // Remove the observer when the ViewModel is cleared to prevent memory leaks
+        // and unwanted updates when the ViewModel is no longer in use.
+        _allContacts.removeObserver(contactsObserver)
+    }
+
 
 
     /**
@@ -25,7 +55,8 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
 
             viewModelScope.launch {
                 if (contactDao.getContact(mail).firstOrNull() == null) {
-                    val contact = Contact("a","s","s",mail)
+                    val dummyId = java.util.UUID.randomUUID().toString()
+                    val contact = Contact(dummyId,"s","s",mail)
                     insertContact(contact)
                 } else {
                     result = false

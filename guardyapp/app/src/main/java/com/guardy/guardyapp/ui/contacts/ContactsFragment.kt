@@ -49,6 +49,8 @@ class ContactsFragment : Fragment() {
             }
         }
 
+        viewModel.loadContacts()
+
         /**
          * Esto es para el filtrado de contactos
          */

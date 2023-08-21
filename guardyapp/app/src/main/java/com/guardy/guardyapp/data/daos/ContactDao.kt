@@ -25,4 +25,7 @@ interface ContactDao {
 
     @Delete
     suspend fun delete(contact: Contact)
+
+    @Query("SELECT * from contacts WHERE owner_user_id = :userId")
+    fun getContactsForUser(userId: String): Flow<MutableList<Contact>>
 }
