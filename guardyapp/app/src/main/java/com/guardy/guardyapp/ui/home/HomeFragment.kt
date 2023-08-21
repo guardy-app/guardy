@@ -51,7 +51,7 @@ class HomeFragment : Fragment() {
         }
 
         routinesViewModel.allRoutines.observe(viewLifecycleOwner) { routines ->
-            if (routines.any { it.state.stateType == StateType.ACTIVE }) {
+            if (routines.any { routinesViewModel.routineAreActive(it.id) }) {
                 findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
             }
         }

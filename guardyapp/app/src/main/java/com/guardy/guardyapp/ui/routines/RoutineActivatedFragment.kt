@@ -41,7 +41,7 @@ class RoutineActivatedFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         routinesViewModel.allRoutines.observe(viewLifecycleOwner) { allRoutines ->
-            val activeRoutine = allRoutines.find { it.state.stateType == StateType.ACTIVE }
+            val activeRoutine = allRoutines.find { routine -> routinesViewModel.routineAreActive(routine.id) }
 
             if (activeRoutine != null) {
                 routine = activeRoutine
@@ -86,7 +86,7 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun routineIsDesactivated() : Boolean{
-        return routine.state.stateType == StateType.DESACTIVATED
+        return !routinesViewModel.routineAreActive(routine.id)
     }
 
     fun showDetailRoutine(){

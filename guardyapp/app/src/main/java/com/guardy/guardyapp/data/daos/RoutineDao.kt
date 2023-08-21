@@ -23,12 +23,23 @@ interface RoutineDao {
             "WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId ")
     fun getActiveRoutinesForUser(userId: String): Flow<List<Routine>>
 
+    @Query("SELECT * from routines JOIN alarms ON alarms.routine_id = :routineId " +
+            "WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId ")
+    fun getRoutineAreActiveForUser(userId: String, routineId : String): Flow<List<Routine>>
+
+    @Query("SELECT * from routines JOIN alarms ON alarms.routine_id = :routineId " +
+            "WHERE alarms.state_type='DESACTIVATED' AND routines.owner_user_id = :userId ")
+    fun getRoutineAreDesactiveForUser(userId: String, routineId : String): Flow<List<Routine>>
+
     @Transaction
     @Query("SELECT * FROM routines WHERE id = :routineId")
     fun getRoutineWithContacts(routineId : String): Flow<RoutineWithContacts>
 
     @Query("SELECT * from routines WHERE id = :id")
     fun getRoutine(id: String): Flow<Routine>
+
+    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = :routineId")
+    fun getAlarmWithRoutineId(routineId: String): Flow<Alarm>
 
     @Insert
     suspend fun insert(routine: Routine)
@@ -38,5 +49,14 @@ interface RoutineDao {
 
     @Delete
     suspend fun delete(routine: Routine)
+
+    @Insert
+    suspend fun insertAlarm(alarm: Alarm)
+
+    @Update
+    suspend fun updateAlarm(alarm: Alarm)
+
+    @Delete
+    suspend fun deleteAlarm(alarm: Alarm)
 }
 

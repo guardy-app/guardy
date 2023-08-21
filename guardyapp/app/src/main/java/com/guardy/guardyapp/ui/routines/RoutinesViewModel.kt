@@ -18,6 +18,7 @@ import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.model.Alarm
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -76,22 +77,32 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return routineDao.getRoutine(id)
     }
 
-
-    private fun deleteRoutine(routine: Routine){
-        viewModelScope.launch {
-            routineDao.delete(routine)
-        }
+    fun getAlarmWithRoutineId(id: String): Flow<Alarm> {
+        return routineDao.getAlarmWithRoutineId(id)
     }
 
-    private fun updateRoutine(r: Routine){
-        // Updates a routine in the android local DB
-        viewModelScope.launch {
+
+    private suspend fun deleteRoutine(routine: Routine){
+            routineDao.delete(routine)
+    }
+
+    private suspend fun updateRoutine(r: Routine){
             routineDao.update(r)
-        }
     }
 
     private suspend fun insertRoutine(routine : Routine) {
         routineDao.insert(routine)
+    }
+
+    private suspend fun deleteAlarm(alarm: Alarm){
+        routineDao.deleteAlarm(alarm)
+    }
+
+    private suspend fun updateAlarm(alarm: Alarm){
+        routineDao.updateAlarm(alarm)
+    }
+    private suspend fun insertAlarm(alarm: Alarm) {
+        routineDao.insertAlarm(alarm)
     }
 
     /**
@@ -184,8 +195,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                  val response =
                      ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
                  if (response.isSuccessful) {
-                         routine.state.stateType = StateType.ACTIVE
-                         updateRoutine(routine)
+                        var alarm = Alarm(response.body()!!.id,StateType.ACTIVE,routine.id)
+                         insertAlarm(alarm)
                  } else {
                      result = false
                  }
@@ -205,18 +216,14 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         var result = true
 
         viewModelScope.launch {
-            routine.state.stateType = StateType.DESACTIVATED
-            updateRoutine(routine)
-        }
-
-        /*
-        viewModelScope.launch {
             try {
+                var alarm = getAlarmWithRoutineId(routine.id).asLiveData().value!!
                 val response =
-                    ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", "")
+                    ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.id)
                 if (response.isSuccessful) {
-                        routine.state.stateType = StateType.DESACTIVATED
-                        updateRoutine(routine)
+                    alarm.setState(StateType.DESACTIVATED)
+                    alarm.updateTime()
+                        updateAlarm(alarm)
                     } else {
                     result = false
                 }
@@ -225,7 +232,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 result = false
             }
         }
-        */
+
         return result
     }
 
@@ -262,16 +269,27 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     fun addToFavorites(routine: Routine) {
         routine.isFavourite=true
-        updateRoutine(routine)
+        viewModelScope.launch {
+            updateRoutine(routine)
+        }
     }
 
     fun removeFromFavorites(routine: Routine) {
         routine.isFavourite=false
-        updateRoutine(routine)
+        viewModelScope.launch {
+            updateRoutine(routine)
+        }
     }
 
     fun areActiveRoutines(): Boolean {
         return !routineDao.getActiveRoutinesForUser(TokenManager.getUserId()).asLiveData().value.isNullOrEmpty()
+    }
+
+    fun routineAreActive(routineId : String) : Boolean{
+        return !routineDao.getRoutineAreActiveForUser(TokenManager.getUserId(), routineId).asLiveData().value.isNullOrEmpty()
+    }
+    fun routineAreDesactivated(routineId : String) : Boolean{
+        return !routineDao.getRoutineAreDesactiveForUser(TokenManager.getUserId(), routineId).asLiveData().value.isNullOrEmpty()
     }
 
 

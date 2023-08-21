@@ -99,11 +99,11 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun routineIsActive() : Boolean{
-        return routine.state.stateType == StateType.ACTIVE
+        return viewModel.routineAreActive(routine.id)
     }
 
     private fun routineIsDesactivated() : Boolean{
-        return routine.state.stateType == StateType.DESACTIVATED
+        return viewModel.routineAreDesactivated(routine.id)
     }
 
     private fun areActiveRoutines(): Boolean {

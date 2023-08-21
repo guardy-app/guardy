@@ -13,14 +13,16 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
+import com.guardy.guardyapp.ui.login.LoginViewModelFactory
 
 class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: LoginViewModel by viewModels{
-        LoginViewModelFactory(
+        LoginViewModel.LoginViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.userDao()
         )
     }
@@ -36,24 +38,6 @@ class LoginFragment:Fragment(){
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        // Observa el resultado del login
-        viewModel.loginResult.observe(viewLifecycleOwner, Observer { loginResult ->
-            // Realiza las acciones correspondientes según el resultado del inicio de sesión
-            when (loginResult) {
-                is LoginResult.Success -> {
-                    // El inicio de sesión fue exitoso
-                    // Realiza las acciones necesarias, como navegar a la siguiente pantalla
-                    goToHome()
-                }
-                is LoginResult.Error -> {
-                    // El inicio de sesión falló
-                    // Muestra un mensaje de error o realiza las acciones necesarias
-                    showErrorMessage(loginResult.message)
-                }
-            }
-        })
-
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -88,12 +72,54 @@ class LoginFragment:Fragment(){
         findNavController().navigate(R.id.action_navigation_login_to_navigation_signup)
     }
 
+    private fun validateFields(mail : String, password : String): Boolean{
+        // Validate fields here, if fields are empty show error message to the user
+        var valid = true
+
+        if (mail.isEmpty()){
+            binding.txtMailLogin.error = "Indique su correo electronico"
+            valid = false
+        }
+        if (password.isEmpty()){
+            binding.txtPasswordLogin.error = "Indique su contraseña"
+            valid = false
+        }
+
+        return valid
+    }
+
     fun login(){
         val mail = binding.inputMailLogin.text.toString()
         val password = binding.inputPasswordLogin.text.toString()
 
-        viewModel.login(mail, password)
+        if(validateFields(mail,password)){
+            viewModel.login(mail, password)
+
+            // Observa el resultado del login
+            viewModel.loginResult.observe(viewLifecycleOwner, Observer { loginResult ->
+                // Realiza las acciones correspondientes según el resultado del inicio de sesión
+                when (loginResult) {
+                    /**
+                     * TODO -> Aca podemos poner una barra de loading
+                     */
+                    is GuardyTransactionResult.Loading -> {
+                        Log.d("CreateRoutineFragment", "Loading...")
+                    }
+                    is GuardyTransactionResult.Success -> {
+                        // El inicio de sesión fue exitoso
+                        // Realiza las acciones necesarias, como navegar a la siguiente pantalla
+                        goToHome()
+                    }
+                    is GuardyTransactionResult.Error -> {
+                        // El inicio de sesión falló
+                        // Muestra un mensaje de error o realiza las acciones necesarias
+                        showErrorMessage(loginResult.exception.message.toString())
+                    }
+                }
+            })
         }
+
+    }
 
     private fun showErrorMessage(errorMessage: String) {
         AlertDialog.Builder(requireContext())

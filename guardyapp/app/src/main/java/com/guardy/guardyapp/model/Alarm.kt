@@ -25,7 +25,7 @@ data class Alarm(
 
     @Json(name = "state_type")
     @ColumnInfo(name = "state_type")
-    val stateType : StateType,
+    var stateType : StateType,
 
     @Json(name = "routine_id")
     @ColumnInfo(name = "routine_id")
@@ -38,7 +38,15 @@ data class Alarm(
     @Json(name = "update_time")
     @ColumnInfo(name = "update_time")
     var updateTime: Long = System.currentTimeMillis()
-)
+){
+    fun setState(stType: StateType){
+        stateType = stType
+    }
+
+    fun updateTime(){
+        updateTime = System.currentTimeMillis()
+    }
+}
 enum class StateType {
     ACTIVE, ALARMED, DESACTIVATED
 }
