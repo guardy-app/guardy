@@ -1,7 +1,6 @@
 package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
-import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
@@ -36,8 +35,8 @@ enum class TriggerType {
     @ColumnInfo(name = "designated_contact")
     var designatedContact: String,
 
-    @ColumnInfo(name = "trigger_type")
     @Json(name = "trigger_type")
+    @ColumnInfo(name = "trigger_type")
     var triggerType: TriggerType,
 
     @Json(name = "text_information")
@@ -48,31 +47,20 @@ enum class TriggerType {
     @ColumnInfo(name = "minutes")
     var minutes: Int,
 
+    @Json(name = "isFavourite")
     @ColumnInfo(name = "isFavourite")
     var isFavourite: Boolean,
 
-    @Embedded(prefix = "state_")
-    var state: State = State(StateType.STAND_BY, System.currentTimeMillis()),
+    @Json(name = "ownerUserId")
+    @ColumnInfo(name = "owner_user_id")
+    val ownerUserId: String = TokenManager.getUserId(),
 
+    @Json(name = "creationTime")
     @ColumnInfo(name = "creation_time")
     var creationTime: Long = System.currentTimeMillis(),
 
-    @ColumnInfo(name = "owner_user_id")
-    val ownerUserId: String = TokenManager.getUserId()
+    @Json(name = "updateTime")
+    @ColumnInfo(name = "update_time")
+    var updateTime: Long = System.currentTimeMillis()
 
-    ){
-    fun setState(stateType: StateType){
-        state = State(stateType, System.currentTimeMillis())
-    }
-
-}
-
-
-enum class StateType {
-    STAND_BY, ACTIVE, ALARMED, DESACTIVATED
-}
-
-data class State(
-    var stateType: StateType,
-    val time: Long
-)
+    )

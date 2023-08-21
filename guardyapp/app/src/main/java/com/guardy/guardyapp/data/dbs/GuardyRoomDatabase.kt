@@ -8,10 +8,11 @@ import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.daos.UserDao
+import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.User
 
-@Database(entities = [Routine::class, User::class, Contact::class], version = 1, exportSchema = false)
+@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class], version = 1, exportSchema = false)
 abstract class GuardyRoomDatabase: RoomDatabase() {
 
     abstract fun routineDao(): RoutineDao
