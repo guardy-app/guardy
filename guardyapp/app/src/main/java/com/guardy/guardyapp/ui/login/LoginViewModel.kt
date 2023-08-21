@@ -57,12 +57,13 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
         // TODO: esto es solo temporario
         if (mail.startsWith("admin")){
-            val dummyId = java.util.UUID.randomUUID().toString()
+            val dummyId = mail
             val dummyToken = java.util.UUID.randomUUID().toString()
             upsertUser("randomName_$dummyId", "randomLastName_$dummyId", mail, dummyId)
 
             TokenManager.saveToken(dummyToken)
             TokenManager.saveUserId(dummyId)
+            TokenManager.setDebugMode(true)
 
             _loginResult.value = LoginResult.Success
             return
@@ -76,7 +77,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     if (response.isSuccessful) {
 
                         // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
-                        val dummyId = java.util.UUID.randomUUID().toString()
+                        val dummyId = mail
                         upsertUser("randomName_$dummyId", "randomLastName_$dummyId", mail, dummyId)
 
                         TokenManager.saveToken(response.body()!!.access_token)

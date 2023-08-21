@@ -15,6 +15,9 @@ interface UserDao {
     @Query("SELECT * from users where id=:id")
     fun getUser(id:String): Flow<User>
 
+    @Query("SELECT * from users where mail=:mail")
+    fun getUserByMail(mail:String): Flow<User>
+
     @Insert
     suspend fun insert(user: User)
 

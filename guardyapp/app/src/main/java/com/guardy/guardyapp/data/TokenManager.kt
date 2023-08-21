@@ -36,6 +36,14 @@ object TokenManager {
         return sharedPreferences!!.getString(USER, "")!!
     }
 
+    fun setDebugMode(debugMode: Boolean) {
+        sharedPreferences?.edit()?.putBoolean("debugMode", debugMode)?.apply()
+    }
+
+    fun getDebugMode(): Boolean {
+        return sharedPreferences!!.getBoolean("debugMode", false)
+    }
+
     fun tokenIsValid(): Boolean {
         if (getToken() == "") {
             return false
