@@ -8,12 +8,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.StateType
 
 class RoutineActivatedFragment : Fragment() {
 
@@ -41,7 +41,7 @@ class RoutineActivatedFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         routinesViewModel.allRoutines.observe(viewLifecycleOwner) { allRoutines ->
-            val activeRoutine = allRoutines.find { routine -> routinesViewModel.routineAreActive(routine.id) }
+            val activeRoutine =  routinesViewModel.getActiveRoutine()
 
             if (activeRoutine != null) {
                 routine = activeRoutine
@@ -72,21 +72,19 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun desactiveAlarm(){
-        if(!routineIsDesactivated()){
+        if(areActiveRoutines()){
             var desactiveRoutine = routinesViewModel.desactiveAlarm(routine)
 
-            if(desactiveRoutine){
-                goToHome()
+            if(desactiveRoutine)
                 showErrorMessage("Aviso","Rutina ${routine.name} desactivada.")
-            }
             else
                 showErrorMessage("Error","La rutina ${routine.name} no se pudo desactivar.")
         } else
             showErrorMessage("Aviso","La rutina ya está desactivada.")
     }
 
-    private fun routineIsDesactivated() : Boolean{
-        return !routinesViewModel.routineAreActive(routine.id)
+    private fun areActiveRoutines(): Boolean {
+        return routinesViewModel.areActiveAlarms().asLiveData().value!!
     }
 
     fun showDetailRoutine(){

@@ -15,14 +15,13 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
-import com.guardy.guardyapp.ui.login.LoginViewModelFactory
 
 class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: LoginViewModel by viewModels{
-        LoginViewModel.LoginViewModelFactory(
+        LoginViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.userDao()
         )
     }

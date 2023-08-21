@@ -15,7 +15,6 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.StateType
 
 class RoutineDetailFragment : Fragment() {
 
@@ -84,34 +83,22 @@ class RoutineDetailFragment : Fragment() {
 
     fun activeAlarm(){
 
-        if(!areActiveRoutines() && !routineIsActive()){
+        if(!areActiveRoutines()){
             var activeRoutine = viewModel.activeAlarm(routine)
-
             if(activeRoutine)
                 showErrorMessage("Aviso","Rutina ${routine.name} activada.")
             else
                 showErrorMessage("Error","La rutina ${routine.name} no se pudo activar.")
-        }  else if(routineIsActive())
-            showErrorMessage("Aviso","La rutina ya está activada.")
-         else
-            showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
-
-    }
-
-    private fun routineIsActive() : Boolean{
-        return viewModel.routineAreActive(routine.id)
-    }
-
-    private fun routineIsDesactivated() : Boolean{
-        return viewModel.routineAreDesactivated(routine.id)
+        }  else
+            showErrorMessage("Aviso","La rutina no se pudo activar.")
     }
 
     private fun areActiveRoutines(): Boolean {
-        return viewModel.areActiveRoutines()
+        return viewModel.areActiveAlarms().asLiveData().value!!
     }
 
     fun desactiveAlarm(){
-        if(!routineIsDesactivated()){
+        if(areActiveRoutines()){
             var desactiveRoutine = viewModel.desactiveAlarm(routine)
 
             if(desactiveRoutine)
@@ -125,8 +112,7 @@ class RoutineDetailFragment : Fragment() {
     fun deleteRoutine(){
         var routineDeleted = false
 
-        if(!routineIsActive())
-            routineDeleted = viewModel.dropRoutine(routine)
+        routineDeleted = viewModel.dropRoutine(routine)
 
         if(routineDeleted){
             goToAllRoutines()

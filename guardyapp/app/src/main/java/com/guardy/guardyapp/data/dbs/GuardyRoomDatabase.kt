@@ -13,7 +13,7 @@ import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.RoutineContactCrossRef
 import com.guardy.guardyapp.model.User
 
-@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class], version = 2, exportSchema = false)
+@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class], version = 3, exportSchema = false)
 abstract class GuardyRoomDatabase: RoomDatabase() {
 
     abstract fun routineDao(): RoutineDao

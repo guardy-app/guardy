@@ -7,13 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
-import com.guardy.guardyapp.model.StateType
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
@@ -50,13 +50,13 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { routines ->
-            if (routines.any { routinesViewModel.routineAreActive(it.id) }) {
+        routinesViewModel.allRoutines.observe(viewLifecycleOwner) {
+            if (routinesViewModel.areActiveAlarms().asLiveData().value == true) {
                 findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
             }
         }
 
-        if(routinesViewModel.areActiveRoutines()){
+        if(routinesViewModel.areActiveAlarms().asLiveData().value == true){
             findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
         }
 

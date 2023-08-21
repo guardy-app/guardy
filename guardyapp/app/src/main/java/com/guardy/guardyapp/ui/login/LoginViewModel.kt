@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.login
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -14,6 +15,8 @@ import com.guardy.guardyapp.network.login.LoginResponse
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
 import retrofit2.Response
+import java.security.Guard
+import kotlin.math.log
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
@@ -38,7 +41,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica de autenticación básica
-
+/*
         // TODO: esto es solo temporario
         if (mail.startsWith("admin")) {
             viewModelScope.launch {
@@ -55,6 +58,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             return
         }
 
+ */
+
         _loginResult.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -67,6 +72,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     TokenManager.saveToken(loginResponse.body()!!.access_token)
                     TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
                     TokenManager.setDebugMode(false)
+                    _loginResult.value = GuardyTransactionResult.Success(user)
                 } else {
                     _loginResult.value =
                         GuardyTransactionResult.Error(Exception("Failed to validate login from backend"))
@@ -76,8 +82,6 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             }
         }
     }
-
-
 }
 
 class LoginViewModelFactory(private val userDao: UserDao) : ViewModelProvider.Factory {
