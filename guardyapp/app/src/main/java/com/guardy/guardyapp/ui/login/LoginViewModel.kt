@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.login
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -89,6 +90,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                             LoginResult.Error("Credenciales inválidas")
                     }
                 } catch (e: Exception) {
+                    Log.d("LoginViewModel", "Error: ${e.message}")
                     _loginResult.value = LoginResult.Error("Ha ocurrido un error con el servidor")
                 }
             }
