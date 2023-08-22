@@ -2,6 +2,7 @@ package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -83,6 +84,7 @@ class RoutineDetailFragment : Fragment() {
 
     fun activeAlarm(){
 
+        Log.d("asas","${routine.id}")
         if(!areActiveRoutines()){
             var activeRoutine = viewModel.activeAlarm(routine)
             if(activeRoutine)
@@ -94,7 +96,7 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun areActiveRoutines(): Boolean {
-        return viewModel.areActiveAlarms().asLiveData().value!!
+        return viewModel.areActiveAlarms()
     }
 
     fun desactiveAlarm(){

@@ -67,7 +67,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 if (loginResponse.isSuccessful) {
                     // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
                     val dummyId = mail
-                    val user = User("randomName_$dummyId", "", "", 10, "", mail)
+                    val user = User(dummyId, "a", "a", 10, "", mail)
                     upsertUser(user)
                     TokenManager.saveToken(loginResponse.body()!!.access_token)
                     TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API

@@ -20,9 +20,11 @@ interface RoutineDao {
     @Query("SELECT * from routines WHERE isFavourite=1 AND owner_user_id = :userId")
     fun getFavouritesRoutinesForUser(userId: String): Flow<List<Routine>>
 
-    @Query("SELECT * from alarms JOIN routines ON routines.owner_user_id = :userId " +
-            "WHERE alarms.state_type='ACTIVE'")
+    @Query("SELECT * from alarms JOIN routines ON routines.owner_user_id = :userId WHERE alarms.state_type='ACTIVE'")
     fun getActiveAlarms(userId: String): Flow<List<Alarm>>
+
+    @Query("SELECT COUNT(*) from alarms JOIN routines ON routines.owner_user_id = :userId WHERE alarms.state_type='ACTIVE'")
+    fun countActiveAlarms(userId: String): Flow<Int>
 
     @Transaction
     @Query("SELECT * FROM routines WHERE id = :routineId")

@@ -84,7 +84,7 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun areActiveRoutines(): Boolean {
-        return routinesViewModel.areActiveAlarms().asLiveData().value!!
+        return routinesViewModel.areActiveAlarms()
     }
 
     fun showDetailRoutine(){

@@ -51,12 +51,12 @@ class HomeFragment : Fragment() {
         }
 
         routinesViewModel.allRoutines.observe(viewLifecycleOwner) {
-            if (routinesViewModel.areActiveAlarms().asLiveData().value == true) {
+            if (routinesViewModel.areActiveAlarms()) {
                 findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
             }
         }
 
-        if(routinesViewModel.areActiveAlarms().asLiveData().value == true){
+        if(routinesViewModel.areActiveAlarms()){
             findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
         }
 

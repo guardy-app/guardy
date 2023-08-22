@@ -19,9 +19,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import kotlinx.coroutines.flow.count
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -186,7 +188,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      */
      fun activeAlarm(routine : Routine) : Boolean{
          var result = true
-
          viewModelScope.launch {
              try {
                  val activeRoutineRequest = ActiveRoutineRequest(routine.id)
@@ -279,21 +280,19 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun areActiveAlarms(): Flow<Boolean> {
-        return routineDao.getActiveAlarms(TokenManager.getUserId()).map { alarms ->
-            alarms.isNotEmpty()
-        }
+    fun areActiveAlarms(): Boolean {
+        return routineDao.countActiveAlarms(TokenManager.getUserId()).asLiveData().value!! > 0
     }
 
     private fun getActiveAlarm(): Alarm? {
-        return routineDao.getActiveAlarms(TokenManager.getUserId()).asLiveData().value!![0]
+        return routineDao.getActiveAlarms(TokenManager.getUserId()).asLiveData().value?.get(0)
     }
 
     fun getActiveRoutine(): Routine? {
-       var alarm : Alarm? = routineDao.getActiveAlarms(TokenManager.getUserId()).asLiveData().value!![0]
+       var alarm : Alarm? = routineDao.getActiveAlarms(TokenManager.getUserId()).asLiveData().value?.get(0)
 
         return if(alarm!=null)
-            routineDao.getRoutine(alarm.routineId).asLiveData().value!!
+            routineDao.getRoutine(alarm.routineId).asLiveData().value
         else
             null
     }
