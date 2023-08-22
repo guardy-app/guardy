@@ -41,7 +41,11 @@
         tools:layout="@layout/fragment_home" >
         <action
             android:id="@+id/action_navigation_home_to_navigation_routines"
-            app:destination="@id/navigation_routines" />
+            app:destination="@id/navigation_routines"
+            app:enterAnim="@animator/slide_in_right"
+            app:exitAnim="@android:anim/slide_out_right"
+            app:popEnterAnim="@animator/slide_in_right"
+            app:popExitAnim="@android:anim/slide_out_right" />
         <action
             android:id="@+id/action_navigation_home_to_navigation_routine_create"
             app:destination="@id/navigation_routine_create" />
