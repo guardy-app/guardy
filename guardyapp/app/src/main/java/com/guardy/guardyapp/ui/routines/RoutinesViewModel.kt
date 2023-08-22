@@ -280,6 +280,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
+    /**
+     * TODO -> REVISAR TODO ESTO QUE ESTA COMO EL ORTO
+     */
     fun areActiveAlarms(): Boolean {
         return routineDao.countActiveAlarms(TokenManager.getUserId()).asLiveData().value!! > 0
     }
