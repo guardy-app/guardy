@@ -40,8 +40,8 @@ class RoutineActivatedFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { allRoutines ->
-            val activeRoutine =  routinesViewModel.getActiveRoutine()
+        routinesViewModel.allRoutines.observe(viewLifecycleOwner) {
+            val activeRoutine : Routine? =  routinesViewModel.getActiveRoutine()
 
             if (activeRoutine != null) {
                 routine = activeRoutine
@@ -84,7 +84,7 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun areActiveRoutines(): Boolean {
-        return routinesViewModel.areActiveAlarms()
+        return routinesViewModel.areActiveAlarms(routine.id)
     }
 
     fun showDetailRoutine(){

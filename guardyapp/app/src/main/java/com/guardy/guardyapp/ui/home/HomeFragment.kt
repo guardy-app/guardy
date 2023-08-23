@@ -50,14 +50,10 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-        routinesViewModel.allRoutines.observe(viewLifecycleOwner) {
-            if (routinesViewModel.areActiveAlarms()) {
+        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { routines ->
+            if (routines.any { routine -> routinesViewModel.areActiveAlarms(routine.id) }) {
                 findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
             }
-        }
-
-        if(routinesViewModel.areActiveAlarms()){
-            findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
         }
 
         /**

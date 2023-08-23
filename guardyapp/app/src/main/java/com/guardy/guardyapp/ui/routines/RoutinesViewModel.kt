@@ -19,10 +19,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
-import kotlinx.coroutines.flow.count
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
@@ -216,7 +214,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         viewModelScope.launch {
             try {
-                var alarm = getActiveAlarm()
+                var alarm = getActiveAlarm(routine.id)
                 val response =
                     ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm!!.id)
                 if (response.isSuccessful && alarm!=null) {
@@ -283,23 +281,25 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     /**
      * TODO -> REVISAR TODO ESTO QUE ESTA COMO EL ORTO
      */
-    fun areActiveAlarms(): Boolean {
-        return routineDao.countActiveAlarms(TokenManager.getUserId()).asLiveData().value!! > 0
+
+    private suspend fun getActiveAlarms(routineId: String): Boolean {
+        return routineDao.getActiveAlarms(routineId).firstOrNull()?.isNotEmpty() ?: false
+    }
+    fun areActiveAlarms(routineId : String): Boolean {
+        var result = false
+        viewModelScope.launch {
+            result = getActiveAlarms(routineId)
+        }
+        return result
     }
 
-    private fun getActiveAlarm(): Alarm? {
-        return routineDao.getActiveAlarms(TokenManager.getUserId()).asLiveData().value?.get(0)
+    fun getActiveAlarm(routineId : String): Alarm? {
+        return routineDao.getActiveAlarms(routineId).asLiveData().value?.get(0)
     }
 
     fun getActiveRoutine(): Routine? {
-       var alarm : Alarm? = routineDao.getActiveAlarms(TokenManager.getUserId()).asLiveData().value?.get(0)
-
-        return if(alarm!=null)
-            routineDao.getRoutine(alarm.routineId).asLiveData().value
-        else
-            null
+        return allRoutines.value?.find { routine -> areActiveAlarms(routine.id) }
     }
-
 
 }
 

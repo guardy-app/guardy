@@ -96,7 +96,7 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun areActiveRoutines(): Boolean {
-        return viewModel.areActiveAlarms()
+        return viewModel.areActiveAlarms(routine.id)
     }
 
     fun desactiveAlarm(){
