@@ -109,6 +109,7 @@ class RoutineCreateFragment : Fragment() {
                 is GuardyTransactionResult.Error -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
+
                     showErrorMessage("Error", "La rutina no se pudo crear.")
                 }
             }

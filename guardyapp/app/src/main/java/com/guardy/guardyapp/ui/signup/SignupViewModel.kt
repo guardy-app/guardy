@@ -45,6 +45,8 @@ class SignUpViewModel : ViewModel() {
                     } catch (e: Exception) {
                         _signUpResult.value =
                             SignUpResult.Error("Ha ocurrido un error con el servidor ${e.message.toString()}")
+                        e.printStackTrace()
+
                     }
                 }
             } else {

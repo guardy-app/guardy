@@ -41,24 +41,24 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica de autenticación básica
-/*
+
         // TODO: esto es solo temporario
         if (mail.startsWith("admin")) {
             viewModelScope.launch {
                 // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
                 val dummyId = mail
-                var user = User("randomName_$dummyId", "", "", 10, "", mail)
+                val user = User(dummyId, "", "", 10, "", mail)
                 upsertUser(user)
                 TokenManager.saveToken(dummyId)
                 TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
                 TokenManager.setDebugMode(true)
 
-                _loginResult.value = GuardyTransactionResult.Success(User("", "", "", 10, "", ""))
+                _loginResult.value = GuardyTransactionResult.Success(user)
             }
             return
         }
 
- */
+
 
         _loginResult.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
@@ -79,6 +79,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 }
             } catch (e: Exception) {
                 _loginResult.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
             }
         }
     }

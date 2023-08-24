@@ -70,8 +70,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     _allAPIRoutines.value = response.body()
                 }
             }
-            catch (_: Exception) {
-
+            catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
@@ -81,25 +81,31 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     private suspend fun deleteRoutine(routine: Routine){
-            routineDao.delete(routine)
+        Log.d("RoutinesViewModel", "Deleting routine: $routine")
+        routineDao.delete(routine)
     }
 
     private suspend fun updateRoutine(r: Routine){
-            routineDao.update(r)
+        Log.d("RoutinesViewModel", "Updating routine: $r")
+        routineDao.update(r)
     }
 
     private suspend fun insertRoutine(routine : Routine) {
+        Log.d("RoutinesViewModel", "Inserting routine: $routine")
         routineDao.insert(routine)
     }
 
     private suspend fun deleteAlarm(alarm: Alarm){
+        Log.d("RoutinesViewModel", "Deleting alarm: $alarm")
         routineDao.deleteAlarm(alarm)
     }
 
     private suspend fun updateAlarm(alarm: Alarm){
+        Log.d("RoutinesViewModel", "Updating alarm: $alarm")
         routineDao.updateAlarm(alarm)
     }
     private suspend fun insertAlarm(alarm: Alarm) {
+        Log.d("RoutinesViewModel", "Inserting alarm: $alarm")
         routineDao.insertAlarm(alarm)
     }
 
@@ -131,6 +137,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 }
             } catch (e: Exception) {
                 _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
             }
         }
     }
@@ -176,6 +183,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         } catch (e: Exception) {
             Log.d("RoutinesViewModel", "Error creating routine in backend: ${e.message}")
+            e.printStackTrace()
             null
         }
     }
@@ -198,8 +206,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                      result = false
                  }
              }
-             catch (_: Exception) {
-                    result = false
+             catch (e: Exception) {
+                 result = false
+                 e.printStackTrace()
+
              }
          }
 
@@ -227,6 +237,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             }
             catch (e: Exception) {
                 result = false
+                e.printStackTrace()
             }
         }
 
