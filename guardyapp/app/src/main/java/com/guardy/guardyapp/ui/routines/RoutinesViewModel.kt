@@ -19,9 +19,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -37,7 +36,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     // This LiveData is updated to reflect the current status of the saveRoutine operation
     private val _saveRoutineStatus = MutableLiveData<GuardyTransactionResult<Routine>>()
+    private val _saveAlarmStatus = MutableLiveData<GuardyTransactionResult<Alarm>>()
     val saveRoutineStatus: LiveData<GuardyTransactionResult<Routine>> get() = _saveRoutineStatus
+    val saveAlarmStatus: LiveData<GuardyTransactionResult<Alarm>> get() = _saveAlarmStatus
 
     private val routinesObserver = Observer<List<Routine>> { routines ->
         _allRoutines.value = routines
@@ -78,6 +79,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     fun getRoutineById(id: String): Flow<Routine> {
         return routineDao.getRoutine(id)
+    }
+
+    fun getAlarmById(id: String): Flow<Alarm> {
+        return routineDao.getAlarm(id)
     }
 
     private suspend fun deleteRoutine(routine: Routine){
@@ -129,7 +134,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             try {
                 val id = sendRoutineToBackend(routine)
                 if (id != null) {
-                    routine.id = id
+                    routine.routineId = id
                     insertRoutine(routine)
                     _saveRoutineStatus.value = GuardyTransactionResult.Success(routine)
                 } else {
@@ -141,6 +146,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             }
         }
     }
+
+
 
     /**
      * Sends a routine to the backend server for creation.
@@ -182,73 +189,77 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             }
 
         } catch (e: Exception) {
-            Log.d("RoutinesViewModel", "Error creating routine in backend: ${e.message}")
+            Log.d("RoutinesViewModel", "Exception creating routine in backend: ${e.message}")
             e.printStackTrace()
             null
         }
     }
 
 
-    /**
-     * FUNCIONA, HAY QUE VER QUE HACER AHORA CON EL RESPONSE, CON EL STATUS QUE CAMBIA
-     */
-     fun activeAlarm(routine : Routine) : Boolean{
-         var result = true
-         viewModelScope.launch {
-             try {
-                 val activeRoutineRequest = ActiveRoutineRequest(routine.id)
-                 val response =
-                     ServerApi.retrofitService.postActiveRoutine("Bearer ${TokenManager.getToken().toString()}", activeRoutineRequest)
-                 if (response.isSuccessful) {
-                        var alarm = Alarm(response.body()!!.id,StateType.ACTIVE,routine.id)
-                         insertAlarm(alarm)
-                 } else {
-                     result = false
-                 }
-             }
-             catch (e: Exception) {
-                 result = false
-                 e.printStackTrace()
 
-             }
-         }
+    private suspend fun sendRoutineActivationToBackend(routine: Routine): String? {
 
-        return result
+        // TODO: this is only temporary, for testing purposes
+        if (TokenManager.getDebugMode()){
+            return java.util.UUID.randomUUID().toString()
+        }
+
+        val activeRoutineRequest = ActiveRoutineRequest(routine.routineId)
+
+        return try {
+            val response =
+                ServerApi.retrofitService.postActiveRoutine(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }", activeRoutineRequest)
+
+            if (response.isSuccessful) {
+                response.body()!!.id
+            } else {
+                Log.d("RoutinesViewModel", "Error creating routine in backend: ${response.errorBody()}")
+                null
+            }
+        } catch (e: Exception) {
+            Log.d("RoutinesViewModel", "Exception creating routine in backend: ${e.message}")
+            e.printStackTrace()
+            null
+        }
     }
 
-    /**
-     * Funciona, hay que cambiar el post para que enviemos el id de la rutina, no de la alarma
-     */
-    fun desactiveAlarm(routine: Routine) : Boolean{
-        var result = true
 
+    fun activateAlarm(routine: Routine) {
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
-                var alarm = getActiveAlarm(routine.id)
-                val response =
-                    ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm!!.id)
-                if (response.isSuccessful && alarm!=null) {
-                    alarm.setState(StateType.DESACTIVATED)
-                    alarm.updateTime()
-                        updateAlarm(alarm)
-                    } else {
-                    result = false
+
+                val hasActive = hasActiveAlarms().firstOrNull() ?: false
+                if (hasActive) {
+                    _saveAlarmStatus.value = GuardyTransactionResult.UserError("Ya hay una rutina activada.")
+                    return@launch
                 }
-            }
-            catch (e: Exception) {
-                result = false
+
+                val id = sendRoutineActivationToBackend(routine)
+                if (id != null) {
+                    val alarm = Alarm(id, StateType.ACTIVE, routine.routineId)
+                    insertAlarm(alarm)
+                    _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+                } else {
+                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
+                }
+            } catch (e: Exception) {
+                _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
         }
-
-        return result
     }
+
+
 
     /**
      * Borrar rutina
      */
     fun dropRoutine(routine: Routine) : Boolean{
-        var result = true
+        val result = true
 
         viewModelScope.launch {
             deleteRoutine(routine)
@@ -293,24 +304,60 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * TODO -> REVISAR TODO ESTO QUE ESTA COMO EL ORTO
      */
 
-    private suspend fun getActiveAlarms(routineId: String): Boolean {
-        return routineDao.getActiveAlarms(routineId).firstOrNull()?.isNotEmpty() ?: false
+
+    fun getAllActiveAlarms(): Flow<List<Alarm>> {
+        return routineDao.getAllActiveAlarmsForUser(TokenManager.getUserId())
     }
-    fun areActiveAlarms(routineId : String): Boolean {
-        var result = false
+
+    fun hasActiveAlarms(): Flow<Boolean> {
+        return getAllActiveAlarms()
+            .map { it.isNotEmpty() }
+    }
+
+
+    fun deactivateAlarm(alarm: Alarm) {
+        // Update the LiveData to indicate that the operation is in progress
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading
+
         viewModelScope.launch {
-            result = getActiveAlarms(routineId)
+            try {
+                    // Deactivate the alarm in the backend, if needed
+                    sendAlarmDeactivationToBackend(alarm)
+                    alarm.stateType = StateType.DESACTIVATED
+                    updateAlarm(alarm)
+                    _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+                }
+            catch (e: Exception) {
+                _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
+            }
         }
-        return result
     }
 
-    fun getActiveAlarm(routineId : String): Alarm? {
-        return routineDao.getActiveAlarms(routineId).asLiveData().value?.get(0)
+    private suspend fun sendAlarmDeactivationToBackend(alarm: Alarm):Boolean {
+
+        // TODO: this is only temporary, for testing purposes
+        if (TokenManager.getDebugMode()){
+            return true
+        }
+
+        return try {
+            val response = ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.alarmId)
+
+            if (response.isSuccessful) {
+                return true
+            } else {
+                Log.d("RoutinesViewModel", "Error deactivating alarm in backend: ${response.errorBody()}")
+                false
+            }
+
+        } catch (e: Exception) {
+            Log.d("RoutinesViewModel", "Exception deactivating alarm in backend: ${e.message}")
+            e.printStackTrace()
+            false
+        }
     }
 
-    fun getActiveRoutine(): Routine? {
-        return allRoutines.value?.find { routine -> areActiveAlarms(routine.id) }
-    }
 
 }
 

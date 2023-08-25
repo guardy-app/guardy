@@ -23,9 +23,9 @@ enum class TriggerType {
     ]
 )data class Routine(
 
-    @Json(name = "id")
+    @Json(name = "routine_id")
     @PrimaryKey
-    var id: String,
+    var routineId: String,
 
     @Json(name = "name")
     @ColumnInfo(name = "name")

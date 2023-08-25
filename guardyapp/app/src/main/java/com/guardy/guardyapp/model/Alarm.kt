@@ -11,7 +11,7 @@ import com.squareup.moshi.Json
     foreignKeys = [
         ForeignKey(
             entity = Routine::class,
-            parentColumns = ["id"],
+            parentColumns = ["routineId"],
             childColumns = ["routine_id"],
             onDelete = ForeignKey.CASCADE
         )
@@ -20,8 +20,8 @@ import com.squareup.moshi.Json
 data class Alarm(
     @Json(name = "id")
     @PrimaryKey
-    @ColumnInfo(name = "id")
-    var id: String,
+    @ColumnInfo(name = "alarm_id")
+    var alarmId: String,
 
     @Json(name = "state_type")
     @ColumnInfo(name = "state_type")

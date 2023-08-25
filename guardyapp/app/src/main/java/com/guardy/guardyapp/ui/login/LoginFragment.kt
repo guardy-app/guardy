@@ -114,6 +114,8 @@ class LoginFragment:Fragment(){
                         // Muestra un mensaje de error o realiza las acciones necesarias
                         showErrorMessage(loginResult.exception.message.toString())
                     }
+
+                    is GuardyTransactionResult.UserError -> TODO()
                 }
             })
         }

@@ -50,9 +50,15 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { routines ->
-            if (routines.any { routine -> routinesViewModel.areActiveAlarms(routine.id) }) {
-                findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
+
+        routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
+            if (alarms.isNotEmpty()) {
+                // Go to activated routine screen, pass alarm and routine as argument
+                val alarm = alarms[0]
+                Log.d("HomeFragment", "Alarm activated found: $alarm")
+                val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
+                this.findNavController().navigate(action)
+
             }
         }
 
@@ -60,7 +66,7 @@ class HomeFragment : Fragment() {
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
         val adapter = RoutineAdapter(true) {
-            val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.id)
+            val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
         }
 

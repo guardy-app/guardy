@@ -20,18 +20,19 @@ interface RoutineDao {
     @Query("SELECT * from routines WHERE isFavourite=1 AND owner_user_id = :userId")
     fun getFavouritesRoutinesForUser(userId: String): Flow<List<Routine>>
 
-    @Query("SELECT * from alarms WHERE state_type='ACTIVE' AND routine_id=:routineId")
-    fun getActiveAlarms(routineId: String) : Flow<List<Alarm>>
-
     @Transaction
-    @Query("SELECT * FROM routines WHERE id = :routineId")
+    @Query("SELECT * FROM routines WHERE routineId = :routineId")
     fun getRoutineWithContacts(routineId : String): Flow<RoutineWithContacts>
 
-    @Query("SELECT * from routines WHERE id = :id")
+    @Query("SELECT * from routines WHERE routineId = :id")
     fun getRoutine(id: String): Flow<Routine>
 
-    @Query("SELECT * from alarms WHERE id = :id")
+    @Query("SELECT * from alarms WHERE alarm_id = :id")
     fun getAlarm(id: String): Flow<Alarm>
+
+    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routineId WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId")
+    fun getAllActiveAlarmsForUser(userId: String): Flow<List<Alarm>>
+
 
     @Insert
     suspend fun insert(routine: Routine)
@@ -50,5 +51,6 @@ interface RoutineDao {
 
     @Delete
     suspend fun deleteAlarm(alarm: Alarm)
+
 }
 

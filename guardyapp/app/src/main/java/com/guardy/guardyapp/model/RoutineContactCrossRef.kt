@@ -15,7 +15,7 @@ data class RoutineContactCrossRef(
 data class RoutineWithContacts(
     @Embedded val routine: Routine,
     @Relation(
-        parentColumn = "id", // This refers to the column in the Routine entity
+        parentColumn = "routineId", // This refers to the column in the Routine entity
         entityColumn = "id", // This refers to the column in the Contact entity
         associateBy = Junction(
             value = RoutineContactCrossRef::class,
