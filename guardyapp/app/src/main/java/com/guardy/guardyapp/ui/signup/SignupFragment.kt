@@ -54,6 +54,8 @@ class SignupFragment : Fragment() {
                     Toast.makeText(requireContext(), signUpResult.message, Toast.LENGTH_SHORT)
                         .show()
                 }
+
+                else -> {}
             }
         }
 

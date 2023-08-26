@@ -2,6 +2,7 @@ package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,25 +14,24 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.StateType
 
 class RoutineDetailFragment : Fragment() {
 
     lateinit var routine: Routine
     private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
 
-    private var _binding: FragmentRoutineDetailBinding? = null
-
-
-    private val binding get() = _binding!!
-
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private var _binding: FragmentRoutineDetailBinding? = null
+    private val binding get() = _binding!!
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -47,8 +47,12 @@ class RoutineDetailFragment : Fragment() {
         val id = navigationArgs.routineId
 
         viewModel.getRoutineById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            routine = selectedItem
-            bind(routine)
+            if (selectedItem != null) {
+                routine = selectedItem
+                bind(routine)
+            } else {
+                goToAllRoutines()
+            }
         }
 
         binding.apply {
@@ -82,51 +86,68 @@ class RoutineDetailFragment : Fragment() {
         _binding = null
     }
 
-    fun activeAlarm(){
+    fun activateAlarmOld() {
+        Log.d("RoutineDetailFragment", "activateAlarm")
 
-        if(!areActiveRoutines() && !routineIsActive()){
-            var activeRoutine = viewModel.activeAlarm(routine)
+        // Check if there are any active alarms
+        // TODO: aca tengo un problema,
+        //   yo estoy observando activealarms
+        //   si no hay ninguna entonces puedo activar sin problemas
+        //   pero al activarlo se vuelve a actualizar activateAlarm y el observer se vuelve a ejecutar
+        //   entonces cuando activo primero printea "Rutina ${routine.name} activada" y despues "Ya hay una rutina activada"
+        viewModel.hasActiveAlarms().asLiveData().observe(viewLifecycleOwner) { hasActive ->
+            if (!hasActive) {
+                // No active alarms, proceed to activate
+                viewModel.activateAlarm(routine)
+                viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
+                    when (result) {
+                        is GuardyTransactionResult.Success -> {
+                            Log.d("RoutineDetailFragment", "Success")
+                            showErrorMessage("Aviso", "Rutina ${routine.name} activada.")
+                        }
+                        is GuardyTransactionResult.Error -> {
+                            Log.d("RoutineDetailFragment", "Error")
+                            showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.")
+                        }
+                        else -> {}
+                    }
+                }
+            } else {
+                // There is an active alarm, show an error message
+                showErrorMessage("Error", "Ya hay una rutina activada.")
+            }
+        }
+    }
 
-            if(activeRoutine)
-                showErrorMessage("Aviso","Rutina ${routine.name} activada.")
-            else
-                showErrorMessage("Error","La rutina ${routine.name} no se pudo activar.")
-        }  else if(routineIsActive())
-            showErrorMessage("Aviso","La rutina ya está activada.")
-         else
-            showErrorMessage("Aviso","No puedes tener mas de una rutina activada a la vez.")
+    fun activateAlarm() {
+        Log.d("RoutineDetailFragment", "activateAlarm")
+
+        viewModel.activateAlarm(routine)
+        viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Success -> {
+                    Log.d("RoutineDetailFragment", "Success")
+                    showErrorMessage("Aviso", "Rutina ${routine.name} activada.")
+                }
+                is GuardyTransactionResult.Error -> {
+                    Log.d("RoutineDetailFragment", "Error")
+                    showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.")
+                }
+                is GuardyTransactionResult.UserError -> {
+                    Log.d("RoutineDetailFragment", "UserError")
+                    showErrorMessage("Error", result.reason)
+                }
+                else -> {}
+            }
+        }
 
     }
 
-    private fun routineIsActive() : Boolean{
-        return routine.state.stateType == StateType.ACTIVE
-    }
-
-    private fun routineIsDesactivated() : Boolean{
-        return routine.state.stateType == StateType.DESACTIVATED
-    }
-
-    private fun areActiveRoutines(): Boolean {
-        return viewModel.areActiveRoutines()
-    }
-
-    fun desactiveAlarm(){
-        if(!routineIsDesactivated()){
-            var desactiveRoutine = viewModel.desactiveAlarm(routine)
-
-            if(desactiveRoutine)
-                showErrorMessage("Aviso","Rutina ${routine.name} desactivada.")
-            else
-                showErrorMessage("Error","La rutina ${routine.name} no se pudo desactivar.")
-        } else
-            showErrorMessage("Aviso","La rutina ya está desactivada.")
-    }
 
     fun deleteRoutine(){
-        var routineDeleted = false
+        Log.d("RoutineDetailFragment", "deleteRoutine")
 
-        if(!routineIsActive())
-            routineDeleted = viewModel.dropRoutine(routine)
+        val routineDeleted= viewModel.dropRoutine(routine)
 
         if(routineDeleted){
             goToAllRoutines()

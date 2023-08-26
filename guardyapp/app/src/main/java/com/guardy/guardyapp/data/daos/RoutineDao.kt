@@ -4,8 +4,11 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
+import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.RoutineWithContacts
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -17,11 +20,19 @@ interface RoutineDao {
     @Query("SELECT * from routines WHERE isFavourite=1 AND owner_user_id = :userId")
     fun getFavouritesRoutinesForUser(userId: String): Flow<List<Routine>>
 
-    @Query("SELECT * from routines WHERE state_stateType='ACTIVE' AND owner_user_id = :userId")
-    fun getActiveRoutinesForUser(userId: String): Flow<List<Routine>>
+    @Transaction
+    @Query("SELECT * FROM routines WHERE routineId = :routineId")
+    fun getRoutineWithContacts(routineId : String): Flow<RoutineWithContacts>
 
-    @Query("SELECT * from routines WHERE id = :id")
+    @Query("SELECT * from routines WHERE routineId = :id")
     fun getRoutine(id: String): Flow<Routine>
+
+    @Query("SELECT * from alarms WHERE alarm_id = :id")
+    fun getAlarm(id: String): Flow<Alarm>
+
+    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routineId WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId")
+    fun getAllActiveAlarmsForUser(userId: String): Flow<List<Alarm>>
+
 
     @Insert
     suspend fun insert(routine: Routine)
@@ -31,5 +42,15 @@ interface RoutineDao {
 
     @Delete
     suspend fun delete(routine: Routine)
+
+    @Insert
+    suspend fun insertAlarm(alarm: Alarm)
+
+    @Update
+    suspend fun updateAlarm(alarm: Alarm)
+
+    @Delete
+    suspend fun deleteAlarm(alarm: Alarm)
+
 }
 
