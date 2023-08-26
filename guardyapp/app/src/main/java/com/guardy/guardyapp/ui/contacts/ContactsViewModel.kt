@@ -8,10 +8,17 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.ContactDao
+import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.StateType
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.contacts.CreateContactRequest
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
@@ -21,10 +28,13 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _allContacts by lazy { MutableLiveData<List<Contact>>() }
     val allContacts: LiveData<List<Contact>> get() = _allContacts
 
+    // This LiveData is updated to reflect the current status of the saveRoutine operation
+    private val _saveContactStatus = MutableLiveData<GuardyTransactionResult<Contact>>()
+    val saveContactStatus: LiveData<GuardyTransactionResult<Contact>> get() = _saveContactStatus
+
     private val contactsObserver = Observer<List<Contact>> { contacts ->
         _allContacts.value = contacts
     }
-
     fun loadContacts() {
         Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
 
@@ -48,92 +58,82 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     /**
      * ACÁ HAY QUE MANDAR LA INFO AL SV, Y CUANDO EL SV NOS MANDE EL OK, RECIEN AHI AGREGAR EL CONTACTO
      */
-    fun addContact(mail : String) : Boolean{
-        var result = true
+    suspend fun sendAddContactToBackend(mail : String){
+        var createContactRequest = CreateContactRequest("a","a","")
 
-        if (mail.isNotEmpty() && isValidEmail(mail)) {
+        try {
+            val response =
+                ServerApi.retrofitService.postContact("Bearer ${TokenManager.getToken().toString()}",createContactRequest )
 
-            viewModelScope.launch {
-                if (contactDao.getContact(mail).firstOrNull() == null) {
-                    val dummyId = java.util.UUID.randomUUID().toString()
-                    val contact = Contact(dummyId,"s","s",mail)
+            if (response.isSuccessful) {
+
+            } else {
+
+            }
+        } catch (e: Exception) {
+
+        }
+    }
+
+    suspend fun sendRemoveContactToBackend(contact: Contact){
+        try {
+            val response =
+                ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}",contact.id )
+
+            if (response.isSuccessful) {
+
+            } else {
+
+            }
+        } catch (e: Exception) {
+
+        }
+    }
+
+    fun addContact(contact: Contact) {
+        _saveContactStatus.value = GuardyTransactionResult.Loading
+        viewModelScope.launch {
+            try {
+                // sendAddContactToBackend(contact.mail)
+                if (contactDao.getContact(contact.mail).firstOrNull() == null) {
                     insertContact(contact)
+                    _saveContactStatus.value = GuardyTransactionResult.Success(contact)
                 } else {
-                    result = false
+                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
                 }
+            } catch (e: Exception) {
+                _saveContactStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
             }
         }
-        else{
-            result = false
-        }
-
-        /*
-        viewModelScope.launch {
-            try {
-                var createContactRequest = CreateContactRequest("a","a","")
-
-                val response =
-                    ServerApi.retrofitService.postContact("Bearer ${TokenManager.getToken().toString()}",createContactRequest )
-                if (response.isSuccessful) {
-                    deleteContact(contact)
-                } else {
-                    result = false
-                }
-            }
-            catch (e: Exception) {
-                result = false
-            }
-        }
-
-         */
-
-
-        return result
     }
 
-    fun removeContact(contact: Contact) : Boolean{
-        var result = true
-
-        viewModelScope.launch {
-            deleteContact(contact)
-        }
-
-        /*
+    fun removeContact(contact: Contact){
+        _saveContactStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
-                val response =
-                    ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}", contact.id)
-                if (response.isSuccessful) {
-                    deleteContact(contact)
-                } else {
-                    result = false
-                }
-            }
-            catch (e: Exception) {
-                result = false
+                // sendRemoveContactToBackend(contact)
+                deleteContact(contact)
+                _saveContactStatus.value = GuardyTransactionResult.Success(contact)
+            } catch (e: Exception) {
+                _saveContactStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
             }
         }
-
-         */
-
-        return result
     }
 
-    private fun insertContact(contact : Contact) {
-        viewModelScope.launch {
+    private suspend fun insertContact(contact : Contact) {
+        Log.d("ContactsViewModel", "Inserting contact: $contact")
             contactDao.insert(contact)
-        }
     }
 
-    private fun deleteContact(contact : Contact) {
-        viewModelScope.launch {
+    private suspend fun deleteContact(contact : Contact) {
+        Log.d("ContactsViewModel", "Deleting contact: $contact")
             contactDao.delete(contact)
-        }
     }
 
-    private fun isValidEmail(email: String): Boolean {
-        val emailRegex = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,4}")
-        return emailRegex.matches(email)
+    fun getContactById(id :String) : Flow<Contact> {
+        return contactDao.getContact(id)
     }
 
 }

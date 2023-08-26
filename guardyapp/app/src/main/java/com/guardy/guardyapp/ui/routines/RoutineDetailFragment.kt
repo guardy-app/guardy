@@ -23,16 +23,15 @@ class RoutineDetailFragment : Fragment() {
     lateinit var routine: Routine
     private val navigationArgs: RoutineDetailFragmentArgs by navArgs()
 
-    private var _binding: FragmentRoutineDetailBinding? = null
-
-
-    private val binding get() = _binding!!
-
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private var _binding: FragmentRoutineDetailBinding? = null
+    private val binding get() = _binding!!
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -48,8 +47,12 @@ class RoutineDetailFragment : Fragment() {
         val id = navigationArgs.routineId
 
         viewModel.getRoutineById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            routine = selectedItem
-            bind(routine)
+            if (selectedItem != null) {
+                routine = selectedItem
+                bind(routine)
+            } else {
+                goToAllRoutines()
+            }
         }
 
         binding.apply {
@@ -142,8 +145,9 @@ class RoutineDetailFragment : Fragment() {
 
 
     fun deleteRoutine(){
+        Log.d("RoutineDetailFragment", "deleteRoutine")
 
-        val routineDeleted: Boolean = viewModel.dropRoutine(routine)
+        val routineDeleted= viewModel.dropRoutine(routine)
 
         if(routineDeleted){
             goToAllRoutines()
@@ -182,12 +186,6 @@ class RoutineDetailFragment : Fragment() {
             .setMessage(errorMessage)
             .setPositiveButton("Aceptar", null)
             .show()
-    }
-
-    fun desactiveAlarm(){
-        // TODO
-        // esta bien tener esto aca? es medio duplicado, creo que estaria bueno que solo este en RoutineActivatedFragment
-        // ademas, si el fragment RoutineActivatedFragment siempre estas seguro que la rutina esta activada, entonces no hace falta hacer tanto chequeo, en cambio aca si
     }
 
 }

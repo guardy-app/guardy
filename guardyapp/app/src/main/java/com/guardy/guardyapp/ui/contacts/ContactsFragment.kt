@@ -13,6 +13,8 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
+import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
 
 class ContactsFragment : Fragment() {
 
@@ -38,7 +40,10 @@ class ContactsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
 
-        val adapter = ContactAdapter()
+        val adapter = ContactAdapter {
+            val action = ContactsFragmentDirections.actionNavigationContactsToNavigationContactsDetail(it.id)
+            this.findNavController().navigate(action)
+        }
 
         binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
         binding.recyclerViewContacts.adapter = adapter

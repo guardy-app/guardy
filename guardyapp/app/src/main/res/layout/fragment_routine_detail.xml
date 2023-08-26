@@ -188,20 +188,6 @@ tools:context=".RoutineDetailFragment">
                 android:fontFamily="@font/work_sans_medium"
                 android:backgroundTint="#ADACAC"/>
 
-            <Button
-                android:id="@+id/button_desactive_alarm"
-                android:layout_width="130dp"
-                android:layout_height="55dp"
-                android:text="@string/button_desactive_alarm"
-                android:textAlignment="center"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:onClick="@{() -> routineDetailFragment.desactiveAlarm()}"
-                android:layout_marginStart="90dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:backgroundTint="#FD0000"/>
-
         </LinearLayout>
 
         </LinearLayout>
