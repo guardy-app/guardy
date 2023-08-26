@@ -55,8 +55,12 @@ class RoutineActivatedFragment : Fragment() {
         Log.d("RoutineActivatedFragment", "alarmId: $alarmId")
 
         routinesViewModel.getRoutineById(routineId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            routine = selectedItem
-            bind(routine)
+            if (selectedItem != null) {
+                routine = selectedItem
+                bind(routine)
+            } else {
+                goToViewAllRoutines()
+            }
         }
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
