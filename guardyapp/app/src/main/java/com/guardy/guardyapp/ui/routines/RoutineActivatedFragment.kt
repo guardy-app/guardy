@@ -98,6 +98,7 @@ class RoutineActivatedFragment : Fragment() {
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineActivatedFragment", "Success")
+                    goToHome()
                     showErrorMessage("Aviso", "Rutina ${routine.name} desactivada.")
                 }
                 is GuardyTransactionResult.Error -> {
@@ -117,8 +118,23 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun triggerAlarm(){
-        //cambiar el estado de la alarma
-        Toast.makeText(requireContext(), "Alarma disparada", Toast.LENGTH_SHORT).show()
+
+        routinesViewModel.triggerAlarm(alarm)
+
+        routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Success -> {
+                    Log.d("RoutineActivatedFragment", "Success")
+                    goToHome()
+                    showErrorMessage("Aviso", "Rutina ${routine.name} disparada.")
+                }
+                is GuardyTransactionResult.Error -> {
+                    Log.d("RoutineActivatedFragment", "Error")
+                    showErrorMessage("Error", "La rutina ${routine.name} no se pudo disparar.")
+                }
+                else -> {}
+            }
+        }
     }
 
     fun goToViewAllRoutines(){

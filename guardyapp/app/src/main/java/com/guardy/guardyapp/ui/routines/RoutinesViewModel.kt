@@ -337,6 +337,43 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
+    fun triggerAlarm(alarm : Alarm){
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading
+
+        viewModelScope.launch {
+            try {
+                // Deactivate the alarm in the backend, if needed
+                sendAlarmTriggerToBackend(alarm)
+                alarm.stateType = StateType.ALARMED
+                updateAlarm(alarm)
+                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+            }
+            catch (e: Exception) {
+                _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private suspend fun sendAlarmTriggerToBackend(alarm: Alarm):Boolean {
+
+        return try {
+            val response = ServerApi.retrofitService.postTriggerAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.alarmId)
+
+            if (response.isSuccessful) {
+                return true
+            } else {
+                Log.d("RoutinesViewModel", "Error triggering alarm in backend: ${response.errorBody()}")
+                false
+            }
+
+        } catch (e: Exception) {
+            Log.d("RoutinesViewModel", "Exception triggering alarm in backend: ${e.message}")
+            e.printStackTrace()
+            false
+        }
+    }
+
     private suspend fun sendAlarmDeactivationToBackend(alarm: Alarm):Boolean {
 
         // TODO: this is only temporary, for testing purposes

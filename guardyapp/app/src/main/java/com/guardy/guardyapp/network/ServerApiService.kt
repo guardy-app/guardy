@@ -127,7 +127,7 @@ interface ServerApiService {
     @POST("alarms/{id}")
     suspend fun postTriggerAlarm(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<String>
+        @Path("id") id: String) : Response<StateRoutineResponse>
 
     /**
      * AVISO DE FALSA ALARMA --> TODO
