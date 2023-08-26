@@ -7,13 +7,13 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
-import com.guardy.guardyapp.model.StateType
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
@@ -50,21 +50,23 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-        routinesViewModel.allRoutines.observe(viewLifecycleOwner) { routines ->
-            if (routines.any { it.state.stateType == StateType.ACTIVE }) {
-                findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
-            }
-        }
 
-        if(routinesViewModel.areActiveRoutines()){
-            findNavController().navigate(R.id.action_navigation_home_to_navigation_routine_activated)
+        routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
+            if (alarms.isNotEmpty()) {
+                // Go to activated routine screen, pass alarm and routine as argument
+                val alarm = alarms[0]
+                Log.d("HomeFragment", "Alarm activated found: $alarm")
+                val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
+                this.findNavController().navigate(action)
+
+            }
         }
 
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
         val adapter = RoutineAdapter(true) {
-            val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.id)
+            val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
         }
 

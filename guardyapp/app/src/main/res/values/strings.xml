@@ -62,4 +62,8 @@
     <string name="button_trigger_alarm">DISPARAR MANUALMENTE</string>
     <string name="button_abort_alarm">ABORTAR</string>
 
+    <!-- PARA EL FRAGMENT CONTACT DETAIL -->
+    <string name="title_contact_detail">Detalle del contacto</string>
+    <string name="contact_mail">Mail del contacto</string>
+
 </resources>

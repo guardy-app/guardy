@@ -39,7 +39,7 @@ class RoutinesFragment : Fragment() {
         Log.d("DashboardFragment", "onViewCreated")
 
         val adapter = RoutineAdapter(false) {
-            val action = RoutinesFragmentDirections.actionNavigationRoutinesToNavigationRoutineDetail(it.id)
+            val action = RoutinesFragmentDirections.actionNavigationRoutinesToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
         }
 
