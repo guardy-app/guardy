@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "479152952236",
+    "project_id": "guardy-ba594",
+    "storage_bucket": "guardy-ba594.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:479152952236:android:89e0f50111540f3b0de009",
+        "android_client_info": {
+          "package_name": "com.guardy.guardyapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "479152952236-ikn9j5hfsa2au7usuphe7dotevf7h6ln.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBzAOrWKLdSUZUd0rjKPPoImRkA0YsiiZM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "479152952236-ikn9j5hfsa2au7usuphe7dotevf7h6ln.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
