@@ -30,7 +30,7 @@ class SignUpViewModel : ViewModel() {
             if (isValidEmail(mail)) {
                 viewModelScope.launch {
                     try {
-                        val signUpRequest = SignupRequest(mail, password)
+                        val signUpRequest = SignupRequest(mail, password,name,lastName)
                         val response =
                             ServerApi.retrofitService.postSignUp(signUpRequest)
                         if (response.isSuccessful) {

@@ -175,7 +175,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             routine.triggerType.toString(),
             routine.textInformation,
             routine.minutes,
-            mutableListOf(routine.designatedContact))
+            mutableListOf(routine.designatedContact),
+            routine.isFavourite)
 
         return try {
             val response =
@@ -262,20 +263,21 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * Borrar rutina
      */
     fun dropRoutine(routine: Routine) : Boolean{
-        val result = true
+        var result = true
 
+/*
         viewModelScope.launch {
             deleteRoutine(routine)
         }
 
-/*
+ */
         viewModelScope.launch {
             try {
                 val response =
                     ServerApi.retrofitService.deleteRoutine(
                         "Bearer ${
                             TokenManager.getToken().toString()
-                        }", routine.id)
+                        }", routine.routineId)
 
                 if (response.isSuccessful)
                     deleteRoutine(routine)
@@ -285,7 +287,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 result = false
             }
         }
- */
+
         return result
     }
 

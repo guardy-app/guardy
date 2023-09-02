@@ -46,7 +46,7 @@ class ContactDetailFragment : Fragment() {
 
         val id = navigationArgs.contactId
 
-        viewModel.getContactById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
+        viewModel.getContactById(id).observe(this.viewLifecycleOwner) { selectedItem ->
             if (selectedItem != null) {
                 contact = selectedItem
                 bind(contact)

@@ -9,4 +9,5 @@ class CreateRoutineResponse (@Json(name = "id") var id: String,
                              @Json(name = "trigger_type") var triggerType: String,
                              @Json(name = "information") var information: String,
                              @Json(name = "alarm_minutes") var alarmMinutes: Int,
-                             @Json(name = "contacts") var contacts: List<String>)
+                             @Json(name = "is_favourite") var isFavourite: Boolean,
+                             @Json(name = "friends_ids") var contacts: List<String>)

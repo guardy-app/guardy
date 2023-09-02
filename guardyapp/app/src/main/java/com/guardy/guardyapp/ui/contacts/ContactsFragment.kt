@@ -13,6 +13,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import com.guardy.guardyapp.ui.contacts.recyclerView.FriendshipRequestAdapter
 import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
 
@@ -39,6 +40,31 @@ class ContactsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        /**
+         * SOLICITUDES DE AMISTAD
+         */
+
+        val adapterFriendshipRequests = FriendshipRequestAdapter(
+            onAcceptClicked = { selectedRequest ->
+                viewModel.acceptContact(selectedRequest)
+            },
+            onDeclineClicked = { selectedRequest ->
+                viewModel.declineContact(selectedRequest)
+            }
+        )
+
+        binding.recyclerViewFriendRequests.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewFriendRequests.adapter = adapterFriendshipRequests
+
+        viewModel.getFriendshipRequests().observe(this.viewLifecycleOwner) { friendshipRequests ->
+            friendshipRequests.let {
+                adapterFriendshipRequests.submitList(it)
+            }
+        }
+
+        /**
+         * CONTACTOS GENERALES
+         */
 
         val adapter = ContactAdapter {
             val action = ContactsFragmentDirections.actionNavigationContactsToNavigationContactsDetail(it.id)
@@ -48,13 +74,11 @@ class ContactsFragment : Fragment() {
         binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
         binding.recyclerViewContacts.adapter = adapter
 
-        viewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
+        viewModel.getContacts().observe(this.viewLifecycleOwner) { contacts ->
             contacts.let {
                 adapter.submitList(it)
             }
         }
-
-        viewModel.loadContacts()
 
         /**
          * Esto es para el filtrado de contactos
