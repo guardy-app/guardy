@@ -4,23 +4,23 @@ secrets:
     external: true
 services:
 
-  alarms:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    depends_on:
-      - database
-    command: bash -c 'sleep 5; python -m tasks.trigger_alarms'
-    environment:
-      - DB_USERNAME=postgres
-      - DB_PASSWORD=password
-      - DB_HOST=database
-      - DB_PORT=5432
-      - DB_NAME=guardy
-      - environment=local
-      - AWS_DEFAULT_REGION=us-east-2
-      - AWS_ACCESS_KEY_ID=XXX
-      - AWS_SECRET_ACCESS_KEY=XXX
+#  alarms:
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    depends_on:
+#      - database
+#    command: bash -c 'sleep 5; python -m tasks.trigger_alarms'
+#    environment:
+#      - DB_USERNAME=postgres
+#      - DB_PASSWORD=password
+#      - DB_HOST=database
+#      - DB_PORT=5432
+#      - DB_NAME=guardy
+#      - environment=local
+#      - AWS_DEFAULT_REGION=us-east-2
+#      - AWS_ACCESS_KEY_ID=XXX
+#      - AWS_SECRET_ACCESS_KEY=XXX
   app:
     build:
       context: .

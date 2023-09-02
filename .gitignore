@@ -1,2 +1,4 @@
 .idea
 src/credentials
+cdk/cdk.out/
+__pycache__

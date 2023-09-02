@@ -7,6 +7,8 @@ from sqlalchemy import Column, DateTime, ForeignKey, MetaData, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, declarative_base
 
+__all__ = ["user", "friendship", "routine"]
+
 
 @dataclass
 class GuardyModel:
@@ -18,7 +20,7 @@ class GuardyModel:
 
     @classmethod
     def get_by_id(cls, id: uuid.UUID, session: Session) -> Optional["GuardyModel"]:
-        return session.query(cls).filter_by(id=id).first()
+        return session.query(cls).filter_by(id=id).one_or_none()
 
 
 Base = declarative_base(cls=GuardyModel)

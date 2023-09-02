@@ -4,6 +4,7 @@ from datetime import datetime, timedelta
 from enum import Enum
 from typing import List
 
+import db.models.routine
 from common.notifications.email import send_email
 from mypy_boto3_ses.client import SESClient
 from sqlalchemy import Column, ForeignKey, Table
@@ -12,13 +13,13 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
 
 from . import Base, guardy_models, metadata_obj
-from .routine import TriggerType
 
 
 class AlarmStatus(Enum):
     ACTIVE = "ACTIVE"
     CANCELED = "CANCELED"
     TRIGGERED = "TRIGGERED"
+    SOLVED = "SOLVED"
 
 
 alarms_table = Table(
@@ -46,7 +47,7 @@ class Alarm(Base):  # pylint: disable=R0903
     routine_id: uuid.UUID
     status: AlarmStatus
 
-    routine: "Routine" = field(init=False)  # type: ignore
+    routine: "db.models.routine.Routine" = field(init=False)  # type: ignore
 
     __mapper_args__ = {  # type: ignore
         "properties": {
@@ -62,10 +63,10 @@ class Alarm(Base):  # pylint: disable=R0903
         self, session: Session, ses_client: SESClient, sender_email: str
     ) -> None:
         self.execution_time = datetime.utcnow()
-        for contact in self.routine.contacts:
+        for friend in self.routine.associated_friends(session=session):
             send_email(
                 ses_client=ses_client,
-                recipient=contact.email,
+                recipient=friend.email,
                 html_body=f"<h1>{self.routine.information}</h1>",
                 subject="Tremendo lio",
                 sender_email=sender_email,
@@ -76,7 +77,7 @@ class Alarm(Base):  # pylint: disable=R0903
     def should_trigger(self) -> bool:
         return (
             self.status == AlarmStatus.ACTIVE
-            and self.routine.trigger_type == TriggerType.SCHEDULED
+            and self.routine.trigger_type == db.models.routine.TriggerType.SCHEDULED
             and self.routine.alarm_minutes is not None
             and self.routine.created_time
             + timedelta(minutes=self.routine.alarm_minutes)
@@ -86,3 +87,32 @@ class Alarm(Base):  # pylint: disable=R0903
     @classmethod
     def list_all_active(cls, session: Session) -> List["Alarm"]:
         return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()
+
+    @classmethod
+    def list_all_active_for_user(
+        cls, user_id: uuid.UUID, session: Session
+    ) -> List["Alarm"]:
+        return (
+            session.query(cls)
+            .join(db.models.routine.Routine)
+            .filter(
+                db.models.routine.Routine.user_id == user_id,
+                cls.status == AlarmStatus.ACTIVE,
+            )
+            .all()
+        )
+
+    @classmethod
+    def get_active_for_user_and_routine(
+        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+    ) -> List["Alarm"]:
+        return (
+            session.query(cls)
+            .join(db.models.routine.Routine)
+            .filter(
+                db.models.routine.Routine.user_id == user_id,
+                cls.status == AlarmStatus.ACTIVE,
+                cls.routine_id == routine_id,
+            )
+            .all()
+        )

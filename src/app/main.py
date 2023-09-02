@@ -1,10 +1,7 @@
 """First approach for fastapi REST API"""
-from api import get_db, start_db
+from api import start_db
 from api.router import register_routes
-from common.aws import AWS
-from fastapi import Depends, FastAPI
-from fastapi_utils.tasks import repeat_every
-from sqlalchemy.orm import Session
+from fastapi import FastAPI
 
 
 def create_app() -> FastAPI:

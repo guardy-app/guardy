@@ -14,20 +14,18 @@ from .types import UserCreate, UserResponse
 router = get_api_router()
 
 
-@router.get("/{user_id}", response_model=UserResponse)
+@router.get("/", response_model=UserResponse)
 async def get_user(
-    user_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
 ) -> UserResponse:
     """Get a specific User"""
-    user = User.get_by_id(id=user_id, session=db_session)
+    user = User.get_by_id(id=auth_user.id, session=db_session)
     if not user:
         raise NotFound()
-    print(user.id, auth_user.id)
     if user.id != auth_user.id:
         raise Forbidden()
-    return UserResponse.from_db(user=user)
+    return UserResponse.from_orm(user)
 
 
 @router.post("/", response_model=UserResponse)
@@ -39,9 +37,12 @@ async def create_user(
         db_user = User(
             email=user.email,
             password=user.password,
+            first_name=user.first_name,
+            last_name=user.last_name,
         )
         db_session.add(db_user)
+
         db_session.commit()
-        return UserResponse.from_db(user=db_user)
+        return UserResponse.from_orm(db_user)
     except IntegrityError:
         raise ResourceExists()

@@ -1,22 +1,33 @@
 import uuid
+from typing import Optional
 
-from db.models.user import User
-from pydantic import BaseModel
+from pydantic import BaseModel, EmailStr
 
 
 class UserCreate(BaseModel):
     """Input User model"""
 
-    email: str
+    email: EmailStr
     password: str
+    first_name: str
+    last_name: str
 
 
 class UserResponse(BaseModel):
     """Response User model"""
 
     id: uuid.UUID
+    first_name: str
+    last_name: str
+    email: EmailStr
 
-    @classmethod
-    def from_db(cls, user: User) -> "UserResponse":
-        """Generate User model from DB User model"""
-        return UserResponse(id=user.id)
+    class Config:
+        orm_mode = True
+
+
+class Notification(BaseModel):
+    name: str
+    information: Optional[str]
+
+    class Config:
+        orm_mode = True

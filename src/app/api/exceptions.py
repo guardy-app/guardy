@@ -88,7 +88,7 @@ class GuardyApiException(Exception):
 class InternalServerError(GuardyApiException):
     """Internal server error."""
 
-    def __init__(self, log_message: str) -> None:
+    def __init__(self, log_message: str = "Internal server error.") -> None:
         super().__init__(
             status_code=HTTP_500_INTERNAL_SERVER_ERROR,
             error_code=ErrorCode.internal_server_error,

@@ -4,8 +4,9 @@ import sys
 import traceback
 from typing import Any, Callable, Dict, Optional
 
-from api.exceptions import GuardyApiException
+from api.exceptions import GuardyApiException, InvalidRequest
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.routing import APIRoute, APIRouter
 from starlette.responses import JSONResponse
 
@@ -72,6 +73,14 @@ class LoggingRouteClass(APIRoute):
             except Exception as exc:
                 if isinstance(exc, GuardyApiException):
                     return exc.to_admin_json_response()
+                elif isinstance(exc, RequestValidationError):
+                    print(traceback.format_exc())
+                    error = exc.errors()[0]
+
+                    invalid_request = InvalidRequest(
+                        message=f"{error['loc'][-1]}: {error['msg']}"
+                    )
+                    return invalid_request.to_json_response()
                 else:
                     log_msg_json.update(
                         {
@@ -98,6 +107,9 @@ def get_api_router(**kwargs: Any) -> APIRouter:
 
 def register_routes(app: FastAPI) -> None:
     from api.alarms.controller import router as alarms_router
+    from api.friends.controller import router as friends_router
+    from api.friendship_requests.controller import \
+        router as friendship_requests_router
     from api.login.controller import router as login_router
     from api.routines.controller import router as routines_router
     from api.users.controller import router as users_router
@@ -108,6 +120,8 @@ def register_routes(app: FastAPI) -> None:
         ("/login", login_router),
         ("/routines", routines_router),
         ("/alarms", alarms_router),
+        ("/friendship-requests", friendship_requests_router),
+        ("/friends", friends_router),
     ]
 
     for route in routes:
