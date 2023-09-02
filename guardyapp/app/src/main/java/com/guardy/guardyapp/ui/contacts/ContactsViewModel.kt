@@ -53,6 +53,10 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
         _allContacts.removeObserver(contactsObserver)
     }
 
+    fun getContacts(): LiveData<List<Contact>> {
+        return contactDao.getContactsForUser(TokenManager.getUserId()).asLiveData()
+    }
+
 
 
     /**

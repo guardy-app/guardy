@@ -111,13 +111,12 @@
                     android:textAppearance="?android:attr/textAppearanceMedium"
                     android:textSize="20sp" />
 
-                <EditText
+                <Spinner
                     android:id="@+id/designated_contact"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Mail del contacto designado"
+                    android:hint="Seleccionar contacto designado"
                     android:fontFamily="@font/work_sans_medium"
-                    android:inputType="text"
                     android:padding="16dp" />
 
                 <TextView
@@ -181,16 +180,6 @@
                         android:textColor="@android:color/white" />
 
                 </LinearLayout>
-
-                <Spinner
-                    android:id="@+id/spinner_contacts"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Selecciona un contacto"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:spinnerMode="dropdown"
-                    android:padding="16dp" />
-
             </LinearLayout>
         </ScrollView>
 
