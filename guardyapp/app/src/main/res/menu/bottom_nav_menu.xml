@@ -16,10 +16,4 @@
         android:icon="@drawable/baseline_contacts_24"
         android:title="@string/title_contacts" />
 
-
-    <item
-        android:id="@+id/navigation_profile"
-        android:icon="@drawable/baseline_person_24"
-        android:title="@string/title_profile" />
-
 </menu>

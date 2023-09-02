@@ -2,15 +2,20 @@ package com.guardy.guardyapp
 
 import android.os.Bundle
 import android.util.Log
+import android.view.Menu
+import android.view.MenuItem
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.databinding.ActivityMainBinding
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.databinding.FragmentProfileBinding
 import com.guardy.guardyapp.ui.login.LoginFragment
 
 class MainActivity : AppCompatActivity() {
@@ -72,6 +77,7 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
     private fun setupBottomNavigationBar() {
         binding.navView.setOnNavigationItemSelectedListener { item ->
             when (item.itemId) {
@@ -98,11 +104,26 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
+    }
 
-}
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.settings_menu, menu)
+        return true
+    }
 
-
-
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.action_logout -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                TokenManager.saveToken("")
+                navController.navigate(R.id.navigation_login)
+                return true
+            }
+            // Agrega más casos para manejar otros elementos del menú si es necesario
+            else -> return super.onOptionsItemSelected(item)
+        }
+    }
 
 
 }
