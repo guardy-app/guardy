@@ -17,6 +17,7 @@ class SignUpViewModel : ViewModel() {
     fun signUp(
         name: String,
         lastName: String,
+        age: Int,
         mail: String,
         password: String
     ) {
@@ -25,7 +26,7 @@ class SignUpViewModel : ViewModel() {
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica básica de registro
-        if (name.isNotEmpty() && lastName.isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
+        if (name.isNotEmpty() && lastName.isNotEmpty() && age.toString().isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
             if (isValidEmail(mail)) {
                 viewModelScope.launch {
                     try {

@@ -98,10 +98,11 @@ class SignupFragment : Fragment() {
     fun register(){
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
+        val age = binding.inputAgeSignUp.text.toString().toInt()
         val mail = binding.inputEmailSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
-        viewModel.signUp(name, lastName, mail, password)
+        viewModel.signUp(name, lastName, age, mail, password)
     }
 
 }
