@@ -1,6 +1,6 @@
+from api_stack import MakeStacks
 from aws_cdk import App
-from fastapi_stack import FastAPIStack
 
 app = App()
-FastAPIStack(app, "FastAPIStack")
+MakeStacks(scope=app, construct_id="api-service-production")
 app.synth()
