@@ -23,7 +23,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
-    val PERMISSION_REQUEST_CODE = 112
+    private val PERMISSION_REQUEST_CODE = 112
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
