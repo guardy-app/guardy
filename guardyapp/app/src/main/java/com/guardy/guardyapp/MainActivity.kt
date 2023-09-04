@@ -32,7 +32,6 @@ class MainActivity : AppCompatActivity() {
         setupNavigation()
         initializeTokenManager()
         setupBottomNavigationBar()
-
         createNotificationChannel()
         handleIntentExtras()
         checkAndRequestNotificationPermission()

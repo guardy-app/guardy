@@ -21,7 +21,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      *
      * @param remoteMessage Object representing the message received from Firebase Cloud Messaging.
      */
-    // [START receive_message]
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         // [START_EXCLUDE]
         // There are two types of messages data messages and notification messages. Data messages are handled
@@ -60,8 +59,13 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // Also if you intend on generating your own notifications as a result of a received FCM
         // message, here is where that should be initiated. See sendNotification method below.
     }
-    // [END receive_message]
 
+    /**
+     * a long-running task is one that might take 10 seconds or more to execute.
+     * For long-running tasks, Firebase recommends using WorkManager.
+     * https://developer.android.com/topic/libraries/architecture/workmanager
+     * https://developer.android.com/topic/libraries/architecture/workmanager/how-to/define-work
+     */
     private fun isLongRunningJob() = true
 
     // [START on_new_token]
