@@ -6,7 +6,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.media.RingtoneManager
-import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.OneTimeWorkRequest
@@ -54,8 +53,8 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         // Check if message contains a notification payload.
         remoteMessage.notification?.let {
-            Log.d(TAG, "Message Notification Body: ${it.body}")
-            it.body?.let { body -> sendNotification(body) }
+            Log.d(TAG, "Message Notification Title: ${it.title} Body: ${it.body}")
+            sendNotification(it.title.toString(), it.body.toString())
         }
 
         // Also if you intend on generating your own notifications as a result of a received FCM
@@ -117,53 +116,37 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      *
      * @param messageBody FCM message body received.
      */
-    private fun sendNotification(messageBody: String) {
-        Log.d(TAG, "sendNotification() called with messageBody: $messageBody")
-
+    private fun sendNotification(messageTitle: String, messageBody: String) {
         val requestCode = 0
-        val intent = Intent(this, MainActivity::class.java)
-        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-        Log.d(TAG, "Intent created")
-
-        val pendingIntentFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
-        } else {
-            PendingIntent.FLAG_UPDATE_CURRENT
+        val intent = Intent(this, MainActivity::class.java).apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         }
 
+        val pendingIntentFlags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         val pendingIntent = PendingIntent.getActivity(
             this,
             requestCode,
             intent,
             pendingIntentFlags
         )
-        Log.d(TAG, "PendingIntent created")
 
         val channelId = getString(R.string.default_notification_channel_id)
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        val notificationBuilder = NotificationCompat.Builder(this, channelId)
-            .setSmallIcon(R.drawable.ic_stat_ic_notification)
-            .setContentTitle(getString(R.string.fcm_message))
-            .setContentText(messageBody)
-            .setAutoCancel(true)
-            .setSound(defaultSoundUri)
-            .setContentIntent(pendingIntent)
-        Log.d(TAG, "NotificationBuilder created")
+
+        val notificationBuilder = NotificationCompat.Builder(this, channelId).apply {
+            setSmallIcon(R.drawable.logo_guardy)
+            setContentTitle(messageTitle)
+            setContentText(messageBody)
+            setAutoCancel(true)
+            setSound(defaultSoundUri)
+            setContentIntent(pendingIntent)
+        }
 
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        val channel = NotificationChannel(
-            channelId,
-            getString(R.string.default_notification_channel_name),
-            NotificationManager.IMPORTANCE_HIGH
-        )
-        notificationManager.createNotificationChannel(channel)
-        Log.d(TAG, "NotificationChannel created")
-
         val notificationId = 0 // Consider using a different ID for each notification
         notificationManager.notify(notificationId, notificationBuilder.build())
-        Log.d(TAG, "Notification sent with ID: $notificationId")
     }
+
 
 
     companion object {
