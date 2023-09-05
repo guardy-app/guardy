@@ -34,6 +34,10 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         handleIntentExtras()
+
+        // TODO: This function should be moved as late as possible.
+        //  For example, when creating an Alarm
+        //  Good practice is not requesting notification permission until it is actually needed
         checkAndRequestNotificationPermission()
     }
 
