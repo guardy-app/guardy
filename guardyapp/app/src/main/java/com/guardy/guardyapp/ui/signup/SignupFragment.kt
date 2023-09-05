@@ -97,14 +97,16 @@ class SignupFragment : Fragment() {
         navController.navigate(R.id.action_navigation_signup_to_navigation_login)
     }
 
+
+
     fun register(){
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
-        val age = binding.inputAgeSignUp.text.toString().toInt()
+        //val age = binding.inputAgeSignUp.text.toString().toInt()
         val mail = binding.inputEmailSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
-        viewModel.signUp(name, lastName, age, mail, password)
+        viewModel.signUp(name, lastName, 21, mail, password)
     }
 
 }

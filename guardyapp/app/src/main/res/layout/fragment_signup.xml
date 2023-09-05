@@ -107,34 +107,18 @@
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/txtAgeSignUp"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="271dp"
-            android:layout_height="63dp"
+        <DatePicker
+            android:id="@+id/datePickerFechaNacimiento"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:datePickerMode="spinner"
             android:layout_marginStart="70dp"
             android:layout_marginTop="70dp"
             android:layout_marginEnd="70dp"
-            android:hint="@string/age_signup"
-            android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
+            android:calendarViewShown="false"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtLastNameSignUp">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputAgeSignUp"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
-                android:inputType="number"
-                tools:ignore="TouchTargetSizeCheck" />
-
-        </com.google.android.material.textfield.TextInputLayout>
+            app:layout_constraintTop_toBottomOf="@id/txtLastNameSignUp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtEmailSignUp"
@@ -150,7 +134,7 @@
             android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtAgeSignUp">
+            app:layout_constraintTop_toTopOf="@id/datePickerFechaNacimiento">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputEmailSignUp"
