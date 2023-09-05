@@ -3,21 +3,16 @@ package com.guardy.guardyapp.ui.signup
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
-import java.lang.Thread.sleep
 
 class SignupFragment : Fragment() {
 
@@ -61,6 +56,8 @@ class SignupFragment : Fragment() {
             }
         }
 
+        binding.datePickerFechaNacimiento.maxDate = System.currentTimeMillis()
+
         val ac = activity as MainActivity
         ac.showNavigationOptions(false)
 
@@ -72,7 +69,7 @@ class SignupFragment : Fragment() {
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
-        binding?.apply {
+        binding.apply {
             lifecycleOwner = viewLifecycleOwner
             signUpViewModel = viewModel
             signUpFragment = this@SignupFragment
@@ -102,11 +99,11 @@ class SignupFragment : Fragment() {
     fun register(){
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
-        //val age = binding.inputAgeSignUp.text.toString().toInt()
+        val birthDate = binding.datePickerFechaNacimiento.dayOfMonth.toString() + "/" + binding.datePickerFechaNacimiento.month.toString() + "/" + binding.datePickerFechaNacimiento.year.toString()
         val mail = binding.inputEmailSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
-        viewModel.signUp(name, lastName, 21, mail, password)
+        viewModel.signUp(name, lastName, birthDate, mail, password)
     }
 
 }
