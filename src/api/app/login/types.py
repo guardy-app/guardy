@@ -1,4 +1,5 @@
 """Login API types"""
+import datetime
 import uuid
 
 from pydantic import BaseModel
@@ -29,5 +30,8 @@ class Token(BaseModel):
 
     access_token: str
     email: str
+    first_name: str
+    last_name: str
+    born_date: datetime.datetime
     id: uuid.UUID
     token_type: str = "bearer"
