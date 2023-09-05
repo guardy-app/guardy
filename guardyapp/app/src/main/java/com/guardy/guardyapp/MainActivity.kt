@@ -218,11 +218,32 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.settings_menu, menu)
+        return true
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.action_logout -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                TokenManager.saveToken("")
+                navController.navigate(R.id.navigation_login)
+                return true
+            }
+            // Agrega más casos para manejar otros elementos del menú si es necesario
+            else -> return super.onOptionsItemSelected(item)
+        }
+    }
     
 
     companion object {
         private const val TAG = "MainActivity"
         private const val PERMISSION_TAG = "MainActivity_Permission"
     }
+
+
 
 }

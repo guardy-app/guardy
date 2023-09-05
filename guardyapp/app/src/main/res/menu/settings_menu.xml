@@ -6,6 +6,6 @@
         android:title="Cerrar Sesión"
         android:icon="@drawable/ic_logout"
         android:orderInCategory="200"
-        app:showAsAction="always" />
+        app:showAsAction="never" />
 
 </menu>
