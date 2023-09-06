@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.signup
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -13,6 +14,9 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.TimeZone
 
 class SignupFragment : Fragment() {
 
@@ -96,14 +100,26 @@ class SignupFragment : Fragment() {
 
 
 
+    @SuppressLint("SimpleDateFormat")
     fun register(){
+
+        val calendar = Calendar.getInstance()
+        calendar.set(
+            binding.datePickerFechaNacimiento.year,
+            binding.datePickerFechaNacimiento.month,
+            binding.datePickerFechaNacimiento.dayOfMonth
+        )
+
+        val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+        isoFormat.timeZone = TimeZone.getTimeZone("UTC")
+        val bornDate = isoFormat.format(calendar.time)
+
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
-        val birthDate = binding.datePickerFechaNacimiento.dayOfMonth.toString() + "/" + binding.datePickerFechaNacimiento.month.toString() + "/" + binding.datePickerFechaNacimiento.year.toString()
         val mail = binding.inputEmailSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
 
-        viewModel.signUp(name, lastName, birthDate, mail, password)
+        viewModel.signUp(name, lastName, bornDate, mail, password)
     }
 
 }

@@ -1,6 +1,6 @@
 import uuid
 from typing import Optional
-
+from datetime import datetime
 from pydantic import BaseModel, EmailStr
 
 
@@ -11,6 +11,7 @@ class UserCreate(BaseModel):
     password: str
     first_name: str
     last_name: str
+    born_date: datetime
 
 
 class UserResponse(BaseModel):
@@ -20,6 +21,7 @@ class UserResponse(BaseModel):
     first_name: str
     last_name: str
     email: EmailStr
+    born_date: datetime
 
     class Config:
         orm_mode = True
