@@ -24,7 +24,7 @@ data class Contact(
     @PrimaryKey
     @ColumnInfo(name = "email")
     val mail : String,
-    @Json(name = "id")
+    @Json(name = "friend_id")
     @ColumnInfo(name = "id")
     var id: String,
     @Json(name = "first_name")
