@@ -27,6 +27,10 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _saveContactStatus = MutableLiveData<GuardyTransactionResult<Contact>>()
     val saveContactStatus: LiveData<GuardyTransactionResult<Contact>> get() = _saveContactStatus
 
+    private val _saveFriendshipStatus = MutableLiveData<GuardyTransactionResult<FriendshipRequest>>()
+    val saveFriendshipStatus: LiveData<GuardyTransactionResult<FriendshipRequest>> get() = _saveFriendshipStatus
+
+
     fun getContacts(): LiveData<List<Contact>> {
 
         viewModelScope.launch {
@@ -60,7 +64,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
             try {
                 _allFriendshipRequest.value = ServerApi.retrofitService.getFriendshipRequests("Bearer ${TokenManager.getToken().toString()}")
             } catch (e: Exception) {
-                _saveContactStatus.value = GuardyTransactionResult.Error(e)
+                _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
         }
@@ -95,7 +99,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 if (response.isSuccessful) {
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
                 } else {
-                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Failed to delete friend from backend"))
+                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Failed to remove friend from backend"))
                 }
             } catch (e: Exception) {
                 _saveContactStatus.value = GuardyTransactionResult.Error(e)
@@ -107,7 +111,12 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun acceptContact(friendshipRequest: FriendshipRequest){
         viewModelScope.launch {
             try {
-                    ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+                val response = ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+                if (response.isSuccessful) {
+                    _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
+                } else {
+                    _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to accept friend from backend"))
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
@@ -117,7 +126,12 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun declineContact(friendshipRequest: FriendshipRequest){
         viewModelScope.launch {
             try {
-                    ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+                val response = ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+                if (response.isSuccessful) {
+                    _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
+                } else {
+                    _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to decline friend from backend"))
+                }
             } catch (e: Exception) {
                 e.printStackTrace()
             }
