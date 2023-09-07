@@ -5,6 +5,7 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequest
+import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
@@ -164,7 +165,7 @@ interface ServerApiService {
     @POST("friendship-requests/")
     suspend fun sendFriendRequest(
         @Header("Authorization") authorization: String,
-        @Body contactEmail: String) : Response<FriendshipRequestResponse>
+        @Body friendshipRequestRequest: FriendshipRequestRequest) : Response<FriendshipRequestResponse>
 
     /**
      * ACEPTAR SOLICITUD DE AMISTAD

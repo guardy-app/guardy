@@ -11,6 +11,7 @@ import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.contacts.FriendshipRequest
+import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import kotlinx.coroutines.launch
 
 class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
@@ -70,8 +71,9 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
         _saveContactStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
+                val request = FriendshipRequestRequest(contact.mail)
                 val response =
-                    ServerApi.retrofitService.sendFriendRequest("Bearer ${TokenManager.getToken().toString()}",contact.mail)
+                    ServerApi.retrofitService.sendFriendRequest("Bearer ${TokenManager.getToken().toString()}", request)
                 if (response.isSuccessful) {
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
                 } else {
