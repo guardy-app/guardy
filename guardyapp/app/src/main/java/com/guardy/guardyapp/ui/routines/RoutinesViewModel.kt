@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.Contact
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -46,6 +47,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val routinesObserver = Observer<List<Routine>> { routines ->
         _allRoutines.value = routines
     }
+
+    private val _allContacts = MutableLiveData<List<Contact>>()
+    val allContacts: LiveData<List<Contact>> get() = _allContacts
 
     fun loadRoutines() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
@@ -87,6 +91,25 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun getAlarmById(id: String): Flow<Alarm> {
         return routineDao.getAlarm(id)
     }
+
+    /**
+     * TODO -> las 2 funciones de abajo estan bizarras, hay q ver que hacer
+     */
+    fun getContacts(): LiveData<List<Contact>> {
+        viewModelScope.launch {
+            try {
+                _allContacts.value = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
+            } catch (e: Exception) {
+                e.printStackTrace()
+            }
+        }
+        return allContacts
+    }
+
+    private fun getContactByEmail(email :String) : Contact {
+        return getContacts().value?.filter { contact -> contact.mail == email }?.get(0) ?: Contact("","","","")
+    }
+
 
     private suspend fun deleteRoutine(routine: Routine){
         Log.d("RoutinesViewModel", "Deleting routine: $routine")
@@ -175,9 +198,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             routine.triggerType.toString(),
             routine.textInformation,
             routine.minutes,
-            mutableListOf(routine.designatedContact),
+            mutableListOf(getContactByEmail(routine.designatedContact).id),
             routine.isFavourite)
-
+        Log.d("RoutinesViewModel", "$createRoutineRequest")
         return try {
             val response =
                 ServerApi.retrofitService.postCreateRoutine(

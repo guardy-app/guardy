@@ -4,9 +4,9 @@ import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
 @JsonClass(generateAdapter = true)
-class CreateRoutineRequest(@Json(name = "name") var name: String,
+data class CreateRoutineRequest(@Json(name = "name") var name: String,
                            @Json(name = "trigger_type") var triggerType: String,
                            @Json(name = "information") var information: String,
                            @Json(name = "alarm_minutes") var alarmMinutes: Int,
-                           @Json(name = "friends_ids") var contacts: List<String>,
+                           @Json(name = "friends_ids") var friendsIds: List<String>,
                            @Json(name = "is_favourite") var isFavourite: Boolean)
