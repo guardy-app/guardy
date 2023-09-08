@@ -7,9 +7,11 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.databinding.ContactCardBinding
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.Routine
 
-class ContactAdapter :
-    ListAdapter<Contact, ContactAdapter.ContactViewHolder>(ContactAdapter.DiffCallback) {
+class ContactAdapter(private val onImageClicked: (Contact) -> Unit
+) :
+    ListAdapter<Contact, ContactAdapter.ContactViewHolder>(DiffCallback) {
 
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ContactViewHolder {
@@ -26,6 +28,15 @@ class ContactAdapter :
     inner class ContactViewHolder(private val binding: ContactCardBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
+        init {
+            binding.goToDetailImage.setOnClickListener {
+                val position = adapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    val contact = getItem(position)
+                    onImageClicked(contact)
+                }
+            }
+        }
         fun bind(contact: Contact) {
             binding.textContactEmail.text = contact.mail
         }

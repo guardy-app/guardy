@@ -18,18 +18,28 @@ import com.squareup.moshi.Json
         )
     ]
 )
+
 data class Contact(
-    @Json(name = "id")
-    var id: String,
-    @Json(name = "name")
-    var name: String,
-    @Json(name = "lastName")
-    var lastName: String,
+    @Json(name = "email")
     @PrimaryKey
-    @ColumnInfo(name = "mail")
+    @ColumnInfo(name = "email")
     val mail : String,
-
+    @Json(name = "friend_id")
+    @ColumnInfo(name = "id")
+    var id: String,
+    @Json(name = "first_name")
+    @ColumnInfo(name = "first_name")
+    var name: String,
+    @Json(name = "last_name")
+    @ColumnInfo(name = "lastName")
+    val lastName : String,
+    @Json(name = "ownerUserId")
     @ColumnInfo(name = "owner_user_id")
-    val ownerUserId : String = TokenManager.getUserId()
-
+    val ownerUserId : String = TokenManager.getUserId(),
+    @Json(name = "creationTime")
+    @ColumnInfo(name = "creation_time")
+    var creationTime: Long = System.currentTimeMillis(),
+    @Json(name = "updateTime")
+    @ColumnInfo(name = "update_time")
+    var updateTime: Long = System.currentTimeMillis()
     )

@@ -1,20 +1,29 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.R
 import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.ProgressBar
+import androidx.core.view.isEmpty
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
+import com.guardy.guardyapp.ui.contacts.ContactsFragmentDirections
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 
 class RoutineCreateFragment : Fragment() {
@@ -28,6 +37,13 @@ class RoutineCreateFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private val contactsViewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -40,6 +56,21 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        contactsViewModel.getContacts().observe(viewLifecycleOwner) { contacts ->
+                val listaDeContactos = contacts.map { contact -> contact.mail }
+
+                Log.d("RoutineCreateFragment","$listaDeContactos")
+
+                // ArrayAdapter con la lista de mails de los contactos
+                val adapter = ArrayAdapter(requireContext(), R.layout.simple_spinner_item, listaDeContactos)
+
+                // Establecer el diseño de la lista desplegable
+                adapter.setDropDownViewResource(R.layout.simple_spinner_dropdown_item)
+
+                // Vincular el adaptador al Spinner
+                binding.designatedContact.adapter = adapter
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineCreateFragment = this@RoutineCreateFragment
@@ -49,14 +80,14 @@ class RoutineCreateFragment : Fragment() {
     private fun validateFields(): Boolean{
         // Validate fields here, if fields are empty show error message to the user
         val routineName = binding.routineName.text
-        val designatedContact = binding.designatedContact.text
+        val designatedContact = binding.designatedContact.selectedItem
         var valid = true
         if (routineName.isEmpty()){
             binding.routineName.error = "El nombre de la rutina no puede estar vacío"
             valid = false
         }
-        if (designatedContact.isEmpty()){
-            binding.designatedContact.error = "El contacto designado no puede estar vacío"
+        if (designatedContact==null){
+            //binding.designatedContact.error = "El contacto designado no puede estar vacío"
             valid = false
         }
         return valid
@@ -77,7 +108,7 @@ class RoutineCreateFragment : Fragment() {
     fun saveRoutineButtonPressed(){
         if (validateFields()) {
             val routineName = binding.routineName.text
-            val designatedContact = binding.designatedContact.text
+            val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
             val textShared = binding.infoToShare.text
 
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
@@ -111,6 +142,7 @@ class RoutineCreateFragment : Fragment() {
                     Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
                     showErrorMessage("Error", "La rutina no se pudo crear.")
                 }
+                is GuardyTransactionResult.UserError -> TODO()
             }
         }
     }

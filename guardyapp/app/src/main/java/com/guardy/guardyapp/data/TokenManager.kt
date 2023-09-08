@@ -2,6 +2,7 @@ package com.guardy.guardyapp.data
 
 import android.content.Context
 import android.content.SharedPreferences
+import android.util.Log
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import androidx.security.crypto.MasterKeys
@@ -39,27 +40,33 @@ object TokenManager {
 
     // Function to save the token
     fun saveToken(token: String) {
+        Log.d("TokenManager", "saveToken: $token")
         sharedPreferences?.edit()?.putString(TOKEN_KEY, token)?.apply()
     }
 
     // Function to retrieve the token
     fun getToken(): String? {
+        Log.d("TokenManager", "getToken: ${sharedPreferences?.getString(TOKEN_KEY, "")}")
         return sharedPreferences?.getString(TOKEN_KEY, "")
     }
 
     fun saveUserId(token: String) {
+        Log.d("TokenManager", "saveUserId: $token")
         sharedPreferences?.edit()?.putString(USER, token)?.apply()
     }
 
     fun getUserId(): String {
+        Log.d("TokenManager", "getUserId: ${sharedPreferences!!.getString(USER, "")!!}")
         return sharedPreferences!!.getString(USER, "")!!
     }
 
     fun setDebugMode(debugMode: Boolean) {
+        Log.d("TokenManager", "setDebugMode: $debugMode")
         sharedPreferences?.edit()?.putBoolean("debugMode", debugMode)?.apply()
     }
 
     fun getDebugMode(): Boolean {
+        Log.d("TokenManager", "getDebugMode: ${sharedPreferences!!.getBoolean("debugMode", false)}")
         return sharedPreferences!!.getBoolean("debugMode", false)
     }
 

@@ -64,7 +64,7 @@
             android:fontFamily="@font/work_sans_medium"
             android:text="@string/text_Send_Invitation"
             android:textColor="@android:color/white"
-            android:onClick="@{() -> addContactFragment.addContact()}"
+            android:onClick="@{() -> addContactFragment.saveAddContactButtonPressed()}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/email_Added" />

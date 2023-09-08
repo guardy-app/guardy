@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+xmlns:app="http://schemas.android.com/apk/res-auto"
+xmlns:tools="http://schemas.android.com/tools"
+tools:context=".ContactDetailFragment">
+
+<data>
+    <variable
+        name="contactDetailFragment"
+        type="com.guardy.guardyapp.ui.contacts.ContactDetailFragment" />
+    <variable
+        name="contactsViewModel"
+        type="com.guardy.guardyapp.ui.contacts.ContactsViewModel" />
+</data>
+
+<ScrollView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TextView
+                android:id="@+id/titleContactDetail"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="26sp"
+                android:text="@string/title_contact_detail"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintHorizontal_bias="0" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <TextView
+            android:id="@+id/contactMail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/contact_mail"
+            android:textColor="#9D65C9"
+            android:fontFamily="@font/work_sans_medium"
+            android:textSize="20sp"
+            android:layout_marginTop="20dp"/>
+
+        <TextView
+            android:id="@+id/contactMailDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#9B9B9B"
+            android:fontFamily="@font/work_sans_medium"
+            android:textSize="18sp"
+            android:layout_marginTop="4dp"/>
+
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="400dp">
+
+            <Button
+                android:id="@+id/button_delete_routine"
+                android:layout_width="130dp"
+                android:layout_height="55dp"
+                android:text="@string/button_delete_routine"
+                android:textAlignment="center"
+                android:textColor="#FFFFFF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:onClick="@{() -> contactDetailFragment.deleteContact()}"
+                android:fontFamily="@font/work_sans_medium"
+                android:backgroundTint="#ADACAC"/>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
+</layout>

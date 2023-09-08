@@ -1,0 +1,71 @@
+@startuml
+!theme plain
+' hide the spot
+hide circle
+
+' avoid problems with angled crows feet
+skinparam linetype ortho
+
+
+entity "Routines" as routines {
+  *id : text
+  name : text
+  trigger_type : text
+  text_information : text
+  minutes : integer
+  is_favourite : boolean
+  owner_user_id : text <<FK>>
+  creation_time : long
+  update_time : long
+}
+
+entity "Friends" as contacts {
+  *id : text
+  name : text
+  mail : text
+  owner_user_id : text <<FK>>
+  creation_time : long
+  update_time : long
+}
+
+entity "RoutineFriends" as routineContacts {
+  *id_routine : text
+  *id_contact : text
+  order : integer
+}
+
+entity "Users" as users {
+  *id : text
+  name : text
+  last_name : text
+  age : text
+  image : text
+  mail : text
+  creation_time : long
+  update_time : long
+}
+
+entity "Alarms" as alarms {
+  *id : text
+  state_type : text
+  routine_id : text <<FK>>
+  creation_time : long
+  update_time : long
+}
+
+entity "Notifications" as notifications {
+  *id : text
+  notification_type : text
+  owner_user_id : text <<FK>>
+  creation_time : long
+  update_time : long
+}
+
+
+users ||..o{ notifications
+users ||..o{ contacts
+users ||..o{ routines
+routines ||..o{ alarms
+routines ||..|{ routineContacts
+contacts ||..o{ routineContacts
+@enduml

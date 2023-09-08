@@ -11,11 +11,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ContactDao {
 
-    @Query("SELECT * from contacts ORDER BY mail ASC")
+    @Query("SELECT * from contacts ORDER BY email ASC")
     fun getContacts(): Flow<MutableList<Contact>>
 
-    @Query("SELECT * from contacts WHERE mail = :mail")
-    fun getContact(mail: String): Flow<Contact>
+    @Query("SELECT * from contacts WHERE id = :id")
+    fun getContact(id: String): Flow<Contact>
 
     @Insert
     suspend fun insert(contact: Contact)

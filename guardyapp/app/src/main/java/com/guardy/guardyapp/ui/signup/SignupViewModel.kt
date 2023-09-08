@@ -17,6 +17,7 @@ class SignUpViewModel : ViewModel() {
     fun signUp(
         name: String,
         lastName: String,
+        bornDate: String,
         mail: String,
         password: String
     ) {
@@ -25,11 +26,11 @@ class SignUpViewModel : ViewModel() {
         // Puedes utilizar corutinas, LiveData o cualquier otra técnica de manejo de asincronía
 
         // Supongamos una lógica básica de registro
-        if (name.isNotEmpty() && lastName.isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
+        if (name.isNotEmpty() && lastName.isNotEmpty() && bornDate.isNotEmpty() && mail.isNotEmpty() && password.isNotEmpty()) {
             if (isValidEmail(mail)) {
                 viewModelScope.launch {
                     try {
-                        val signUpRequest = SignupRequest(mail, password)
+                        val signUpRequest = SignupRequest(mail, password, name, lastName, bornDate)
                         val response =
                             ServerApi.retrofitService.postSignUp(signUpRequest)
                         if (response.isSuccessful) {
@@ -45,6 +46,8 @@ class SignUpViewModel : ViewModel() {
                     } catch (e: Exception) {
                         _signUpResult.value =
                             SignUpResult.Error("Ha ocurrido un error con el servidor ${e.message.toString()}")
+                        e.printStackTrace()
+
                     }
                 }
             } else {

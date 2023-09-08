@@ -45,6 +45,7 @@
     <string name="putYourInformation">Ingresa tus datos:</string>
     <string name="name_signup">Nombre <font color='#FF0000'>*</font></string>
     <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
+    <string name="birthday_signup">Fecha de nacimiento <font color='#FF0000'>*</font></string>
     <string name="email_signup">Email <font color='#FF0000'>*</font></string>
     <string name="password_signup">Password <font color='#FF0000'>*</font></string>
 
@@ -61,5 +62,24 @@
     <string name="button_desactive_alarm">DESACTIVAR</string>
     <string name="button_trigger_alarm">DISPARAR MANUALMENTE</string>
     <string name="button_abort_alarm">ABORTAR</string>
+
+    <!-- PARA EL FRAGMENT CONTACT DETAIL -->
+    <string name="title_contact_detail">Detalle del contacto</string>
+    <string name="contact_mail">Mail del contacto</string>
+
+    <!-- PARA EL FRAGMENT PROFILE -->
+    <string name="button_edit_profile">Editar</string>
+    <string name="button_logout">Cerrar sesion</string>
+    <string name="user_title_profile">Datos personales</string>
+    <string name="user_name">Nombre</string>
+    <string name="user_lastname">Apellido</string>
+    <string name="user_age">Edad</string>
+    <string name="user_mail">Mail</string>
+
+
+    <!-- PARA EL FIREBASE -->
+    <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
+    <string name="default_notification_channel_name" translatable="true">GuardyServer</string>
+    <string name="fcm_message">FCM Message</string>
 
 </resources>
