@@ -69,7 +69,7 @@ class AddContactFragment  : Fragment(){
         if (validateFields()) {
             val mail = binding.emailAdded.text
 
-            val contact = Contact("${Random.nextInt(1001)}","Juan",mail.toString())
+            val contact = Contact(mail.toString(),"${Random.nextInt(1001)}","Juan","Rodriguez")
            Log.d("AddContactFragment", "New contact created: $mail")
 
             addContact(contact)
@@ -116,6 +116,11 @@ class AddContactFragment  : Fragment(){
             .setMessage(errorMessage)
             .setPositiveButton("Aceptar", null)
             .show()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 
 }

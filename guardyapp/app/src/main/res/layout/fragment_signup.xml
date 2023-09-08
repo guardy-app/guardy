@@ -74,6 +74,7 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
+                android:inputType="text"
                 tools:ignore="TouchTargetSizeCheck" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -86,10 +87,10 @@
             android:layout_marginStart="70dp"
             android:layout_marginTop="70dp"
             android:layout_marginEnd="70dp"
+            android:fontFamily="@font/work_sans_medium"
             android:hint="@string/lastname_signup"
             android:textColorHint="#A7A7A7"
             app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/txtNameSignUp">
@@ -98,39 +99,47 @@
                 android:id="@+id/inputLastNameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
+                android:fontFamily="@font/work_sans_medium"
+                android:inputType="text"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/txtAgeSignUp"
-            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="271dp"
-            android:layout_height="63dp"
-            android:layout_marginStart="70dp"
-            android:layout_marginTop="70dp"
-            android:layout_marginEnd="70dp"
-            android:hint="@string/age_signup"
-            android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/dateMaterialCardFechaNacimiento"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="60dp"
+            android:layout_marginTop="80dp"
+            android:layout_marginEnd="60dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="@id/txtLastNameSignUp">
 
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/inputAgeSignUp"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:textColor="#5B5B5B"
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/birthday_signup"
+                android:fontFamily="@font/work_sans_medium"
+                android:textColor="#A7A7A7"
                 android:textSize="15sp"
                 android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
-                tools:ignore="TouchTargetSizeCheck" />
-        </com.google.android.material.textfield.TextInputLayout>
+                tools:ignore="TouchTargetSizeCheck"
+                android:layout_marginStart="15dp"/>
+
+            <DatePicker
+                android:id="@+id/datePickerFechaNacimiento"
+                android:layout_width="271dp"
+                android:layout_height="150dp"
+                android:calendarViewShown="false"
+                android:datePickerMode="spinner"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/txtLastNameSignUp"/>
+        </com.google.android.material.card.MaterialCardView>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtEmailSignUp"
@@ -138,7 +147,7 @@
             android:layout_width="271dp"
             android:layout_height="63dp"
             android:layout_marginStart="70dp"
-            android:layout_marginTop="70dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
             android:hint="@string/email_signup"
             android:textColorHint="#A7A7A7"
@@ -146,7 +155,7 @@
             android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="@id/txtAgeSignUp">
+            app:layout_constraintTop_toBottomOf="@+id/dateMaterialCardFechaNacimiento">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputEmailSignUp"

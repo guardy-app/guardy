@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.Contact
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -46,6 +47,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val routinesObserver = Observer<List<Routine>> { routines ->
         _allRoutines.value = routines
     }
+
+    private val _allContacts = MutableLiveData<List<Contact>>()
+    val allContacts: LiveData<List<Contact>> get() = _allContacts
 
     fun loadRoutines() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
@@ -170,14 +174,17 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             return java.util.UUID.randomUUID().toString()
         }
 
-        val createRoutineRequest = CreateRoutineRequest(
-            routine.name,
-            routine.triggerType.toString(),
-            routine.textInformation,
-            routine.minutes,
-            mutableListOf(routine.designatedContact))
-
         return try {
+            val createRoutineRequest = CreateRoutineRequest(
+                routine.name,
+                routine.triggerType.toString(),
+                routine.textInformation,
+                routine.minutes,
+                mutableListOf(routine.designatedContact),
+                routine.isFavourite)
+
+            Log.d("RoutinesViewModel", "$createRoutineRequest")
+
             val response =
                 ServerApi.retrofitService.postCreateRoutine(
                     "Bearer ${
@@ -262,20 +269,21 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * Borrar rutina
      */
     fun dropRoutine(routine: Routine) : Boolean{
-        val result = true
+        var result = true
 
+/*
         viewModelScope.launch {
             deleteRoutine(routine)
         }
 
-/*
+ */
         viewModelScope.launch {
             try {
                 val response =
                     ServerApi.retrofitService.deleteRoutine(
                         "Bearer ${
                             TokenManager.getToken().toString()
-                        }", routine.id)
+                        }", routine.routineId)
 
                 if (response.isSuccessful)
                     deleteRoutine(routine)
@@ -285,7 +293,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 result = false
             }
         }
- */
+
         return result
     }
 

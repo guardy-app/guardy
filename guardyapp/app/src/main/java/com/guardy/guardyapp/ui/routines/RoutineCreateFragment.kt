@@ -108,7 +108,7 @@ class RoutineCreateFragment : Fragment() {
     fun saveRoutineButtonPressed(){
         if (validateFields()) {
             val routineName = binding.routineName.text
-            val designatedContact = binding.designatedContact.selectedItem
+            val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
             val textShared = binding.infoToShare.text
 
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
@@ -142,7 +142,6 @@ class RoutineCreateFragment : Fragment() {
                     Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
                     showErrorMessage("Error", "La rutina no se pudo crear.")
                 }
-
                 is GuardyTransactionResult.UserError -> TODO()
             }
         }

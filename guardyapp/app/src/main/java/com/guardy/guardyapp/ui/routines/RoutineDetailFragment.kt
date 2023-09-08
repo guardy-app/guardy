@@ -17,6 +17,8 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 
 class RoutineDetailFragment : Fragment() {
 
@@ -26,6 +28,12 @@ class RoutineDetailFragment : Fragment() {
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
+        )
+    }
+
+    private val contactsViewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
 
@@ -68,7 +76,7 @@ class RoutineDetailFragment : Fragment() {
             routineTitle.text = routine.name
             alarmOptionsDetail.text = routine.triggerType.toString()
             infoToShareDetail.text = routine.textInformation
-            designatedContactDetail.text = routine.designatedContact
+            designatedContactDetail.text = contactsViewModel.getContactById(routine.designatedContact)?.mail
 
             if(!routine.isFavourite){
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)

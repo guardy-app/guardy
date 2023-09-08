@@ -8,7 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
@@ -45,8 +44,8 @@ class ContactDetailFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val id = navigationArgs.contactId
-
-        viewModel.getContactById(id).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
+/*
+        viewModel.getContactById(id).observe(this.viewLifecycleOwner) { selectedItem ->
             if (selectedItem != null) {
                 contact = selectedItem
                 bind(contact)
@@ -54,6 +53,10 @@ class ContactDetailFragment : Fragment() {
                 goToAllContacts()
             }
         }
+
+ */
+        contact = viewModel.getContactById(id)!!
+        bind(contact)
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner

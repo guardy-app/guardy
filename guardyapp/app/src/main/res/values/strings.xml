@@ -45,7 +45,7 @@
     <string name="putYourInformation">Ingresa tus datos:</string>
     <string name="name_signup">Nombre <font color='#FF0000'>*</font></string>
     <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
-    <string name="age_signup">Edad <font color='#FF0000'>*</font></string>
+    <string name="birthday_signup">Fecha de nacimiento <font color='#FF0000'>*</font></string>
     <string name="email_signup">Email <font color='#FF0000'>*</font></string>
     <string name="password_signup">Password <font color='#FF0000'>*</font></string>
 
@@ -75,5 +75,11 @@
     <string name="user_lastname">Apellido</string>
     <string name="user_age">Edad</string>
     <string name="user_mail">Mail</string>
+
+
+    <!-- PARA EL FIREBASE -->
+    <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
+    <string name="default_notification_channel_name" translatable="true">GuardyServer</string>
+    <string name="fcm_message">FCM Message</string>
 
 </resources>

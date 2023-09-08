@@ -1,8 +1,11 @@
 package com.guardy.guardyapp.network
 
+import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.network.contacts.CreateContactRequest
-import com.guardy.guardyapp.network.contacts.CreateContactResponse
+import com.guardy.guardyapp.network.contacts.FriendResponse
+import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
+import com.guardy.guardyapp.network.contacts.FriendshipRequest
+import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
@@ -27,7 +30,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 
 
-private const val BASE_URL = "http://10.0.2.2:80/"
+private const val BASE_URL = "http://10.0.2.2:3000/"
 //private const val BASE_URL = "http://192.168.0.12:80/"
 
 /**
@@ -103,7 +106,7 @@ interface ServerApiService {
     @DELETE("routines/{id}")
     suspend fun deleteRoutine(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<CreateRoutineResponse>
+        @Path("id") id: String) : Response<Boolean>
 
     /**
     ** ACTIVACIÓN DE RUTINA
@@ -136,33 +139,57 @@ interface ServerApiService {
     /**
      * OBTENER CONTACTOS
      */
-    @GET("contacts/")
+    @GET("friends/")
     suspend fun getContacts(
-        @Header("Authorization") authorization: String)
+        @Header("Authorization") authorization: String) : List<Contact>
 
     /**
-     * CREAR CONTACTOS
+     * OBTENER CONTACTO
      */
-    @POST("contacts/")
-    suspend fun postContact(
+    @GET("friends/{id}")
+    suspend fun getContact(
         @Header("Authorization") authorization: String,
-        @Body createContactRequest: CreateContactRequest) : Response<CreateContactResponse>
+        @Path("id") id: String) : Contact
 
     /**
-     * MODIFICAR CONTACTOS
+     * OBTENER SOLICITUDES DE AMISTAD
      */
-    @PUT("contacts/{id}")
-    suspend fun putContact(
+    @GET("friendship-requests/to-accept/")
+    suspend fun getFriendshipRequests(
+        @Header("Authorization") authorization: String) : List<FriendshipRequest>
+
+
+    /**
+     * ENVIAR SOLICITUD DE AMISTAD
+     */
+    @POST("friendship-requests/")
+    suspend fun sendFriendRequest(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<String>
+        @Body friendshipRequestRequest: FriendshipRequestRequest) : Response<FriendshipRequestResponse>
 
     /**
-     * BORRAR CONTACTOS
+     * ACEPTAR SOLICITUD DE AMISTAD
      */
-    @DELETE("contacts/{id}")
+    @PUT("friendship-requests/{id}")
+    suspend fun acceptContact(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<FriendshipRequestResponse>
+
+    /**
+     * RECHAZAR SOLICITUD DE AMISTAD
+     */
+    @DELETE("friendship-requests/{id}")
+    suspend fun declineContact(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<FriendshipRequestResponse>
+
+    /**
+     * BORRAR CONTACTO
+     */
+    @DELETE("friends/{id}")
     suspend fun deleteContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<String>
+        @Path("id") id: String) : Response<FriendResponse>
 
     /**
      * OBTENER NOTIFICACIONES

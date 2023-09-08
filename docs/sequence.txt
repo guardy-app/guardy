@@ -1,0 +1,52 @@
+@startuml
+autonumber "<b>[00]"
+
+
+participant AppSharedPrefereces order 10
+participant ApplicationDB order 11
+participant App order 20
+participant Server order 30
+participant FireBase order 31
+
+
+
+
+== sign up ==
+
+App -> Server : post /users SignupRequest
+App <- Server : 200 SignupResponse
+
+
+== log in ==
+App -> Server : post /login {"mail":"", "password":""}
+note left
+Mandar aca el token de firebase?
+end note
+
+App <- Server : 200 LoginResponse
+
+AppSharedPrefereces <- App : token
+AppSharedPrefereces <- App : userId
+
+
+== add friend ==
+
+
+
+
+
+== create routine ==
+ApplicationDB <- App : [QUERY] contacts
+ApplicationDB -> App : contacts
+App -> Server : post /routines CreateRoutineRequest
+App <- Server : 200 CreateRoutineResponse
+
+
+
+
+
+== log out ==
+AppSharedPrefereces <- App : token=null
+AppSharedPrefereces <- App : userId=null
+App -[#red]> Server : invalidateToken
+@enduml

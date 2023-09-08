@@ -1,61 +1,176 @@
 package com.guardy.guardyapp
 
+import android.Manifest
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
+import android.view.Menu
+import android.view.MenuItem
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.guardy.guardyapp.databinding.ActivityMainBinding
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.ui.login.LoginFragment
+import com.guardy.guardyapp.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+    private val PERMISSION_REQUEST_CODE = 112
+
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        initializeBinding()
+        setupNavigation()
+        initializeTokenManager()
+        setupBottomNavigationBar()
+        createNotificationChannel()
+        handleIntentExtras()
 
-        binding = ActivityMainBinding.inflate(layoutInflater)
+        // TODO: This function should be moved as late as possible.
+        //  For example, when creating an Alarm
+        //  Good practice is not requesting notification permission until it is actually needed
+        checkAndRequestNotificationPermission()
+    }
 
-        setContentView(binding.root)
+    private fun checkAndRequestNotificationPermission() {
+        // Check user has granted permission for push notifications.
+        // if not, prompt them to grant permissions
+        if (Build.VERSION.SDK_INT > 32) {
+            if (!shouldShowRequestPermissionRationale("112")) {
+                Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
+                getNotificationPermission();
+            }
+        }
+    }
 
-        val navView: BottomNavigationView = binding.navView
+    /**
+     * If a notification message is tapped, any data accompanying the notification
+     * message is available in the intent extras. In this sample the launcher
+     * intent is fired when the notification is tapped, so any accompanying data would
+     * be handled here. If you want a different intent fired, set the click_action
+     * field of the notification message to the desired intent. The launcher intent
+     * is used when no click_action is specified
+     *
+     * Handle possible data accompanying notification message.
+     */
+    private fun handleIntentExtras() {
+        intent.extras?.let {
+            for (key in it.keySet()) {
+                val value = intent.extras?.getString(key)
+                Log.d(TAG, "Key: $key Value: $value")
+            }
+        }
+    }
 
-        val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as NavHostFragment
-        navController = navHostFragment.navController
+    private fun createNotificationChannel() {
+        // TODO: me estoy basando en https://github.com/firebase/quickstart-android
+        // y esto https://firebase.google.com/docs/cloud-messaging/android/client?authuser=0&hl=es-419
 
-        // This set is for top level destinations, i.e. the ones that don't have a back button
-        val appBarConfiguration = AppBarConfiguration(
-            setOf(
-                R.id.navigation_home, R.id.navigation_notifications, R.id.navigation_contacts, R.id.navigation_profile
-            )
+        val channelId = getString(R.string.default_notification_channel_id)
+        val channelName = getString(R.string.default_notification_channel_name)
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        Log.d("CREATED NOTIFICATION MANAGER: ", notificationManager.toString())
+        notificationManager?.createNotificationChannel(
+            NotificationChannel(
+                channelId,
+                channelName,
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
         )
+    }
 
-        setupActionBarWithNavController(navController, appBarConfiguration)
-        navView.setupWithNavController(navController)
-
+    private fun initializeTokenManager() {
         TokenManager.initialize(this)
 
-        if(!TokenManager.tokenIsValid()){
+        if (!TokenManager.tokenIsValid()) {
             /**
              * Nahue: Le agrego esto para que cuando arranque la app no vaya directo al home, primero te tenes que loguear
              */
             TokenManager.saveToken("")
         }
-
-        /**
-         * Aparentemente esto soluciona el tema de que aprietes home desde cualquier lado, y efectivamente te mande a home,
-         * temo igual porque puede pasar que las pantallas en donde hayas estado antes no las destruya y coma memoria
-         */
-        setupBottomNavigationBar()
-
     }
+
+    private fun setupNavigation() {
+        val navView: BottomNavigationView = binding.navView
+
+        val navHostFragment =
+            supportFragmentManager.findFragmentById(R.id.nav_host_fragment_activity_main) as NavHostFragment
+        navController = navHostFragment.navController
+
+        // This set is for top level destinations, i.e. the ones that don't have a back button
+        val appBarConfiguration = AppBarConfiguration(
+            setOf(
+                R.id.navigation_home,
+                R.id.navigation_notifications,
+                R.id.navigation_contacts,
+                R.id.navigation_profile
+            )
+        )
+
+        setupActionBarWithNavController(navController, appBarConfiguration)
+        navView.setupWithNavController(navController)
+    }
+
+    private fun initializeBinding() {
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+    }
+
+    /**
+    Requests user permission for push notifications if not already granted.
+     **/
+    private fun getNotificationPermission() {
+        try {
+            if (Build.VERSION.SDK_INT > 32) {
+                ActivityCompat.requestPermissions(
+                    this, arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    PERMISSION_REQUEST_CODE
+                )
+            }
+        } catch (e: Exception) {
+            Log.e(PERMISSION_TAG, "PERMISSION_EXCEPTION", e)
+            e.printStackTrace()
+
+        }
+    }
+
+    /**
+     * Callback received when a permissions request has been completed.
+     * TODO: not doing anything with this yet
+     */
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String?>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        when (requestCode) {
+            PERMISSION_REQUEST_CODE -> {
+                // If request is cancelled, the result arrays are empty.
+                if (grantResults.isNotEmpty() &&
+                    grantResults[0] == PackageManager.PERMISSION_GRANTED
+                ) {
+                    Log.d(PERMISSION_TAG, "PERMISSION_GRANTED")
+                } else {
+                    Log.d(PERMISSION_TAG, "PERMISSION_DENIED")
+                }
+                return
+            }
+        }
+    }
+
 
     override fun onSupportNavigateUp(): Boolean {
         return navController.navigateUp() || super.onSupportNavigateUp()
@@ -72,6 +187,10 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Aparentemente esto soluciona el tema de que aprietes home desde cualquier lado, y efectivamente te mande a home,
+     * temo igual porque puede pasar que las pantallas en donde hayas estado antes no las destruya y coma memoria
+     */
     private fun setupBottomNavigationBar() {
         binding.navView.setOnNavigationItemSelectedListener { item ->
             when (item.itemId) {
@@ -98,10 +217,32 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
+    }
 
-}
+    override fun onCreateOptionsMenu(menu: Menu): Boolean {
+        menuInflater.inflate(R.menu.settings_menu, menu)
+        return true
+    }
 
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.action_logout -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                TokenManager.saveToken("")
+                navController.navigate(R.id.navigation_login)
+                return true
+            }
+            // Agrega más casos para manejar otros elementos del menú si es necesario
+            else -> return super.onOptionsItemSelected(item)
+        }
+    }
+    
 
+    companion object {
+        private const val TAG = "MainActivity"
+        private const val PERMISSION_TAG = "MainActivity_Permission"
+    }
 
 
 

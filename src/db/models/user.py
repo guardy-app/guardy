@@ -1,18 +1,20 @@
 # mypy: ignore-errors
 """General Models"""
+import datetime
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, List
 
 from pydantic import EmailStr
-from sqlalchemy import Column, String, Table
+from sqlalchemy import Column, DateTime, String, Table
 from sqlalchemy.orm import Session, relationship, validates
 
+import db.models.friendship
 from db.types.password import Password, PasswordHash
 
 from . import Base, guardy_models, metadata_obj
 
 if TYPE_CHECKING:
-    pass
+    import db.models.friendship_request
 
 
 users_table = Table(
@@ -23,6 +25,7 @@ users_table = Table(
     Column("password", Password(rounds=12), nullable=False),
     Column("first_name", String, nullable=False),
     Column("last_name", String, nullable=False),
+    Column("born_date", DateTime, nullable=False),
 )
 
 
@@ -36,6 +39,7 @@ class User(Base):  # pylint: disable=R0903
     password: PasswordHash
     first_name: str
     last_name: str
+    born_date: datetime.datetime
 
     routines: List["db.models.routine.Routine"] = field(init=False)
     friendship_requests: List["db.models.friendship_request.FriendshipRequest"] = field(
