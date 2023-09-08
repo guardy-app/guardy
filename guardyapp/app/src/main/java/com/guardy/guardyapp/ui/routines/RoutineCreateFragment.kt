@@ -108,7 +108,7 @@ class RoutineCreateFragment : Fragment() {
     fun saveRoutineButtonPressed(){
         if (validateFields()) {
             val routineName = binding.routineName.text
-            val designatedContact = binding.designatedContact.selectedItem
+            val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
             val textShared = binding.infoToShare.text
 
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {

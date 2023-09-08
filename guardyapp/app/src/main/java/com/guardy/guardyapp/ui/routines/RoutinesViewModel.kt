@@ -92,25 +92,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return routineDao.getAlarm(id)
     }
 
-    /**
-     * TODO -> las 2 funciones de abajo estan bizarras, hay q ver que hacer
-     */
-    fun getContacts(): LiveData<List<Contact>> {
-        viewModelScope.launch {
-            try {
-                _allContacts.value = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
-            } catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
-        return allContacts
-    }
-
-    private fun getContactByEmail(email :String) : Contact {
-        return getContacts().value?.filter { contact -> contact.mail == email }?.get(0) ?: Contact("","","","")
-    }
-
-
     private suspend fun deleteRoutine(routine: Routine){
         Log.d("RoutinesViewModel", "Deleting routine: $routine")
         routineDao.delete(routine)
@@ -193,15 +174,17 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             return java.util.UUID.randomUUID().toString()
         }
 
-        val createRoutineRequest = CreateRoutineRequest(
-            routine.name,
-            routine.triggerType.toString(),
-            routine.textInformation,
-            routine.minutes,
-            mutableListOf(getContactByEmail(routine.designatedContact).id),
-            routine.isFavourite)
-        Log.d("RoutinesViewModel", "$createRoutineRequest")
         return try {
+            val createRoutineRequest = CreateRoutineRequest(
+                routine.name,
+                routine.triggerType.toString(),
+                routine.textInformation,
+                routine.minutes,
+                mutableListOf(routine.designatedContact),
+                routine.isFavourite)
+
+            Log.d("RoutinesViewModel", "$createRoutineRequest")
+
             val response =
                 ServerApi.retrofitService.postCreateRoutine(
                     "Bearer ${

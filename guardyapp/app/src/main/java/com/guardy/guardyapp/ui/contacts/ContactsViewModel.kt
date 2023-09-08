@@ -30,6 +30,9 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _saveFriendshipStatus = MutableLiveData<GuardyTransactionResult<FriendshipRequest>>()
     val saveFriendshipStatus: LiveData<GuardyTransactionResult<FriendshipRequest>> get() = _saveFriendshipStatus
 
+    init{
+        getContacts()
+    }
 
     fun getContacts(): LiveData<List<Contact>> {
 
@@ -45,17 +48,12 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
         return allContacts
     }
 
-    fun getContactById(id :String) : LiveData<Contact> {
-        val contact = MutableLiveData<Contact>()
-        viewModelScope.launch {
-            try {
-                contact.value = ServerApi.retrofitService.getContact("Bearer ${TokenManager.getToken().toString()}",id)
-            } catch (e: Exception) {
-                _saveContactStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
-            }
-        }
-        return contact
+    fun getContactById(id :String) : Contact? {
+        return _allContacts.value?.find { contact -> contact.id == id }
+    }
+
+    fun getContactByEmail(email :String) : Contact? {
+        return _allContacts.value?.find { contact -> contact.mail == email }
     }
 
     fun getFriendshipRequests(): LiveData<List<FriendshipRequest>> {
