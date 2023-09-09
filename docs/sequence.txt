@@ -7,7 +7,7 @@ participant ApplicationDB order 11
 participant App order 20
 participant Server order 30
 participant FireBase order 31
-
+participant App2 order 32
 
 
 
@@ -31,18 +31,66 @@ AppSharedPrefereces <- App : userId
 
 == add friend ==
 
+App -> Server : post /friendship-requests FriendshipRequestRequest
+App <- Server : 200 FriendshipRequestResponse
+
+App2 -> Server : get /friendship-requests/to-accept
+App2 <- Server : ListOf(FriendshipRequest)
 
 
+App2 -> Server : put /friendship-requests/id
+note left
+aca acepta
+end note
+
+App2 -> Server : delete /friendship-requests/id
+note left
+aca rechaza
+end note
+
+
+== delete friend ==
+App -> Server : delete /friends/id
+App <[#yellow]- Server : 200 FriendResponse 
 
 
 == create routine ==
-ApplicationDB <- App : [QUERY] contacts
-ApplicationDB -> App : contacts
+App -> Server : get /friends 
+App <- Server : 200 ListOf(Contacts)
+
 App -> Server : post /routines CreateRoutineRequest
 App <- Server : 200 CreateRoutineResponse
+App -> ApplicationDB : [INSERT] Routine
+
+== delete routine ==
+
+App -> Server : delete /routines/id
+App <[#red]- Server : 200 Boolean
+App -> ApplicationDB : [DELETE] Routine
+
+
+== activate routine ==
+
+App -> ApplicationDB : [QUERY] getRoutines
+App <- ApplicationDB : ListOf(Routine)
+App -> Server : post /alarms ActivateRoutineRequest
+App <- Server : 200 StateRoutineResponse
+App -> ApplicationDB : [INSERT] Alarm
 
 
 
+== activate alarm ==
+
+App -> Server : post /alarms/id
+App <- Server : 200 StateRoutineResponse
+App -> ApplicationDB : [UPDATE] Alarm
+
+
+== deactivate alarm ==
+
+App -> Server : del /alarms/id
+App <- Server : 200 StateRoutineResponse
+App -> ApplicationDB : [UPDATE] Alarm
 
 
 == log out ==
