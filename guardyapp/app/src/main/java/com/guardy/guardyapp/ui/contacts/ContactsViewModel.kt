@@ -48,6 +48,10 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
         }
     }
 
+    fun getContactsByIds(ids : List<String>) : List<Contact>? {
+        return _allContacts.value?.filter { contact -> contact.id in ids }
+    }
+
     fun getContactById(id :String) : Contact? {
         return _allContacts.value?.find { contact -> contact.id == id }
     }

@@ -44,6 +44,7 @@
             android:fontFamily="@font/work_sans_medium"
             android:text="Solicitudes de Amigos"
             android:textSize="18sp"
+            android:textColor="#9D65C9"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/searchContacts" />
@@ -69,6 +70,7 @@
             android:fontFamily="@font/work_sans_medium"
             android:text="Todos mis contactos"
             android:textSize="18sp"
+            android:textColor="#9D65C9"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/recyclerViewFriendRequests" />

@@ -184,7 +184,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 routine.triggerType.toString(),
                 routine.textInformation,
                 routine.minutes,
-                mutableListOf(routine.designatedContact),
+                routine.designatedContacts,
                 routine.isFavourite)
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")

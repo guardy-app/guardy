@@ -71,7 +71,7 @@ class ContactsFragment : Fragment() {
          * CONTACTOS GENERALES
          */
 
-        val adapter = ContactAdapter {
+        val adapter = ContactAdapter(0) {
             val action = ContactsFragmentDirections.actionNavigationContactsToNavigationContactsDetail(it.id)
             this.findNavController().navigate(action)
         }

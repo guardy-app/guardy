@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
+import android.hardware.TriggerEvent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -16,8 +17,10 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
+import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 
@@ -77,8 +80,14 @@ class RoutineDetailFragment : Fragment() {
             routineNameDetail.text = routine.name
             routineTitle.text = routine.name
             alarmOptionsDetail.text = routine.triggerType.toString()
+            /**
+             * TODO -> HAY QUE MOSTRAR EL HORARIO NO LOS MINUTOS
+             */
+            timeToAlarm.text = routine.minutes.toString()
             infoToShareDetail.text = routine.textInformation
-            designatedContactDetail.text = contactsViewModel.getContactById(routine.designatedContact)!!.mail
+            designatedContactDetail.text =
+                contactsViewModel.getContactsByIds(routine.designatedContacts)!!
+                    .joinToString(", ") { contact -> contact.mail }
 
             if(!routine.isFavourite){
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
@@ -86,6 +95,11 @@ class RoutineDetailFragment : Fragment() {
             } else{
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
+            }
+
+            if(alarmOptionsDetail.text.toString() == TriggerType.SCHEDULED.toString()){
+                binding.timeToAlarmTitle.visibility = View.VISIBLE
+                binding.timeToAlarm.visibility = View.VISIBLE
             }
 
         }

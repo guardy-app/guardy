@@ -31,16 +31,16 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
-                    android:text="Nombre de la rutina"
+                    android:text="@string/routine_name_title"
                     android:fontFamily="@font/work_sans_medium"
                     android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textSize="20sp" />
+                    android:textSize="20sp"
+                    android:textColor="#9D65C9"/>
 
                 <EditText
                     android:id="@+id/routine_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Nombre"
                     android:inputType="text"
                     android:fontFamily="@font/work_sans_medium"
                     android:padding="16dp" />
@@ -51,10 +51,11 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
-                    android:text="Tipo de alarma:"
+                    android:text="@string/alarm_type_title"
                     android:fontFamily="@font/work_sans_medium"
                     android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textSize="20sp" />
+                    android:textSize="20sp"
+                    android:textColor="#9D65C9"/>
 
                 <RadioGroup
                     android:id="@+id/alarm_options"
@@ -86,16 +87,16 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
-                    android:text="Información a compartir:"
+                    android:text="@string/info_to_share_title"
                     android:fontFamily="@font/work_sans_medium"
                     android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textSize="20sp" />
+                    android:textSize="20sp"
+                    android:textColor="#9D65C9"/>
 
                 <EditText
                     android:id="@+id/info_to_share"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:hint="Texto para compartir"
                     android:fontFamily="@font/work_sans_medium"
                     android:inputType="text"
                     android:padding="16dp" />
@@ -106,18 +107,16 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
-                    android:text="Contacto designado:"
+                    android:text="@string/designated_contact_title"
                     android:fontFamily="@font/work_sans_medium"
                     android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textSize="20sp" />
+                    android:textSize="20sp"
+                    android:textColor="#9D65C9"/>
 
-                <Spinner
-                    android:id="@+id/designated_contact"
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/designatedContactRecyclerView"
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:hint="Seleccionar contacto designado"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:padding="16dp" />
+                    android:layout_height="wrap_content" />
 
                 <TextView
                     android:id="@+id/time_to_shoot"
@@ -125,10 +124,11 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="16dp"
                     android:paddingBottom="8dp"
-                    android:text="Horario para disparar alarma:"
+                    android:text="@string/time_to_shoot"
                     android:fontFamily="@font/work_sans_medium"
                     android:textAppearance="?android:attr/textAppearanceMedium"
                     android:textSize="20sp"
+                    android:textColor="#9D65C9"
                     android:visibility="gone" />
 
                 <TimePicker

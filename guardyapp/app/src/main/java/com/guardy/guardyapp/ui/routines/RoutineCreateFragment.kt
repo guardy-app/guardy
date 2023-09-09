@@ -12,14 +12,17 @@ import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
+import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 import java.util.Calendar
 import kotlin.math.min
 
@@ -44,6 +47,8 @@ class RoutineCreateFragment : Fragment() {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
+    private var designatedContactsIds : List<String> = mutableListOf()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -56,6 +61,7 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        /*
         contactsViewModel.allContacts.observe(viewLifecycleOwner) { contacts ->
                 val listaDeContactos = contacts.map { contact -> contact.mail }
 
@@ -71,6 +77,31 @@ class RoutineCreateFragment : Fragment() {
                 binding.designatedContact.adapter = adapter
         }
 
+        */
+
+        val adapter = ContactAdapter(1) { _ ->
+            // Aquí puedes manejar la acción cuando se hace clic en un elemento
+            // Por ejemplo, puedes mostrar información sobre el contacto o realizar otras acciones.
+        }
+
+        binding.designatedContactRecyclerView.layoutManager = LinearLayoutManager(this.context)
+        binding.designatedContactRecyclerView.adapter = adapter
+
+        contactsViewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
+            contacts.let {
+                adapter.submitList(it)
+            }
+        }
+
+        adapter.selectedContacts.observe(this.viewLifecycleOwner){contacts ->
+            contacts.let {
+                designatedContactsIds = adapter.selectedContacts.value!!.map { contact -> contact.id  }
+            }
+
+        }
+
+        Log.d("boca1","$designatedContactsIds")
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineCreateFragment = this@RoutineCreateFragment
@@ -80,13 +111,13 @@ class RoutineCreateFragment : Fragment() {
     private fun validateFields(): Boolean{
         // Validate fields here, if fields are empty show error message to the user
         val routineName = binding.routineName.text
-        val designatedContact = binding.designatedContact.selectedItem
+        val designatedContact = designatedContactsIds
         var valid = true
         if (routineName.isEmpty()){
             binding.routineName.error = "El nombre de la rutina no puede estar vacío"
             valid = false
         }
-        if (designatedContact==null){
+        if (designatedContact.isEmpty()){
             //binding.designatedContact.error = "El contacto designado no puede estar vacío"
             valid = false
         }
@@ -108,7 +139,8 @@ class RoutineCreateFragment : Fragment() {
     fun saveRoutineButtonPressed(){
         if (validateFields()) {
             val routineName = binding.routineName.text
-            val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
+            val designatedContacts = designatedContactsIds
+            // val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
                 binding.alarmTypeAutomatic.id -> TriggerType.SCHEDULED
                 else -> TriggerType.MANUAL
@@ -139,7 +171,7 @@ class RoutineCreateFragment : Fragment() {
 
 
 
-            val routine = Routine("", routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), minutes,false)
+            val routine = Routine("", routineName.toString(), designatedContacts, alarm, textShared.toString(), minutes,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             createRoutine(routine)
