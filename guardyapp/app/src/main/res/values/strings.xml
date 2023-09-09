@@ -30,9 +30,6 @@
     <string name="routine_detail_designated_contact">Contactos designados</string>
     <string name="routine_detail_shared_information">Informacion textual a compartir</string>
 
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
-
     <!-- PARA EL FRAGMENT ROUTINE CREATE -->
     <string name="routine_name_title">Nombre de la rutina</string>
     <string name="alarm_type_title">Tipo de alarma</string>

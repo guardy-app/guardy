@@ -113,13 +113,15 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun acceptContact(friendshipRequest: FriendshipRequest){
         viewModelScope.launch {
             try {
-                val response = ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+                val response =
+                    ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
                 if (response.isSuccessful) {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
                 } else {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to accept friend from backend"))
                 }
             } catch (e: Exception) {
+                _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
         }
@@ -128,13 +130,15 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun declineContact(friendshipRequest: FriendshipRequest){
         viewModelScope.launch {
             try {
-                val response = ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+                val response =
+                    ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
                 if (response.isSuccessful) {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
                 } else {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to decline friend from backend"))
                 }
             } catch (e: Exception) {
+                _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
         }

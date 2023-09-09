@@ -116,7 +116,7 @@ class ContactsFragment : Fragment() {
     fun acceptContact(friendshipRequest: FriendshipRequest){
 
         viewModel.acceptContact(friendshipRequest)
-        viewModel.saveContactStatus.observe(viewLifecycleOwner) { result ->
+        viewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("ContactsFragment", "Success")
@@ -143,7 +143,7 @@ class ContactsFragment : Fragment() {
 
     fun declineContact(friendshipRequest: FriendshipRequest){
         viewModel.declineContact(friendshipRequest)
-        viewModel.saveContactStatus.observe(viewLifecycleOwner) { result ->
+        viewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("ContactsFragment", "Success")
