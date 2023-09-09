@@ -14,6 +14,8 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
@@ -31,11 +33,24 @@ class HomeFragment : Fragment() {
         )
     }
 
+    private val contactsViewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+    }
+
+
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        /**
+         * TODO -> A REVISAR
+         */
+        contactsViewModel.loadContacts()
+
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }

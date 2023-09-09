@@ -9,21 +9,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.ProgressBar
-import androidx.core.view.isEmpty
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
-import com.guardy.guardyapp.ui.contacts.ContactsFragmentDirections
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
-import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 
 class RoutineCreateFragment : Fragment() {
@@ -44,6 +40,8 @@ class RoutineCreateFragment : Fragment() {
         )
     }
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -56,7 +54,7 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        contactsViewModel.getContacts().observe(viewLifecycleOwner) { contacts ->
+        contactsViewModel.allContacts.observe(viewLifecycleOwner) { contacts ->
                 val listaDeContactos = contacts.map { contact -> contact.mail }
 
                 Log.d("RoutineCreateFragment","$listaDeContactos")
@@ -135,12 +133,14 @@ class RoutineCreateFragment : Fragment() {
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     goToAllRoutines()
-                    showErrorMessage("Aviso", "Rutina ${routine.name} creada.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} creada.",requireContext())
+
                 }
                 is GuardyTransactionResult.Error -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
-                    showErrorMessage("Error", "La rutina no se pudo crear.")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())
+
                 }
                 is GuardyTransactionResult.UserError -> TODO()
             }
@@ -164,14 +164,5 @@ class RoutineCreateFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
-
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
-    }
-
 
 }

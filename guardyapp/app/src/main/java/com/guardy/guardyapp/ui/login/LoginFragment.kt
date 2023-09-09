@@ -19,6 +19,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 
 class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
@@ -29,6 +30,8 @@ class LoginFragment:Fragment(){
             (activity?.application as DbApplication).guardyRoomDatabase.userDao()
         )
     }
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -116,7 +119,8 @@ class LoginFragment:Fragment(){
                     is GuardyTransactionResult.Error -> {
                         // El inicio de sesión falló
                         // Muestra un mensaje de error o realiza las acciones necesarias
-                        showErrorMessage(loginResult.exception.message.toString())
+                        guardyAlertDialog.showErrorMessage("Error",loginResult.exception.message.toString(),requireContext())
+
                     }
 
                     is GuardyTransactionResult.UserError -> TODO()
@@ -124,14 +128,6 @@ class LoginFragment:Fragment(){
             })
         }
 
-    }
-
-    private fun showErrorMessage(errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Error de inicio de sesión")
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
 
 }

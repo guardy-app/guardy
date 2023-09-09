@@ -51,6 +51,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val _allContacts = MutableLiveData<List<Contact>>()
     val allContacts: LiveData<List<Contact>> get() = _allContacts
 
+    init {
+        loadRoutines()
+    }
+
     fun loadRoutines() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
 
@@ -270,13 +274,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      */
     fun dropRoutine(routine: Routine) : Boolean{
         var result = true
-
-/*
-        viewModelScope.launch {
-            deleteRoutine(routine)
-        }
-
- */
+        Log.d("RoutinesViewModel", "$routine")
         viewModelScope.launch {
             try {
                 val response =
@@ -285,8 +283,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                             TokenManager.getToken().toString()
                         }", routine.routineId)
 
-                if (response.isSuccessful)
+                if (response.isSuccessful) {
                     deleteRoutine(routine)
+                }
                  else
                     result = false
             } catch (_: Exception) {

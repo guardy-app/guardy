@@ -15,6 +15,7 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentContactDetailBinding
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.GuardyAlertDialog
 
 class ContactDetailFragment : Fragment() {
 
@@ -29,6 +30,8 @@ class ContactDetailFragment : Fragment() {
 
     private var _binding: FragmentContactDetailBinding? = null
     private val binding get() = _binding!!
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
 
     override fun onCreateView(
@@ -81,20 +84,20 @@ class ContactDetailFragment : Fragment() {
                 is GuardyTransactionResult.Success -> {
                     Log.d("ContactDetailFragment", "Success")
                     goToAllContacts()
-                    showErrorMessage("Aviso", "Contacto eliminado.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Contacto eliminado.",requireContext())
+
                 }
 
                 is GuardyTransactionResult.Error -> {
                     Log.d("ContactDetailFragment", "Error")
-                    showErrorMessage(
-                        "Error",
-                        "El contacto no se pudo eliminar."
-                    )
+                    guardyAlertDialog.showErrorMessage("Error","El contacto no se pudo eliminar.",requireContext())
+
                 }
 
                 is GuardyTransactionResult.UserError -> {
                     Log.d("ContactDetailFragment", "UserError")
-                    showErrorMessage("Error", result.reason)
+                    guardyAlertDialog.showErrorMessage("Error", result.reason,requireContext())
+
                 }
 
                 else -> {}
@@ -106,14 +109,6 @@ class ContactDetailFragment : Fragment() {
     private fun goToAllContacts(){
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_contacts_detail_to_navigation_contacts)
-    }
-
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
 
 }

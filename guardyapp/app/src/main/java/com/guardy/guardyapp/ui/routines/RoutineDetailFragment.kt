@@ -16,6 +16,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
@@ -40,6 +41,7 @@ class RoutineDetailFragment : Fragment() {
     private var _binding: FragmentRoutineDetailBinding? = null
     private val binding get() = _binding!!
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -76,7 +78,7 @@ class RoutineDetailFragment : Fragment() {
             routineTitle.text = routine.name
             alarmOptionsDetail.text = routine.triggerType.toString()
             infoToShareDetail.text = routine.textInformation
-            designatedContactDetail.text = contactsViewModel.getContactById(routine.designatedContact)?.mail
+            designatedContactDetail.text = contactsViewModel.getContactById(routine.designatedContact)!!.mail
 
             if(!routine.isFavourite){
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
@@ -111,18 +113,20 @@ class RoutineDetailFragment : Fragment() {
                     when (result) {
                         is GuardyTransactionResult.Success -> {
                             Log.d("RoutineDetailFragment", "Success")
-                            showErrorMessage("Aviso", "Rutina ${routine.name} activada.")
+                            guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
                         }
                         is GuardyTransactionResult.Error -> {
                             Log.d("RoutineDetailFragment", "Error")
-                            showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.")
+                            guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.",requireContext())
+
                         }
                         else -> {}
                     }
                 }
             } else {
                 // There is an active alarm, show an error message
-                showErrorMessage("Error", "Ya hay una rutina activada.")
+                guardyAlertDialog.showErrorMessage("Error", "Ya hay una rutina activada.",requireContext())
+
             }
         }
     }
@@ -135,15 +139,17 @@ class RoutineDetailFragment : Fragment() {
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineDetailFragment", "Success")
-                    showErrorMessage("Aviso", "Rutina ${routine.name} activada.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
+
                 }
                 is GuardyTransactionResult.Error -> {
                     Log.d("RoutineDetailFragment", "Error")
-                    showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.",requireContext())
                 }
                 is GuardyTransactionResult.UserError -> {
                     Log.d("RoutineDetailFragment", "UserError")
-                    showErrorMessage("Error", result.reason)
+                    guardyAlertDialog.showErrorMessage("Error", result.reason,requireContext())
+
                 }
                 else -> {}
             }
@@ -154,14 +160,17 @@ class RoutineDetailFragment : Fragment() {
 
     fun deleteRoutine(){
         Log.d("RoutineDetailFragment", "deleteRoutine")
+        Log.d("RoutineDetailFragment", "$routine")
 
         val routineDeleted= viewModel.dropRoutine(routine)
 
         if(routineDeleted){
             goToAllRoutines()
-            showErrorMessage("Aviso","La rutina fue eliminada.")
+            guardyAlertDialog.showErrorMessage("Aviso","La rutina fue eliminada.",requireContext())
+
         } else
-            showErrorMessage("Aviso","La rutina no se pudo eliminar.")
+            guardyAlertDialog.showErrorMessage("Aviso","La rutina no se pudo eliminar.",requireContext())
+
 
     }
 
@@ -178,7 +187,8 @@ class RoutineDetailFragment : Fragment() {
                 binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
                 viewModel.addToFavorites(routine)}
             else {
-                showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.")
+                guardyAlertDialog.showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.",requireContext())
+
             }
         } else {
             val emptyHeartDrawable =
@@ -186,14 +196,6 @@ class RoutineDetailFragment : Fragment() {
             binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
             viewModel.removeFromFavorites(routine)
         }
-    }
-
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
 
 }

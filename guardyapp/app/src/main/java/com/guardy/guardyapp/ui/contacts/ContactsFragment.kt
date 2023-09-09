@@ -15,11 +15,10 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 import com.guardy.guardyapp.ui.contacts.recyclerView.FriendshipRequestAdapter
-import com.guardy.guardyapp.ui.routines.RoutinesFragmentDirections
-import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
 
 class ContactsFragment : Fragment() {
 
@@ -31,6 +30,8 @@ class ContactsFragment : Fragment() {
 
     private var _binding: FragmentContactsBinding? = null
     private val binding get() = _binding!!
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -78,7 +79,7 @@ class ContactsFragment : Fragment() {
         binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
         binding.recyclerViewContacts.adapter = adapter
 
-        viewModel.getContacts().observe(this.viewLifecycleOwner) { contacts ->
+        viewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
             contacts.let {
                 adapter.submitList(it)
             }
@@ -124,15 +125,15 @@ class ContactsFragment : Fragment() {
 
                 is GuardyTransactionResult.Error -> {
                     Log.d("ContactsFragment", "Error")
-                    showErrorMessage(
-                        "Error",
-                        "El contacto ${friendshipRequest.fromFirstName} ${friendshipRequest.fromLastName} no se pudo agregar."
-                    )
+                    guardyAlertDialog.showErrorMessage( "Error",
+                        "El contacto ${friendshipRequest.fromFirstName} ${friendshipRequest.fromLastName} no se pudo agregar.",requireContext())
+
                 }
 
                 is GuardyTransactionResult.UserError -> {
                     Log.d("ContactsFragment", "UserError")
-                    showErrorMessage("Error", result.reason)
+                    guardyAlertDialog.showErrorMessage( "Error", result.reason,requireContext())
+
                 }
 
                 else -> {}
@@ -151,16 +152,17 @@ class ContactsFragment : Fragment() {
 
                 is GuardyTransactionResult.Error -> {
                     Log.d("ContactsFragment", "Error")
-                    showErrorMessage(
-                        "Error",
-                        "El contacto ${friendshipRequest.fromFirstName} ${friendshipRequest.fromLastName} no se pudo agregar."
-                    )
+                    guardyAlertDialog.showErrorMessage( "Error",
+                        "El contacto ${friendshipRequest.fromFirstName} ${friendshipRequest.fromLastName} no se pudo agregar.",requireContext())
+
                 }
 
                 is GuardyTransactionResult.UserError -> {
                     Log.d("ContactsFragment", "UserError")
-                    showErrorMessage("Error", result.reason)
+                    guardyAlertDialog.showErrorMessage( "Error", result.reason,requireContext())
+
                 }
+
 
                 else -> {}
             }
@@ -182,11 +184,4 @@ class ContactsFragment : Fragment() {
         _binding = null
     }
 
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
-    }
 }

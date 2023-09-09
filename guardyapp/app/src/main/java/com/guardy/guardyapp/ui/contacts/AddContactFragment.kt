@@ -14,6 +14,7 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentAddContactBinding
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
 import kotlin.random.Random
@@ -28,6 +29,8 @@ class AddContactFragment  : Fragment(){
 
     private var _binding: FragmentAddContactBinding? = null
     private val binding get() = _binding!!
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
 
     override fun onCreateView(
@@ -70,7 +73,7 @@ class AddContactFragment  : Fragment(){
             val mail = binding.emailAdded.text
 
             val contact = Contact(mail.toString(),"${Random.nextInt(1001)}","Juan","Rodriguez")
-           Log.d("AddContactFragment", "New contact created: $mail")
+           Log.d("AddContactFragment", "New friend request sent: $mail")
 
             addContact(contact)
         }
@@ -84,20 +87,21 @@ class AddContactFragment  : Fragment(){
                 is GuardyTransactionResult.Success -> {
                     Log.d("AddContactFragment", "Success")
                     goToAllContacts()
-                    showErrorMessage("Aviso", "Contacto ${binding.emailAdded.text} agregado.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Solicitud de amistad enviada a ${binding.emailAdded.text}.",requireContext())
+
                 }
 
                 is GuardyTransactionResult.Error -> {
                     Log.d("AddContactFragment", "Error")
-                    showErrorMessage(
-                        "Error",
-                        "El contacto ${binding.emailAdded.text} no se pudo agregar."
-                    )
+                    guardyAlertDialog.showErrorMessage(   "Error",
+                        "No se pudo enviar la solicitud de amistad a ${binding.emailAdded.text}.",requireContext())
+
                 }
 
                 is GuardyTransactionResult.UserError -> {
                     Log.d("AddContactFragment", "UserError")
-                    showErrorMessage("Error", result.reason)
+                    guardyAlertDialog.showErrorMessage("Error", result.reason,requireContext())
+
                 }
 
                 else -> {}
@@ -108,14 +112,6 @@ class AddContactFragment  : Fragment(){
     private fun goToAllContacts(){
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_add_contact_to_navigation_contacts)
-    }
-
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
 
     override fun onDestroyView() {

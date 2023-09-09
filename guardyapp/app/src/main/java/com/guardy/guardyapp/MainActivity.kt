@@ -21,13 +21,13 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.databinding.FragmentProfileBinding
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private val PERMISSION_REQUEST_CODE = 112
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -229,15 +229,28 @@ class MainActivity : AppCompatActivity() {
             R.id.action_logout -> {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
-                TokenManager.saveToken("")
-                navController.navigate(R.id.navigation_login)
+                showLogoutDialog()
                 return true
             }
             // Agrega más casos para manejar otros elementos del menú si es necesario
             else -> return super.onOptionsItemSelected(item)
         }
     }
-    
+
+    fun showLogoutDialog() {
+        val builder: android.app.AlertDialog.Builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle("Cerrar Sesión")
+        builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
+        builder.setPositiveButton("Cerrar Sesión") { dialog, which ->
+            exitSession()}
+        builder.setNegativeButton("Cancelar") { dialog, which -> dialog.dismiss() }
+        builder.show()
+    }
+
+    fun exitSession(){
+        TokenManager.saveToken("")
+        navController.navigate(R.id.navigation_login)
+    }
 
     companion object {
         private const val TAG = "MainActivity"

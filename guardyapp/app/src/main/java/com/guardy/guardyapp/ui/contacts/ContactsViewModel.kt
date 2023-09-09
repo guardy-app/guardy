@@ -1,9 +1,11 @@
 package com.guardy.guardyapp.ui.contacts
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
@@ -30,12 +32,12 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _saveFriendshipStatus = MutableLiveData<GuardyTransactionResult<FriendshipRequest>>()
     val saveFriendshipStatus: LiveData<GuardyTransactionResult<FriendshipRequest>> get() = _saveFriendshipStatus
 
-    init{
-        getContacts()
+    init {
+        loadContacts()
     }
-
-    fun getContacts(): LiveData<List<Contact>> {
-
+    fun loadContacts() {
+        Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
+        _allContacts.value = emptyList()
         viewModelScope.launch {
             try {
                 _allContacts.value = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
@@ -44,8 +46,6 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 e.printStackTrace()
             }
         }
-
-        return allContacts
     }
 
     fun getContactById(id :String) : Contact? {

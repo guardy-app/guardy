@@ -1,13 +1,11 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
@@ -17,6 +15,7 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.StateType
 
@@ -34,6 +33,8 @@ class RoutineActivatedFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -69,7 +70,8 @@ class RoutineActivatedFragment : Fragment() {
                 // Esto en teoria no deberia ocurrir nunca
                 Log.d("RoutineActivatedFragment", "Alarma no activa")
                 goToHome()
-                showErrorMessage("Error","Ha ocurrido un error.")
+                guardyAlertDialog.showErrorMessage("Error","Ha ocurrido un error.",requireContext())
+
             }
         }
 
@@ -103,11 +105,12 @@ class RoutineActivatedFragment : Fragment() {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineActivatedFragment", "Success")
                     goToHome()
-                    showErrorMessage("Aviso", "Rutina ${routine.name} desactivada.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} desactivada.",requireContext())
+
                 }
                 is GuardyTransactionResult.Error -> {
                     Log.d("RoutineActivatedFragment", "Error")
-                    showErrorMessage("Error", "La rutina ${routine.name} no se pudo desactivar.")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo desactivar.",requireContext())
                 }
                 else -> {}
             }
@@ -130,11 +133,12 @@ class RoutineActivatedFragment : Fragment() {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineActivatedFragment", "Success")
                     goToHome()
-                    showErrorMessage("Aviso", "Rutina ${routine.name} disparada.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} disparada.",requireContext())
+
                 }
                 is GuardyTransactionResult.Error -> {
                     Log.d("RoutineActivatedFragment", "Error")
-                    showErrorMessage("Error", "La rutina ${routine.name} no se pudo disparar.")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo disparar.",requireContext())
                 }
                 else -> {}
             }
@@ -149,14 +153,6 @@ class RoutineActivatedFragment : Fragment() {
     private fun goToHome(){
         val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationHome()
         findNavController().navigate(action)
-    }
-
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
 
 }
