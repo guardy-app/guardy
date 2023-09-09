@@ -20,6 +20,8 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import java.util.Calendar
+import kotlin.math.min
 
 
 class RoutineCreateFragment : Fragment() {
@@ -107,14 +109,37 @@ class RoutineCreateFragment : Fragment() {
         if (validateFields()) {
             val routineName = binding.routineName.text
             val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
-            val textShared = binding.infoToShare.text
-
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
                 binding.alarmTypeAutomatic.id -> TriggerType.SCHEDULED
                 else -> TriggerType.MANUAL
             }
+            val textShared = binding.infoToShare.text
+            var minutes = 0
 
-            val routine = Routine("", routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute,false)
+            if(alarm == TriggerType.SCHEDULED){
+                val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
+                val currentMinute = Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
+
+                val selectedHour = binding.timePicker.hour
+                val selectedMinute = binding.timePicker.minute
+
+                Log.d("boca","$selectedHour $selectedMinute")
+
+                minutes = (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute)
+
+                // Si el resultado es negativo, significa que la hora seleccionada es anterior a la hora actual,
+                // por lo que agregamos 24 horas en minutos (1440) para obtener el tiempo hasta la próxima alarma.
+                if (minutes < 0) {
+                    minutes += 1440 // 24 horas en minutos
+                }
+
+                // Ahora 'minutesUntilAlarm' contiene los minutos hasta la hora programada de la alarma,
+                // incluso si la hora seleccionada es anterior a la hora actual.
+            }
+
+
+
+            val routine = Routine("", routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), minutes,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             createRoutine(routine)
