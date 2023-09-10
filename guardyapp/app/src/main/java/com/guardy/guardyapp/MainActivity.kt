@@ -14,14 +14,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
-import com.guardy.guardyapp.databinding.FragmentProfileBinding
+
 
 class MainActivity : AppCompatActivity() {
 
@@ -256,7 +255,4 @@ class MainActivity : AppCompatActivity() {
         private const val TAG = "MainActivity"
         private const val PERMISSION_TAG = "MainActivity_Permission"
     }
-
-
-
 }

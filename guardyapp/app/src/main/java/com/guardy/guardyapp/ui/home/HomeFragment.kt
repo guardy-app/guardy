@@ -14,8 +14,10 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
+import com.guardy.guardyapp.ui.MapsFragment
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.routines.RoutineCreateFragmentDirections
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
@@ -117,5 +119,8 @@ class HomeFragment : Fragment() {
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
     }
-
+    fun viewMap(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_home_to_mapsFragment)
+    }
 }
