@@ -1,3 +1,4 @@
+#!/bin/python3
 """First approach for fastapi REST API"""
 from api.app import create_app
 
