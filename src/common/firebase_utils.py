@@ -29,6 +29,10 @@ def send_notification(token, title, body, data=None):
     """
     Send a notification to a specific device token.
     """
+    if not token:
+        print('No token provided, not sending notification')  # TODO: better handling?
+        return
+
     message = messaging.Message(
         notification=messaging.Notification(
             title=title,
