@@ -32,8 +32,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
     ): Response<LoginResponse> {
         return ServerApi.retrofitService.postLogin(
             RequestBody.create(null, mail),
-            RequestBody.create(null, password),
-            RequestBody.create(null, TokenManager.getFirebaseToken() ?: "")
+            RequestBody.create(null, password)
         )
     }
 

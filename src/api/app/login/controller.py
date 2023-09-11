@@ -8,7 +8,7 @@ from jose import jwt
 from sqlalchemy.orm import Session
 from typing_extensions import Annotated
 
-from api.app.login.types import Token, FCMToken
+from api.app.login.types import Token
 from api.config import settings
 from api.dependencies.db import get_db
 from api.router import get_api_router
@@ -21,7 +21,6 @@ router = get_api_router()
 @router.post("/", response_model=Token)
 async def login_for_access_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
-    fcm_data: FCMToken = None,
     session: Session = Depends(get_db),
 ) -> Token:
     user = User.get_by_email(email=form_data.username, session=session)
@@ -30,9 +29,6 @@ async def login_for_access_token(
     if user.password != form_data.password:
         raise Unauthorized()
 
-    if fcm_data:
-        user.fcm_token = fcm_data.fcm_token
-        session.commit()
     access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
         data={"sub": user.email}, expires_delta=access_token_expires
@@ -44,7 +40,6 @@ async def login_for_access_token(
         first_name=user.first_name,
         last_name=user.last_name,
         born_date=user.born_date,
-        fcm_token=fcm_data.fcm_token
     )
 
 

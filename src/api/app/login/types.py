@@ -25,9 +25,6 @@ class UserResponse(BaseModel):
         return UserResponse(id=user.id)
 
 
-class FCMToken(BaseModel):
-    fcm_token: str
-
 class Token(BaseModel):
     """Token model"""
 
@@ -38,4 +35,3 @@ class Token(BaseModel):
     born_date: datetime.datetime
     id: uuid.UUID
     token_type: str = "bearer"
-    fcm_token: str
