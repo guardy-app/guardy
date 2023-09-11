@@ -17,15 +17,16 @@ from db.models.user import User
 
 from .types import (FriendshipRequestCreate, FriendshipRequestResponse,
                     FriendshipToAcceptRequestResponse)
+from common import firebase_utils
 
 router = get_api_router()
 
 
 @router.post("/", response_model=FriendshipRequestResponse)
 async def create_friendship_request(
-    friendship_request: FriendshipRequestCreate,
-    db_session: Session = Depends(get_db),
-    auth_user: User = Depends(get_current_user),
+        friendship_request: FriendshipRequestCreate,
+        db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
 ) -> FriendshipRequestResponse:
     """Generate a new friendship_requests"""
     try:
@@ -55,6 +56,13 @@ async def create_friendship_request(
                     "You already have a pending friendship request from this user"
                 )
 
+            firebase_utils.send_notification(
+                token=invited_user.firebase_token,
+                title="Guardy",
+                body=f"{auth_user.name} quiere ser tu amigo!",
+                data={"type": "friendship_request", "go_to": "friends"},
+            )
+
         db_friendship_request = FriendshipRequest(
             user_id=auth_user.id,
             friend_email=friendship_request.email,
@@ -69,7 +77,7 @@ async def create_friendship_request(
 
 @router.get("/", response_model=List[FriendshipRequestResponse])
 async def get_friendship_requests(
-    auth_user: User = Depends(get_current_user),
+        auth_user: User = Depends(get_current_user),
 ) -> List[FriendshipRequestResponse]:
     """Get a specific friendship_requests"""
     return [
@@ -80,8 +88,8 @@ async def get_friendship_requests(
 
 @router.get("/to-accept", response_model=List[FriendshipToAcceptRequestResponse])
 async def get_friendship_requests_to_accept(
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> List[FriendshipToAcceptRequestResponse]:
     """Get a specific friendship_requests"""
     friendship_requests = FriendshipRequest.list_pending_by_email(
@@ -95,9 +103,9 @@ async def get_friendship_requests_to_accept(
 
 @router.get("/{friendship_request_id}", response_model=FriendshipRequestResponse)
 async def get_friendship_request(
-    friendship_request_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        friendship_request_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> FriendshipRequestResponse:
     """Get a specific friendship_request"""
     friendship_request = FriendshipRequest.get_by_id(
@@ -106,8 +114,8 @@ async def get_friendship_request(
     if not friendship_request:
         raise NotFound()
     if not (
-        friendship_request.user_id == auth_user.id
-        or friendship_request.friend_email == auth_user.email
+            friendship_request.user_id == auth_user.id
+            or friendship_request.friend_email == auth_user.email
     ):
         raise Forbidden()
     return FriendshipRequestResponse.from_orm(friendship_request)
@@ -117,9 +125,9 @@ async def get_friendship_request(
     "/{friendship_request_id}", response_model=List[FriendshipRequestResponse]
 )
 async def cancel_friendship_requests(
-    friendship_request_id: uuid.UUID,
-    db_session: Session = Depends(get_db),
-    auth_user: User = Depends(get_current_user),
+        friendship_request_id: uuid.UUID,
+        db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
 ) -> List[FriendshipRequestResponse]:
     """Delete an existing friendship_request"""
     friendship_req = FriendshipRequest.get_by_id(
@@ -128,8 +136,8 @@ async def cancel_friendship_requests(
     if not friendship_req:
         raise NotFound()
     if not (
-        friendship_req.user_id == auth_user.id
-        or friendship_req.friend_email == auth_user.email
+            friendship_req.user_id == auth_user.id
+            or friendship_req.friend_email == auth_user.email
     ):
         raise Forbidden()
 
@@ -144,9 +152,9 @@ async def cancel_friendship_requests(
 
 @router.put("/{friendship_request_id}", response_model=FriendshipRequestResponse)
 async def accept_friendship_request(
-    friendship_request_id: uuid.UUID,
-    db_session: Session = Depends(get_db),
-    auth_user: User = Depends(get_current_user),
+        friendship_request_id: uuid.UUID,
+        db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
 ) -> FriendshipRequestResponse:
     """Accept an existing friendship_request"""
     db_friendship_request = FriendshipRequest.get_by_id(

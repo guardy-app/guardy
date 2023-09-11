@@ -28,7 +28,9 @@ async def post_token(
         response = firebase_utils.send_notification(
             token=auth_user.firebase_token,
             title="Guardy",
-            body="Welcome to Guardy!"
+            body="Welcome to Guardy!",
+            data={"type": "welcome", "go_to": "friends"}, # probando nomas
+
         )
 
         print('Sent message, response:', response)

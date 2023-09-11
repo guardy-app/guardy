@@ -25,7 +25,7 @@ cred = firebase_admin.credentials.Certificate(firebase_config)
 default_app = firebase_admin.initialize_app(cred)
 
 
-def send_notification(token, title, body):
+def send_notification(token, title, body, data=None):
     """
     Send a notification to a specific device token.
     """
@@ -35,6 +35,7 @@ def send_notification(token, title, body):
             body=body,
         ),
         token=token,
+        data=data or {},
     )
     response = messaging.send(message)
     print('Sent message, response is:', response)
