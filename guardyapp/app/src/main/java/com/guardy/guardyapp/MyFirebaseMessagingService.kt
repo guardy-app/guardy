@@ -12,6 +12,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.guardy.guardyapp.data.TokenManager
 
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
@@ -109,9 +110,11 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
      *
      * @param token The new token.
      */
-    private fun sendRegistrationToServer(token: String?) {
+    private fun sendRegistrationToServer(token: String) {
         // TODO: Implement this method to send token to your app server.
         Log.d(TAG, "sendRegistrationTokenToServer($token)")
+        TokenManager.saveFirebaseToken(token)
+
     }
 
     // https://console.firebase.google.com/project/guardy-ba594/notification/compose?hl=es-419

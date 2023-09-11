@@ -77,4 +77,14 @@ object TokenManager {
         // TODO: should ping the server to check if the token is still valid
         return true
     }
+
+    fun saveFirebaseToken(token: String) {
+        Log.d("TokenManager", "saveFirebaseToken: $token")
+        sharedPreferences?.edit()?.putString("firebaseToken", token)?.apply()
+    }
+
+    fun getFirebaseToken(): String? {
+        Log.d("TokenManager", "getFirebaseToken: ${sharedPreferences?.getString("firebaseToken", "")}")
+        return sharedPreferences?.getString("firebaseToken", "")
+    }
 }

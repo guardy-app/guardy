@@ -12,7 +12,7 @@ class UserCreate(BaseModel):
     first_name: str
     last_name: str
     born_date: datetime
-
+    firebase_token: str
 
 class UserResponse(BaseModel):
     """Response User model"""

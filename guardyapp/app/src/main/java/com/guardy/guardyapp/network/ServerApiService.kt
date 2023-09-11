@@ -66,7 +66,11 @@ interface ServerApiService {
      */
     @Multipart
     @POST("login/")
-    suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
+    suspend fun postLogin(
+        @Part("username") username : RequestBody,
+        @Part("password") password : RequestBody,
+        @Part("fcm_token") fcmToken: RequestBody
+    ) : Response<LoginResponse>
 
     /**
      ** OBTENER RUTINAS
