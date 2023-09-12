@@ -60,6 +60,14 @@
     <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
     <string name="income_alert_message">%1$s te envió una alerta</string>
 
+    <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
+    <string name="text_alert_name">Nombre de la rutina del usuario</string>
+    <string name="text_alert_information">Información textual de la alerta</string>
+    <string name="text_alert_trigger_type">Tipo de alerta</string>
+    <string name="text_alert_username">Nombre del usuario</string>
+    <string name="text_alert_user_email">Mail del usuario</string>
+    <string name="text_alert_status">Status de la alerta</string>
+
     <!-- PARA EL FRAGMENT ADD CONTACT -->
     <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>
     <string name="text_Send_Invitation">Enviar solicitud</string>
