@@ -29,6 +29,11 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _saveFriendshipStatus = MutableLiveData<GuardyTransactionResult<NotificationItem.FriendRequest>>()
     val saveFriendshipStatus: LiveData<GuardyTransactionResult<NotificationItem.FriendRequest>> get() = _saveFriendshipStatus
 
+    private val _loadContactsStatus = MutableLiveData<GuardyTransactionResult<List<Contact>>>()
+    val loadContactsStatus: LiveData<GuardyTransactionResult<List<Contact>>> get() = _loadContactsStatus
+
+
+
     init {
         loadContacts()
 
@@ -43,12 +48,18 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun loadContacts() {
         Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
         _allContacts.value = emptyList()
+        _loadContactsStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
-                _allContacts.value = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
+                // TODO:
+                //  Esto deberia estar wrappeado en un response para poder chequear que el resultado es success
+                val res = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
+                _allContacts.value = res
+                _loadContactsStatus.value = GuardyTransactionResult.Success(res)
             } catch (e: Exception) {
-                _saveContactStatus.value = GuardyTransactionResult.Error(e)
+                Log.d("ContactsViewModel", "Error loading contacts")
                 e.printStackTrace()
+                _loadContactsStatus.value = GuardyTransactionResult.Error(e)
             }
         }
     }

@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -96,6 +97,34 @@ class NotificationsFragment : Fragment() {
                 }
             }
         }
+
+        val progressBar: ProgressBar = view.findViewById(R.id.progress_bar)
+        progressBar.visibility = View.GONE
+
+        // Observe notificationStatus LiveData
+        notificationsViewModel.notificationStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                is GuardyTransactionResult.Loading -> {
+                    // Show the ProgressBar
+                    progressBar.visibility = View.VISIBLE
+                }
+                is GuardyTransactionResult.Success -> {
+                    // Hide the ProgressBar
+                    progressBar.visibility = View.GONE
+                }
+                is GuardyTransactionResult.Error -> {
+                    // Hide the ProgressBar and show an error Toast
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(context, "An error occurred: ${status.exception.message}", Toast.LENGTH_LONG).show()
+                }
+                else -> {
+                    // Hide the ProgressBar and show an error Toast
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(context, "An error occurred: Unknown error", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
 
 
         binding.recyclerViewNotifications.layoutManager = LinearLayoutManager(context)

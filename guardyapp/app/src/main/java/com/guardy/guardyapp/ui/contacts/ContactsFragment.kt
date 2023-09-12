@@ -4,6 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -11,8 +13,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
-import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 class ContactsFragment : Fragment() {
@@ -25,8 +27,6 @@ class ContactsFragment : Fragment() {
 
     private var _binding: FragmentContactsBinding? = null
     private val binding get() = _binding!!
-
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -74,6 +74,29 @@ class ContactsFragment : Fragment() {
                 return true
             }
         })
+
+        val progressBar: ProgressBar = view.findViewById(R.id.progress_bar)
+        progressBar.visibility = View.GONE
+
+        // Observe loadContactsStatus LiveData
+        viewModel.loadContactsStatus.observe(viewLifecycleOwner) { status ->
+            when (status) {
+                is GuardyTransactionResult.Loading -> {
+                    progressBar.visibility = View.VISIBLE
+                }
+                is GuardyTransactionResult.Success -> {
+                    progressBar.visibility = View.GONE
+                }
+                is GuardyTransactionResult.Error -> {
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(context, "An error occurred: ${status.exception.message}", Toast.LENGTH_LONG).show()
+                }
+                else -> {
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(context, "An error occurred: Unknown error", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
