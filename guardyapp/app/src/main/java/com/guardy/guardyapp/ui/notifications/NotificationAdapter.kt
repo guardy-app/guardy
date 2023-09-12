@@ -72,7 +72,7 @@ class NotificationAdapter(
         private val alertImageView: ImageButton = itemView.findViewById(R.id.arrowImageButton)
 
         fun bind(alert: NotificationItem.Alert) {
-            alertDetailsTextView.text = alert.details
+            alertDetailsTextView.text = itemView.context.getString(R.string.income_alert_message, alert.routineUserName)
 
             alertImageView.setOnClickListener {
                 val position = adapterPosition

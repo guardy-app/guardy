@@ -13,6 +13,7 @@ import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.network.ServerApi
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 class NotificationsViewModel : ViewModel() {
 
@@ -67,11 +68,63 @@ class NotificationsViewModel : ViewModel() {
     private suspend fun fetchAlerts(): List<NotificationItem> {
         // Dummy hardcoded list of alerts
         return listOf(
-            NotificationItem.Alert("Bla te ha enviado una alerta!"),
-            NotificationItem.Alert("Jorge te ha enviado una alerta!"),
-            NotificationItem.Alert("Rayo te ha enviado una alerta!")
+            NotificationItem.Alert(
+                    "asdsadsaas",
+                    "Morning Routine",
+                    "Wake up and get ready",
+                    "Time-based",
+                    "Dummy1",
+                    "alice@email.com",
+                    "ACTIVE",
+                    "2023-01-01T00:00:00.000Z",
+                    "2023-01-01T08:00:00.000Z"
+
+            ),
+            NotificationItem.Alert(
+                    "asdsadsaas",
+                    "Workout Routine",
+                    "Time for some exercise",
+                    "Location-based",
+                    "Bob",
+                    "bob@email.com",
+                    "TRIGGERED",
+                    "2023-01-01T00:00:00.000Z",
+                    "2023-01-01T18:00:00.000Z"
+
+            ),
+            NotificationItem.Alert(
+                    "asdsadsaas",
+                    "Evening Routine",
+                    "Time to relax",
+                    "Time-based",
+                    "Charlie",
+                    "charlie@email.com",
+                    "ACTIVE",
+                    "2023-01-01T00:00:00.000Z",
+                    "2023-01-01T20:00:00.000Z"
+
+            )
         )
     }
+
+
+    private suspend fun fetchAlertsInProgress(): List<NotificationItem> {
+        val res =
+            ServerApi.retrofitService.getIncomingAlarms(
+                "Bearer ${
+                    TokenManager.getToken().toString()
+                }"
+            )
+
+        if (!res.isSuccessful) {
+            Log.d("NotificationsViewModel", "Error fetching alerts: $res")
+            throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
+        }
+
+        return res.body()!!
+
+    }
+
 
     private suspend fun fetchFriendRequests(): List<NotificationItem> {
         val ls =

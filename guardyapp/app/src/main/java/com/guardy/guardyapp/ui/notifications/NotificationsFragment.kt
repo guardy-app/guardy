@@ -34,7 +34,6 @@ class NotificationsFragment : Fragment() {
         )
     }
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -55,7 +54,7 @@ class NotificationsFragment : Fragment() {
             emptyList(),
             onAlertClicked = { alert ->
                 // Display Toast for alert click
-                Toast.makeText(context, "Alert clicked: ${alert.details}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Alert clicked: ${alert.routineUserName}", Toast.LENGTH_SHORT).show()
             },
             onAcceptClicked = { friendRequest ->
                 // Display Toast for accept click
@@ -124,8 +123,6 @@ class NotificationsFragment : Fragment() {
                 }
             }
         }
-
-
 
         binding.recyclerViewNotifications.layoutManager = LinearLayoutManager(context)
         binding.recyclerViewNotifications.adapter = notificationAdapter

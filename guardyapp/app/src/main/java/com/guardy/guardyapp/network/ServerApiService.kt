@@ -143,6 +143,15 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<StateRoutineResponse>
 
+
+    /*
+    * OBTENER ALARMA DE AMIGO
+     */
+    @GET("alarms/incoming")
+    suspend fun getIncomingAlarms(
+        @Header("Authorization") authorization: String) : Response<List<NotificationItem.Alert>>
+
+
     /**
      * DISPARO DE ALARMA
      */
@@ -155,12 +164,15 @@ interface ServerApiService {
      * AVISO DE FALSA ALARMA --> TODO
      */
 
+
+
+
     /**
      * OBTENER CONTACTOS
      */
     @GET("friends/")
     suspend fun getContacts(
-        @Header("Authorization") authorization: String) : List<Contact>
+        @Header("Authorization") authorization: String) : List<Contact> // TODO: wrap in response
 
     /**
      * OBTENER CONTACTO

@@ -39,13 +39,7 @@ data class Alarm(
     @ColumnInfo(name = "update_time")
     var updateTime: Long = System.currentTimeMillis()
 ){
-    fun setState(stType: StateType){
-        stateType = stType
-    }
 
-    fun updateTime(){
-        updateTime = System.currentTimeMillis()
-    }
 }
 enum class StateType {
     ACTIVE, ALARMED, DESACTIVATED
