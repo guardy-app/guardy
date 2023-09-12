@@ -147,7 +147,7 @@ interface ServerApiService {
     /*
     * OBTENER ALARMA DE AMIGO
      */
-    @GET("alarms/incoming")
+    @GET("alarms/incoming/")
     suspend fun getIncomingAlarms(
         @Header("Authorization") authorization: String) : Response<List<NotificationItem.Alert>>
 
@@ -163,8 +163,6 @@ interface ServerApiService {
     /**
      * AVISO DE FALSA ALARMA --> TODO
      */
-
-
 
 
     /**
@@ -187,7 +185,7 @@ interface ServerApiService {
      */
     @GET("friendship-requests/to-accept/")
     suspend fun getFriendshipRequests(
-        @Header("Authorization") authorization: String) : List<NotificationItem.FriendRequest>
+        @Header("Authorization") authorization: String) : Response<List<NotificationItem.FriendRequest>>
 
 
     /**
@@ -204,7 +202,7 @@ interface ServerApiService {
     @PUT("friendship-requests/{id}")
     suspend fun acceptContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<List<FriendshipRequestResponse>>
+        @Path("id") id: String) : Response<FriendshipRequestResponse>
 
     /**
      * RECHAZAR SOLICITUD DE AMISTAD

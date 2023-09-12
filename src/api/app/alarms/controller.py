@@ -23,7 +23,7 @@ router = get_api_router()
 
 @router.post("/", response_model=AlarmResponse)
 async def create_alarm(
-    alarm: AlarmCreate, db_session: Session = Depends(get_db)
+        alarm: AlarmCreate, db_session: Session = Depends(get_db)
 ) -> AlarmResponse:
     """Generate a new alarm"""
     try:
@@ -50,19 +50,29 @@ async def create_alarm(
 
 @router.get("/", response_model=List[AlarmResponse])
 async def get_alarms(
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> List[AlarmResponse]:
     """Get a specific alarm"""
     alarms = Alarm.list_all_active_for_user(user_id=auth_user.id, session=db_session)
     return [AlarmResponse.from_db(alarm=alarm) for alarm in alarms]
 
 
+@router.get("/incoming", response_model=List[IncomingAlarm])
+async def get_incoming_alarms(
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> List[IncomingAlarm]:
+    """Get a specific alarm"""
+    alarms = Alarm.list_all_active_for_target_user(user_id=auth_user.id, session=db_session)
+    return [IncomingAlarm.from_db(alarm=alarm) for alarm in alarms]
+
+
 @router.get("/{alarm_id}", response_model=AlarmResponse)
 async def get_alarm(
-    alarm_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Get a specific alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
@@ -73,19 +83,9 @@ async def get_alarm(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.get("/incoming", response_model=List[IncomingAlarm])
-async def get_incoming_alarms(
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
-) -> List[IncomingAlarm]:
-    """Get a specific alarm"""
-    alarms = Alarm.list_all_active_for_target_user(user_id=auth_user.id, session=db_session)
-    return [IncomingAlarm.from_db(alarm=alarm) for alarm in alarms]
-
-
 @router.delete("/{alarm_id}", response_model=AlarmResponse)
 async def delete_alarm(
-    alarm_id: uuid.UUID, session: Session = Depends(get_db)
+        alarm_id: uuid.UUID, session: Session = Depends(get_db)
 ) -> AlarmResponse:
     """Generate a new alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
@@ -99,7 +99,7 @@ async def delete_alarm(
 
 @router.put("/{alarm_id}", response_model=AlarmResponse)
 async def trigger_alarm(
-    alarm_id: uuid.UUID, session: Session = Depends(get_db), aws: AWS = Depends(AWS)
+        alarm_id: uuid.UUID, session: Session = Depends(get_db), aws: AWS = Depends(AWS)
 ) -> AlarmResponse:
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)

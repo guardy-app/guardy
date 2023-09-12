@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session, relationship
 
 import db.models.routine
 from common.notifications.email import send_email
+from common import firebase_utils
 
 from . import Base, guardy_models, metadata_obj
 
@@ -72,8 +73,18 @@ class Alarm(Base):  # pylint: disable=R0903
                 subject="Tremendo lio",
                 sender_email=sender_email,
             )
+
+            firebase_utils.send_notification(
+                token=friend.firebase_token,
+                title="Guardy",
+                body=f"{self.routine.user.first_name.first_name} te envio una alerta!",
+                data={"type": "new_notification"},
+            )
+
         self.status = AlarmStatus.TRIGGERED
         session.commit()
+
+
 
     def should_trigger(self) -> bool:
         return (
