@@ -48,9 +48,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         _allRoutines.value = routines
     }
 
-    private val _allContacts = MutableLiveData<List<Contact>>()
-    val allContacts: LiveData<List<Contact>> get() = _allContacts
-
     init {
         loadRoutines()
     }
@@ -71,21 +68,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         // Remove the observer when the ViewModel is cleared to prevent memory leaks
         // and unwanted updates when the ViewModel is no longer in use.
         _allRoutines.removeObserver(routinesObserver)
-    }
-
-    fun getRoutinesFromAPI() {
-        viewModelScope.launch {
-            try {
-                val response =
-                    ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken()}")
-                if (response.isSuccessful) {
-                    _allAPIRoutines.value = response.body()
-                }
-            }
-            catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
     }
 
     fun getRoutineById(id: String): Flow<Routine> {

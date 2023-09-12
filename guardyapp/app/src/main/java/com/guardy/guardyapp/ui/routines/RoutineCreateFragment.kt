@@ -56,24 +56,6 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        /*
-        contactsViewModel.allContacts.observe(viewLifecycleOwner) { contacts ->
-                val listaDeContactos = contacts.map { contact -> contact.mail }
-
-                Log.d("RoutineCreateFragment","$listaDeContactos")
-
-                // ArrayAdapter con la lista de mails de los contactos
-                val adapter = ArrayAdapter(requireContext(), R.layout.simple_spinner_item, listaDeContactos)
-
-                // Establecer el diseño de la lista desplegable
-                adapter.setDropDownViewResource(R.layout.simple_spinner_dropdown_item)
-
-                // Vincular el adaptador al Spinner
-                binding.designatedContact.adapter = adapter
-        }
-
-        */
-
         val adapter = ContactAdapter(1) { _ ->
             // Aquí puedes manejar la acción cuando se hace clic en un elemento
             // Por ejemplo, puedes mostrar información sobre el contacto o realizar otras acciones.
@@ -92,7 +74,6 @@ class RoutineCreateFragment : Fragment() {
             contacts.let {
                 designatedContactsIds = adapter.selectedContacts.value!!.map { contact -> contact.id  }
             }
-
         }
 
         Log.d("boca1","$designatedContactsIds")
@@ -163,8 +144,6 @@ class RoutineCreateFragment : Fragment() {
                 // Ahora 'minutesUntilAlarm' contiene los minutos hasta la hora programada de la alarma,
                 // incluso si la hora seleccionada es anterior a la hora actual.
             }
-
-
 
             val routine = Routine("", routineName.toString(), designatedContacts, alarm, textShared.toString(), minutes,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
