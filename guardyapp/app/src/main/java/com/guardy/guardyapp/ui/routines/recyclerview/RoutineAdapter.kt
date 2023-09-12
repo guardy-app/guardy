@@ -36,7 +36,7 @@ class RoutineAdapter(private val isGridLayout: Boolean,
         RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.arrowImageView.setOnClickListener {
+            binding.arrowImageButton.setOnClickListener {
                 val position = adapterPosition
                 if (position != RecyclerView.NO_POSITION) {
                     val routine = getItem(position)

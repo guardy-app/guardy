@@ -61,7 +61,7 @@ class Alarm(Base):  # pylint: disable=R0903
         session.commit()
 
     def trigger(
-        self, session: Session, ses_client: SESClient, sender_email: str
+            self, session: Session, ses_client: SESClient, sender_email: str
     ) -> None:
         self.execution_time = datetime.utcnow()
         for friend in self.routine.associated_friends(session=session):
@@ -77,12 +77,12 @@ class Alarm(Base):  # pylint: disable=R0903
 
     def should_trigger(self) -> bool:
         return (
-            self.status == AlarmStatus.ACTIVE
-            and self.routine.trigger_type == db.models.routine.TriggerType.SCHEDULED
-            and self.routine.alarm_minutes is not None
-            and self.routine.created_time
-            + timedelta(minutes=self.routine.alarm_minutes)
-            <= datetime.utcnow()
+                self.status == AlarmStatus.ACTIVE
+                and self.routine.trigger_type == db.models.routine.TriggerType.SCHEDULED
+                and self.routine.alarm_minutes is not None
+                and self.routine.created_time
+                + timedelta(minutes=self.routine.alarm_minutes)
+                <= datetime.utcnow()
         )
 
     @classmethod
@@ -91,7 +91,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_active_for_user(
-        cls, user_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -104,8 +104,25 @@ class Alarm(Base):  # pylint: disable=R0903
         )
 
     @classmethod
+    def list_all_active_for_target_user(
+            cls, user_id: uuid.UUID, session: Session
+    ) -> List["Alarm"]:
+        return (
+            session.query(cls)
+            .join(
+                db.models.routine_friends_association.RoutineFriendsAssociation,
+                cls.routine_id == db.models.routine_friends_association.RoutineFriendsAssociation.routine_id
+            )
+            .filter(
+                db.models.routine_friends_association.RoutineFriendsAssociation.friend_id == user_id,
+                cls.status == AlarmStatus.ACTIVE,
+            )
+            .all()
+        )
+
+    @classmethod
     def get_active_for_user_and_routine(
-        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)

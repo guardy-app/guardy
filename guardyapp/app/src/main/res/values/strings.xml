@@ -57,6 +57,8 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
     <string name="text_All_Notifications">Tus notificaciones</string>
+    <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
+    <string name="income_alert_message">%1$s te envió una alerta</string>
 
     <!-- PARA EL FRAGMENT ADD CONTACT -->
     <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>
@@ -85,7 +87,7 @@
 
     <!-- PARA EL FIREBASE -->
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="default_notification_channel_name" translatable="true">GuardyServer</string>
+    <string name="default_notification_channel_name" translatable="true">Canal de notificaciones principal</string>
     <string name="fcm_message">FCM Message</string>
 
 </resources>

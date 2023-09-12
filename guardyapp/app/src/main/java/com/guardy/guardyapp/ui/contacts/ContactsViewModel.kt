@@ -5,14 +5,14 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import kotlinx.coroutines.launch
 
@@ -22,28 +22,44 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _allContacts = MutableLiveData<List<Contact>>()
     val allContacts: LiveData<List<Contact>> get() = _allContacts
 
-    private val _allFriendshipRequest = MutableLiveData<List<FriendshipRequest>>()
-    private val allFriendshipRequest: LiveData<List<FriendshipRequest>> get() = _allFriendshipRequest
-
     // This LiveData is updated to reflect the current status of the saveRoutine operation
     private val _saveContactStatus = MutableLiveData<GuardyTransactionResult<Contact>>()
     val saveContactStatus: LiveData<GuardyTransactionResult<Contact>> get() = _saveContactStatus
 
-    private val _saveFriendshipStatus = MutableLiveData<GuardyTransactionResult<FriendshipRequest>>()
-    val saveFriendshipStatus: LiveData<GuardyTransactionResult<FriendshipRequest>> get() = _saveFriendshipStatus
+    private val _saveFriendshipStatus = MutableLiveData<GuardyTransactionResult<NotificationItem.FriendRequest>>()
+    val saveFriendshipStatus: LiveData<GuardyTransactionResult<NotificationItem.FriendRequest>> get() = _saveFriendshipStatus
+
+    private val _loadContactsStatus = MutableLiveData<GuardyTransactionResult<List<Contact>>>()
+    val loadContactsStatus: LiveData<GuardyTransactionResult<List<Contact>>> get() = _loadContactsStatus
+
+
 
     init {
         loadContacts()
+
+        // This observer is triggered when anther user accepts a friend request
+        NotificationEventHolder.friendRequestAcceptedEvent.observeForever {
+            if (it) {
+                loadContacts()
+                NotificationEventHolder.friendRequestAcceptedEvent.postValue(false)
+            }
+        }
     }
     fun loadContacts() {
         Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
         _allContacts.value = emptyList()
+        _loadContactsStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
-                _allContacts.value = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
+                // TODO:
+                //  Esto deberia estar wrappeado en un response para poder chequear que el resultado es success
+                val res = ServerApi.retrofitService.getContacts("Bearer ${TokenManager.getToken().toString()}")
+                _allContacts.value = res
+                _loadContactsStatus.value = GuardyTransactionResult.Success(res)
             } catch (e: Exception) {
-                _saveContactStatus.value = GuardyTransactionResult.Error(e)
+                Log.d("ContactsViewModel", "Error loading contacts")
                 e.printStackTrace()
+                _loadContactsStatus.value = GuardyTransactionResult.Error(e)
             }
         }
     }
@@ -58,19 +74,6 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
 
     fun getContactByEmail(email :String) : Contact? {
         return _allContacts.value?.find { contact -> contact.mail == email }
-    }
-
-    fun getFriendshipRequests(): LiveData<List<FriendshipRequest>> {
-
-        viewModelScope.launch {
-            try {
-                _allFriendshipRequest.value = ServerApi.retrofitService.getFriendshipRequests("Bearer ${TokenManager.getToken().toString()}")
-            } catch (e: Exception) {
-                _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
-            }
-        }
-        return allFriendshipRequest
     }
 
     fun addContact(contact: Contact) {
@@ -110,25 +113,23 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
         }
     }
 
-    fun acceptContact(friendshipRequest: FriendshipRequest){
-        viewModelScope.launch {
-            try {
-                val response =
-                    ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
-                if (response.isSuccessful) {
-                    _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
-                } else {
-                    _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to accept friend from backend"))
-                }
-            } catch (e: Exception) {
-                _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
+    suspend fun acceptContact(friendshipRequest: NotificationItem.FriendRequest){
+        try {
+            val response =
+                ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
+            if (response.isSuccessful) {
+                _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
+            } else {
+                _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to accept friend from backend"))
             }
+        } catch (e: Exception) {
+            _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
+            e.printStackTrace()
         }
+
     }
 
-    fun declineContact(friendshipRequest: FriendshipRequest){
-        viewModelScope.launch {
+    suspend fun declineContact(friendshipRequest: NotificationItem.FriendRequest){
             try {
                 val response =
                     ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
@@ -142,8 +143,6 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 e.printStackTrace()
             }
         }
-    }
-
 }
 
 /**

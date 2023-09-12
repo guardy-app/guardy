@@ -25,7 +25,7 @@
             android:text="ALERTA"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintEnd_toStartOf="@id/arrowImageView"
+            app:layout_constraintEnd_toStartOf="@id/arrowImageButton"
             app:layout_constraintHorizontal_bias="0.0"/>
 
         <TextView
@@ -35,30 +35,19 @@
             android:textColor="#FFFFFF"
             android:textSize="16sp"
             android:fontFamily="@font/work_sans_medium"
-            android:text="Nombre de la persona:"
+            android:text="foo"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/text_notification_alert"
-            app:layout_constraintEnd_toStartOf="@id/arrowImageView"
+            app:layout_constraintEnd_toStartOf="@id/arrowImageButton"
             app:layout_constraintHorizontal_bias="0.0"/>
 
-        <TextView
-            android:id="@+id/text_notification_description"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:fontFamily="@font/work_sans_medium"
-            android:text="Descripcion:"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/text_notification_name"
-            app:layout_constraintEnd_toStartOf="@id/arrowImageView"
-            app:layout_constraintHorizontal_bias="0.0"/>
 
-        <ImageView
-            android:id="@+id/arrowImageView"
+        <ImageButton
+            android:id="@+id/arrowImageButton"
             android:layout_width="35dp"
             android:layout_height="35dp"
             android:src="@drawable/baseline_arrow_forward_24"
+            android:contentDescription="Ver detalles de la alerta"
             android:background="@drawable/circle_background"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"

@@ -1,12 +1,142 @@
 package com.guardy.guardyapp.ui.notifications
 
+import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.NotificationEventHolder
+import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.NotificationItem
+import com.guardy.guardyapp.network.ServerApi
+import kotlinx.coroutines.launch
+import java.util.UUID
 
-class NotificationsViewModel : ViewModel(){
-    private val _text = MutableLiveData<String>().apply {
-        value = "This is Notifications Fragment"
+class NotificationsViewModel : ViewModel() {
+
+    private val _notificationItems = MutableLiveData<List<NotificationItem>>()
+    val notificationItems: LiveData<List<NotificationItem>> get() = _notificationItems
+
+
+    // This LiveData is updated to reflect the current status of the saveRoutine operation
+    private val _notificationStatus = MutableLiveData<GuardyTransactionResult<List<NotificationItem>>>()
+    val notificationStatus: LiveData<GuardyTransactionResult<List<NotificationItem>>> get() = _notificationStatus
+
+    init {
+        fetchNotifications()
+        // This observer is triggered when a notification is received that need to update notifications screen
+        NotificationEventHolder.newNotificationEvent.observeForever {
+            if (it) {
+                fetchNotifications()
+                NotificationEventHolder.friendRequestAcceptedEvent.postValue(false)
+            }
+        }
     }
-    val text: LiveData<String> = _text
+
+    fun fetchNotifications() {
+        Log.d("NotificationsViewModel", "Loading Notifications livedata for user: ${TokenManager.getUserId()}")
+        _notificationStatus.value = GuardyTransactionResult.Loading
+        viewModelScope.launch {
+
+            try {
+                val alerts = fetchAlerts()
+                val friendRequests = fetchFriendRequests()
+
+                val items = mutableListOf<NotificationItem>()
+                if (alerts.isNotEmpty()) {
+                    items.add(NotificationItem.Header("Tus Alertas"))
+                    items.addAll(alerts)
+                }
+                if (friendRequests.isNotEmpty()) {
+                    items.add(NotificationItem.Header("Tus Solicitudes de amistad"))
+                    items.addAll(friendRequests)
+                }
+
+                _notificationItems.value = items
+                _notificationStatus.value = GuardyTransactionResult.Success(items)
+
+            } catch (e: Exception) {
+                _notificationStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
+            }
+        }
+    }
+
+    private suspend fun fetchAlerts(): List<NotificationItem> {
+        // Dummy hardcoded list of alerts
+        return listOf(
+            NotificationItem.Alert(
+                    "asdsadsaas",
+                    "Morning Routine",
+                    "Wake up and get ready",
+                    "Time-based",
+                    "Dummy1",
+                    "alice@email.com",
+                    "ACTIVE",
+                    "2023-01-01T00:00:00.000Z",
+                    "2023-01-01T08:00:00.000Z"
+
+            ),
+            NotificationItem.Alert(
+                    "asdsadsaas",
+                    "Workout Routine",
+                    "Time for some exercise",
+                    "Location-based",
+                    "Bob",
+                    "bob@email.com",
+                    "TRIGGERED",
+                    "2023-01-01T00:00:00.000Z",
+                    "2023-01-01T18:00:00.000Z"
+
+            ),
+            NotificationItem.Alert(
+                    "asdsadsaas",
+                    "Evening Routine",
+                    "Time to relax",
+                    "Time-based",
+                    "Charlie",
+                    "charlie@email.com",
+                    "ACTIVE",
+                    "2023-01-01T00:00:00.000Z",
+                    "2023-01-01T20:00:00.000Z"
+
+            )
+        )
+    }
+
+
+    private suspend fun fetchAlertsInProgress(): List<NotificationItem> {
+        val res =
+            ServerApi.retrofitService.getIncomingAlarms(
+                "Bearer ${
+                    TokenManager.getToken().toString()
+                }"
+            )
+
+        if (!res.isSuccessful) {
+            Log.d("NotificationsViewModel", "Error fetching alerts: $res")
+            throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
+        }
+
+        return res.body()!!
+
+    }
+
+
+    private suspend fun fetchFriendRequests(): List<NotificationItem> {
+        val ls =
+            ServerApi.retrofitService.getFriendshipRequests(
+                "Bearer ${
+                    TokenManager.getToken().toString()
+                }"
+            )
+        Log.d("NotificationsViewModel", "Friendship requests: $ls")
+        return ls
+    }
+
+
+
 }

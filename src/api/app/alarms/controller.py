@@ -16,7 +16,7 @@ from db.models.alarm import Alarm, AlarmStatus
 from db.models.routine import Routine
 from db.models.user import User
 
-from .types import AlarmCreate, AlarmResponse
+from .types import AlarmCreate, AlarmResponse, IncomingAlarm
 
 router = get_api_router()
 
@@ -71,6 +71,16 @@ async def get_alarm(
     if alarm.routine.user.id != auth_user.id:
         raise Forbidden()
     return AlarmResponse.from_db(alarm=alarm)
+
+
+@router.get("/incoming", response_model=List[IncomingAlarm])
+async def get_incoming_alarms(
+    auth_user: User = Depends(get_current_user),
+    db_session: Session = Depends(get_db),
+) -> List[IncomingAlarm]:
+    """Get a specific alarm"""
+    alarms = Alarm.list_all_active_for_target_user(user_id=auth_user.id, session=db_session)
+    return [IncomingAlarm.from_db(alarm=alarm) for alarm in alarms]
 
 
 @router.delete("/{alarm_id}", response_model=AlarmResponse)

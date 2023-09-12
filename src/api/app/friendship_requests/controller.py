@@ -60,7 +60,7 @@ async def create_friendship_request(
                 token=invited_user.firebase_token,
                 title="Guardy",
                 body=f"{auth_user.first_name} quiere ser tu amigo!",
-                data={"type": "friendship_request", "go_to": "friends"},
+                data={"type": "new_notification"},
             )
 
         db_friendship_request = FriendshipRequest(
@@ -182,6 +182,14 @@ async def accept_friendship_request(
         db_session.add(db_friendship)
         db_friendship_request.status = FriendshipRequestStatus.ACCEPTED
         db_session.commit()
+
+        firebase_utils.send_notification(
+            token=User.get_by_id(db_friendship_request.user_id, db_session).firebase_token,
+            title="Guardy",
+            body=f"{auth_user.first_name} ha aceptado tu solicitud de amistad!",
+            data={"type": "friendship_request_accepted"},
+        )
+
         return FriendshipRequestResponse.from_orm(db_friendship_request)
     except IntegrityError:
         raise InvalidRequest()
