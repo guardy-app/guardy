@@ -5,13 +5,14 @@ import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
-import com.guardy.guardyapp.databinding.FriendshipCardBinding
 import com.guardy.guardyapp.network.contacts.FriendshipRequest
 
+/*
 class FriendshipRequestAdapter(private val onAcceptClicked: (FriendshipRequest) -> Unit,
                                private val onDeclineClicked: (FriendshipRequest) -> Unit
 ) :
     ListAdapter<FriendshipRequest, FriendshipRequestAdapter.FriendshipRequestViewHolder>(DiffCallback) {
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FriendshipRequestViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         val binding = FriendshipCardBinding.inflate(inflater, parent, false)
@@ -60,3 +61,4 @@ class FriendshipRequestAdapter(private val onAcceptClicked: (FriendshipRequest) 
         }
     }
 }
+*/

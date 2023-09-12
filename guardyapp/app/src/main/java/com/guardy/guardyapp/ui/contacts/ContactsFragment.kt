@@ -18,7 +18,6 @@ import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
-import com.guardy.guardyapp.ui.contacts.recyclerView.FriendshipRequestAdapter
 
 class ContactsFragment : Fragment() {
 
@@ -48,7 +47,7 @@ class ContactsFragment : Fragment() {
         /**
          * SOLICITUDES DE AMISTAD
          */
-
+/*
         val adapterFriendshipRequests = FriendshipRequestAdapter(
             onAcceptClicked = { selectedRequest ->
                 acceptContact(selectedRequest)
@@ -66,7 +65,7 @@ class ContactsFragment : Fragment() {
                 adapterFriendshipRequests.submitList(it)
             }
         }
-
+*/
         /**
          * CONTACTOS GENERALES
          */
