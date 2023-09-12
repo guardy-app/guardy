@@ -23,6 +23,7 @@ sqlalchemy = "*"
 starlette = "*"
 psycopg2-binary = "*"
 pre-commit = "*"
+firebase-admin = "*"
 
 [dev-packages]
 

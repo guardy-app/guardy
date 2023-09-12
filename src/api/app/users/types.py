@@ -13,7 +13,6 @@ class UserCreate(BaseModel):
     last_name: str
     born_date: datetime
 
-
 class UserResponse(BaseModel):
     """Response User model"""
 

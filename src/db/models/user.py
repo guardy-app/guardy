@@ -26,6 +26,7 @@ users_table = Table(
     Column("first_name", String, nullable=False),
     Column("last_name", String, nullable=False),
     Column("born_date", DateTime, nullable=False),
+    Column("firebase_token", String, index=True),
 )
 
 
@@ -40,6 +41,7 @@ class User(Base):  # pylint: disable=R0903
     first_name: str
     last_name: str
     born_date: datetime.datetime
+    firebase_token: str = None
 
     routines: List["db.models.routine.Routine"] = field(init=False)
     friendship_requests: List["db.models.friendship_request.FriendshipRequest"] = field(

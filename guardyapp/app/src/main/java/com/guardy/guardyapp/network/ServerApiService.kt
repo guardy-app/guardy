@@ -6,6 +6,8 @@ import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
+import com.guardy.guardyapp.network.firebase_token.FirebaseTokenUpdateResponse
+import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
@@ -28,6 +30,8 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 
 
 private const val BASE_URL = "http://10.0.2.2:3000/"
@@ -45,8 +49,20 @@ private val moshi = Moshi.Builder()
  * Use the Retrofit builder to build a retrofit object using a Moshi converter with our Moshi
  * object.
  */
+// Create an HttpLoggingInterceptor object
+val logging = HttpLoggingInterceptor().apply {
+    level = HttpLoggingInterceptor.Level.BODY
+}
+
+// Create an OkHttpClient and add the logging interceptor
+val client = OkHttpClient.Builder()
+    .addInterceptor(logging)
+    .build()
+
+// Modify your Retrofit builder to use the custom OkHttpClient
 private val retrofit = Retrofit.Builder()
     .addConverterFactory(MoshiConverterFactory.create(moshi))
+    .client(client)  // Add this line
     .baseUrl(BASE_URL)
     .build()
 
@@ -66,7 +82,10 @@ interface ServerApiService {
      */
     @Multipart
     @POST("login/")
-    suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
+    suspend fun postLogin(
+        @Part("username") username : RequestBody,
+        @Part("password") password : RequestBody,
+    ) : Response<LoginResponse>
 
     /**
      ** OBTENER RUTINAS
@@ -199,7 +218,17 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<String>
 
+    @POST("users/firebase_token")
+    suspend fun postFirebaseToken(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<FirebaseTokenUpdateResponse>
 
+
+    @PUT("firebase_token/")
+    suspend fun putFirebaseToken(
+        @Header("Authorization") authorization: String,
+        @Body updateTokenRequest: UpdateTokenRequest
+    ) : Response<FirebaseTokenUpdateResponse>
 }
 
 /**

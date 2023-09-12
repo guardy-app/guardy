@@ -3,9 +3,20 @@ package com.guardy.guardyapp.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import android.widget.Toast
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import androidx.security.crypto.MasterKeys
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
+import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.RequestBody
+import retrofit2.Response
 
 object TokenManager {
     private const val PREF_NAME = "MyAppPrefs"
@@ -42,6 +53,7 @@ object TokenManager {
     fun saveToken(token: String) {
         Log.d("TokenManager", "saveToken: $token")
         sharedPreferences?.edit()?.putString(TOKEN_KEY, token)?.apply()
+        putFirebaseTokenToServer()
     }
 
     // Function to retrieve the token
@@ -77,4 +89,40 @@ object TokenManager {
         // TODO: should ping the server to check if the token is still valid
         return true
     }
+
+    fun saveFirebaseToken(token: String) {
+        Log.d("TokenManager", "saveFirebaseToken: $token")
+        sharedPreferences?.edit()?.putString("firebaseToken", token)?.apply()
+        putFirebaseTokenToServer()
+    }
+
+    fun getFirebaseToken(): String? {
+        Log.d("TokenManager", "getFirebaseToken: ${sharedPreferences?.getString("firebaseToken", "")}")
+        return sharedPreferences?.getString("firebaseToken", "")
+    }
+
+    fun putFirebaseTokenToServer() {
+        val fcmToken = getFirebaseToken()
+        if (tokenIsValid() && fcmToken != null) {
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val tokenRequest = UpdateTokenRequest(fcmToken)
+
+                    val response = ServerApi.retrofitService.putFirebaseToken(
+                        "Bearer ${
+                            getToken().toString()
+                        }", tokenRequest)
+                    if (response.isSuccessful) {
+                        Log.d("TokenManager", "Successfully sent FCM token to server.")
+                    } else {
+                        Log.e("TokenManager", "Failed to send FCM token to server: ${response.errorBody()}")
+                    }
+                } catch (e: Exception) {
+                    Log.e("TokenManager", "Exception while sending FCM token to server: ${e.message}")
+                }
+            }
+        }
+    }
+
+
 }

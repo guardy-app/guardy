@@ -42,7 +42,11 @@ class SignUpViewModel : ViewModel() {
                         } else if (response.code() == 409) {
                             _signUpResult.value =
                                 SignUpResult.Error("El usuario ya existe, elija uno distinto.")
+                        } else {
+                            _signUpResult.value =
+                                SignUpResult.Error("Ha ocurrido un error con el servidor ${response.code()} ${response.message()}")
                         }
+
                     } catch (e: Exception) {
                         _signUpResult.value =
                             SignUpResult.Error("Ha ocurrido un error con el servidor ${e.message.toString()}")
