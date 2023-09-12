@@ -8,6 +8,7 @@ import android.content.Intent
 import android.media.RingtoneManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.MutableLiveData
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -41,6 +42,14 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // Check if message contains a data payload.
         if (remoteMessage.data.isNotEmpty()) {
             Log.d(TAG, "Message data payload: ${remoteMessage.data}")
+
+            if (remoteMessage.data["type"] == "friendship_request_accepted")
+                NotificationEventHolder.friendRequestAcceptedEvent.postValue(true)
+
+            if (remoteMessage.data["type"] == "new_notification")
+                NotificationEventHolder.newNotificationEvent.postValue(true)
+
+
 
             // Check if data needs to be processed by long running job
             if (isLongRunningJob()) {
@@ -144,4 +153,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         private const val TAG = "MyFirebaseMsgService"
     }
+}
+
+object NotificationEventHolder {
+    val friendRequestAcceptedEvent = MutableLiveData<Boolean>()
+    val newNotificationEvent = MutableLiveData<Boolean>()
 }

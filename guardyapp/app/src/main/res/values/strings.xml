@@ -57,6 +57,7 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
     <string name="text_All_Notifications">Tus notificaciones</string>
+    <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
 
     <!-- PARA EL FRAGMENT ADD CONTACT -->
     <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>

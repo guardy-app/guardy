@@ -33,32 +33,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Solicitudes de amigos -->
-        <TextView
-            android:id="@+id/text_friend_requests"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_marginTop="16dp"
-            android:layout_marginEnd="16dp"
-            android:fontFamily="@font/work_sans_medium"
-            android:text="Solicitudes de Amigos"
-            android:textSize="18sp"
-            android:textColor="#9D65C9"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/searchContacts" />
-
-        <!-- Lista de solicitudes de amigos -->
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerViewFriendRequests"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_friend_requests" />
-
         <!-- Texto "Todos mis contactos" -->
         <TextView
             android:id="@+id/text_all_contacts"
@@ -73,7 +47,7 @@
             android:textColor="#9D65C9"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/recyclerViewFriendRequests" />
+            app:layout_constraintTop_toBottomOf="@+id/searchContacts" />
 
         <!-- Lista de contactos añadidos -->
         <androidx.recyclerview.widget.RecyclerView
@@ -94,7 +68,8 @@
             android:onClick="@{()-> contactsFragment.goToAddContact()}"
             android:src="@drawable/baseline_add_24"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
+            app:layout_constraintEnd_toEndOf="parent"
+            android:contentDescription="Agregar nuevo contacto" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

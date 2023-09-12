@@ -6,10 +6,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
 
@@ -19,6 +26,12 @@ class NotificationsFragment : Fragment() {
 
     private lateinit var notificationsViewModel: NotificationsViewModel
     private lateinit var notificationAdapter: NotificationAdapter
+
+    private val contactsViewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+    }
 
 
     override fun onCreateView(
@@ -45,13 +58,45 @@ class NotificationsFragment : Fragment() {
             },
             onAcceptClicked = { friendRequest ->
                 // Display Toast for accept click
-                Toast.makeText(context, "Accept clicked: ${friendRequest.details}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Accept clicked: ${friendRequest.fromFirstName}", Toast.LENGTH_SHORT).show()
+
+                // Launch a coroutine to execute suspend functions
+                notificationsViewModel.viewModelScope.launch {
+                    contactsViewModel.acceptContact(friendRequest)
+                    // Fetch notifications again to update the UI
+                    notificationsViewModel.fetchNotifications()
+                    contactsViewModel.loadContacts()
+                }
             },
+
             onDeclineClicked = { friendRequest ->
                 // Display Toast for decline click
-                Toast.makeText(context, "Decline clicked: ${friendRequest.details}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Decline clicked: ${friendRequest.fromFirstName}", Toast.LENGTH_SHORT).show()
+                // Launch a coroutine to execute suspend functions
+                notificationsViewModel.viewModelScope.launch {
+                    contactsViewModel.declineContact(friendRequest)
+                    // Fetch notifications again to update the UI
+                    notificationsViewModel.fetchNotifications()
+                    contactsViewModel.loadContacts()
+                }
             }
         )
+
+        // Observe friendship status changes
+        contactsViewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Success -> {
+                    Toast.makeText(context, "Operation successful for ${result.data.fromFirstName}", Toast.LENGTH_SHORT).show()
+                }
+                is GuardyTransactionResult.Error -> {
+                    Toast.makeText(context, "Operation failed: ${result.exception.message}", Toast.LENGTH_SHORT).show()
+                }
+                else -> {
+                    Toast.makeText(context, "Operation failed: Unknown error", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
 
         binding.recyclerViewNotifications.layoutManager = LinearLayoutManager(context)
         binding.recyclerViewNotifications.adapter = notificationAdapter

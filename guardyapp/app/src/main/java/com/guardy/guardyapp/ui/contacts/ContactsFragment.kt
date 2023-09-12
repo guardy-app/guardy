@@ -1,8 +1,6 @@
 package com.guardy.guardyapp.ui.contacts
 
-import android.app.AlertDialog
 import android.os.Bundle
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -13,10 +11,8 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
-import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
-import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 class ContactsFragment : Fragment() {
@@ -43,32 +39,6 @@ class ContactsFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
-        /**
-         * SOLICITUDES DE AMISTAD
-         */
-/*
-        val adapterFriendshipRequests = FriendshipRequestAdapter(
-            onAcceptClicked = { selectedRequest ->
-                acceptContact(selectedRequest)
-            },
-            onDeclineClicked = { selectedRequest ->
-                declineContact(selectedRequest)
-            }
-        )
-
-        binding.recyclerViewFriendRequests.layoutManager = LinearLayoutManager(this.context)
-        binding.recyclerViewFriendRequests.adapter = adapterFriendshipRequests
-
-        viewModel.getFriendshipRequests().observe(this.viewLifecycleOwner) { friendshipRequests ->
-            friendshipRequests.let {
-                adapterFriendshipRequests.submitList(it)
-            }
-        }
-*/
-        /**
-         * CONTACTOS GENERALES
-         */
 
         val adapter = ContactAdapter(0) {
             val action = ContactsFragmentDirections.actionNavigationContactsToNavigationContactsDetail(it.id)
@@ -109,62 +79,6 @@ class ContactsFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             contactsFragment = this@ContactsFragment
             contactsViewModel = viewModel
-        }
-    }
-
-    fun acceptContact(friendshipRequest: FriendshipRequest){
-
-        viewModel.acceptContact(friendshipRequest)
-        viewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                is GuardyTransactionResult.Success -> {
-                    Log.d("ContactsFragment", "Success")
-                    goToAllContacts()
-                }
-
-                is GuardyTransactionResult.Error -> {
-                    Log.d("ContactsFragment", "Error")
-                    guardyAlertDialog.showErrorMessage( "Error",
-                        "El contacto ${friendshipRequest.fromFirstName} ${friendshipRequest.fromLastName} no se pudo agregar.",requireContext())
-
-                }
-
-                is GuardyTransactionResult.UserError -> {
-                    Log.d("ContactsFragment", "UserError")
-                    guardyAlertDialog.showErrorMessage( "Error", result.reason,requireContext())
-
-                }
-
-                else -> {}
-            }
-        }
-    }
-
-    fun declineContact(friendshipRequest: FriendshipRequest){
-        viewModel.declineContact(friendshipRequest)
-        viewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                is GuardyTransactionResult.Success -> {
-                    Log.d("ContactsFragment", "Success")
-                    goToAllContacts()
-                }
-
-                is GuardyTransactionResult.Error -> {
-                    Log.d("ContactsFragment", "Error")
-                    guardyAlertDialog.showErrorMessage( "Error",
-                        "El contacto ${friendshipRequest.fromFirstName} ${friendshipRequest.fromLastName} no se pudo agregar.",requireContext())
-
-                }
-
-                is GuardyTransactionResult.UserError -> {
-                    Log.d("ContactsFragment", "UserError")
-                    guardyAlertDialog.showErrorMessage( "Error", result.reason,requireContext())
-
-                }
-
-
-                else -> {}
-            }
         }
     }
 

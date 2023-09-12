@@ -1,13 +1,10 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.R
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -16,7 +13,6 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
-import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
@@ -24,7 +20,6 @@ import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 import java.util.Calendar
-import kotlin.math.min
 
 
 class RoutineCreateFragment : Fragment() {

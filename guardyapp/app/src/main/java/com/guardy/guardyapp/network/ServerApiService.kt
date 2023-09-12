@@ -1,10 +1,10 @@
 package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
-import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.firebase_token.FirebaseTokenUpdateResponse
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
@@ -175,7 +175,7 @@ interface ServerApiService {
      */
     @GET("friendship-requests/to-accept/")
     suspend fun getFriendshipRequests(
-        @Header("Authorization") authorization: String) : List<FriendshipRequest>
+        @Header("Authorization") authorization: String) : List<NotificationItem.FriendRequest>
 
 
     /**
@@ -192,7 +192,7 @@ interface ServerApiService {
     @PUT("friendship-requests/{id}")
     suspend fun acceptContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<FriendshipRequestResponse>
+        @Path("id") id: String) : Response<List<FriendshipRequestResponse>>
 
     /**
      * RECHAZAR SOLICITUD DE AMISTAD
@@ -200,7 +200,7 @@ interface ServerApiService {
     @DELETE("friendship-requests/{id}")
     suspend fun declineContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<FriendshipRequestResponse>
+        @Path("id") id: String) : Response<List<FriendshipRequestResponse>>
 
     /**
      * BORRAR CONTACTO

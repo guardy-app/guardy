@@ -92,7 +92,8 @@ class NotificationAdapter(
         private val denyButton: ImageButton = itemView.findViewById(R.id.declineFriend)
 
         fun bind(friendRequest: NotificationItem.FriendRequest) {
-            friendRequestDetailsTextView.text = friendRequest.details
+            friendRequestDetailsTextView.text = itemView.context.getString(R.string.friend_request_message, friendRequest.fromFirstName, friendRequest.fromLastName)
+
 
             acceptButton.setOnClickListener {
                 val position = adapterPosition
