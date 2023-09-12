@@ -59,7 +59,7 @@ async def create_friendship_request(
             firebase_utils.send_notification(
                 token=invited_user.firebase_token,
                 title="Guardy",
-                body=f"{auth_user.name} quiere ser tu amigo!",
+                body=f"{auth_user.first_name} quiere ser tu amigo!",
                 data={"type": "friendship_request", "go_to": "friends"},
             )
 
