@@ -39,7 +39,7 @@ class IncomingAlarm(BaseModel):
     routine_user_email: str
 
     alarm_status: str
-    alarm_created_time: str
+
 
     @classmethod
     def from_db(cls, alarm: Alarm) -> "IncomingAlarm":
@@ -52,5 +52,4 @@ class IncomingAlarm(BaseModel):
             routine_user_name=alarm.routine.user.first_name,
             routine_user_email=alarm.routine.user.email,
             alarm_status=alarm.status.value,
-            alarm_created_time=alarm.created_time,
         )

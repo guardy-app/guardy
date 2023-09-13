@@ -116,7 +116,6 @@ class NotificationsViewModel : ViewModel() {
                 "Dummy1",
                 "alice@email.com",
                 "TRIGGERED",
-                "2023-01-01T00:00:00.000Z",
 
             ),
             NotificationItem.Alert(
@@ -127,7 +126,6 @@ class NotificationsViewModel : ViewModel() {
                 "Bob",
                 "bob@email.com",
                 "TRIGGERED",
-                "2023-01-01T00:00:00.000Z",
 
             ),
             NotificationItem.Alert(
@@ -138,7 +136,6 @@ class NotificationsViewModel : ViewModel() {
                 "Charlie",
                 "charlie@email.com",
                 "TRIGGERED",
-                "2023-01-01T00:00:00.000Z",
 
             )
         )
