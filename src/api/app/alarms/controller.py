@@ -109,6 +109,7 @@ async def trigger_alarm(
     if alarm.status != AlarmStatus.ACTIVE:
         raise InvalidRequest("Alarm is not active")
 
+    print("Triggering alarm")
     alarm.trigger(
         session=session, ses_client=aws.ses(), sender_email=settings.sender_email
     )

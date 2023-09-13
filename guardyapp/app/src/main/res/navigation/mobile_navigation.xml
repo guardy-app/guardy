@@ -170,6 +170,9 @@
             app:destination="@id/navigation_routines"
             app:popUpTo="@+id/navigation_routine_detail"
             app:popUpToInclusive="true"/>
+        <action
+            android:id="@+id/action_navigation_routine_detail_to_navigation_routine_activated"
+            app:destination="@id/navigation_routine_activated" />
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_activated"

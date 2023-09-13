@@ -69,10 +69,15 @@ class NotificationAdapter(
 
     inner class AlertViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         private val alertDetailsTextView: TextView = itemView.findViewById(R.id.text_notification_alert)
+
+        private val alertTextTextView: TextView = itemView.findViewById(R.id.text_notification_name)
+
+
         private val alertImageView: ImageButton = itemView.findViewById(R.id.arrowImageButton)
 
         fun bind(alert: NotificationItem.Alert) {
             alertDetailsTextView.text = itemView.context.getString(R.string.income_alert_message, alert.routineUserName)
+            alertTextTextView.text = alert.routineName
 
             alertImageView.setOnClickListener {
                 val position = adapterPosition

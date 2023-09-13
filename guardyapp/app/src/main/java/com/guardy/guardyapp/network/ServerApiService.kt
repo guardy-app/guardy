@@ -155,7 +155,7 @@ interface ServerApiService {
     /**
      * DISPARO DE ALARMA
      */
-    @POST("alarms/{id}")
+    @PUT("alarms/{id}")
     suspend fun postTriggerAlarm(
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<StateRoutineResponse>
