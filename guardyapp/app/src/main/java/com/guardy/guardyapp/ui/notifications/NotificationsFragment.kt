@@ -26,8 +26,8 @@ class NotificationsFragment : Fragment() {
     private var _binding: FragmentNotificationsBinding? = null
     private val binding get() = _binding!!
 
+    private val notificationsViewModel: NotificationsViewModel by activityViewModels()
 
-    private lateinit var notificationsViewModel: NotificationsViewModel
     private lateinit var notificationAdapter: NotificationAdapter
 
     private val contactsViewModel: ContactsViewModel by activityViewModels {
@@ -41,8 +41,6 @@ class NotificationsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        notificationsViewModel =
-            ViewModelProvider(this).get(NotificationsViewModel::class.java)
         _binding = FragmentNotificationsBinding.inflate(inflater, container, false)
         return binding.root
     }

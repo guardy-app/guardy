@@ -35,6 +35,13 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
+    fun getAlertById(id: String): NotificationItem.Alert? {
+        Log.d("NotificationsViewModel", "getAlertById: $id")
+        Log.d("NotificationsViewModel", "alerts: $alerts")
+        Log.d("NotificationsViewModel", "_notificationItems: ${_notificationItems.value}")
+        return alerts?.find { it.alarmId == id }
+    }
+
     fun fetchNotifications() {
         Log.d("NotificationsViewModel", "Loading Notifications livedata for user: ${TokenManager.getUserId()}")
         _notificationStatus.value = GuardyTransactionResult.Loading
@@ -73,7 +80,8 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
-    private suspend fun fetchAlerts(): List<NotificationItem> {
+    private suspend fun fetchAlerts(): List<NotificationItem.Alert> {
+        Log.d("NotificationsViewModel", "fetchAlerts")
         val res =
             ServerApi.retrofitService.getIncomingAlarms(
                 "Bearer ${
@@ -89,7 +97,8 @@ class NotificationsViewModel : ViewModel() {
     }
 
 
-    private suspend fun fetchFriendRequests(): List<NotificationItem> {
+    private suspend fun fetchFriendRequests(): List<NotificationItem.FriendRequest> {
+        Log.d("NotificationsViewModel", "fetchFriendRequests")
         val res =
             ServerApi.retrofitService.getFriendshipRequests(
                 "Bearer ${
@@ -105,7 +114,7 @@ class NotificationsViewModel : ViewModel() {
         return res.body()!!
     }
 
-    private fun fetchAlertsDummy(): List<NotificationItem> {
+    private fun fetchAlertsDummy(): List<NotificationItem.Alert > {
         // Dummy hardcoded list of alerts
         return listOf(
             NotificationItem.Alert(
@@ -142,7 +151,7 @@ class NotificationsViewModel : ViewModel() {
     }
 
 
-    private fun fetchFriendRequestsDummy(): List<NotificationItem> {
+    private fun fetchFriendRequestsDummy(): List<NotificationItem.FriendRequest> {
         // Return dummy list of friend requests
         return listOf(
             NotificationItem.FriendRequest(
