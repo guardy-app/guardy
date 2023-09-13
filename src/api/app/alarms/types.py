@@ -40,7 +40,6 @@ class IncomingAlarm(BaseModel):
 
     alarm_status: str
     alarm_created_time: str
-    alarm_triggered_time: str
 
     @classmethod
     def from_db(cls, alarm: Alarm) -> "IncomingAlarm":
