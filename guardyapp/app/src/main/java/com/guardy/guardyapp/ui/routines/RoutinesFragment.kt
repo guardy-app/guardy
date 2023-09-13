@@ -59,6 +59,12 @@ class RoutinesFragment : Fragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshTrigger.value = Unit
+    }
+
+
     fun createNewRoutine(){
         Log.d("DashboardFragment", "floating button pressed")
         Log.d("DashboardFragment", "Current token is ${TokenManager.getToken()}")

@@ -178,8 +178,6 @@ class RoutineCreateFragment : Fragment() {
         }
     }
 
-
-
     private fun goToAllRoutines(){
         val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
         findNavController().navigate(action)
