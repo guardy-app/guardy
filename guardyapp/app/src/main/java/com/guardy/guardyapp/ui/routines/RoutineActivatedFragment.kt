@@ -66,16 +66,7 @@ class RoutineActivatedFragment : Fragment() {
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
-            if (alarm.stateType != StateType.ACTIVE){
-                // Esto en teoria no deberia ocurrir nunca
-                Log.d("RoutineActivatedFragment", "Alarma no activa")
-                goToHome()
-                guardyAlertDialog.showErrorMessage("Error","Ha ocurrido un error.",requireContext())
-
-            }
         }
-
-
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -151,6 +142,14 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun goToHome(){
+        val currentFragmentId = findNavController().currentDestination?.id
+        Log.d("CurrentDestination", "Current fragment ID: $currentFragmentId")
+        if (currentFragmentId == R.id.navigation_routine_activated) {
+            Log.d("CurrentDestination", "Current fragment is RoutineActivatedFragment")
+        } else {
+            Log.d("CurrentDestination", "Current fragment is NOT RoutineActivatedFragment")
+        }
+
         val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationHome()
         findNavController().navigate(action)
     }

@@ -12,7 +12,7 @@ import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.NotificationItem
 
 class NotificationDetailFragment : Fragment() {
-    lateinit var alert: NotificationItem.Alert
+    private lateinit var alert: NotificationItem.Alert
     private val navigationArgs: NotificationDetailFragmentArgs by navArgs()
 
     private val notificationsViewModel: NotificationsViewModel by activityViewModels()
