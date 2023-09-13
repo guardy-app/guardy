@@ -109,19 +109,19 @@ class NotificationsViewModel : ViewModel() {
         // Dummy hardcoded list of alerts
         return listOf(
             NotificationItem.Alert(
-                "asdsadsaas",
+                "asd",
                 "Morning Routine",
                 "Wake up and get ready",
                 "Time-based",
                 "Dummy1",
                 "alice@email.com",
-                "ACTIVE",
+                "TRIGGERED",
                 "2023-01-01T00:00:00.000Z",
                 "2023-01-01T08:00:00.000Z"
 
             ),
             NotificationItem.Alert(
-                "asdsadsaas",
+                "asdd",
                 "Workout Routine",
                 "Time for some exercise",
                 "Location-based",
@@ -133,13 +133,13 @@ class NotificationsViewModel : ViewModel() {
 
             ),
             NotificationItem.Alert(
-                "asdsadsaas",
+                "asddd",
                 "Evening Routine",
                 "Time to relax",
                 "Time-based",
                 "Charlie",
                 "charlie@email.com",
-                "ACTIVE",
+                "TRIGGERED",
                 "2023-01-01T00:00:00.000Z",
                 "2023-01-01T20:00:00.000Z"
 
