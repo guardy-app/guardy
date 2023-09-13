@@ -54,5 +54,4 @@ class IncomingAlarm(BaseModel):
             routine_user_email=alarm.routine.user.email,
             alarm_status=alarm.status.value,
             alarm_created_time=alarm.created_time,
-            alarm_triggered_time=alarm.triggered_time
         )

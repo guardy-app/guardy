@@ -16,7 +16,6 @@ sealed class NotificationItem {
         @Json(name = "routine_user_email") val routineUserEmail: String,
         @Json(name = "alarm_status") val alarmStatus: String,
         @Json(name = "alarm_created_time") val alarmCreatedTime: String,
-        @Json(name = "alarm_triggered_time") val alarmTriggeredTime: String
     ): NotificationItem()
 
 
