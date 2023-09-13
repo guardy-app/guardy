@@ -23,6 +23,7 @@ import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.Contact
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -33,10 +34,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         routines.filter { it.isFavourite }
     }
 
+    val refreshTrigger = MutableLiveData<Unit>()
 
-    private var _allAPIRoutines = MutableLiveData<List<Routine>>()
-
-    private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
+    // Combine _saveRoutineStatus and _saveAlarmStatus into a single LiveData object
+    private val _transactionStatus = MutableLiveData<GuardyTransactionResult<List<Routine>>>()
+    val transactionStatus: LiveData<GuardyTransactionResult<List<Routine>>> get() = _transactionStatus
 
     // This LiveData is updated to reflect the current status of the saveRoutine operation
     private val _saveRoutineStatus = MutableLiveData<GuardyTransactionResult<Routine>>()
@@ -48,44 +50,38 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         _allRoutines.value = routines
     }
 
-    private val _allContacts = MutableLiveData<List<Contact>>()
-    val allContacts: LiveData<List<Contact>> get() = _allContacts
-
     init {
         loadRoutines()
+        refreshTrigger.observeForever {
+            loadRoutines()
+        }
+
     }
 
     fun loadRoutines() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
 
-        // Set the LiveData to an empty list initially.
-        _allRoutines.value = emptyList()
+        // Set the LiveData to loading status initially
+        _transactionStatus.value = GuardyTransactionResult.Loading
 
-        // Observe the routines from the database for the current user.
-        // The routinesObserver will update _allRoutines LiveData whenever the data changes.
-        routineDao.getRoutinesForUser(TokenManager.getUserId()).asLiveData().observeForever(routinesObserver)
+        viewModelScope.launch {
+            try {
+                routineDao.getRoutinesForUser(TokenManager.getUserId()).collect { routines ->
+                    _allRoutines.value = routines
+                    _transactionStatus.value = GuardyTransactionResult.Success(routines) // set the status to Success
+                }
+            } catch (e: Exception) {
+                _transactionStatus.value = GuardyTransactionResult.Error(e)
+            }
+        }
     }
+
 
     override fun onCleared() {
         super.onCleared()
         // Remove the observer when the ViewModel is cleared to prevent memory leaks
         // and unwanted updates when the ViewModel is no longer in use.
         _allRoutines.removeObserver(routinesObserver)
-    }
-
-    fun getRoutinesFromAPI() {
-        viewModelScope.launch {
-            try {
-                val response =
-                    ServerApi.retrofitService.getRoutines("Bearer ${TokenManager.getToken()}")
-                if (response.isSuccessful) {
-                    _allAPIRoutines.value = response.body()
-                }
-            }
-            catch (e: Exception) {
-                e.printStackTrace()
-            }
-        }
     }
 
     fun getRoutineById(id: String): Flow<Routine> {

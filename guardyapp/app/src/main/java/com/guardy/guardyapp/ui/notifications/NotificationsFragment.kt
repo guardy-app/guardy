@@ -10,11 +10,13 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
+import com.guardy.guardyapp.ui.contacts.ContactsFragmentDirections
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import kotlinx.coroutines.launch
@@ -24,8 +26,8 @@ class NotificationsFragment : Fragment() {
     private var _binding: FragmentNotificationsBinding? = null
     private val binding get() = _binding!!
 
+    private val notificationsViewModel: NotificationsViewModel by activityViewModels()
 
-    private lateinit var notificationsViewModel: NotificationsViewModel
     private lateinit var notificationAdapter: NotificationAdapter
 
     private val contactsViewModel: ContactsViewModel by activityViewModels {
@@ -39,8 +41,6 @@ class NotificationsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        notificationsViewModel =
-            ViewModelProvider(this).get(NotificationsViewModel::class.java)
         _binding = FragmentNotificationsBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -55,6 +55,8 @@ class NotificationsFragment : Fragment() {
             onAlertClicked = { alert ->
                 // Display Toast for alert click
                 Toast.makeText(context, "Alert clicked: ${alert.routineUserName}", Toast.LENGTH_SHORT).show()
+                val action = NotificationsFragmentDirections.actionNavigationNotificationsToNavigationNotificationDetail(alert.alarmId)
+                this.findNavController().navigate(action)
             },
             onAcceptClicked = { friendRequest ->
                 // Display Toast for accept click

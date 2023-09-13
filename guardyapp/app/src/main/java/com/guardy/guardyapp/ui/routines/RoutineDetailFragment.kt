@@ -1,7 +1,5 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.app.AlertDialog
-import android.hardware.TriggerEvent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -17,7 +15,6 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
-import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
@@ -110,41 +107,6 @@ class RoutineDetailFragment : Fragment() {
         _binding = null
     }
 
-    fun activateAlarmOld() {
-        Log.d("RoutineDetailFragment", "activateAlarm")
-
-        // Check if there are any active alarms
-        // TODO: aca tengo un problema,
-        //   yo estoy observando activealarms
-        //   si no hay ninguna entonces puedo activar sin problemas
-        //   pero al activarlo se vuelve a actualizar activateAlarm y el observer se vuelve a ejecutar
-        //   entonces cuando activo primero printea "Rutina ${routine.name} activada" y despues "Ya hay una rutina activada"
-        viewModel.hasActiveAlarms().asLiveData().observe(viewLifecycleOwner) { hasActive ->
-            if (!hasActive) {
-                // No active alarms, proceed to activate
-                viewModel.activateAlarm(routine)
-                viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
-                    when (result) {
-                        is GuardyTransactionResult.Success -> {
-                            Log.d("RoutineDetailFragment", "Success")
-                            guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
-                        }
-                        is GuardyTransactionResult.Error -> {
-                            Log.d("RoutineDetailFragment", "Error")
-                            guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.",requireContext())
-
-                        }
-                        else -> {}
-                    }
-                }
-            } else {
-                // There is an active alarm, show an error message
-                guardyAlertDialog.showErrorMessage("Error", "Ya hay una rutina activada.",requireContext())
-
-            }
-        }
-    }
-
     fun activateAlarm() {
         Log.d("RoutineDetailFragment", "activateAlarm")
 
@@ -154,6 +116,7 @@ class RoutineDetailFragment : Fragment() {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineDetailFragment", "Success")
                     guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
+                    goToActivatedRoutine(result.data.alarmId)
 
                 }
                 is GuardyTransactionResult.Error -> {
@@ -192,6 +155,12 @@ class RoutineDetailFragment : Fragment() {
         val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
         findNavController().navigate(action)
     }
+
+    private fun goToActivatedRoutine(alarm_id: String){
+        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailToNavigationRoutineActivated(routine.routineId, alarm_id)
+        findNavController().navigate(action)
+    }
+
     fun favouriteRoutine() {
 
         if (!routine.isFavourite) {
