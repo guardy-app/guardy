@@ -5,17 +5,23 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.navArgs
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentContactDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
+import com.guardy.guardyapp.ui.routines.RoutinesViewModel
+import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
+
 class NotificationDetailFragment : Fragment() {
     lateinit var alert: NotificationItem.Alert
     private val navigationArgs: NotificationDetailFragmentArgs by navArgs()
 
-    private lateinit var notificationsViewModel: NotificationsViewModel
+    private val notificationsViewModel: NotificationsViewModel by activityViewModels()
 
     private var _binding: FragmentNotificationAlertDetailBinding? = null
     private val binding get() = _binding!!
@@ -37,20 +43,8 @@ class NotificationDetailFragment : Fragment() {
 
         val id = navigationArgs.notificationId
 
-        // alert = notificationsViewModel.notificationItems.value?.find { notificationItem -> notificationItem. }
+        alert = notificationsViewModel.alerts?.find { notificationItem -> notificationItem.alarmId == id}!!
 
-        alert = NotificationItem.Alert(
-            "asdsadsaas",
-            "Morning Routine",
-            "Wake up and get ready",
-            "Time-based",
-            "Dummy1",
-            "alice@email.com",
-            "ACTIVE",
-            "2023-01-01T00:00:00.000Z",
-            "2023-01-01T08:00:00.000Z"
-
-        )
         bind(alert)
 
         binding.apply {

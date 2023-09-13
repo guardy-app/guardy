@@ -142,9 +142,9 @@
         android:id="@+id/navigation_notification_detail"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationDetailFragment"
         android:label="@string/title_notifications" >
-    <argument
-        android:name="notification_id"
-        app:argType="string" />
+        <argument
+            android:name="notification_id"
+            app:argType="string" />
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_create"
