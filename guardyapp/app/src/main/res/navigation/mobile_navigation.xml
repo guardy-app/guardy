@@ -156,6 +156,21 @@
             app:destination="@id/navigation_routines"
             app:popUpTo="@+id/navigation_routine_create"
             app:popUpToInclusive="true"/>
+        <action
+            android:id="@+id/action_navigation_routine_create_to_navigation_routine_create_2"
+            app:destination="@id/navigation_routine_create_2" />
+    </fragment>
+    <fragment
+        android:id="@+id/navigation_routine_create_2"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineCreateFragment2"
+        android:label="Crear nueva rutina"
+        tools:layout="@layout/fragment_routine_create_2">
+        <action
+            android:id="@+id/action_navigation_routine_create_2_to_navigation_routine_create"
+            app:destination="@id/navigation_routine_create" />
+        <action
+            android:id="@+id/action_navigation_routine_create_2_to_navigation_routines"
+            app:destination="@id/navigation_routines" />
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_detail"

@@ -48,7 +48,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             viewModelScope.launch {
                 // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
                 val dummyId = mail
-                val user = User(dummyId, "", "", 10, "", mail)
+                val user = User(dummyId, "", "", "", "")
                 upsertUser(user)
                 TokenManager.saveToken(dummyId)
                 TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
@@ -64,12 +64,11 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             try {
                 val loginResponse = validateLoginWithBackend(mail, password)
                 if (loginResponse.isSuccessful) {
-                    // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
-                    val dummyId = mail
-                    val user = User(dummyId, "a", "a", 10, "", mail)
+                    val response = loginResponse.body()!!
+                    val user = User(response.id, response.firstName, response.lastName, response.bornDate, response.email)
                     upsertUser(user)
-                    TokenManager.saveToken(loginResponse.body()!!.access_token)
-                    TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
+                    TokenManager.saveToken(response.accessToken)
+                    TokenManager.saveUserId(response.id)
                     TokenManager.setDebugMode(false)
                     _loginResult.value = GuardyTransactionResult.Success(user)
                 } else {

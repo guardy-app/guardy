@@ -116,12 +116,11 @@ class RoutineCreateFragment : Fragment() {
         if (validateFields()) {
             val routineName = binding.routineName.text
             val designatedContacts = designatedContactsIds
-            // val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
                 binding.alarmTypeAutomatic.id -> TriggerType.SCHEDULED
                 else -> TriggerType.MANUAL
             }
-            val textShared = binding.infoToShare.text
+            //val textShared = binding.infoToShare.text
             var minutes = 0
 
             if(alarm == TriggerType.SCHEDULED){
@@ -145,10 +144,12 @@ class RoutineCreateFragment : Fragment() {
                 // incluso si la hora seleccionada es anterior a la hora actual.
             }
 
-            val routine = Routine("", routineName.toString(), designatedContacts, alarm, textShared.toString(), minutes,false)
+            val routine = Routine("", routineName.toString(), designatedContacts, alarm, "", minutes,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
-            createRoutine(routine)
+            //createRoutine(routine)
+            viewModel.savePartialRoutine(routine)
+            goToRoutineCreate2()
         }
     }
 
@@ -182,6 +183,12 @@ class RoutineCreateFragment : Fragment() {
         val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
         findNavController().navigate(action)
     }
+
+    fun goToRoutineCreate2(){
+        val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutineCreate2()
+        findNavController().navigate(action)
+    }
+
     fun cancelButtonPressed(){
         // navigate to routines fragment
         val action =

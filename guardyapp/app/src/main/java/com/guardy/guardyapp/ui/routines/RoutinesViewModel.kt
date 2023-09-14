@@ -27,6 +27,9 @@ import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
+    private val _partialRoutine by lazy { MutableLiveData<Routine>() }
+    val partialRoutine: LiveData<Routine> get() = _partialRoutine
+
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
     val allRoutines: LiveData<List<Routine>> get() = _allRoutines
 
@@ -154,7 +157,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
+    fun savePartialRoutine(routine: Routine){
+        _partialRoutine.value = routine
+    }
 
+    fun deletePartialRoutine(){
+        _partialRoutine.value = null
+    }
 
     /**
      * Sends a routine to the backend server for creation.
