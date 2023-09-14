@@ -4,23 +4,23 @@ secrets:
     external: true
 services:
 
-#  alarms:
-#    build:
-#      context: .
-#      dockerfile: Dockerfile
-#    depends_on:
-#      - database
-#    command: bash -c 'sleep 5; python -m tasks.trigger_alarms'
-#    environment:
-#      - DB_USERNAME=postgres
-#      - DB_PASSWORD=password
-#      - DB_HOST=database
-#      - DB_PORT=5432
-#      - DB_NAME=guardy
-#      - environment=local
-#      - AWS_DEFAULT_REGION=us-east-2
-#      - AWS_ACCESS_KEY_ID=XXX
-#      - AWS_SECRET_ACCESS_KEY=XXX
+  alarms:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    depends_on:
+      - database
+    command: bash -c 'sleep 5; python -m tasks.trigger_alarms'
+    environment:
+      - DB_USERNAME=postgres
+      - DB_PASSWORD=password
+      - DB_HOST=database
+      - db_endpoint=XXX
+      - db_secret_id=XXX
+      - environment=local
+      - AWS_DEFAULT_REGION=us-east-2
+      - AWS_ACCESS_KEY_ID=XXX
+      - AWS_SECRET_ACCESS_KEY=XXX
   app:
     build:
       context: .
@@ -29,20 +29,19 @@ services:
       - 3000:80
     depends_on:
       - database
-    command: bash -c 'sleep 5; uvicorn main:app --host 0.0.0.0 --port 80 --reload'
+    command: bash -c 'sleep 5; uvicorn api.handler_fargate:app --host 0.0.0.0 --port 80 --reload'
     environment:
       - DB_USERNAME=postgres
       - DB_PASSWORD=password
       - DB_HOST=database
-      - DB_PORT=5432
-      - DB_NAME=guardy
+      - db_endpoint=XXX
+      - db_secret_id=XXX
       - environment=local
-      - SSL_SECRET_KEY=d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7 # openssl rand -hex 32
+      - SSL_SECRET_KEY=d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7  # openssl rand -hex 32
       - SSL_ALGORITHM=HS256
       - AWS_DEFAULT_REGION=us-east-2
       - AWS_ACCESS_KEY_ID=XXX
       - AWS_SECRET_ACCESS_KEY=XXX
-
 
   database:
       image: postgres

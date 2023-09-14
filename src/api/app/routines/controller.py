@@ -142,6 +142,10 @@ async def delete_routine(
             if not routine_friend_association:
                 continue
             db_session.delete(routine_friend_association)
+
+        for alarm in routine.alarms:
+            db_session.delete(alarm)
+
         db_session.delete(routine)
         db_session.commit()
     except Exception:

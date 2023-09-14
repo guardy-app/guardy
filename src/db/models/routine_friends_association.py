@@ -1,6 +1,6 @@
 import uuid
 from dataclasses import field
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING, List, Optional
 
 from sqlalchemy import Column, ForeignKey, Table
 from sqlalchemy.dialects.postgresql import UUID
@@ -52,3 +52,9 @@ class RoutineFriendsAssociation(Base):  # pylint: disable=R0903
             .filter_by(friend_id=friend_id, routine_id=routine_id)
             .one_or_none()
         )
+
+    @classmethod
+    def list_by_friend_id(
+        cls, friend_id: uuid.UUID, session: Session
+    ) -> List["RoutineFriendsAssociation"]:
+        return session.query(cls).filter_by(friend_id=friend_id).all()
