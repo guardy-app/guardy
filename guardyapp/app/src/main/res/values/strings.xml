@@ -36,6 +36,7 @@
     <string name="alarm_type_manual">Activación manual</string>
     <string name="alarm_type_automatic">Activación automatica</string>
     <string name="info_to_share_title">Información textual a compartir</string>
+    <string name="files_to_share_title">Archivos a compartir</string>
     <string name="designated_contact_title">Contactos designados</string>
     <string name="time_to_shoot">¿A que hora quieres que la alarma se dispare?</string>
 

@@ -26,7 +26,7 @@
                 android:paddingBottom="64dp">
 
                 <TextView
-                    android:id="@+id/info_to_share_title"
+                    android:id="@+id/infoToShareTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingTop="16dp"
@@ -38,13 +38,41 @@
                     android:textColor="#9D65C9"/>
 
                 <EditText
-                    android:id="@+id/info_to_share"
+                    android:id="@+id/infoToShare"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/work_sans_medium"
                     android:inputType="text"
                     android:padding="16dp" />
 
+                <TextView
+                    android:id="@+id/filesToShareTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="16dp"
+                    android:paddingBottom="8dp"
+                    android:text="@string/files_to_share_title"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textSize="20sp"
+                    android:textColor="#9D65C9"/>
+
+                <com.google.android.material.floatingactionbutton.FloatingActionButton
+                    android:id="@+id/buttonAttachFiles"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:onClick="@{() -> routineCreateFragment2.attachFiles()}"
+                    android:backgroundTint="#745F9A"
+                    android:src="@drawable/attach_file" />
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="16dp"/>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -55,7 +83,7 @@
                     android:layout_marginTop="50dp">
 
                     <Button
-                        android:id="@+id/button_cancel"
+                        android:id="@+id/buttonCancel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -73,7 +101,7 @@
                         android:layout_height="0dp" />
 
                     <Button
-                        android:id="@+id/button_save"
+                        android:id="@+id/buttonSave"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -91,7 +119,7 @@
         </ScrollView>
 
         <ProgressBar
-            android:id="@+id/loading_spinner"
+            android:id="@+id/loadingSpinner"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

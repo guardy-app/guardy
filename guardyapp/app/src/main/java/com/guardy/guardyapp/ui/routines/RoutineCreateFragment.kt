@@ -149,8 +149,8 @@ class RoutineCreateFragment : Fragment() {
 
             //createRoutine(routine)
             viewModel.savePartialRoutine(routine)
-            goToRoutineCreate2()
         }
+        goToRoutineCreate2()
     }
 
     private fun createRoutine(routine: Routine) {
