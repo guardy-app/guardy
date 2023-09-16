@@ -216,14 +216,17 @@ class RoutineCreateFragment2 : Fragment() {
 
                 // Aquí, puedes notificar al usuario que el archivo se ha guardado exitosamente.
                 // Por ejemplo, mediante un diálogo o un mensaje en la interfaz de usuario.
+                guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.",requireContext())
             } catch (e: Exception) {
                 e.printStackTrace()
                 // Manejar cualquier excepción que pueda ocurrir al guardar el archivo.
                 // Por ejemplo, puedes mostrar un mensaje de error al usuario.
+                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar: ${e.message.toString()}.",requireContext())
             }
         } else {
             // Manejar el caso en el que no se pueda obtener el InputStream del archivo.
             // Puedes mostrar un mensaje de error al usuario.
+            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar",requireContext())
         }
     }
 
