@@ -4,11 +4,17 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.MenuHost
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
@@ -75,6 +81,8 @@ class SignupFragment : Fragment() {
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
+        hideMenu()
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             signUpViewModel = viewModel
@@ -98,6 +106,24 @@ class SignupFragment : Fragment() {
     private fun goToLogin() {
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_signup_to_navigation_login)
+    }
+
+    private fun hideMenu() {
+        val menuHost: MenuHost = requireActivity()
+        menuHost.addMenuProvider(object : MenuProvider {
+            override fun onPrepareMenu(menu: Menu) {
+                val logoutMenuItem = menu.findItem(R.id.action_logout)
+                logoutMenuItem.isVisible = false
+            }
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return true
+            }
+
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
 

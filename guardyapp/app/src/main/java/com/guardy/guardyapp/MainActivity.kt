@@ -8,10 +8,12 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
+import android.view.MenuInflater
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.view.MenuProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
@@ -36,6 +38,31 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         handleIntentExtras()
+
+
+        // Add menu items without overriding methods in the Activity
+        addMenuProvider(object : MenuProvider {
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                // Add menu items here
+                menuInflater.inflate(R.menu.settings_menu, menu)
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return when (menuItem.itemId) {
+                    R.id.action_logout -> {
+                        // Maneja la selección del ícono de configuración aquí
+                        // Puedes abrir la pantalla de configuración u realizar otra acción
+                        showLogoutDialog()
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+        })
+
+
 
         // TODO: This function should be moved as late as possible.
         //  For example, when creating an Alarm
@@ -218,23 +245,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.settings_menu, menu)
-        return true
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_logout -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                showLogoutDialog()
-                return true
-            }
-            // Agrega más casos para manejar otros elementos del menú si es necesario
-            else -> return super.onOptionsItemSelected(item)
-        }
-    }
 
     fun showLogoutDialog() {
         val builder: android.app.AlertDialog.Builder = android.app.AlertDialog.Builder(this)
