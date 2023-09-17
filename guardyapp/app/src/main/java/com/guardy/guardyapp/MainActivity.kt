@@ -10,7 +10,6 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
-import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.view.MenuProvider
@@ -22,6 +21,12 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import java.nio.charset.Charset
 
 
 class MainActivity : AppCompatActivity() {
@@ -37,10 +42,57 @@ class MainActivity : AppCompatActivity() {
         initializeTokenManager()
         setupBottomNavigationBar()
         createNotificationChannel()
-        handleIntentExtras()
+        setupMenu()
+
+        // TODO: This function should be moved as late as possible.
+        //  For example, when creating an Alarm
+        //  Good practice is not requesting notification permission until it is actually needed
+        checkAndRequestNotificationPermission()
+
+    }
+
+    private fun testEncryption() {
+        // Step 1: Generate RSA Key Pair and load it
+        if (!KeystoreUtils.keyPairExists()) {
+            KeystoreUtils.generateKeyPair()
+        }
+        val privateKeyEntry = KeystoreUtils.loadKeyPair()
+        val privateKey = privateKeyEntry?.privateKey
+        val publicKey = privateKeyEntry?.certificate?.publicKey
+
+        Log.d(TAG, "My private key is $privateKey")
+        Log.d(TAG, "My public key is $publicKey")
+
+        // Step 2: Prepare some data to encrypt
+        val sensitiveData = RoutineSensibleData("baaalbalas", 51)
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+
+        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+        val jsonData = jsonAdapter.toJson(sensitiveData)
 
 
+        // Step 3: Encrypt the data
+        val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey!!, jsonData)
+        val encryptedData = encryptedDataWithIv.first
+        val encryptedSecretKey = encryptedDataWithIv.second
+        val encryptedIv = encryptedDataWithIv.third
+
+        Log.d(TAG, "Encrypted data: $encryptedData")
+
+        // Step 4: Decrypt the data
+        val decryptedData =
+            CryptoUtils.hybridDecrypt(privateKey!!, encryptedData, encryptedSecretKey, encryptedIv)
+
+        val parsedData = jsonAdapter.fromJson(decryptedData)
+
+        Log.d(TAG, "Decrypted data: $parsedData")
+    }
+
+    private fun setupMenu() {
         // Add menu items without overriding methods in the Activity
+
         addMenuProvider(object : MenuProvider {
 
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -61,13 +113,6 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
-
-
-
-        // TODO: This function should be moved as late as possible.
-        //  For example, when creating an Alarm
-        //  Good practice is not requesting notification permission until it is actually needed
-        checkAndRequestNotificationPermission()
     }
 
     private fun checkAndRequestNotificationPermission() {
@@ -256,7 +301,7 @@ class MainActivity : AppCompatActivity() {
         builder.show()
     }
 
-    fun exitSession(){
+    private fun exitSession(){
         TokenManager.saveToken("")
         navController.navigate(R.id.navigation_login)
     }
