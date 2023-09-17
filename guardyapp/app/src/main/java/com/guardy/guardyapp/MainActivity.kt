@@ -10,8 +10,10 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -118,13 +120,36 @@ class MainActivity : AppCompatActivity() {
     private fun checkAndRequestNotificationPermission() {
         // Check user has granted permission for push notifications.
         // if not, prompt them to grant permissions
+
+        // Check if the permission has already been granted
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Permission has already been granted, no need to ask again
+            return
+        }
+
         if (Build.VERSION.SDK_INT > 32) {
             if (!shouldShowRequestPermissionRationale("112")) {
-                Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
-                getNotificationPermission();
+                // Show a dialog explaining why the permission is needed
+                val builder = AlertDialog.Builder(this)
+                builder.setTitle("Permiso para enviarte notificaciones")
+                builder.setMessage("A continuacion, solicitaremos tu permiso para enviarte notificaciones. ¡Así podremos mantenerte al tanto antes de que se activen tus alarmas o si alguno de tus contactos necesita de tu ayuda!")
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                    Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
+                    getNotificationPermission()
+                }
+                builder.setNegativeButton("Cancelar") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
             }
         }
     }
+
 
     /**
      * If a notification message is tapped, any data accompanying the notification
