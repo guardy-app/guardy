@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<layout>
 <!-- item_file.xml -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
@@ -25,3 +26,4 @@
         android:text="Eliminar">
     </Button>
 </LinearLayout>
+</layout>
