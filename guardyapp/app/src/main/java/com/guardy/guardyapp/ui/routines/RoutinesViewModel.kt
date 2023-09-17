@@ -36,8 +36,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private var _allAPIRoutines = MutableLiveData<List<Routine>>()
 
-    private var allAPIRoutines: LiveData<List<Routine>> = _allAPIRoutines
-
     // This LiveData is updated to reflect the current status of the saveRoutine operation
     private val _saveRoutineStatus = MutableLiveData<GuardyTransactionResult<Routine>>()
     private val _saveAlarmStatus = MutableLiveData<GuardyTransactionResult<Alarm>>()
@@ -48,8 +46,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         _allRoutines.value = routines
     }
 
-    private val _allContacts = MutableLiveData<List<Contact>>()
-    val allContacts: LiveData<List<Contact>> get() = _allContacts
+    var creationRoutineName: String = ""
 
     fun loadRoutines() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")

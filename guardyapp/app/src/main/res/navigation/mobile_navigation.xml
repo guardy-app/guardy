@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/mobile_navigation"
-    app:startDestination="@id/navigation_home">
+    app:startDestination="@id/routineCreateNameFragment">
 
     <fragment
         android:id="@+id/navigation_signup"
@@ -179,5 +179,9 @@
             app:popUpTo="@+id/navigation_routine_activated"
             app:popUpToInclusive="true"/>
     </fragment>
+    <fragment
+        android:id="@+id/routineCreateNameFragment"
+        android:name="com.guardy.guardyapp.ui.routines.creation.RoutineCreateNameFragment"
+        android:label="RoutineCreateNameFragment" />
 
 </navigation>
