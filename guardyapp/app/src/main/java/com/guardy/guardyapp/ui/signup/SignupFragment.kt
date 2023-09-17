@@ -112,7 +112,7 @@ class SignupFragment : Fragment() {
             binding.datePickerFechaNacimiento.dayOfMonth
         )
 
-        val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+        val isoFormat = SimpleDateFormat("yyyy-MM-dd")
         isoFormat.timeZone = TimeZone.getTimeZone("UTC")
         val bornDate = isoFormat.format(calendar.time)
 
