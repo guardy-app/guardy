@@ -8,13 +8,14 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.Menu
+import android.view.MenuInflater
 import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.view.MenuProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import androidx.navigation.fragment.findNavController
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
@@ -22,12 +23,12 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
 
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private val PERMISSION_REQUEST_CODE = 112
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -37,6 +38,31 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         handleIntentExtras()
+
+
+        // Add menu items without overriding methods in the Activity
+        addMenuProvider(object : MenuProvider {
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+                // Add menu items here
+                menuInflater.inflate(R.menu.settings_menu, menu)
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return when (menuItem.itemId) {
+                    R.id.action_logout -> {
+                        // Maneja la selección del ícono de configuración aquí
+                        // Puedes abrir la pantalla de configuración u realizar otra acción
+                        showLogoutDialog()
+                        true
+                    }
+
+                    else -> false
+                }
+            }
+        })
+
+
 
         // TODO: This function should be moved as late as possible.
         //  For example, when creating an Alarm
@@ -219,31 +245,24 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menuInflater.inflate(R.menu.settings_menu, menu)
-        return true
+
+    fun showLogoutDialog() {
+        val builder: android.app.AlertDialog.Builder = android.app.AlertDialog.Builder(this)
+        builder.setTitle("Cerrar Sesión")
+        builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
+        builder.setPositiveButton("Cerrar Sesión") { dialog, which ->
+            exitSession()}
+        builder.setNegativeButton("Cancelar") { dialog, which -> dialog.dismiss() }
+        builder.show()
     }
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            R.id.action_logout -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                TokenManager.saveToken("")
-                navController.navigate(R.id.navigation_login)
-                return true
-            }
-            // Agrega más casos para manejar otros elementos del menú si es necesario
-            else -> return super.onOptionsItemSelected(item)
-        }
+    fun exitSession(){
+        TokenManager.saveToken("")
+        navController.navigate(R.id.navigation_login)
     }
-    
 
     companion object {
         private const val TAG = "MainActivity"
         private const val PERMISSION_TAG = "MainActivity_Permission"
     }
-
-
-
 }

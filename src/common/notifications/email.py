@@ -6,7 +6,6 @@ def send_email(
     recipient: str,
     html_body: str,
     subject: str,
-    sender_email: str,
 ) -> None:
     ses_client.send_email(
         ConfigurationSetName="",
@@ -23,5 +22,5 @@ def send_email(
                 "Data": subject,
             },
         },
-        Source=f"The Guardy Team <{sender_email}>",
+        Source="The Guardy Team <tomasortiz@frba.utn.edu.ar>",
     )

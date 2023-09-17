@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.TypeConverters
+import com.guardy.guardyapp.data.Converters
 import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.data.daos.RoutineDao
@@ -14,6 +16,7 @@ import com.guardy.guardyapp.model.RoutineContactCrossRef
 import com.guardy.guardyapp.model.User
 
 @Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class], version = 1, exportSchema = false)
+@TypeConverters(Converters::class)
 abstract class GuardyRoomDatabase: RoomDatabase() {
 
     abstract fun routineDao(): RoutineDao

@@ -4,6 +4,7 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
+import androidx.room.TypeConverter
 import com.guardy.guardyapp.data.TokenManager
 import com.squareup.moshi.Json
 
@@ -31,9 +32,9 @@ enum class TriggerType {
     @ColumnInfo(name = "name")
     val name:String,
 
-    @Json(name = "designated_contact")
-    @ColumnInfo(name = "designated_contact")
-    var designatedContact: String,
+    @Json(name = "designated_contacts")
+    @ColumnInfo(name = "designated_contacts")
+    var designatedContacts: List<String>,
 
     @Json(name = "trigger_type")
     @ColumnInfo(name = "trigger_type")

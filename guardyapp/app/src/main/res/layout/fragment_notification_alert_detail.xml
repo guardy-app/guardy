@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+tools:context=".NotificationDetailFragment">
+
+    <data>
+        <variable
+            name="notificationDetailFragment"
+            type="com.guardy.guardyapp.ui.notifications.NotificationDetailFragment" />
+        <variable
+            name="notificationsViewModel"
+            type="com.guardy.guardyapp.ui.notifications.NotificationsViewModel" />
+    </data>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- ... (código posterior) ... -->
+
+            <TextView
+                android:id="@+id/alertName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_alert_name"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="20dp"/>
+
+            <TextView
+                android:id="@+id/textAlertName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"/>
+
+            <TextView
+                android:id="@+id/alertInformation"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_alert_information"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/textAlertInformation"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"/>
+
+            <TextView
+                android:id="@+id/alertTriggerType"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_alert_trigger_type"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/textAlertTriggerType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"/>
+
+            <TextView
+                android:id="@+id/alertUsername"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_alert_username"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/textAlertUsername"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/alertUserEmail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_alert_user_email"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/textAlertUserEmail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp" />
+
+            <TextView
+                android:id="@+id/alertStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_alert_status"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"/>
+
+            <TextView
+                android:id="@+id/textAlertStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+</layout>

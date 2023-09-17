@@ -32,6 +32,6 @@ class Token(BaseModel):
     email: str
     first_name: str
     last_name: str
-    born_date: datetime.datetime
+    born_date: datetime.date
     id: uuid.UUID
     token_type: str = "bearer"

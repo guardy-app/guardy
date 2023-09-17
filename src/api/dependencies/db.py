@@ -1,55 +1,49 @@
-import json
-import os
 from functools import lru_cache
-from typing import Iterator
+from typing import Generator
 
+from fastapi import Depends
 from fastapi_utils.session import FastAPISessionMaker
 from sqlalchemy.orm import Session
 
-from api.config import APISettings, get_api_settings
+from api.config import APIEnvironment, get_api_environment
 from common.aws import AWS
+from db.db_session_creator import get_db_session_proxy, get_db_uri
 from db.models import metadata_obj
 
 
-def get_db_uri(settings: APISettings) -> str:
+def get_db(
+    env: APIEnvironment = Depends(get_api_environment), aws: AWS = Depends(AWS)
+) -> Generator[Session, None, None]:
     """
     Generator function for dependency injection to fetch a new session.
     """
-    if settings.environment == "production":
-        os.environ["SQLALCHEMY_WARN_20"] = "true"
-        secrets = AWS().secretsmanager()
-        secrets_string = secrets.get_secret_value(
-            SecretId="rds!db-10ccfcbc-6ef0-4230-84ba-1b5560354dd3-GDK5vz"
-        ).get("SecretString")
-        if secrets_string is None:
-            raise Exception("Unable to retrieve secrets string")
+    secrets = aws.secretsmanager()
 
-        db_config = json.loads(secrets_string)
+    session = get_db_session_proxy(
+        environment=env.environment,
+        secret_id=env.db_secret_id,
+        proxy_endpoint=env.db_endpoint,
+        secrets_client=secrets,
+        echo=True,
+    )
 
-        username, password, host = (
-            db_config["username"],
-            db_config["password"],
-            "guardy.cxk4zidqqj4p.us-east-2.rds.amazonaws.com",
-        )
-    else:
-        username, password, host = (
-            settings.DB_USERNAME,
-            settings.DB_PASSWORD,
-            settings.DB_HOST,
-        )
-
-    return f"postgresql://{username}:{password}@{host}:5432/guardy"
+    try:
+        yield session
+    finally:
+        session.close()
 
 
 @lru_cache()
 def get_fastapi_sessionmaker() -> FastAPISessionMaker:
     """This function could be replaced with a global variable if preferred"""
-    return FastAPISessionMaker(get_db_uri(settings=get_api_settings()))
-
-
-def get_db() -> Iterator[Session]:
-    """FastAPI dependency that provides a sqlalchemy session"""
-    yield from get_fastapi_sessionmaker().get_db()
+    env = get_api_environment()
+    postgres_url = get_db_uri(
+        environment=env.environment,
+        secret_id=env.db_secret_id,
+        proxy_endpoint=env.db_endpoint,
+        secrets_client=AWS().secretsmanager(),
+    )
+    return FastAPISessionMaker(postgres_url)
 
 
 def start_db() -> None:

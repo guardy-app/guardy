@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
@@ -6,7 +5,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="10dp"
-        android:layout_marginTop="10dp"
         app:cardBackgroundColor="#745F9A"
         app:cardCornerRadius="8dp"
         app:cardElevation="4dp"
@@ -16,37 +14,46 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
-            <!-- Datos de la notificación, como el nombre de la rutina -->
+            <!-- Vertical guideline -->
+            <androidx.constraintlayout.widget.Guideline
+                android:id="@+id/guideline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                app:layout_constraintGuide_percent="0.7" />
+
             <TextView
                 android:id="@+id/text_contact_email"
-                android:layout_width="wrap_content"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:textColor="#FFFFFF"
                 android:textSize="18sp"
                 android:fontFamily="@font/work_sans_medium"
                 android:text="Nombre del contacto"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintHorizontal_bias="0.0"/>
+                app:layout_constraintEnd_toStartOf="@id/guideline"
+                app:layout_constraintTop_toTopOf="parent"/>
 
-            <ImageView
+            <ImageButton
                 android:id="@+id/acceptFriend"
                 android:layout_width="35dp"
                 android:layout_height="35dp"
                 android:background="@drawable/circle_background"
                 android:src="@drawable/baseline_add_reaction_24"
-                android:layout_marginStart="70dp"
-                app:layout_constraintBottom_toBottomOf="parent"
+                android:contentDescription="Aceptar solicitud de amistad"
+                app:layout_constraintStart_toStartOf="@id/guideline"
                 app:layout_constraintEnd_toStartOf="@+id/declineFriend"
-                app:layout_constraintStart_toEndOf="@+id/text_contact_email"
-                app:layout_constraintTop_toTopOf="parent" />
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
 
-            <ImageView
+            <ImageButton
                 android:id="@+id/declineFriend"
                 android:layout_width="35dp"
                 android:layout_height="35dp"
                 android:src="@drawable/baseline_person_remove_24"
+                android:contentDescription="Rechazar solicitud de amistad"
                 android:background="@drawable/circle_background"
+                app:layout_constraintStart_toEndOf="@+id/acceptFriend"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 app:layout_constraintBottom_toBottomOf="parent"/>

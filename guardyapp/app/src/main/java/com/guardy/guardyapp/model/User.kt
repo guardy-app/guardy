@@ -22,13 +22,9 @@ data class User(
     @ColumnInfo(name = "lastName")
     val lastName: String,
 
-    @Json(name = "age")
-    @ColumnInfo(name = "age")
-    val age: Int,
-
-    @Json(name = "image")
-    @ColumnInfo(name = "image")
-    val image: String,
+    @Json(name = "born_date")
+    @ColumnInfo(name = "born_date")
+    val bornDate: String,
 
     @Json(name = "mail")
     @ColumnInfo(name = "mail")

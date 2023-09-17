@@ -1,29 +1,25 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.R
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
 import android.widget.ProgressBar
-import androidx.core.view.isEmpty
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.map
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.TriggerType
-import com.guardy.guardyapp.ui.contacts.ContactsFragmentDirections
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import java.util.Calendar
 
 
 class RoutineCreateFragment : Fragment() {
@@ -44,6 +40,10 @@ class RoutineCreateFragment : Fragment() {
         )
     }
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
+    private var designatedContactsIds : List<String> = mutableListOf()
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -56,20 +56,27 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        contactsViewModel.getContacts().observe(viewLifecycleOwner) { contacts ->
-                val listaDeContactos = contacts.map { contact -> contact.mail }
-
-                Log.d("RoutineCreateFragment","$listaDeContactos")
-
-                // ArrayAdapter con la lista de mails de los contactos
-                val adapter = ArrayAdapter(requireContext(), R.layout.simple_spinner_item, listaDeContactos)
-
-                // Establecer el diseño de la lista desplegable
-                adapter.setDropDownViewResource(R.layout.simple_spinner_dropdown_item)
-
-                // Vincular el adaptador al Spinner
-                binding.designatedContact.adapter = adapter
+        val adapter = ContactAdapter(1) { _ ->
+            // Aquí puedes manejar la acción cuando se hace clic en un elemento
+            // Por ejemplo, puedes mostrar información sobre el contacto o realizar otras acciones.
         }
+
+        binding.designatedContactRecyclerView.layoutManager = LinearLayoutManager(this.context)
+        binding.designatedContactRecyclerView.adapter = adapter
+
+        contactsViewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
+            contacts.let {
+                adapter.submitList(it)
+            }
+        }
+
+        adapter.selectedContacts.observe(this.viewLifecycleOwner){contacts ->
+            contacts.let {
+                designatedContactsIds = adapter.selectedContacts.value!!.map { contact -> contact.id  }
+            }
+        }
+
+        Log.d("boca1","$designatedContactsIds")
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -80,13 +87,13 @@ class RoutineCreateFragment : Fragment() {
     private fun validateFields(): Boolean{
         // Validate fields here, if fields are empty show error message to the user
         val routineName = binding.routineName.text
-        val designatedContact = binding.designatedContact.selectedItem
+        val designatedContact = designatedContactsIds
         var valid = true
         if (routineName.isEmpty()){
             binding.routineName.error = "El nombre de la rutina no puede estar vacío"
             valid = false
         }
-        if (designatedContact==null){
+        if (designatedContact.isEmpty()){
             //binding.designatedContact.error = "El contacto designado no puede estar vacío"
             valid = false
         }
@@ -108,18 +115,41 @@ class RoutineCreateFragment : Fragment() {
     fun saveRoutineButtonPressed(){
         if (validateFields()) {
             val routineName = binding.routineName.text
-            val designatedContact = contactsViewModel.getContactByEmail(binding.designatedContact.selectedItem.toString())?.id
-            val textShared = binding.infoToShare.text
-
+            val designatedContacts = designatedContactsIds
             val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
                 binding.alarmTypeAutomatic.id -> TriggerType.SCHEDULED
                 else -> TriggerType.MANUAL
             }
+            //val textShared = binding.infoToShare.text
+            var minutes = 0
 
-            val routine = Routine("", routineName.toString(), designatedContact.toString(), alarm, textShared.toString(), binding.timePicker.hour * 60 + binding.timePicker.minute,false)
+            if(alarm == TriggerType.SCHEDULED){
+                val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
+                val currentMinute = Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
+
+                val selectedHour = binding.timePicker.hour
+                val selectedMinute = binding.timePicker.minute
+
+                Log.d("boca","$selectedHour $selectedMinute")
+
+                minutes = (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute)
+
+                // Si el resultado es negativo, significa que la hora seleccionada es anterior a la hora actual,
+                // por lo que agregamos 24 horas en minutos (1440) para obtener el tiempo hasta la próxima alarma.
+                if (minutes < 0) {
+                    minutes += 1440 // 24 horas en minutos
+                }
+
+                // Ahora 'minutesUntilAlarm' contiene los minutos hasta la hora programada de la alarma,
+                // incluso si la hora seleccionada es anterior a la hora actual.
+            }
+
+            val routine = Routine("", routineName.toString(), designatedContacts, alarm, "", minutes,false)
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
-            createRoutine(routine)
+            //createRoutine(routine)
+            viewModel.savePartialRoutine(routine)
+            goToRoutineCreate2()
         }
     }
 
@@ -135,24 +165,30 @@ class RoutineCreateFragment : Fragment() {
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     goToAllRoutines()
-                    showErrorMessage("Aviso", "Rutina ${routine.name} creada.")
+                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} creada.",requireContext())
+
                 }
                 is GuardyTransactionResult.Error -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
-                    showErrorMessage("Error", "La rutina no se pudo crear.")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())
+
                 }
                 is GuardyTransactionResult.UserError -> TODO()
             }
         }
     }
 
-
-
     private fun goToAllRoutines(){
         val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
         findNavController().navigate(action)
     }
+
+    fun goToRoutineCreate2(){
+        val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutineCreate2()
+        findNavController().navigate(action)
+    }
+
     fun cancelButtonPressed(){
         // navigate to routines fragment
         val action =
@@ -164,14 +200,5 @@ class RoutineCreateFragment : Fragment() {
         super.onDestroyView()
         _binding = null
     }
-
-    private fun showErrorMessage(title : String, errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle(title)
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
-    }
-
 
 }

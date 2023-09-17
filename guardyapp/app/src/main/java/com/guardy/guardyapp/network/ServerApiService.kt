@@ -1,11 +1,13 @@
 package com.guardy.guardyapp.network
 
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
-import com.guardy.guardyapp.network.contacts.FriendshipRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
+import com.guardy.guardyapp.network.firebase_token.FirebaseTokenUpdateResponse
+import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
@@ -28,6 +30,8 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
 
 
 private const val BASE_URL = "http://10.0.2.2:3000/"
@@ -45,8 +49,20 @@ private val moshi = Moshi.Builder()
  * Use the Retrofit builder to build a retrofit object using a Moshi converter with our Moshi
  * object.
  */
+// Create an HttpLoggingInterceptor object
+val logging = HttpLoggingInterceptor().apply {
+    level = HttpLoggingInterceptor.Level.BODY
+}
+
+// Create an OkHttpClient and add the logging interceptor
+val client = OkHttpClient.Builder()
+    .addInterceptor(logging)
+    .build()
+
+// Modify your Retrofit builder to use the custom OkHttpClient
 private val retrofit = Retrofit.Builder()
     .addConverterFactory(MoshiConverterFactory.create(moshi))
+    .client(client)  // Add this line
     .baseUrl(BASE_URL)
     .build()
 
@@ -66,7 +82,10 @@ interface ServerApiService {
      */
     @Multipart
     @POST("login/")
-    suspend fun postLogin(@Part("username") username : RequestBody, @Part("password") password : RequestBody): Response<LoginResponse>
+    suspend fun postLogin(
+        @Part("username") username : RequestBody,
+        @Part("password") password : RequestBody,
+    ) : Response<LoginResponse>
 
     /**
      ** OBTENER RUTINAS
@@ -124,10 +143,19 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<StateRoutineResponse>
 
+
+    /*
+    * OBTENER ALARMA DE AMIGO
+     */
+    @GET("alarms/incoming/")
+    suspend fun getIncomingAlarms(
+        @Header("Authorization") authorization: String) : Response<List<NotificationItem.Alert>>
+
+
     /**
      * DISPARO DE ALARMA
      */
-    @POST("alarms/{id}")
+    @PUT("alarms/{id}")
     suspend fun postTriggerAlarm(
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<StateRoutineResponse>
@@ -136,12 +164,13 @@ interface ServerApiService {
      * AVISO DE FALSA ALARMA --> TODO
      */
 
+
     /**
      * OBTENER CONTACTOS
      */
     @GET("friends/")
     suspend fun getContacts(
-        @Header("Authorization") authorization: String) : List<Contact>
+        @Header("Authorization") authorization: String) : List<Contact> // TODO: wrap in response
 
     /**
      * OBTENER CONTACTO
@@ -156,7 +185,7 @@ interface ServerApiService {
      */
     @GET("friendship-requests/to-accept/")
     suspend fun getFriendshipRequests(
-        @Header("Authorization") authorization: String) : List<FriendshipRequest>
+        @Header("Authorization") authorization: String) : Response<List<NotificationItem.FriendRequest>>
 
 
     /**
@@ -181,7 +210,7 @@ interface ServerApiService {
     @DELETE("friendship-requests/{id}")
     suspend fun declineContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<FriendshipRequestResponse>
+        @Path("id") id: String) : Response<List<FriendshipRequestResponse>>
 
     /**
      * BORRAR CONTACTO
@@ -199,7 +228,17 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<String>
 
+    @POST("users/firebase_token")
+    suspend fun postFirebaseToken(
+        @Header("Authorization") authorization: String,
+        @Path("id") id: String) : Response<FirebaseTokenUpdateResponse>
 
+
+    @PUT("firebase_token/")
+    suspend fun putFirebaseToken(
+        @Header("Authorization") authorization: String,
+        @Body updateTokenRequest: UpdateTokenRequest
+    ) : Response<FirebaseTokenUpdateResponse>
 }
 
 /**

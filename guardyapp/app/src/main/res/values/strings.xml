@@ -26,13 +26,20 @@
     <string name="button_edit_routine">Editar</string>
     <string name="routine_detail_name">Nombre</string>
     <string name="routine_detail_type_alarm">Tipo de alarma</string>
-    <string name="routine_detail_designated_contact">Contacto designado</string>
-    <string name="routine_detail_shared_information">Informacion a compartir</string>
+    <string name="time_to_alarm_title">Horario a disparar la alarma</string>
+    <string name="routine_detail_designated_contact">Contactos designados</string>
+    <string name="routine_detail_shared_information">Informacion textual a compartir</string>
 
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
+    <!-- PARA EL FRAGMENT ROUTINE CREATE -->
+    <string name="routine_name_title">Nombre de la rutina</string>
+    <string name="alarm_type_title">Tipo de alarma</string>
     <string name="alarm_type_manual">Activación manual</string>
     <string name="alarm_type_automatic">Activación automatica</string>
+    <string name="info_to_share_title">Información textual a compartir</string>
+    <string name="files_to_share_title">Archivos a compartir</string>
+    <string name="designated_contact_title">Contactos designados</string>
+    <string name="time_to_shoot">¿A que hora quieres que la alarma se dispare?</string>
+
 
     <!-- PARA EL FRAGMENT LOGIN -->
     <string name="button_login">Iniciar Sesion</string>
@@ -51,6 +58,16 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
     <string name="text_All_Notifications">Tus notificaciones</string>
+    <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
+    <string name="income_alert_message">%1$s te envió una alerta</string>
+
+    <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
+    <string name="text_alert_name">Nombre de la rutina del usuario</string>
+    <string name="text_alert_information">Información textual de la alerta</string>
+    <string name="text_alert_trigger_type">Tipo de alerta</string>
+    <string name="text_alert_username">Nombre del usuario</string>
+    <string name="text_alert_user_email">Mail del usuario</string>
+    <string name="text_alert_status">Status de la alerta</string>
 
     <!-- PARA EL FRAGMENT ADD CONTACT -->
     <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>
@@ -79,7 +96,7 @@
 
     <!-- PARA EL FIREBASE -->
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
-    <string name="default_notification_channel_name" translatable="true">GuardyServer</string>
+    <string name="default_notification_channel_name" translatable="true">Canal de notificaciones principal</string>
     <string name="fcm_message">FCM Message</string>
 
 </resources>

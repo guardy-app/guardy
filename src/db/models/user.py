@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, List
 
 from pydantic import EmailStr
-from sqlalchemy import Column, DateTime, String, Table
+from sqlalchemy import Column, Date, String, Table
 from sqlalchemy.orm import Session, relationship, validates
 
 import db.models.friendship
@@ -25,7 +25,8 @@ users_table = Table(
     Column("password", Password(rounds=12), nullable=False),
     Column("first_name", String, nullable=False),
     Column("last_name", String, nullable=False),
-    Column("born_date", DateTime, nullable=False),
+    Column("born_date", Date, nullable=False),
+    Column("firebase_token", String, index=True),
 )
 
 
@@ -39,7 +40,8 @@ class User(Base):  # pylint: disable=R0903
     password: PasswordHash
     first_name: str
     last_name: str
-    born_date: datetime.datetime
+    born_date: datetime.date
+    firebase_token: str = None
 
     routines: List["db.models.routine.Routine"] = field(init=False)
     friendship_requests: List["db.models.friendship_request.FriendshipRequest"] = field(

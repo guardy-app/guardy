@@ -8,10 +8,12 @@ import android.content.Intent
 import android.media.RingtoneManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.MutableLiveData
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import com.guardy.guardyapp.data.TokenManager
 
 
 class MyFirebaseMessagingService : FirebaseMessagingService() {
@@ -35,10 +37,19 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         // TODO(developer): Handle FCM messages here.
         // Not getting messages here? See why this may be: https://goo.gl/39bRNJ
         Log.d(TAG, "From: ${remoteMessage.from}")
+        Log.d(TAG, "Message recieved: $remoteMessage")
 
         // Check if message contains a data payload.
         if (remoteMessage.data.isNotEmpty()) {
             Log.d(TAG, "Message data payload: ${remoteMessage.data}")
+
+            if (remoteMessage.data["type"] == "friendship_request_accepted")
+                NotificationEventHolder.friendRequestAcceptedEvent.postValue(true)
+
+            if (remoteMessage.data["type"] == "new_notification")
+                NotificationEventHolder.newNotificationEvent.postValue(true)
+
+
 
             // Check if data needs to be processed by long running job
             if (isLongRunningJob()) {
@@ -77,10 +88,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         Log.d(TAG, "Refreshed token: $token")
 
-        // If you want to send messages to this application instance or
-        // manage this apps subscriptions on the server side, send the
-        // FCM registration token to your app server.
-        sendRegistrationToServer(token)
+        TokenManager.saveFirebaseToken(token)
     }
     // [END on_new_token]
 
@@ -101,18 +109,6 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         Log.d(TAG, "Short lived task is done.")
     }
 
-    /**
-     * Persist token to third-party servers.
-     *
-     * Modify this method to associate the user's FCM registration token with any server-side account
-     * maintained by your application.
-     *
-     * @param token The new token.
-     */
-    private fun sendRegistrationToServer(token: String?) {
-        // TODO: Implement this method to send token to your app server.
-        Log.d(TAG, "sendRegistrationTokenToServer($token)")
-    }
 
     // https://console.firebase.google.com/project/guardy-ba594/notification/compose?hl=es-419
     /**
@@ -157,4 +153,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
 
         private const val TAG = "MyFirebaseMsgService"
     }
+}
+
+object NotificationEventHolder {
+    val friendRequestAcceptedEvent = MutableLiveData<Boolean>()
+    val newNotificationEvent = MutableLiveData<Boolean>()
 }

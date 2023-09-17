@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from typing_extensions import Annotated
 
 from api.app.login.types import Token
-from api.config import settings
+from api.config import APIEnvironment, get_api_environment
 from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import Unauthorized
@@ -22,6 +22,7 @@ router = get_api_router()
 async def login_for_access_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     session: Session = Depends(get_db),
+    environment: APIEnvironment = Depends(get_api_environment),
 ) -> Token:
     user = User.get_by_email(email=form_data.username, session=session)
     if not user:
@@ -29,9 +30,12 @@ async def login_for_access_token(
     if user.password != form_data.password:
         raise Unauthorized()
 
-    access_token_expires = timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token_expires = timedelta(minutes=environment.ACCESS_TOKEN_EXPIRE_MINUTES)
     access_token = create_access_token(
-        data={"sub": user.email}, expires_delta=access_token_expires
+        data={"sub": user.email},
+        ssl_secret_key=environment.SSL_SECRET_KEY,
+        ssl_algorithm=environment.SSL_ALGORITHM,
+        expires_delta=access_token_expires,
     )
     return Token(
         access_token=access_token,
@@ -43,14 +47,17 @@ async def login_for_access_token(
     )
 
 
-def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
+def create_access_token(
+    data: dict,
+    ssl_secret_key: str,
+    ssl_algorithm: str,
+    expires_delta: Optional[timedelta] = None,
+) -> str:
     to_encode = data.copy()
     if expires_delta:
         expire = datetime.utcnow() + expires_delta
     else:
         expire = datetime.utcnow() + timedelta(minutes=15)
     to_encode.update({"exp": expire})
-    encoded_jwt = jwt.encode(
-        to_encode, settings.SSL_SECRET_KEY, algorithm=settings.SSL_ALGORITHM
-    )
+    encoded_jwt = jwt.encode(to_encode, ssl_secret_key, algorithm=ssl_algorithm)
     return encoded_jwt

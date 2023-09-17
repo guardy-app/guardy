@@ -9,6 +9,7 @@ from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import NotFound
 from db.models.friendship import Friendship
+from db.models.routine_friends_association import RoutineFriendsAssociation
 from db.models.user import User
 
 from .types import FriendResponse
@@ -59,6 +60,12 @@ async def cancel_friend(
     )
     if not friendship:
         raise NotFound()
+
+    for routine_friend_association in RoutineFriendsAssociation.list_by_friend_id(
+        friend_id=friend_id, session=db_session
+    ):
+        db_session.delete(routine_friend_association)
+
     db_session.delete(friendship)
     db_session.commit()
     return [

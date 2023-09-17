@@ -52,14 +52,18 @@ class RoutinesFragment : Fragment() {
             }
         }
 
-        viewModel.loadRoutines()
-
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinesFragment = this@RoutinesFragment
             routinesViewModel = viewModel
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshTrigger.value = Unit
+    }
+
 
     fun createNewRoutine(){
         Log.d("DashboardFragment", "floating button pressed")

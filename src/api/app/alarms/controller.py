@@ -5,7 +5,6 @@ from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from api.config import settings
 from api.dependencies.auth import get_current_user
 from api.dependencies.db import get_db
 from api.router import get_api_router
@@ -16,7 +15,7 @@ from db.models.alarm import Alarm, AlarmStatus
 from db.models.routine import Routine
 from db.models.user import User
 
-from .types import AlarmCreate, AlarmResponse
+from .types import AlarmCreate, AlarmResponse, IncomingAlarm
 
 router = get_api_router()
 
@@ -56,6 +55,18 @@ async def get_alarms(
     """Get a specific alarm"""
     alarms = Alarm.list_all_active_for_user(user_id=auth_user.id, session=db_session)
     return [AlarmResponse.from_db(alarm=alarm) for alarm in alarms]
+
+
+@router.get("/incoming", response_model=List[IncomingAlarm])
+async def get_incoming_alarms(
+    auth_user: User = Depends(get_current_user),
+    db_session: Session = Depends(get_db),
+) -> List[IncomingAlarm]:
+    """Get a specific alarm"""
+    alarms = Alarm.list_all_triggered_for_target_user(
+        user_id=auth_user.id, session=db_session
+    )
+    return [IncomingAlarm.from_db(alarm=alarm) for alarm in alarms]
 
 
 @router.get("/{alarm_id}", response_model=AlarmResponse)
@@ -99,8 +110,7 @@ async def trigger_alarm(
     if alarm.status != AlarmStatus.ACTIVE:
         raise InvalidRequest("Alarm is not active")
 
-    alarm.trigger(
-        session=session, ses_client=aws.ses(), sender_email=settings.sender_email
-    )
+    print("Triggering alarm")
+    alarm.trigger(session=session, ses_client=aws.ses())
 
     return AlarmResponse.from_db(alarm=alarm)

@@ -11,7 +11,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
 
 import db.models.routine
-from common.notifications.email import send_email
+from common import firebase_utils
 
 from . import Base, guardy_models, metadata_obj
 
@@ -60,18 +60,18 @@ class Alarm(Base):  # pylint: disable=R0903
         self.status = AlarmStatus.CANCELED
         session.commit()
 
-    def trigger(
-        self, session: Session, ses_client: SESClient, sender_email: str
-    ) -> None:
+    def trigger(self, session: Session, ses_client: SESClient) -> None:
         self.execution_time = datetime.utcnow()
+        print(f"Notifying to {self.routine.associated_friends(session=session)}")
         for friend in self.routine.associated_friends(session=session):
-            send_email(
-                ses_client=ses_client,
-                recipient=friend.email,
-                html_body=f"<h1>{self.routine.information}</h1>",
-                subject="Tremendo lio",
-                sender_email=sender_email,
+            print(f"Sending notification to {friend.email}")
+            firebase_utils.send_notification(
+                token=friend.firebase_token,
+                title="Guardy",
+                body=f"{self.routine.user.first_name} te envio una alerta!",
+                data={"type": "new_notification"},
             )
+
         self.status = AlarmStatus.TRIGGERED
         session.commit()
 
@@ -99,6 +99,25 @@ class Alarm(Base):  # pylint: disable=R0903
             .filter(
                 db.models.routine.Routine.user_id == user_id,
                 cls.status == AlarmStatus.ACTIVE,
+            )
+            .all()
+        )
+
+    @classmethod
+    def list_all_triggered_for_target_user(
+        cls, user_id: uuid.UUID, session: Session
+    ) -> List["Alarm"]:
+        return (
+            session.query(cls)
+            .join(
+                db.models.routine_friends_association.RoutineFriendsAssociation,
+                cls.routine_id
+                == db.models.routine_friends_association.RoutineFriendsAssociation.routine_id,
+            )
+            .filter(
+                db.models.routine_friends_association.RoutineFriendsAssociation.friend_id
+                == user_id,
+                cls.status == AlarmStatus.TRIGGERED,
             )
             .all()
         )

@@ -4,16 +4,22 @@ import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.core.view.MenuHost
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.TimeZone
@@ -26,6 +32,9 @@ class SignupFragment : Fragment() {
     private val binding get() = _binding!!
 
     private val viewModel: SignUpViewModel by viewModels()
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -46,14 +55,13 @@ class SignupFragment : Fragment() {
                     // El registro fue exitoso
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
                     goToLogin()
-                    Toast.makeText(requireContext(), "Registro exitoso", Toast.LENGTH_SHORT).show()
+                    guardyAlertDialog.showErrorMessage("Aviso","Registro exitoso",requireContext())
+
                 }
 
                 is SignUpResult.Error -> {
                     // El registro falló
-                    // Muestra un mensaje de error o realiza las acciones necesarias
-                    Toast.makeText(requireContext(), signUpResult.message, Toast.LENGTH_SHORT)
-                        .show()
+                    guardyAlertDialog.showErrorMessage("Error",signUpResult.message,requireContext())
                 }
 
                 else -> {}
@@ -72,6 +80,8 @@ class SignupFragment : Fragment() {
             }
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
+
+        hideMenu()
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -98,6 +108,24 @@ class SignupFragment : Fragment() {
         navController.navigate(R.id.action_navigation_signup_to_navigation_login)
     }
 
+    private fun hideMenu() {
+        val menuHost: MenuHost = requireActivity()
+        menuHost.addMenuProvider(object : MenuProvider {
+            override fun onPrepareMenu(menu: Menu) {
+                val logoutMenuItem = menu.findItem(R.id.action_logout)
+                logoutMenuItem.isVisible = false
+            }
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return true
+            }
+
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
+    }
+
 
 
     @SuppressLint("SimpleDateFormat")
@@ -110,7 +138,7 @@ class SignupFragment : Fragment() {
             binding.datePickerFechaNacimiento.dayOfMonth
         )
 
-        val isoFormat = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss")
+        val isoFormat = SimpleDateFormat("yyyy-MM-dd")
         isoFormat.timeZone = TimeZone.getTimeZone("UTC")
         val bornDate = isoFormat.format(calendar.time)
 

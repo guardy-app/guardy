@@ -66,7 +66,7 @@ class ProfileFragment : Fragment() {
         binding.apply {
             userName.text = user.name
             userLastname.text = user.lastName
-            userAge.text = user.age.toString()
+            //userAge.text = user.age.toString()
             userMail.text = user.mail
         }
     }

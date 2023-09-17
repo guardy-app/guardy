@@ -114,10 +114,12 @@ def register_routes(app: FastAPI) -> None:
     from api.app.login.controller import router as login_router
     from api.app.routines.controller import router as routines_router
     from api.app.users.controller import router as users_router
+    from api.app.firebase_fcm.controller import router as firebase_token_router
 
     routes = [
         # users_router,
         ("/users", users_router),
+        ("/firebase_token", firebase_token_router),
         ("/login", login_router),
         ("/routines", routines_router),
         ("/alarms", alarms_router),

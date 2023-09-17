@@ -98,6 +98,29 @@ tools:context=".RoutineDetailFragment">
                 android:layout_marginTop="4dp"/>
 
             <TextView
+                android:id="@+id/timeToAlarmTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="16dp"
+                android:paddingBottom="8dp"
+                android:text="@string/time_to_alarm_title"
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="20sp"
+                android:layout_marginTop="10dp"
+                android:visibility="gone"/>
+
+            <TextView
+                android:id="@+id/timeToAlarm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="4dp"
+                android:visibility="gone"/>
+
+            <TextView
                 android:id="@+id/designated_contact_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

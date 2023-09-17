@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.login
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -9,16 +8,19 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.MenuHost
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
-import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
-import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 
 class LoginFragment:Fragment(){
     private var _binding: FragmentLoginBinding? = null
@@ -30,6 +32,8 @@ class LoginFragment:Fragment(){
         )
     }
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -39,15 +43,34 @@ class LoginFragment:Fragment(){
         return binding.root
     }
 
+    
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        hideMenu()
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             loginViewModel = viewModel
             loginFragment = this@LoginFragment
         }
 
+    }
+
+    private fun hideMenu() {
+        val menuHost: MenuHost = requireActivity()
+        menuHost.addMenuProvider(object : MenuProvider {
+            override fun onPrepareMenu(menu: Menu) {
+                val logoutMenuItem = menu.findItem(R.id.action_logout)
+                logoutMenuItem.isVisible = false
+            }
+
+            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
+            }
+
+            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
+                return true
+            }
+
+        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     override fun onStart() {
@@ -116,7 +139,8 @@ class LoginFragment:Fragment(){
                     is GuardyTransactionResult.Error -> {
                         // El inicio de sesión falló
                         // Muestra un mensaje de error o realiza las acciones necesarias
-                        showErrorMessage(loginResult.exception.message.toString())
+                        guardyAlertDialog.showErrorMessage("Error",loginResult.exception.message.toString(),requireContext())
+
                     }
 
                     is GuardyTransactionResult.UserError -> TODO()
@@ -124,14 +148,6 @@ class LoginFragment:Fragment(){
             })
         }
 
-    }
-
-    private fun showErrorMessage(errorMessage: String) {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Error de inicio de sesión")
-            .setMessage(errorMessage)
-            .setPositiveButton("Aceptar", null)
-            .show()
     }
 
 }
