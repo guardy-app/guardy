@@ -216,20 +216,6 @@
         </RelativeLayout>
 
         <Button
-            android:id="@+id/button_add_routine"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="15dp"
-            android:backgroundTint="#745F9A"
-            android:fontFamily="@font/work_sans_medium"
-            android:onClick="@{() -> homeFragment.goToCreateRoutines()}"
-            android:text="@string/text_Add_New_Routines"
-            android:textAlignment="center"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            app:layout_constraintStart_toStartOf="@+id/routineFav4"
-            app:layout_constraintTop_toBottomOf="@+id/routineFav4" />
-        <Button
             android:id="@+id/button_map"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -255,6 +241,19 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines"/>
+
+
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="16dp"
+            android:layout_gravity="end|bottom"
+            android:contentDescription="Crear nueva rutina"
+            android:onClick="@{()-> homeFragment.goToCreateRoutines()}"
+            android:src="@drawable/baseline_add_24"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
