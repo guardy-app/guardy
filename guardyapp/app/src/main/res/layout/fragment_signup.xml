@@ -74,7 +74,11 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
-                android:inputType="text"
+                android:inputType="textMultiLine"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="30"
                 tools:ignore="TouchTargetSizeCheck" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -100,10 +104,14 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:fontFamily="@font/work_sans_medium"
-                android:inputType="text"
+                android:inputType="textMultiLine"
                 android:textColor="#5B5B5B"
                 android:textSize="15sp"
                 android:textStyle="bold"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="30"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -167,6 +175,10 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="50"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -195,8 +207,15 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
-                tools:ignore="TouchTargetSizeCheck" />
+                tools:ignore="TouchTargetSizeCheck"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="50"
+                android:inputType="textPassword"
+                android:importantForAccessibility="yes"/>
         </com.google.android.material.textfield.TextInputLayout>
+
 
 
         <Button

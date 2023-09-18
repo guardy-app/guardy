@@ -28,6 +28,7 @@
             android:textColorHint="#A7A7A7"
             app:boxStrokeColor="#EAEAEE"
             android:fontFamily="@font/work_sans_medium"
+            android:imeOptions="actionDone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -42,6 +43,10 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="50"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -58,6 +63,7 @@
             app:boxStrokeColor="#EAEAEE"
             app:endIconMode="password_toggle"
             android:fontFamily="@font/work_sans_medium"
+            android:imeOptions="actionDone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -72,6 +78,10 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="50"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 

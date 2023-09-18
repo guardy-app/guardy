@@ -21,7 +21,10 @@
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
             android:text="Mail del contacto"
-            android:textSize="18dp"/>
+            android:textSize="18dp"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical"/>
 
         <!-- CheckBox -->
         <CheckBox

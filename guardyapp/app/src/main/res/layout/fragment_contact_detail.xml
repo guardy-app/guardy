@@ -58,7 +58,10 @@ tools:context=".ContactDetailFragment">
             android:textColor="#9B9B9B"
             android:fontFamily="@font/work_sans_medium"
             android:textSize="18sp"
-            android:layout_marginTop="4dp"/>
+            android:layout_marginTop="4dp"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical"/>
 
 
         <LinearLayout

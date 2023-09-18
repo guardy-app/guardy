@@ -76,7 +76,10 @@ tools:context=".RoutineDetailFragment">
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
                 android:textSize="18sp"
-                android:layout_marginTop="4dp"/>
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical" />
 
             <TextView
                 android:id="@+id/alarm_type_title"
@@ -95,7 +98,10 @@ tools:context=".RoutineDetailFragment">
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
                 android:textSize="18sp"
-                android:layout_marginTop="4dp"/>
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
 
             <TextView
                 android:id="@+id/timeToAlarmTitle"
@@ -137,7 +143,10 @@ tools:context=".RoutineDetailFragment">
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
                 android:textSize="18sp"
-                android:layout_marginTop="4dp"/>
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical" />
 
             <TextView
                 android:id="@+id/info_to_share_title"
@@ -156,7 +165,10 @@ tools:context=".RoutineDetailFragment">
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
                 android:textSize="18sp"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical" />
 
 
             <LinearLayout

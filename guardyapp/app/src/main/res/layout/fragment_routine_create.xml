@@ -41,9 +41,13 @@
                     android:id="@+id/routine_name"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="text"
+                    android:inputType="textMultiLine"
                     android:fontFamily="@font/work_sans_medium"
-                    android:padding="16dp" />
+                    android:padding="16dp"
+                    android:gravity="top|start"
+                    android:minLines="1"
+                    android:scrollbars="vertical"
+                    android:maxLength="100" />
 
                 <TextView
                     android:id="@+id/alarm_type_title"
@@ -153,32 +157,8 @@
                         android:elevation="4dp"
                         android:onClick="@{() -> routineCreateFragment.saveRoutineButtonPressed()}"
                         android:padding="12dp"
-                        android:text="Guardar"
-                        android:backgroundTint="#745F9A"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textColor="@android:color/white" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:gravity="center_horizontal"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="50dp">
-
-                    <Button
-                        android:id="@+id/button_next"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/gray"
-                        android:elevation="4dp"
-                        android:onClick="@{() -> routineCreateFragment.saveRoutineButtonPressed()}"
-                        android:padding="12dp"
                         android:text="Siguiente"
+                        android:backgroundTint="#745F9A"
                         android:fontFamily="@font/work_sans_medium"
                         android:textAppearance="?android:attr/textAppearanceMedium"
                         android:textColor="@android:color/white" />
