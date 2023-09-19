@@ -1,14 +1,16 @@
-from fastapi import Depends
+import uuid
+
+from fastapi import Depends, status, HTTPException
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-from datetime import datetime
 from api.dependencies.auth import get_current_user
 from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import Forbidden, NotFound, ResourceExists
 from db.models.user import User
 
-from .types import UserCreate, UserResponse
+from db.models.friendship import Friendship
+from .types import UserCreate, UserResponse, PublicKeyData
 
 router = get_api_router()
 
@@ -48,3 +50,51 @@ async def create_user(
         return UserResponse.from_orm(db_user)
     except IntegrityError:
         raise ResourceExists()
+
+
+@router.put("/public-key", status_code=status.HTTP_200_OK, response_model=None)
+async def setup_user_public_key(
+        request: PublicKeyData,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> status.HTTP_200_OK:
+    """Set up public key"""
+
+    try:
+        auth_user.public_key = request.public_key
+        db_session.add(auth_user)
+        db_session.commit()
+
+        return {"message": "Public key updated successfully"}
+    except Exception as e:
+        print(e)
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.get("/public-key/{user_id}", response_model=PublicKeyData)
+async def get_user_public_key_by_id(
+        user_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> PublicKeyData:
+    """Get the public key of a user by their ID"""
+
+    try:
+        user = db_session.query(User).filter(User.id == user_id).first()
+
+        # Ensure both users are friends
+        existing_friend_ship = Friendship.get_by_user_id_and_friend_id(user_id=auth_user.id, friend_id=user_id,
+                                                                       session=db_session)
+        if not existing_friend_ship:
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You are not friends with this user")
+
+        # Fetch the public key
+        public_key = user.public_key
+
+        if not public_key:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Public key not found")
+
+        return PublicKeyData(public_key=public_key)
+
+    except Exception as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

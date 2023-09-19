@@ -11,6 +11,7 @@ import com.guardy.guardyapp.data.daos.UserDao
 import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.security.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
 import retrofit2.Response
@@ -65,7 +66,6 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     upsertUser(user)
                     TokenManager.saveToken(body.accessToken)
                     TokenManager.saveUserId(body.id)
-
                     TokenManager.setDebugMode(false)
                     _loginResult.value = GuardyTransactionResult.Success(user)
                 } else {
@@ -76,6 +76,18 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 _loginResult.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
+        }
+
+        // Separate coroutine to check private key is available and send it to the server
+        viewModelScope.launch {
+            if (_loginResult.value is GuardyTransactionResult.Success){
+                val user = (_loginResult.value as GuardyTransactionResult.Success).data
+                if (!KeystoreUtils.keyPairExists(user.id)) {
+                    KeystoreUtils.generateKeyPair(user.id)
+                }
+
+            }
+
         }
     }
 }
