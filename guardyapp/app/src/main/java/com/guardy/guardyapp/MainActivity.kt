@@ -54,11 +54,13 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun testEncryption() {
+
+        val dummyAlias = "dummyAlias"
         // Step 1: Generate RSA Key Pair and load it
-        if (!KeystoreUtils.keyPairExists()) {
-            KeystoreUtils.generateKeyPair()
+        if (!KeystoreUtils.keyPairExists(dummyAlias)) {
+            KeystoreUtils.generateKeyPair(dummyAlias)
         }
-        val privateKeyEntry = KeystoreUtils.loadKeyPair()
+        val privateKeyEntry = KeystoreUtils.loadKeyPair(dummyAlias)
         val privateKey = privateKeyEntry?.privateKey
         val publicKey = privateKeyEntry?.certificate?.publicKey
 

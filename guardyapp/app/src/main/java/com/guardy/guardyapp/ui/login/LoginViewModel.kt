@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.login
 
-import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -15,8 +14,6 @@ import com.guardy.guardyapp.network.login.LoginResponse
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
 import retrofit2.Response
-import java.security.Guard
-import kotlin.math.log
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
@@ -46,12 +43,11 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         // TODO: esto es solo temporario
         if (mail.startsWith("admin")) {
             viewModelScope.launch {
-                // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
                 val dummyId = mail
-                val user = User(dummyId, "", "", 10, "", mail)
+                val user = User(dummyId, "", "", "", "")
                 upsertUser(user)
                 TokenManager.saveToken(dummyId)
-                TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
+                TokenManager.saveUserId(dummyId)
                 TokenManager.setDebugMode(true)
 
                 _loginResult.value = GuardyTransactionResult.Success(user)
@@ -64,12 +60,11 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             try {
                 val loginResponse = validateLoginWithBackend(mail, password)
                 if (loginResponse.isSuccessful) {
-                    // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
-                    val dummyId = mail
-                    val user = User(dummyId, "a", "a", 10, "", mail)
+                    val body = loginResponse.body()!!
+                    val user = User(body.userId, body.firstName, body.lastName, body.bornDate, body.email)
                     upsertUser(user)
-                    TokenManager.saveToken(loginResponse.body()!!.access_token)
-                    TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
+                    TokenManager.saveToken(body.access_token)
+                    TokenManager.saveUserId(body.userId)
                     TokenManager.setDebugMode(false)
                     _loginResult.value = GuardyTransactionResult.Success(user)
                 } else {
