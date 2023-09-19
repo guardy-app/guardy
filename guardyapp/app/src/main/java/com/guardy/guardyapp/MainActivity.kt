@@ -13,6 +13,7 @@ import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
@@ -22,6 +23,12 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import java.nio.charset.Charset
 
 
 class MainActivity : AppCompatActivity() {
@@ -37,10 +44,59 @@ class MainActivity : AppCompatActivity() {
         initializeTokenManager()
         setupBottomNavigationBar()
         createNotificationChannel()
-        handleIntentExtras()
+        setupMenu()
+
+        // TODO: This function should be moved as late as possible.
+        //  For example, when creating an Alarm
+        //  Good practice is not requesting notification permission until it is actually needed
+        checkAndRequestNotificationPermission()
+
+    }
+
+    private fun testEncryption() {
+
+        val dummyAlias = "dummyAlias"
+        // Step 1: Generate RSA Key Pair and load it
+        if (!KeystoreUtils.keyPairExists(dummyAlias)) {
+            KeystoreUtils.generateKeyPair(dummyAlias)
+        }
+        val privateKeyEntry = KeystoreUtils.loadKeyPair(dummyAlias)
+        val privateKey = privateKeyEntry?.privateKey
+        val publicKey = privateKeyEntry?.certificate?.publicKey
+
+        Log.d(TAG, "My private key is $privateKey")
+        Log.d(TAG, "My public key is $publicKey")
+
+        // Step 2: Prepare some data to encrypt
+        val sensitiveData = RoutineSensibleData("baaalbalas", 51)
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+
+        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+        val jsonData = jsonAdapter.toJson(sensitiveData)
 
 
+        // Step 3: Encrypt the data
+        val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey!!, jsonData)
+        val encryptedData = encryptedDataWithIv.first
+        val encryptedSecretKey = encryptedDataWithIv.second
+        val encryptedIv = encryptedDataWithIv.third
+
+        Log.d(TAG, "Encrypted data: $encryptedData")
+
+        // Step 4: Decrypt the data
+        val decryptedData =
+            CryptoUtils.hybridDecrypt(privateKey!!, encryptedData, encryptedSecretKey, encryptedIv)
+
+        val parsedData = jsonAdapter.fromJson(decryptedData)
+
+        Log.d(TAG, "Decrypted data: $parsedData")
+    }
+
+    private fun setupMenu() {
         // Add menu items without overriding methods in the Activity
+
         addMenuProvider(object : MenuProvider {
 
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -61,25 +117,41 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
-
-
-
-        // TODO: This function should be moved as late as possible.
-        //  For example, when creating an Alarm
-        //  Good practice is not requesting notification permission until it is actually needed
-        checkAndRequestNotificationPermission()
     }
 
     private fun checkAndRequestNotificationPermission() {
         // Check user has granted permission for push notifications.
         // if not, prompt them to grant permissions
+
+        // Check if the permission has already been granted
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Permission has already been granted, no need to ask again
+            return
+        }
+
         if (Build.VERSION.SDK_INT > 32) {
             if (!shouldShowRequestPermissionRationale("112")) {
-                Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
-                getNotificationPermission();
+                // Show a dialog explaining why the permission is needed
+                val builder = AlertDialog.Builder(this)
+                builder.setTitle("Permiso para enviarte notificaciones")
+                builder.setMessage("A continuacion, solicitaremos tu permiso para enviarte notificaciones. ¡Así podremos mantenerte al tanto antes de que se activen tus alarmas o si alguno de tus contactos necesita de tu ayuda!")
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                    Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
+                    getNotificationPermission()
+                }
+                builder.setNegativeButton("Cancelar") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
             }
         }
     }
+
 
     /**
      * If a notification message is tapped, any data accompanying the notification
@@ -256,7 +328,7 @@ class MainActivity : AppCompatActivity() {
         builder.show()
     }
 
-    fun exitSession(){
+    private fun exitSession(){
         TokenManager.saveToken("")
         navController.navigate(R.id.navigation_login)
     }
