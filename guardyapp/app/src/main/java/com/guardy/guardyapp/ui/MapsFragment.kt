@@ -3,8 +3,10 @@ package com.guardy.guardyapp.ui
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.Intent
 import android.content.IntentSender
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.location.Location
 import androidx.fragment.app.Fragment
 
@@ -24,6 +26,8 @@ import com.google.android.gms.location.LocationRequest
 import com.google.android.gms.location.LocationResult
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.Geofence
+import com.google.android.gms.location.GeofencingRequest
 
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -32,6 +36,10 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
+import com.google.android.gms.maps.model.CircleOptions
+
+
 import com.guardy.guardyapp.R
 
 class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
@@ -62,7 +70,61 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
         map.setOnMarkerClickListener(this)
         //googleMap.moveCamera(CameraUpdateFactory.newLatLng(sydney))
         //map.animateCamera(CameraUpdateFactory.newLatLngZoom(coordinates,18f),4000,null)
+
+        // On map click listener to draw the zone
+        map.setOnMapClickListener { latLng ->
+            drawZone(latLng)
+        }    }
+
+    private fun drawZone(latLng: LatLng) {
+        // Draw a simple polygon (You can make it more complex as per your requirement)
+        /*
+        map.addPolygon(
+            PolygonOptions()
+                .add(LatLng(latLng.latitude + 0.01, latLng.longitude + 0.01))
+                .add(LatLng(latLng.latitude + 0.01, latLng.longitude - 0.01))
+                .add(LatLng(latLng.latitude - 0.001, latLng.longitude - 0.001))
+                .add(LatLng(latLng.latitude - 0.001, latLng.longitude + 0.001))
+        )
+        */
+        map.addCircle(
+            CircleOptions()
+                .center(latLng)
+                .radius(100.0)
+                .strokeColor(Color.TRANSPARENT)
+                .fillColor(Color.argb(32, 0, 255, 255))
+        )
+        /*
+        // Create a geofence
+        val geofence = Geofence.Builder()
+            .setRequestId("myGeofenceId")
+            .setCircularRegion(latLng.latitude, latLng.longitude, 100f)  // 100 meters radius
+            .setExpirationDuration(Geofence.NEVER_EXPIRE)
+            .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_EXIT)
+            .build()
+
+        val geofencingRequest = GeofencingRequest.Builder()
+            .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_EXIT)
+            .addGeofence(geofence)
+            .build()
+
+        val intent = Intent(this, GeofenceBroadcastReceiver::class.java)
+        val pendingIntent = PendingIntent.getBroadcast(this, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT)
+
+        geofencingClient.addGeofences(geofencingRequest, pendingIntent)?.run {
+            addOnSuccessListener {
+                // Geofence added successfully
+            }
+            addOnFailureListener {
+                // Failed to add geofence
+            }
+        }
+
+
+
+        */
     }
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -76,6 +138,7 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
         super.onViewCreated(view, savedInstanceState)
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as SupportMapFragment?
         mapFragment?.getMapAsync(callback)
+
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
         lastLocation()
         createLocationRequest()
