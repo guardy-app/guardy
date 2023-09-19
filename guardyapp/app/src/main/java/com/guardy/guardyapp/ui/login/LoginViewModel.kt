@@ -94,7 +94,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             }
             val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey
                 ?: throw Exception("Failed to load public key")
-            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this
+            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
 
             val s = KeystoreUtils.publicKeyToBase64(publicKey)
             val request = PublicKeyRequest(s)
