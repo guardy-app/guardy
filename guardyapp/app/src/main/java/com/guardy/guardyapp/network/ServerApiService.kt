@@ -13,6 +13,7 @@ import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
+import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
@@ -32,6 +33,7 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
+import java.security.PublicKey
 
 
 private const val BASE_URL = "http://10.0.2.2:3000/"
@@ -220,18 +222,6 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<FriendResponse>
 
-    /**
-     * OBTENER NOTIFICACIONES
-     */
-    @GET("notifications/")
-    suspend fun getNotifications(
-        @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<String>
-
-    @POST("users/firebase_token")
-    suspend fun postFirebaseToken(
-        @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<FirebaseTokenUpdateResponse>
 
 
     @PUT("firebase_token/")
@@ -239,6 +229,21 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Body updateTokenRequest: UpdateTokenRequest
     ) : Response<FirebaseTokenUpdateResponse>
+
+
+    @PUT("users/public-key/")
+    suspend fun putPublicKey(
+        @Header("Authorization") authorization: String,
+        @Body publicKey: PublicKeyRequest
+    ) : Response<String>
+
+    @GET("users/public-key/{user_id}")
+    suspend fun getPublicKey(
+        @Header("Authorization") authorization: String,
+        @Path("user_id") userId: String
+    ) : Response<PublicKeyRequest>
+
+
 }
 
 /**

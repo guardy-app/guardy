@@ -25,7 +25,8 @@ users_table = Table(
     Column("first_name", String, nullable=False),
     Column("last_name", String, nullable=False),
     Column("born_date", Date, nullable=False),
-    Column("firebase_token", String, index=True),
+    Column("firebase_token", String, nullable=True),
+    Column("public_key", String, nullable=True),
 )
 
 

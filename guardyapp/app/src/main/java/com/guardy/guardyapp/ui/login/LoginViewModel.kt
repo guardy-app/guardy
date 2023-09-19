@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.login
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -11,6 +12,7 @@ import com.guardy.guardyapp.data.daos.UserDao
 import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.security.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
@@ -68,6 +70,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     TokenManager.saveUserId(body.id)
                     TokenManager.setDebugMode(false)
                     _loginResult.value = GuardyTransactionResult.Success(user)
+                    generatePublicKey(body.id)
+
                 } else {
                     _loginResult.value =
                         GuardyTransactionResult.Error(Exception("Failed to validate login from backend"))
@@ -78,17 +82,20 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             }
         }
 
-        // Separate coroutine to check private key is available and send it to the server
-        viewModelScope.launch {
-            if (_loginResult.value is GuardyTransactionResult.Success){
-                val user = (_loginResult.value as GuardyTransactionResult.Success).data
-                if (!KeystoreUtils.keyPairExists(user.id)) {
-                    KeystoreUtils.generateKeyPair(user.id)
-                }
+    }
 
-            }
-
+    private suspend fun generatePublicKey(userId: String) {
+        // TODO: handle exceptions?
+        if (!KeystoreUtils.keyPairExists(userId)) {
+            Log.d("LoginViewModel", "Generating key pair for user $userId")
+            KeystoreUtils.generateKeyPair(userId)
         }
+        val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey!!
+        Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this
+
+        val s = KeystoreUtils.publicKeyToBase64(publicKey)
+        val request = PublicKeyRequest(s)
+        ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
     }
 }
 
