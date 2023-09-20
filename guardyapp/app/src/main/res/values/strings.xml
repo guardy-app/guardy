@@ -24,6 +24,7 @@
     <string name="button_active_alarm">ACTIVAR</string>
     <string name="button_delete_routine">Eliminar</string>
     <string name="button_edit_routine">Editar</string>
+    <string name="routine_title">Nombre de la rutina</string>
     <string name="routine_detail_name">Nombre</string>
     <string name="routine_detail_type_alarm">Tipo de alarma</string>
     <string name="time_to_alarm_title">Horario a disparar la alarma</string>
@@ -62,10 +63,12 @@
     <string name="income_alert_message">%1$s te envió una alerta</string>
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
-    <string name="text_alert_name">Nombre de la rutina del usuario</string>
-    <string name="text_alert_information">Información textual de la alerta</string>
+    <string name="title_alert_contact_data">Datos del contacto</string>
+    <string name="title_shared_information">Informacion compartida</string>
+    <string name="text_alert_name">Nombre de su rutina</string>
+    <string name="text_alert_information">Contenido textual</string>
     <string name="text_alert_trigger_type">Tipo de alerta</string>
-    <string name="text_alert_username">Nombre del usuario</string>
+    <string name="text_alert_username">Nombre de usuario</string>
     <string name="text_alert_user_email">Mail del usuario</string>
     <string name="text_alert_status">Status de la alerta</string>
 
@@ -92,6 +95,9 @@
     <string name="user_lastname">Apellido</string>
     <string name="user_age">Edad</string>
     <string name="user_mail">Mail</string>
+
+    <!-- PARA EL FRAGMENT NOTIFICATIONS -->
+    <string name="title_notifications2">Tus notificaciones</string>
 
 
     <!-- PARA EL FIREBASE -->
