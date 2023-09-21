@@ -90,6 +90,54 @@
                     android:layout_marginEnd="16dp"
                     android:layout_marginBottom="16dp"/>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:id="@+id/moreConfigurations"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/more_configurations"
+                    android:layout_weight="1"
+                    android:textColor="#9D65C9"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="18sp"
+                    android:layout_marginStart="10dp"/>
+
+                <ImageView
+                    android:id="@+id/favorite_button"
+                    android:layout_width="25dp"
+                    android:layout_height="25dp"
+                    android:src="@drawable/baseline_info_24"
+                    android:onClick="@{() -> routineCreateFragment2.onInfoImageClicked()}"
+                    android:contentDescription="Favorito" />
+
+            </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp"
+                    android:gravity="start|center_vertical">
+
+                    <Switch
+                        android:id="@+id/alarm_type_automatic2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/work_sans_medium"
+                        android:text="@string/share_historial"
+                        android:textSize="16sp"
+                        android:layout_marginStart="10dp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+                </LinearLayout>
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"

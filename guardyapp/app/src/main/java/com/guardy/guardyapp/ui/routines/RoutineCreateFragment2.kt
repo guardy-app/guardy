@@ -251,6 +251,10 @@ class RoutineCreateFragment2 : Fragment() {
         return result ?: "unknown"
     }
 
+    fun onInfoImageClicked(){
+        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar más tu rutina.",requireContext())
+    }
+
 
     private fun goToAllRoutines(){
         val action = RoutineCreateFragment2Directions.actionNavigationRoutineCreate2ToNavigationRoutines()

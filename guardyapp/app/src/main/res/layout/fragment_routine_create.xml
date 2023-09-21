@@ -58,16 +58,75 @@
                     android:scrollbars="vertical"
                     android:maxLength="100" />
 
-                <TextView
-                    android:id="@+id/alarm_type_title"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/alarm_type_title"
-                    android:textColor="#9D65C9"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
-                    android:layout_marginTop="15dp"
-                    android:layout_marginStart="10dp"/>
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp"
+                    android:gravity="center_vertical">
+
+                    <TextView
+                        android:id="@+id/alarm_type_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/alarm_type_title"
+                        android:textColor="#9D65C9"
+                        android:fontFamily="@font/work_sans_medium"
+                        android:textSize="18sp"
+                        android:layout_marginStart="10dp"/>
+
+                    <ImageView
+                        android:id="@+id/favorite_button"
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:src="@drawable/baseline_info_24"
+                        android:onClick="@{() -> routineCreateFragment.onInfoImageClicked()}"
+                        android:contentDescription="Favorito" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp"
+                    android:gravity="start|center_vertical">
+
+                    <Switch
+                        android:id="@+id/alarm_type_manual2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/work_sans_medium"
+                        android:onCheckedChanged="@{ (view, checked) -> routineCreateFragment.onSwitchCheckedChange(checked) }"
+                        android:text="@string/alarm_type_definited_scheduled"
+                        android:textSize="16sp"
+                        android:layout_marginStart="10dp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp"
+                    android:gravity="start|center_vertical">
+
+                    <Switch
+                        android:id="@+id/alarm_type_automatic2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="@font/work_sans_medium"
+                        android:onCheckedChanged="@{ (view, checked) -> routineCreateFragment.onSwitchCheckedChange(checked) }"
+                        android:text="@string/alarm_type_ubication"
+                        android:textSize="16sp"
+                        android:layout_marginStart="10dp"
+                        tools:ignore="UseSwitchCompatOrMaterialXml" />
+
+                </LinearLayout>
 
                 <RadioGroup
                     android:id="@+id/alarm_options"
@@ -114,6 +173,13 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/work_sans_medium"
                     android:textSize="16sp"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="10dp"/>
+
+                <Spinner
+                    android:id="@+id/contactSpinner"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_marginTop="10dp"/>
 

@@ -1,11 +1,15 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.R
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.ProgressBar
+import android.widget.Spinner
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -19,6 +23,7 @@ import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter2
 import java.util.Calendar
 
 
@@ -56,6 +61,9 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        /**
+         * Primer adaptador para el RecyclerView
+         */
         val adapter = ContactAdapter(1) { _ ->
             // Aquí puedes manejar la acción cuando se hace clic en un elemento
             // Por ejemplo, puedes mostrar información sobre el contacto o realizar otras acciones.
@@ -77,6 +85,54 @@ class RoutineCreateFragment : Fragment() {
         }
 
         Log.d("boca1","$designatedContactsIds")
+
+        /**
+         * Segundo adaptador para el Spinner
+         */
+
+        // Crea un adaptador para el Spinner
+        val adapter2 = ContactAdapter2(requireContext()) { isChecked ->
+            // Maneja el cambio en la casilla de verificación si es necesario
+            // isChecked te indica si la casilla se ha marcado o desmarcado
+        }
+
+        // Establece el adaptador en el Spinner
+        binding.contactSpinner.adapter = adapter2
+
+        // Carga tus datos en el adaptador (reemplaza listOfContacts con tu lista de correos electrónicos)
+        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.name + " " + contact.lastName }
+        adapter2.setContacts(contactList ?: emptyList())
+
+        // Inicializa designatedContactsIds con una lista vacía
+        var designatedContactsIds: List<String> = emptyList()
+
+        // Configura un listener para el Spinner si deseas manejar eventos de selección
+        binding.contactSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                // Maneja la selección del elemento si es necesario
+                // Realiza alguna acción con el contacto seleccionado
+                // Obtiene el contacto seleccionado según el valor seleccionado en el Spinner
+                val selectedContact = contactList?.get(position)
+
+                // Verifica si se seleccionó un contacto válido
+                if (!selectedContact.isNullOrEmpty()) {
+                    // Busca el contacto en la lista de todos los contactos y obtiene su ID
+                    val contact = contactsViewModel.allContacts.value?.find { it.name + " " + it.lastName == selectedContact }
+
+                    // Verifica si se encontró un contacto con el nombre completo seleccionado
+                    if (contact != null) {
+                        // Agrega el ID del contacto seleccionado a designatedContactsIds
+                        designatedContactsIds = designatedContactsIds + contact.id
+                    }
+                }
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+                designatedContactsIds = emptyList()
+            }
+        }
+
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -177,6 +233,24 @@ class RoutineCreateFragment : Fragment() {
                 is GuardyTransactionResult.UserError -> TODO()
             }
         }
+    }
+
+    // Método para manejar el cambio de estado de los interruptores
+    fun onSwitchCheckedChange(checked: Boolean) {
+        if (checked) {
+            // El interruptor se activó
+            // Realiza la lógica correspondiente aquí
+        } else {
+            // El interruptor se desactivó
+            // Realiza la lógica correspondiente aquí
+        }
+    }
+
+    fun onInfoImageClicked(){
+        guardyAlertDialog.showErrorMessage("Información", "Los disparadores para la alarma son inteligentes y se ejecutan dependiendo de las características de cada uno. \n\n" +
+                "La alarma puede ser activada por horario definido o por ubicación: \n\n" +
+                "-La alarma por horario definido se activará a la hora que el usuario elija que se dispare. \n\n" +
+                "-La alarma por ubicación se activará si el usuario se desvía del recorrido marcado por él mismo.",requireContext())
     }
 
     private fun goToAllRoutines(){
