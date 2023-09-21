@@ -47,7 +47,7 @@ class RoutineCreateFragment : Fragment() {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
-    private var designatedContactsIds : List<String> = mutableListOf()
+    private var designatedContactsIds : List<String> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -84,55 +84,49 @@ class RoutineCreateFragment : Fragment() {
             }
         }
 
-        Log.d("boca1","$designatedContactsIds")
-
         /**
          * Segundo adaptador para el Spinner
          */
 
         // Crea un adaptador para el Spinner
-        val adapter2 = ContactAdapter2(requireContext()) { isChecked ->
+        val adapter2 = ContactAdapter2(requireContext()) { isChecked, contactMail ->
             // Maneja el cambio en la casilla de verificación si es necesario
-            // isChecked te indica si la casilla se ha marcado o desmarcado
+            if (isChecked) {
+                // Agrega el ID del contacto seleccionado a designatedContactsIds
+                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+                contact?.let {
+                    designatedContactsIds = designatedContactsIds + it.id
+                }
+            } else {
+                // Remueve el ID del contacto deseleccionado de designatedContactsIds
+                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+                contact?.let {
+                    designatedContactsIds = designatedContactsIds - it.id
+                }
+            }
         }
 
         // Establece el adaptador en el Spinner
         binding.contactSpinner.adapter = adapter2
 
         // Carga tus datos en el adaptador (reemplaza listOfContacts con tu lista de correos electrónicos)
-        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.name + " " + contact.lastName }
+        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
         adapter2.setContacts(contactList ?: emptyList())
-
-        // Inicializa designatedContactsIds con una lista vacía
-        var designatedContactsIds: List<String> = emptyList()
 
         // Configura un listener para el Spinner si deseas manejar eventos de selección
         binding.contactSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                // Maneja la selección del elemento si es necesario
-                // Realiza alguna acción con el contacto seleccionado
-                // Obtiene el contacto seleccionado según el valor seleccionado en el Spinner
-                val selectedContact = contactList?.get(position)
-
-                // Verifica si se seleccionó un contacto válido
-                if (!selectedContact.isNullOrEmpty()) {
-                    // Busca el contacto en la lista de todos los contactos y obtiene su ID
-                    val contact = contactsViewModel.allContacts.value?.find { it.name + " " + it.lastName == selectedContact }
-
-                    // Verifica si se encontró un contacto con el nombre completo seleccionado
-                    if (contact != null) {
-                        // Agrega el ID del contacto seleccionado a designatedContactsIds
-                        designatedContactsIds = designatedContactsIds + contact.id
-                    }
-                }
+                // No hagas nada específico aquí, ya que las selecciones se manejarán en CheckBox
             }
 
             override fun onNothingSelected(parent: AdapterView<*>?) {
-                designatedContactsIds = emptyList()
+                // No hagas nada específico aquí, ya que las selecciones se manejarán en CheckBox
             }
         }
 
 
+
+        Log.d("boca1","$designatedContactsIds")
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner

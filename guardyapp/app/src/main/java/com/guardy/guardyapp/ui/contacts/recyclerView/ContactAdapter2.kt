@@ -11,11 +11,11 @@ import android.widget.TextView
 
 class ContactAdapter2(
     private val context: Context,
-    private val onCheckBoxClicked: (Boolean) -> Unit
+    private val onCheckBoxClicked: (Boolean, String) -> Unit
 ) : BaseAdapter() {
 
-    val contacts = mutableListOf<String>() // Cambia el tipo de dato si es necesario
-    val selectedContacts = mutableListOf<Boolean>()
+    private val contacts = mutableListOf<String>()
+    private val selectedContacts = mutableListOf<Boolean>()
 
     override fun getCount(): Int {
         return contacts.size
@@ -39,14 +39,15 @@ class ContactAdapter2(
         val contactMail = getItem(position)
         contactMailTextView.text = contactMail
 
-        contactCheckBox.setOnCheckedChangeListener(null) // Importante: Limpia cualquier oyente previo
+        // Importante: Limpia cualquier oyente previo para evitar problemas de reciclaje de vistas
+        contactCheckBox.setOnCheckedChangeListener(null)
 
         // Configura el estado del CheckBox según la lista de seleccionados
         contactCheckBox.isChecked = selectedContacts[position]
 
         contactCheckBox.setOnCheckedChangeListener { _, isChecked ->
             selectedContacts[position] = isChecked
-            onCheckBoxClicked(isChecked)
+            onCheckBoxClicked(isChecked, contactMail)
         }
 
         return itemView
@@ -63,4 +64,3 @@ class ContactAdapter2(
         notifyDataSetChanged()
     }
 }
-
