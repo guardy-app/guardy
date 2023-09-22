@@ -217,7 +217,7 @@
     </fragment>
     <fragment
         android:id="@+id/mapsFragment"
-        android:name="com.guardy.guardyapp.ui.MapsFragment"
+        android:name="com.guardy.guardyapp.ui.maps.MapsFragment"
         android:label="@string/app_name"
         tools:layout="@layout/fragment_maps" />
 

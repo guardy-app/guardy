@@ -3,6 +3,7 @@ package com.guardy.guardyapp.network
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.network.Location.LocationListRequest
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
@@ -108,7 +109,8 @@ interface ServerApiService {
     @POST("routines/")
     suspend fun postCreateRoutine(
         @Header("Authorization") authorization: String,
-        @Body createRoutineRequest: CreateRoutineRequest) : Response<CreateRoutineResponse>
+        @Body createRoutineRequest: CreateRoutineRequest
+    ) : Response<CreateRoutineResponse>
 
     /**
      ** MODIFICAR RUTINA
@@ -239,6 +241,15 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Body updateTokenRequest: UpdateTokenRequest
     ) : Response<FirebaseTokenUpdateResponse>
+
+    /**
+     ** GUARDAR LISTA DE UBICACIONES
+     */
+   /* @POST("locations/")
+    suspend fun postLocationList(
+        @Header("Authorization") authorization: String,
+        @Body locationListRequest: LocationListRequest) : Response<LocationListRequest>
+    */
 }
 
 /**

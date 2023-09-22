@@ -6,7 +6,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
@@ -20,10 +19,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
-import com.guardy.guardyapp.model.Contact
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
