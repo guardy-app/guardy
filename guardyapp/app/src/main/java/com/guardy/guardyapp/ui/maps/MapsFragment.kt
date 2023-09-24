@@ -12,7 +12,6 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -33,9 +32,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.data.GuardyTransactionResult
-import com.guardy.guardyapp.model.Ubicacion
-import com.guardy.guardyapp.ui.routines.RoutinesViewModel
+import com.guardy.guardyapp.model.LiveData
 import java.time.LocalDateTime
 
 class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
@@ -92,7 +89,7 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
                 super.onLocationResult(p0)
                 val lastLocation = p0.lastLocation
                 //sendLocation(lastLocation)
-                val ubicacion = Ubicacion(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
+                val ubicacion = LiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
                 viewModel.saveLocation(ubicacion)
                 Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
 

@@ -1,26 +1,22 @@
 package com.guardy.guardyapp.ui.maps
 
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.guardy.guardyapp.data.GuardyTransactionResult
-import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.Ubicacion
-import com.guardy.guardyapp.network.Location.LocationListRequest
-import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.model.LiveData
 import java.util.Timer
 import java.util.TimerTask
 
 class MapViewModel : ViewModel(){
 
-    val allLocations: MutableList<Ubicacion> = mutableListOf()
+    val allLocations: MutableList<LiveData> = mutableListOf()
 
-    private val _saveLocationStatus = MutableLiveData<GuardyTransactionResult<Ubicacion>>()
-    val saveLocationStatus: MutableLiveData<GuardyTransactionResult<Ubicacion>> get() = _saveLocationStatus
+    private val _saveLocationStatus = MutableLiveData<GuardyTransactionResult<LiveData>>()
+    val saveLocationStatus: MutableLiveData<GuardyTransactionResult<LiveData>> get() = _saveLocationStatus
     val timer = Timer()
 
-    fun saveLocation(ubicacion : Ubicacion){
-        allLocations.add(ubicacion)
+    fun saveLocation(liveData : LiveData){
+        allLocations.add(liveData)
     }
 
     fun triggerLocation(frecuency: Long) {
