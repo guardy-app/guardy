@@ -73,15 +73,17 @@ class RoutineCreateFragment2 : Fragment() {
         val routine = viewModel.partialRoutine.value!!
 
         val routineSensibleData = RoutineSensibleData(
-            id = routine.routineId.toString(),
-            description = textShared.toString()
+            description = textShared.toString(),
+            routineId = routine.routineId
         )
 
-        createRoutineSensibleData(routine, routineSensibleData)
+        createRoutineAndSensibleData(routine, routineSensibleData)
+
+
         }
 
-    private fun createRoutineSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
-        viewModel.saveRoutineSensibleData(routineSensibleData)
+    private fun createRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
+        viewModel.saveRoutineAndSensibleData(routine, routineSensibleData)
 
         viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
             when (result) {

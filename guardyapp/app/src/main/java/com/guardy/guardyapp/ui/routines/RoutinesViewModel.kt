@@ -124,6 +124,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     /**
      * Saves a routine both to the backend server and the local database.
+     * Saves sensible data only locally
      *
      * This function initiates the process of saving a routine in two steps:
      * 1. Sends the routine to the backend server for creation and retrieves its ID.
@@ -136,7 +137,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      *
      * @param routine The [Routine] object to be saved.
      */
-    fun saveRoutine(routine: Routine) {
+    fun saveRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
         _saveRoutineStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -144,26 +145,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 if (id != null) {
                     routine.routineId = id
                     insertRoutine(routine)
+                    routineSensibleData.routineId = id
+                    routineDao.insertRoutineSensibleData(routineSensibleData)
                     _saveRoutineStatus.value = GuardyTransactionResult.Success(routine)
                 } else {
                     _saveRoutineStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
                 }
             } catch (e: Exception) {
-                _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
-            }
-        }
-    }
-
-    fun saveRoutineSensibleData(routineSensibleData: RoutineSensibleData) {
-        _saveRoutineStatus.value = GuardyTransactionResult.Loading
-        viewModelScope.launch {
-            try {
-                    routineDao.insertRoutineSensibleData(routineSensibleData)
-                    val routine = routineDao.getRoutine(routineSensibleData.id)
-                    val bal = routine.firstOrNull()
-                    _saveRoutineStatus.value = GuardyTransactionResult.Success(bal!!)
-                } catch (e: Exception) {
                 _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
@@ -203,7 +191,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 routine.designatedContacts,
                 routine.isFavourite,
                 routine.isTimeBased,
-                routine.isUbicationBased
+                routine.isLocationBased
             )
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")
@@ -230,14 +218,14 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
 
-    private suspend fun sendRoutineActivationToBackend(routine: Routine): String? {
+    private suspend fun sendRoutineActivationToBackend(routine: Routine, minutesUntilActivation: Int): String? {
 
         // TODO: this is only temporary, for testing purposes
         if (TokenManager.getDebugMode()){
             return java.util.UUID.randomUUID().toString()
         }
 
-        val activeRoutineRequest = ActiveRoutineRequest(routine.routineId)
+        val activeRoutineRequest = ActiveRoutineRequest(routine.routineId, minutesUntilActivation)
 
         return try {
             val response =
@@ -260,7 +248,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
-    fun activateAlarm(routine: Routine) {
+    fun activateAlarm(routine: Routine, minutesUntilActivation: Int) {
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -271,7 +259,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     return@launch
                 }
 
-                val id = sendRoutineActivationToBackend(routine)
+                val id = sendRoutineActivationToBackend(routine, minutesUntilActivation)
                 if (id != null) {
                     val alarm = Alarm(id, StateType.ACTIVE, routine.routineId)
                     insertAlarm(alarm)

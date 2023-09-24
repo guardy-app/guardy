@@ -11,7 +11,7 @@ import com.squareup.moshi.Json
     foreignKeys = [
         ForeignKey(
             entity = Routine::class,
-            parentColumns = ["routineId"],
+            parentColumns = ["routine_id"],
             childColumns = ["routine_id"],
             onDelete = ForeignKey.CASCADE
         )

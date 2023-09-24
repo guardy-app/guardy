@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.home
 
+import android.app.TimePickerDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -19,6 +20,7 @@ import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
+import java.util.Calendar
 
 class HomeFragment : Fragment() {
 
@@ -96,7 +98,7 @@ class HomeFragment : Fragment() {
         /**
          */
 
-        binding?.apply {
+        binding.apply {
             lifecycleOwner = viewLifecycleOwner
             homeViewModel = viewModel
             homeFragment = this@HomeFragment
@@ -111,6 +113,30 @@ class HomeFragment : Fragment() {
     fun goToViewAllRoutines(){
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_home_to_navigation_routines)
+    }
+
+    fun dummyAction(){
+        Log.d("HomeFragment", "dummyAction")
+        val c: Calendar = Calendar.getInstance()
+        val hour: Int = c.get(Calendar.HOUR_OF_DAY)
+        val minute: Int = c.get(Calendar.MINUTE)
+
+        val timePickerDialog = TimePickerDialog(
+            requireContext(),
+            { _, selectedHour, selectedMinute ->
+                // Do something with the time chosen by the user
+                // Example: set the alarm time
+                Log.d("RoutineDetailFragment", "Selected Time: $selectedHour:$selectedMinute")
+            },
+            hour,
+            minute,
+            true // 24-hour time
+        )
+
+        timePickerDialog.setTitle("Selecciona la hora de disparo automatico")
+
+        timePickerDialog.show()
+
     }
 
     fun goToCreateRoutines(){

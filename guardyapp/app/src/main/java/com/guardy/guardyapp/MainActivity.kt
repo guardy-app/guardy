@@ -68,7 +68,7 @@ class MainActivity : AppCompatActivity() {
         Log.d(TAG, "My public key is $publicKey")
 
         // Step 2: Prepare some data to encrypt
-        val sensitiveData = RoutineSensibleData("baaalbalas", "description")
+        val sensitiveData = RoutineSensibleData(7578, "This is a description", "1234")
         val moshi = Moshi.Builder()
             .add(KotlinJsonAdapterFactory())
             .build()

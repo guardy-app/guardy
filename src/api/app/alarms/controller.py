@@ -39,6 +39,7 @@ async def create_alarm(
         db_alarm = Alarm(
             routine_id=alarm.routine_id,
             status=AlarmStatus.ACTIVE,
+            minutes_until_activation=alarm.minutes_until_activation,
         )
         db_session.add(db_alarm)
         db_session.commit()

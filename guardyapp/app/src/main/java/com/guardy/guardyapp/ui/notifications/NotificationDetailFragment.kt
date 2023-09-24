@@ -53,7 +53,6 @@ class NotificationDetailFragment : Fragment() {
     private fun bind(alert: NotificationItem.Alert) {
         binding.apply {
             textAlertName.text = alert.routineName
-            textAlertInformation.text = alert.routineInformation
             textAlertUsername.text = alert.routineUserName
             textAlertUserEmail.text = alert.routineUserEmail
         }

@@ -33,9 +33,8 @@ async def create_routine(
             id=routine_id,
             user_id=auth_user.id,
             name=request.name,
-            trigger_type=request.trigger_type,
-            information=request.information,
-            alarm_minutes=request.alarm_minutes,
+            is_time_based=request.is_time_based,
+            is_location_based=request.is_location_based,
             is_favourite=request.is_favourite,
         )
         db_session.add(routine)

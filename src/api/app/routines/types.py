@@ -4,17 +4,16 @@ from typing import List, Optional
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from db.models.routine import Routine, TriggerType
+from db.models.routine import Routine
 
 
 class RoutineCreate(BaseModel):
     """Input Routine model"""
 
     name: str
-    trigger_type: TriggerType
-    information: Optional[str]
-    alarm_minutes: Optional[int]
     friends_ids: List[uuid.UUID]
+    is_time_based: bool
+    is_location_based: bool
     is_favourite: bool
 
 
@@ -22,9 +21,8 @@ class RoutinePatch(BaseModel):
     """Input Routine model"""
 
     name: Optional[str]
-    trigger_type: Optional[TriggerType]
-    information: Optional[str]
-    alarm_minutes: Optional[int]
+    is_time_based: Optional[bool]
+    is_location_based: Optional[bool]
     is_favourite: Optional[bool]
 
 
@@ -33,9 +31,8 @@ class RoutineResponse(BaseModel):
 
     id: uuid.UUID
     name: str
-    trigger_type: TriggerType
-    information: Optional[str]
-    alarm_minutes: Optional[int]
+    is_time_based: bool
+    is_location_based: bool
     is_favourite: bool
     friends_ids: List[uuid.UUID]
 
@@ -44,9 +41,8 @@ class RoutineResponse(BaseModel):
         return cls(
             id=routine.id,
             name=routine.name,
-            trigger_type=routine.trigger_type,
-            information=routine.information,
-            alarm_minutes=routine.alarm_minutes,
+            is_time_based=routine.is_time_based,
+            is_location_based=routine.is_location_based,
             is_favourite=routine.is_favourite,
             friends_ids=[
                 friend.id for friend in routine.associated_friends(session=session)

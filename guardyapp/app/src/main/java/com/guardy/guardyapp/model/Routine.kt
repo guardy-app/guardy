@@ -16,18 +16,13 @@ import com.squareup.moshi.Json
             parentColumns = ["id"],
             childColumns = ["owner_user_id"],
             onDelete = ForeignKey.CASCADE
-        ),
-        ForeignKey(
-            entity = RoutineSensibleData::class,
-            parentColumns = ["id"],
-            childColumns = ["routine_sensible_data_id"],
-            onDelete = ForeignKey.CASCADE
         )
     ]
 )data class Routine(
 
     @Json(name = "routine_id")
     @PrimaryKey
+    @ColumnInfo(name = "routine_id")
     var routineId: String,
 
     @Json(name = "name")
@@ -42,9 +37,9 @@ import com.squareup.moshi.Json
     @ColumnInfo(name = "is_time_based")
     var isTimeBased: Boolean,
 
-    @Json(name = "is_ubication_based")
-    @ColumnInfo(name = "is_ubication_based")
-    var isUbicationBased: Boolean,
+    @Json(name = "is_location_based")
+    @ColumnInfo(name = "is_location_based")
+    var isLocationBased: Boolean,
 
     @Json(name = "isFavourite")
     @ColumnInfo(name = "isFavourite")
@@ -53,9 +48,6 @@ import com.squareup.moshi.Json
     @Json(name = "ownerUserId")
     @ColumnInfo(name = "owner_user_id")
     val ownerUserId: String = TokenManager.getUserId(),
-
-    @ColumnInfo(name = "routine_sensible_data_id")
-    val routineSensibleDataId: String = routineId,
 
     @Json(name = "creationTime")
     @ColumnInfo(name = "creation_time")
