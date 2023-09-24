@@ -4,13 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
 import com.guardy.guardyapp.data.TokenManager
 import com.squareup.moshi.Json
 
-enum class TriggerType {
-    MANUAL, SCHEDULED
-}
 
 @Entity(
     tableName = "routines",
@@ -19,6 +15,12 @@ enum class TriggerType {
             entity = User::class,
             parentColumns = ["id"],
             childColumns = ["owner_user_id"],
+            onDelete = ForeignKey.CASCADE
+        ),
+        ForeignKey(
+            entity = RoutineSensibleData::class,
+            parentColumns = ["id"],
+            childColumns = ["routine_sensible_data_id"],
             onDelete = ForeignKey.CASCADE
         )
     ]
@@ -36,25 +38,24 @@ enum class TriggerType {
     @ColumnInfo(name = "designated_contacts")
     var designatedContacts: List<String>,
 
-    @Json(name = "trigger_type")
-    @ColumnInfo(name = "trigger_type")
-    var triggerType: TriggerType,
+    @Json(name = "is_time_based")
+    @ColumnInfo(name = "is_time_based")
+    var isTimeBased: Boolean,
 
-    @Json(name = "text_information")
-    @ColumnInfo(name = "text_information")
-    var textInformation:String,
-
-    @Json(name = "minutes")
-    @ColumnInfo(name = "minutes")
-    var minutes: Int,
+    @Json(name = "is_ubication_based")
+    @ColumnInfo(name = "is_ubication_based")
+    var isUbicationBased: Boolean,
 
     @Json(name = "isFavourite")
     @ColumnInfo(name = "isFavourite")
-    var isFavourite: Boolean,
+    var isFavourite: Boolean = false,
 
     @Json(name = "ownerUserId")
     @ColumnInfo(name = "owner_user_id")
     val ownerUserId: String = TokenManager.getUserId(),
+
+    @ColumnInfo(name = "routine_sensible_data_id")
+    val routineSensibleDataId: String = routineId,
 
     @Json(name = "creationTime")
     @ColumnInfo(name = "creation_time")

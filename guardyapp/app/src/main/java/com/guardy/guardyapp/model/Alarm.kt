@@ -38,9 +38,8 @@ data class Alarm(
     @Json(name = "update_time")
     @ColumnInfo(name = "update_time")
     var updateTime: Long = System.currentTimeMillis()
-){
+)
 
-}
 enum class StateType {
     ACTIVE, ALARMED, DESACTIVATED
 }

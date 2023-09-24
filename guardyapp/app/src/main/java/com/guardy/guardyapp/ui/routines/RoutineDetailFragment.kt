@@ -17,7 +17,6 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 
@@ -76,12 +75,7 @@ class RoutineDetailFragment : Fragment() {
         binding.apply {
             routineNameDetail.text = routine.name
             routineTitle.text = routine.name
-            alarmOptionsDetail.text = routine.triggerType.toString()
-            /**
-             * TODO -> HAY QUE MOSTRAR EL HORARIO NO LOS MINUTOS
-             */
-            timeToAlarm.text = routine.minutes.toString()
-            infoToShareDetail.text = routine.textInformation
+            //alarmOptionsDetail.text = routine.triggerType.toString()
             designatedContactDetail.text =
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
                     .joinToString(", ") { contact -> contact.mail }
@@ -93,12 +87,12 @@ class RoutineDetailFragment : Fragment() {
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
             }
-
+/*
             if(alarmOptionsDetail.text.toString() == TriggerType.SCHEDULED.toString()){
                 binding.timeToAlarmTitle.visibility = View.VISIBLE
                 binding.timeToAlarm.visibility = View.VISIBLE
             }
-
+*/
         }
     }
 

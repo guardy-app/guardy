@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.RoutineSensibleData
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -154,6 +155,22 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
+    fun saveRoutineSensibleData(routineSensibleData: RoutineSensibleData) {
+        _saveRoutineStatus.value = GuardyTransactionResult.Loading
+        viewModelScope.launch {
+            try {
+                    routineDao.insertRoutineSensibleData(routineSensibleData)
+                    val routine = routineDao.getRoutine(routineSensibleData.id)
+                    val bal = routine.firstOrNull()
+                    _saveRoutineStatus.value = GuardyTransactionResult.Success(bal!!)
+                } catch (e: Exception) {
+                _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
+            }
+        }
+    }
+
+
     fun savePartialRoutine(routine: Routine){
         _partialRoutine.value = routine
     }
@@ -183,11 +200,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return try {
             val createRoutineRequest = CreateRoutineRequest(
                 routine.name,
-                routine.triggerType.toString(),
-                routine.textInformation,
-                routine.minutes,
                 routine.designatedContacts,
-                routine.isFavourite)
+                routine.isFavourite,
+                routine.isTimeBased,
+                routine.isUbicationBased
+            )
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")
 

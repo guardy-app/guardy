@@ -15,7 +15,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -25,6 +24,7 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.RoutineSensibleData
 import java.io.File
 import java.io.FileOutputStream
 
@@ -70,14 +70,18 @@ class RoutineCreateFragment2 : Fragment() {
     fun saveRoutineButtonPressed(){
         val textShared = binding.infoToShare.text
 
-        val routine = viewModel.partialRoutine.value
-        routine!!.textInformation = textShared.toString()
+        val routine = viewModel.partialRoutine.value!!
 
-        createRoutine(routine)
+        val routineSensibleData = RoutineSensibleData(
+            id = routine.routineId.toString(),
+            description = textShared.toString()
+        )
+
+        createRoutineSensibleData(routine, routineSensibleData)
         }
 
-    private fun createRoutine(routine: Routine) {
-        viewModel.saveRoutine(routine)
+    private fun createRoutineSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
+        viewModel.saveRoutineSensibleData(routineSensibleData)
 
         viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
             when (result) {

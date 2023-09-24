@@ -8,6 +8,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.RoutineWithContacts
 import kotlinx.coroutines.flow.Flow
 
@@ -36,6 +37,9 @@ interface RoutineDao {
 
     @Insert
     suspend fun insert(routine: Routine)
+
+    @Insert
+    suspend fun insertRoutineSensibleData(routineSensibleData: RoutineSensibleData)
 
     @Update
     suspend fun update(routine: Routine)
