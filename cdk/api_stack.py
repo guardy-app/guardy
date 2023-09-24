@@ -17,7 +17,7 @@ class MakeStacks(Stack):
         self.environment_variables: Dict[str, str] = {
             "environment": "production",
             "SSL_SECRET_KEY": "d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7",
-            "SSL_ALGORITHM": "AES256",
+            "SSL_ALGORITHM": "HS256",
         }
 
         self.security_groups = []
