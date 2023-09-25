@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.login
 
+import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -11,8 +12,11 @@ import com.guardy.guardyapp.data.daos.UserDao
 import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.security.PublicKeyRequest
+import com.guardy.guardyapp.security.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
+import retrofit2.HttpException
 import retrofit2.Response
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
@@ -65,9 +69,10 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     upsertUser(user)
                     TokenManager.saveToken(body.accessToken)
                     TokenManager.saveUserId(body.id)
-
                     TokenManager.setDebugMode(false)
                     _loginResult.value = GuardyTransactionResult.Success(user)
+                    generatePublicKey(body.id)
+
                 } else {
                     _loginResult.value =
                         GuardyTransactionResult.Error(Exception("Failed to validate login from backend"))
@@ -77,7 +82,34 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 e.printStackTrace()
             }
         }
+
     }
+
+    private suspend fun generatePublicKey(userId: String) {
+        // TODO: handle exceptions?
+        try {
+            if (!KeystoreUtils.keyPairExists(userId)) {
+                Log.d("LoginViewModel", "Generating key pair for user $userId")
+                KeystoreUtils.generateKeyPair(userId)
+            }
+            val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey
+                ?: throw Exception("Failed to load public key")
+            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
+
+            val s = KeystoreUtils.publicKeyToBase64(publicKey)
+            val request = PublicKeyRequest(s)
+            val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
+
+            if (!response.isSuccessful) {
+                // Handle unsuccessful response
+            }
+        } catch (e: HttpException) {
+            // Handle HttpException
+        } catch (e: Exception) {
+            // Handle general Exception
+        }
+    }
+
 }
 
 class LoginViewModelFactory(private val userDao: UserDao) : ViewModelProvider.Factory {

@@ -2,8 +2,10 @@ package com.guardy.guardyapp.security
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
+import android.util.Base64
 import java.security.KeyPairGenerator
 import java.security.KeyStore
+import java.security.PublicKey
 
 object KeystoreUtils {
 
@@ -54,6 +56,16 @@ object KeystoreUtils {
         val keyStore = getKeyStoreInstance()
         return keyStore.containsAlias(alias)
     }
+
+    fun publicKeyToBase64(publicKey: PublicKey): String {
+        return Base64.encodeToString(publicKey.encoded, Base64.DEFAULT)
+    }
+
+    fun base64ToPublicKey(base64PublicKey: String): PublicKey {
+        val keyBytes = Base64.decode(base64PublicKey, Base64.DEFAULT)
+        return java.security.KeyFactory.getInstance("RSA").generatePublic(java.security.spec.X509EncodedKeySpec(keyBytes))
+    }
+
 
 }
 

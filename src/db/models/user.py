@@ -16,7 +16,6 @@ from . import Base, guardy_models, metadata_obj
 if TYPE_CHECKING:
     import db.models.friendship_request
 
-
 users_table = Table(
     "users",
     metadata_obj,
@@ -26,7 +25,8 @@ users_table = Table(
     Column("first_name", String, nullable=False),
     Column("last_name", String, nullable=False),
     Column("born_date", Date, nullable=False),
-    Column("firebase_token", String, index=True),
+    Column("firebase_token", String, nullable=True),
+    Column("public_key", String, nullable=True),
 )
 
 
@@ -42,6 +42,7 @@ class User(Base):  # pylint: disable=R0903
     last_name: str
     born_date: datetime.date
     firebase_token: str = None
+    public_key: str = None
 
     routines: List["db.models.routine.Routine"] = field(init=False)
     friendship_requests: List["db.models.friendship_request.FriendshipRequest"] = field(
@@ -66,7 +67,7 @@ class User(Base):  # pylint: disable=R0903
     def friends(self, session: Session) -> List["User"]:
         frs = []
         for friendship in db.models.friendship.Friendship.list_by_user_id(
-            self.id, session
+                self.id, session
         ):
             if friendship.user_id_2 == self.id:
                 frs.append(friendship.user_1)
