@@ -261,7 +261,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
                 val id = sendRoutineActivationToBackend(routine, minutesUntilActivation)
                 if (id != null) {
-                    val alarm = Alarm(id, StateType.ACTIVE, routine.routineId)
+                    val alarm = Alarm(id, StateType.ACTIVE, routine.routineId, minutesUntilActivation)
                     insertAlarm(alarm)
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
@@ -340,7 +340,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             try {
                     // Deactivate the alarm in the backend, if needed
                     sendAlarmDeactivationToBackend(alarm)
-                    alarm.stateType = StateType.DESACTIVATED
+                    alarm.stateType = StateType.DEACTIVATED
                     updateAlarm(alarm)
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 }

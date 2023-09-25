@@ -45,12 +45,6 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         setupMenu()
-
-        // TODO: This function should be moved as late as possible.
-        //  For example, when creating an Alarm
-        //  Good practice is not requesting notification permission until it is actually needed
-        checkAndRequestNotificationPermission()
-
     }
 
     private fun testEncryption() {
@@ -119,7 +113,7 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun checkAndRequestNotificationPermission() {
+    fun checkAndRequestNotificationPermission() {
         // Check user has granted permission for push notifications.
         // if not, prompt them to grant permissions
 

@@ -48,13 +48,62 @@
                 app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
                 app:layout_constraintTop_toTopOf="parent"  />
 
+            <TextView
+                android:id="@+id/info_routine_activated"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:fontFamily="@font/work_sans_medium"
+                android:text="Informacion sobre activacion automatica:"
+                android:textColor="#9D65C9"
+                android:textSize="20sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
+
+            <TextView
+                android:id="@+id/is_time_based"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:fontFamily="@font/work_sans_medium"
+                android:text="Disparacion automatica en:"
+                android:textColor="#000000"
+                android:textSize="18sp"
+                app:layout_constraintBottom_toBottomOf="@+id/countdownTimer"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
+
+
+            <TextView
+                android:id="@+id/countdownTimer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="00:00"
+                android:textColor="#000000"
+                android:textSize="24sp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toEndOf="@+id/is_time_based"
+                app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
+
+            <TextView
+                android:id="@+id/is_location_based"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:fontFamily="@font/work_sans_medium"
+                android:text="Deteccion de desvio: deshabilitado"
+                android:textColor="#000000"
+                android:textSize="18sp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/is_time_based" />
+
             <Button
                 android:id="@+id/button_active_routine"
                 android:layout_width="match_parent"
-                android:layout_height="170dp"
+                android:layout_height="84dp"
                 android:layout_marginStart="15dp"
                 android:layout_marginEnd="15dp"
-                android:layout_marginTop="50dp"
+                android:layout_marginTop="15dp"
                 android:backgroundTint="#745F9A"
                 android:fontFamily="@font/work_sans_medium"
                 android:onClick="@{() -> routineActivatedFragment.showDetailRoutine()}"

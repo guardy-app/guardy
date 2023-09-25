@@ -53,15 +53,10 @@ class NotificationsFragment : Fragment() {
         notificationAdapter = NotificationAdapter(
             emptyList(),
             onAlertClicked = { alert ->
-                // Display Toast for alert click
-                Toast.makeText(context, "Alert clicked: ${alert.routineUserName}", Toast.LENGTH_SHORT).show()
                 val action = NotificationsFragmentDirections.actionNavigationNotificationsToNavigationNotificationDetail(alert.alarmId)
                 this.findNavController().navigate(action)
             },
             onAcceptClicked = { friendRequest ->
-                // Display Toast for accept click
-                Toast.makeText(context, "Accept clicked: ${friendRequest.fromFirstName}", Toast.LENGTH_SHORT).show()
-
                 // Launch a coroutine to execute suspend functions
                 notificationsViewModel.viewModelScope.launch {
                     contactsViewModel.acceptContact(friendRequest)
@@ -72,8 +67,6 @@ class NotificationsFragment : Fragment() {
             },
 
             onDeclineClicked = { friendRequest ->
-                // Display Toast for decline click
-                Toast.makeText(context, "Decline clicked: ${friendRequest.fromFirstName}", Toast.LENGTH_SHORT).show()
                 // Launch a coroutine to execute suspend functions
                 notificationsViewModel.viewModelScope.launch {
                     contactsViewModel.declineContact(friendRequest)

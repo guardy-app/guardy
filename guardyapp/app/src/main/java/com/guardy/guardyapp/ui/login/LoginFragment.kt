@@ -98,6 +98,7 @@ class LoginFragment:Fragment(){
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(true)
+        ac.checkAndRequestNotificationPermission()
     }
 
     fun goToCreateAccount(){
