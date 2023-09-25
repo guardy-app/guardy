@@ -81,13 +81,13 @@ class NotificationsFragment : Fragment() {
         contactsViewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Toast.makeText(context, "Operation successful for ${result.data.fromFirstName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "DEBUG: Operation successful for ${result.data.fromFirstName}", Toast.LENGTH_SHORT).show()
                 }
                 is GuardyTransactionResult.Error -> {
-                    Toast.makeText(context, "Operation failed: ${result.exception.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "DEBUG: Operation failed: ${result.exception.message}", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    Toast.makeText(context, "Operation failed: Unknown error", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "DEBUG: Operation failed: Unknown error", Toast.LENGTH_SHORT).show()
                 }
             }
         }
