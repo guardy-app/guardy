@@ -8,7 +8,7 @@ from sqlalchemy.dialects.postgresql import UUID
 from . import Base, guardy_models, metadata_obj
 
 alarms_table = Table(
-    "alarmSensibleData",
+    "alarm_sensible_data",
     metadata_obj,
     *guardy_models(),
     Column(
@@ -22,19 +22,19 @@ alarms_table = Table(
     Column(
         "friend_id",
         UUID(as_uuid=True),
-        ForeignKey("user.id"),
+        ForeignKey("users.id"),
         nullable=False,
         index=False,
         unique=False,
     ),
-    Column("encryptedData", postgresql.BYTEA, nullable=False),
-    Column("encryptedSecretKey", postgresql.BYTEA, nullable=False),
-    Column("encryptedIv", postgresql.BYTEA, nullable=False),
+    Column("encrypted_data", postgresql.BYTEA, nullable=False),
+    Column("encrypted_secret_key", postgresql.BYTEA, nullable=False),
+    Column("encrypted_iv", postgresql.BYTEA, nullable=False),
 )
 
 
 @dataclass
-class AlarmsSensibleData(Base):  # pylint: disable=R0903
+class AlarmSensibleData(Base):  # pylint: disable=R0903
     """AlarmsSensibleData DB model"""
 
     __table__ = alarms_table
@@ -42,6 +42,6 @@ class AlarmsSensibleData(Base):  # pylint: disable=R0903
     alarm_id: uuid.UUID
     friend_id: uuid.UUID
 
-    encryptedData: bytes
-    encryptedSecretKey: bytes
-    encryptedIv: bytes
+    encrypted_data: bytes
+    encrypted_secret_key: bytes
+    encrypted_iv: bytes

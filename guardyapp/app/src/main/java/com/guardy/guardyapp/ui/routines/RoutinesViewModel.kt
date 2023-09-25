@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -20,6 +21,11 @@ import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
 
@@ -263,6 +269,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 if (id != null) {
                     val alarm = Alarm(id, StateType.ACTIVE, routine.routineId, minutesUntilActivation)
                     insertAlarm(alarm)
+                    sendSensibleDataToFriends(routine, alarm)
+
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
                     _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
@@ -271,6 +279,60 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
+        }
+    }
+
+    private suspend fun sendSensibleDataToFriends(routine:Routine, alarm: Alarm){
+        // TODO: error handling
+
+        // setup converter
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+
+        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+
+        // retrieve sensible data
+        val flowSensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
+
+        // convert to json
+        val jsonData = jsonAdapter.toJson(flowSensitiveData)
+
+
+        Log.d("RoutinesViewModel", "Sending sensible data to friends: ${routine.designatedContacts}")
+        for (friend in routine.designatedContacts) {
+
+            // retrieve public key
+            val responsePublickKey = ServerApi.retrofitService.getPublicKey(
+                "Bearer ${TokenManager.getToken().toString()}",
+                friend
+            )
+
+            val publicKey = KeystoreUtils.base64ToPublicKey(responsePublickKey.body()!!.publicKey)
+            Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
+
+            val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)
+
+            // send data
+            val request = AlarmSensibleDataPost(
+                friend,
+                encryptedDataWithIv.first,
+                encryptedDataWithIv.second,
+                encryptedDataWithIv.third
+            )
+
+
+            val response = ServerApi.retrofitService.postAlarmSensibleData(
+                "Bearer ${TokenManager.getToken().toString()}",
+                alarm.alarmId,
+                request
+            )
+
+            Log.d("RoutinesViewModel", "Response postAlarmSensibleData: $response")
+            if (!response.isSuccessful) {
+                Log.d("RoutinesViewModel", "Error sending sensible data to backend: ${response.errorBody()}")
+            }
+
         }
     }
 

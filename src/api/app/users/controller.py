@@ -10,6 +10,8 @@ from common.exceptions import Forbidden, NotFound, ResourceExists
 from db.models.user import User
 
 from db.models.friendship import Friendship
+from starlette.responses import PlainTextResponse
+
 from .types import UserCreate, UserResponse, PublicKeyData
 
 router = get_api_router()
@@ -52,12 +54,12 @@ async def create_user(
         raise ResourceExists()
 
 
-@router.put("/public-key", status_code=status.HTTP_200_OK, response_model=None)
+@router.put("/public-key", response_model=PublicKeyData)
 async def setup_user_public_key(
         request: PublicKeyData,
         auth_user: User = Depends(get_current_user),
         db_session: Session = Depends(get_db),
-) -> status.HTTP_200_OK:
+) -> PublicKeyData:
     """Set up public key"""
 
     try:
@@ -65,7 +67,7 @@ async def setup_user_public_key(
         db_session.add(auth_user)
         db_session.commit()
 
-        return {"message": "Public key updated successfully"}
+        return PublicKeyData(public_key=auth_user.public_key)
     except Exception as e:
         print(e)
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))

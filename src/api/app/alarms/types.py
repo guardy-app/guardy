@@ -53,3 +53,13 @@ class IncomingAlarm(BaseModel):
             routine_user_email=alarm.routine.user.email,
             alarm_status=alarm.status.value,
         )
+
+
+class AlarmSensibleDataPost(BaseModel):
+    """Input Alarm model"""
+
+    friend_id: uuid.UUID
+
+    encrypted_data: bytes
+    encrypted_secret_key: bytes
+    encrypted_iv: bytes
