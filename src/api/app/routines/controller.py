@@ -75,12 +75,10 @@ async def update_routine(
     try:
         if routine_update.name is not None:
             db_routine.name = routine_update.name
-        if routine_update.trigger_type is not None:
-            db_routine.trigger_type = routine_update.trigger_type
-        if routine_update.information is not None:
-            db_routine.information = routine_update.information
-        if routine_update.alarm_minutes is not None:
-            db_routine.alarm_minutes = routine_update.alarm_minutes
+        if routine_update.is_time_based is not None:
+            db_routine.is_time_based = routine_update.is_time_based
+        if routine_update.is_location_based is not None:
+            db_routine.is_location_based = routine_update.is_location_based
         if routine_update.is_favourite is not None:
             db_routine.is_favourite = routine_update.is_favourite
 

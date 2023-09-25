@@ -108,13 +108,14 @@ def get_api_router(**kwargs: Any) -> APIRouter:
 
 def register_routes(app: FastAPI) -> None:
     from api.app.alarms.controller import router as alarms_router
+    from api.app.firebase_fcm.controller import router as firebase_token_router
     from api.app.friends.controller import router as friends_router
     from api.app.friendship_requests.controller import \
         router as friendship_requests_router
     from api.app.login.controller import router as login_router
+    from api.app.positions.controller import router as positions_router
     from api.app.routines.controller import router as routines_router
     from api.app.users.controller import router as users_router
-    from api.app.firebase_fcm.controller import router as firebase_token_router
 
     routes = [
         # users_router,
@@ -125,6 +126,7 @@ def register_routes(app: FastAPI) -> None:
         ("/alarms", alarms_router),
         ("/friendship-requests", friendship_requests_router),
         ("/friends", friends_router),
+        ("/positions", positions_router),
     ]
 
     for route in routes:

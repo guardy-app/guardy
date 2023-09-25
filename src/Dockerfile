@@ -1,4 +1,4 @@
-FROM tiangolo/uvicorn-gunicorn-fastapi:python3.8
+FROM --platform=linux/arm64 public.ecr.aws/lambda/python:3.9
 
 
 WORKDIR /app

@@ -51,10 +51,12 @@ class Alarm(Base):  # pylint: disable=R0903
     status: AlarmStatus
 
     routine: "db.models.routine.Routine" = field(init=False)  # type: ignore
+    positions: List["db.models.position.Position"] = field(init=False)  # type: ignore
 
     __mapper_args__ = {  # type: ignore
         "properties": {
             "routine": relationship("Routine", uselist=False, back_populates="alarms"),
+            "positions": relationship("Position", uselist=True),
         }
     }
 

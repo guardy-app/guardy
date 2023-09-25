@@ -2,19 +2,19 @@
 """General Models"""
 import datetime
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, List
+from typing import List
 
 from pydantic import EmailStr
 from sqlalchemy import Column, Date, String, Table
 from sqlalchemy.orm import Session, relationship, validates
 
 import db.models.friendship
+import db.models.friendship_request
+import db.models.position
 from db.types.password import Password, PasswordHash
 
 from . import Base, guardy_models, metadata_obj
 
-if TYPE_CHECKING:
-    import db.models.friendship_request
 
 users_table = Table(
     "users",

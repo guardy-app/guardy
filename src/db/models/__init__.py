@@ -7,7 +7,7 @@ from sqlalchemy import Column, DateTime, ForeignKey, MetaData, text
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, declarative_base
 
-__all__ = ["user", "friendship", "routine"]
+__all__ = ["user", "friendship", "routine", "Base"]
 
 
 @dataclass

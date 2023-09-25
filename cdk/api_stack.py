@@ -209,37 +209,35 @@ class MakeStacks(Stack):
 
         lambda_task_name = f"alarm-trigger-lambda-task-production"
 
-        self.lambda_env: Dict[str, str] = {
-            "ENV": "PROD",
-            "ENVIRONMENT": "production",
-            "DD_FLUSH_TO_LOG": "true",
-            "DD_TRACE_ENABLED": "true",
-            "DD_LAMBDA_HANDLER": "tasks.trigger_alarms.handler",
-            "DD_TRACE_MANAGED_SERVICES": "true",
-            "DD_ENV": "prod",
-            "DD_SERVICE": lambda_task_name,
-            "DD_VERSION": "1.0.0",
-        }
+        # lambda_function_construct = aws_lambda.DockerImageFunction(
+        #     scope=self,
+        #     id=lambda_task_name,
+        #     code=aws_lambda.DockerImageCode.from_image_asset(
+        #         directory=os.path.join(
+        #             os.path.dirname(os.path.realpath(__file__)), "../src"
+        #         ),
+        #         platform=aws_ecr_assets.Platform.LINUX_ARM64,
+        #     ),
+        #     environment=self.environment_variables,
+        #     architecture=aws_lambda.Architecture.ARM_64,
+        #     function_name=lambda_task_name,
+        #     vpc=self.vpc,
+        #     security_groups=self.security_groups,
+        #     timeout=Duration.seconds(10),
+        #     memory_size=256,
+        #     tracing=aws_lambda.Tracing.ACTIVE,
+        # )
+        # lambda_function = lambda_function_construct.current_version.lambda_
 
-        lambda_function_construct = aws_lambda.DockerImageFunction(
-            scope=self,
-            id=lambda_task_name,
-            code=aws_lambda.DockerImageCode.from_image_asset(
-                directory=os.path.join(
-                    os.path.dirname(os.path.realpath(__file__)), "../src"
-                ),
-                platform=aws_ecr_assets.Platform.LINUX_ARM64,
-            ),
-            environment=self.environment_variables | self.lambda_env,
-            architecture=aws_lambda.Architecture.ARM_64,
-            function_name=lambda_task_name,
-            vpc=self.vpc,
-            security_groups=self.security_groups,
-            timeout=Duration.seconds(10),
-            memory_size=256,
-            tracing=aws_lambda.Tracing.ACTIVE,
+        lambda_function = aws_lambda.Function(
+            self,
+            lambda_task_name,
+            runtime=aws_lambda.Runtime.PYTHON_3_7,
+            code=aws_lambda.Code.from_asset("../src", exclude=["*.pyc", ".venv"]),
+            handler="tasks.trigger_alarms.handler",
+            environment=self.environment_variables,
         )
-        lambda_function = lambda_function_construct.current_version.lambda_
+
         lambda_function.add_to_role_policy(
             aws_iam.PolicyStatement(
                 effect=aws_iam.Effect.ALLOW,
