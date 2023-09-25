@@ -5,6 +5,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -15,11 +16,10 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
-import java.util.Calendar
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter2
 
 
 class RoutineCreateFragment : Fragment() {
@@ -42,7 +42,7 @@ class RoutineCreateFragment : Fragment() {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
-    private var designatedContactsIds : List<String> = mutableListOf()
+    private var designatedContactsIds : List<String> = emptyList()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -56,6 +56,9 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        /**
+         * Primer adaptador para el RecyclerView
+         */
         val adapter = ContactAdapter(1) { _ ->
             // Aquí puedes manejar la acción cuando se hace clic en un elemento
             // Por ejemplo, puedes mostrar información sobre el contacto o realizar otras acciones.
@@ -75,6 +78,48 @@ class RoutineCreateFragment : Fragment() {
                 designatedContactsIds = adapter.selectedContacts.value!!.map { contact -> contact.id  }
             }
         }
+
+        /**
+         * Segundo adaptador para el Spinner
+         */
+
+        // Crea un adaptador para el Spinner
+        val adapter2 = ContactAdapter2(requireContext()) { isChecked, contactMail ->
+            // Maneja el cambio en la casilla de verificación si es necesario
+            if (isChecked) {
+                // Agrega el ID del contacto seleccionado a designatedContactsIds
+                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+                contact?.let {
+                    designatedContactsIds = designatedContactsIds + it.id
+                }
+            } else {
+                // Remueve el ID del contacto deseleccionado de designatedContactsIds
+                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+                contact?.let {
+                    designatedContactsIds = designatedContactsIds - it.id
+                }
+            }
+        }
+
+        // Establece el adaptador en el Spinner
+        binding.contactSpinner.adapter = adapter2
+
+        // Carga tus datos en el adaptador (reemplaza listOfContacts con tu lista de correos electrónicos)
+        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
+        adapter2.setContacts(contactList ?: emptyList())
+
+        // Configura un listener para el Spinner si deseas manejar eventos de selección
+        binding.contactSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                // No hagas nada específico aquí, ya que las selecciones se manejarán en CheckBox
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+                // No hagas nada específico aquí, ya que las selecciones se manejarán en CheckBox
+            }
+        }
+
+
 
         Log.d("boca1","$designatedContactsIds")
 
@@ -101,50 +146,12 @@ class RoutineCreateFragment : Fragment() {
 
     }
 
-    fun showTimePicker(show:Boolean){
-        if (show){
-            binding.timePicker.visibility = View.VISIBLE
-            binding.timeToShoot.visibility = View.VISIBLE
-        } else {
-            binding.timePicker.visibility = View.GONE
-            binding.timeToShoot.visibility = View.GONE
-        }
-
-    }
-
     fun saveRoutineButtonPressed(){
         if (validateFields()) {
             val routineName = binding.routineName.text
             val designatedContacts = designatedContactsIds
-            val alarm: TriggerType = when (binding.alarmOptions.checkedRadioButtonId) {
-                binding.alarmTypeAutomatic.id -> TriggerType.SCHEDULED
-                else -> TriggerType.MANUAL
-            }
-            //val textShared = binding.infoToShare.text
-            var minutes = 0
 
-            if(alarm == TriggerType.SCHEDULED){
-                val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
-                val currentMinute = Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
-
-                val selectedHour = binding.timePicker.hour
-                val selectedMinute = binding.timePicker.minute
-
-                Log.d("boca","$selectedHour $selectedMinute")
-
-                minutes = (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute)
-
-                // Si el resultado es negativo, significa que la hora seleccionada es anterior a la hora actual,
-                // por lo que agregamos 24 horas en minutos (1440) para obtener el tiempo hasta la próxima alarma.
-                if (minutes < 0) {
-                    minutes += 1440 // 24 horas en minutos
-                }
-
-                // Ahora 'minutesUntilAlarm' contiene los minutos hasta la hora programada de la alarma,
-                // incluso si la hora seleccionada es anterior a la hora actual.
-            }
-
-            val routine = Routine("", routineName.toString(), designatedContacts, alarm, "", minutes,false)
+            val routine = Routine("", routineName.toString(), designatedContacts,  binding.alarmTypeTimed.isChecked, binding.alarmTypeUbication.isChecked )
             Log.d("CreateRoutineFragment", "New routine created: $routine")
 
             //createRoutine(routine)
@@ -153,30 +160,22 @@ class RoutineCreateFragment : Fragment() {
         }
     }
 
-    private fun createRoutine(routine: Routine) {
-        viewModel.saveRoutine(routine)
-
-        viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                is GuardyTransactionResult.Loading -> {
-                    binding.loadingSpinner.visibility = ProgressBar.VISIBLE
-                    Log.d("CreateRoutineFragment", "Loading...")
-                }
-                is GuardyTransactionResult.Success -> {
-                    binding.loadingSpinner.visibility = ProgressBar.GONE
-                    goToAllRoutines()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} creada.",requireContext())
-
-                }
-                is GuardyTransactionResult.Error -> {
-                    binding.loadingSpinner.visibility = ProgressBar.GONE
-                    Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())
-
-                }
-                is GuardyTransactionResult.UserError -> TODO()
-            }
+    // Método para manejar el cambio de estado de los interruptores
+    fun onSwitchCheckedChange(checked: Boolean) {
+        if (checked) {
+            // El interruptor se activó
+            // Realiza la lógica correspondiente aquí
+        } else {
+            // El interruptor se desactivó
+            // Realiza la lógica correspondiente aquí
         }
+    }
+
+    fun onInfoImageClicked(){
+        guardyAlertDialog.showErrorMessage("Información", "Los disparadores para la alarma son inteligentes y se ejecutan dependiendo de las características de cada uno. \n\n" +
+                "La alarma puede ser activada por horario definido o por ubicación: \n\n" +
+                "-La alarma por horario definido se activará a la hora que el usuario elija que se dispare. \n\n" +
+                "-La alarma por ubicación se activará si el usuario se desvía del recorrido marcado por él mismo.",requireContext())
     }
 
     private fun goToAllRoutines(){

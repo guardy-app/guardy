@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.TimePickerDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -17,9 +18,9 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import java.util.Calendar
 
 class RoutineDetailFragment : Fragment() {
 
@@ -76,12 +77,7 @@ class RoutineDetailFragment : Fragment() {
         binding.apply {
             routineNameDetail.text = routine.name
             routineTitle.text = routine.name
-            alarmOptionsDetail.text = routine.triggerType.toString()
-            /**
-             * TODO -> HAY QUE MOSTRAR EL HORARIO NO LOS MINUTOS
-             */
-            timeToAlarm.text = routine.minutes.toString()
-            infoToShareDetail.text = routine.textInformation
+            //alarmOptionsDetail.text = routine.triggerType.toString()
             designatedContactDetail.text =
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
                     .joinToString(", ") { contact -> contact.mail }
@@ -93,12 +89,12 @@ class RoutineDetailFragment : Fragment() {
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
             }
-
+/*
             if(alarmOptionsDetail.text.toString() == TriggerType.SCHEDULED.toString()){
                 binding.timeToAlarmTitle.visibility = View.VISIBLE
                 binding.timeToAlarm.visibility = View.VISIBLE
             }
-
+*/
         }
     }
 
@@ -107,10 +103,42 @@ class RoutineDetailFragment : Fragment() {
         _binding = null
     }
 
-    fun activateAlarm() {
+    fun activateAlarmPressed() {
         Log.d("RoutineDetailFragment", "activateAlarm")
 
-        viewModel.activateAlarm(routine)
+        if (routine.isTimeBased) {
+            val c: Calendar = Calendar.getInstance()
+            val hour: Int = c.get(Calendar.HOUR_OF_DAY) // TODO: initial hour/minute should be taken from last alarm
+            val minute: Int = c.get(Calendar.MINUTE)
+
+            val timePickerDialog = TimePickerDialog(
+                requireContext(),
+                { _, selectedHour, selectedMinute ->
+                    // Do something with the time chosen by the user
+                    Log.d("RoutineDetailFragment", "Selected Time: $selectedHour:$selectedMinute")
+
+                    val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
+                    val currentMinute = Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
+
+                    activateAlarm(routine, (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute))
+                },
+                hour,
+                minute,
+                true // 24-hour time
+            )
+
+            timePickerDialog.setTitle("Selecciona la hora de disparo automatico")
+            timePickerDialog.show()
+
+        }
+        else {
+            activateAlarm(routine, 0)
+        }
+
+    }
+
+    fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
+        viewModel.activateAlarm(routine, minutesUntilActivation)
         viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {

@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.os.Bundle
+import android.os.CountDownTimer
 import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -17,7 +18,6 @@ import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.StateType
 
 class RoutineActivatedFragment : Fragment() {
 
@@ -33,6 +33,7 @@ class RoutineActivatedFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+    private var countdownTimer: CountDownTimer? = null
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
@@ -59,6 +60,11 @@ class RoutineActivatedFragment : Fragment() {
             if (selectedItem != null) {
                 routine = selectedItem
                 bind(routine)
+
+                if (!routine.isTimeBased){
+                    binding.isTimeBased.visibility = View.GONE
+                    binding.countdownTimer.visibility = View.GONE
+                }
             } else {
                 goToViewAllRoutines()
             }
@@ -66,12 +72,37 @@ class RoutineActivatedFragment : Fragment() {
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
+
+            val trascurredTime = System.currentTimeMillis() - alarm.creationTime
+            Log.d("RoutineActivatedFragment", "trascurredTime: $trascurredTime")
+            startCountdownTimer(alarm.minutesUntilActivation * 60 - trascurredTime / 1000)
+
         }
+
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
+    }
+
+    private fun startCountdownTimer(secondsToActivation: Long) {
+
+        countdownTimer?.cancel()  // Cancel any existing timers
+
+        countdownTimer = object : CountDownTimer((secondsToActivation * 1000), 1000) {  // Update every second
+            override fun onTick(millisUntilFinished: Long) {
+                val minutes = (millisUntilFinished / 1000) / 60
+                val seconds = (millisUntilFinished / 1000) % 60
+                binding.countdownTimer.text = String.format("%02d:%02d", minutes, seconds)
+            }
+
+            override fun onFinish() {
+                binding.countdownTimer.text = "00:00"
+                // Do something when the timer finishes
+            }
+        }.start()
     }
 
     private fun bind(routine: Routine) {
@@ -80,10 +111,9 @@ class RoutineActivatedFragment : Fragment() {
         }
     }
 
-
-
     override fun onDestroyView() {
         super.onDestroyView()
+        countdownTimer?.cancel()
         _binding = null
     }
 

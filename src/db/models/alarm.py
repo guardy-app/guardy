@@ -36,6 +36,7 @@ alarms_table = Table(
         unique=False,
     ),
     Column("status", postgresql.ENUM(AlarmStatus, name="alarm_status_enum")),
+    Column("minutes_until_activation", postgresql.INTEGER, nullable=False),
 )
 
 
@@ -46,6 +47,7 @@ class Alarm(Base):  # pylint: disable=R0903
     __table__ = alarms_table
 
     routine_id: uuid.UUID
+    minutes_until_activation: int
     status: AlarmStatus
 
     routine: "db.models.routine.Routine" = field(init=False)  # type: ignore
@@ -78,10 +80,10 @@ class Alarm(Base):  # pylint: disable=R0903
     def should_trigger(self) -> bool:
         return (
             self.status == AlarmStatus.ACTIVE
-            and self.routine.trigger_type == db.models.routine.TriggerType.SCHEDULED
-            and self.routine.alarm_minutes is not None
+            and self.routine.is_time_based
+            and self.minutes_until_activation is not None
             and self.routine.created_time
-            + timedelta(minutes=self.routine.alarm_minutes)
+            + timedelta(minutes=self.minutes_until_activation)
             <= datetime.utcnow()
         )
 

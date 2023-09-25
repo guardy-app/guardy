@@ -120,30 +120,27 @@ class NotificationsViewModel : ViewModel() {
             NotificationItem.Alert(
                 "asd",
                 "Morning Routine",
-                "Wake up and get ready",
-                "Time-based",
-                "Dummy1",
-                "alice@email.com",
+                "Jorge",
+                "Gutierres",
+                "",
                 "TRIGGERED",
 
             ),
             NotificationItem.Alert(
                 "asdd",
                 "Workout Routine",
-                "Time for some exercise",
-                "Location-based",
-                "Bob",
-                "bob@email.com",
+                "aaad",
+                "asdsadsa@mail.com",
                 "TRIGGERED",
+                "",
 
-            ),
+                ),
             NotificationItem.Alert(
                 "asddd",
                 "Evening Routine",
                 "Time to relax",
                 "Time-based",
-                "Charlie",
-                "charlie@email.com",
+                "",
                 "TRIGGERED",
 
             )

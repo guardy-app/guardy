@@ -57,6 +57,8 @@ class ContactsFragment : Fragment() {
         /**
          * Esto es para el filtrado de contactos
          */
+        binding.searchContacts.queryHint = "Buscar..."
+        //binding.searchContacts.isIconified = false
         binding.searchContacts.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 return false

@@ -74,7 +74,9 @@ class ContactDetailFragment : Fragment() {
 
     private fun bind(contact: Contact) {
         binding.apply {
-            contactMailDetail.text = contact.mail
+            contactName.text = contact.name
+            contactLastname.text = contact.lastName
+            contactMail.text = contact.mail
         }
     }
     fun deleteContact() {

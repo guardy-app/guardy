@@ -6,8 +6,10 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import androidx.room.Upsert
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.RoutineWithContacts
 import kotlinx.coroutines.flow.Flow
 
@@ -21,21 +23,23 @@ interface RoutineDao {
     fun getFavouritesRoutinesForUser(userId: String): Flow<List<Routine>>
 
     @Transaction
-    @Query("SELECT * FROM routines WHERE routineId = :routineId")
+    @Query("SELECT * FROM routines WHERE routine_id = :routineId")
     fun getRoutineWithContacts(routineId : String): Flow<RoutineWithContacts>
 
-    @Query("SELECT * from routines WHERE routineId = :id")
+    @Query("SELECT * from routines WHERE routine_id = :id")
     fun getRoutine(id: String): Flow<Routine>
 
     @Query("SELECT * from alarms WHERE alarm_id = :id")
     fun getAlarm(id: String): Flow<Alarm>
 
-    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routineId WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId")
+    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routine_id WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId")
     fun getAllActiveAlarmsForUser(userId: String): Flow<List<Alarm>>
-
 
     @Insert
     suspend fun insert(routine: Routine)
+
+    @Upsert
+    suspend fun insertRoutineSensibleData(routineSensibleData: RoutineSensibleData)
 
     @Update
     suspend fun update(routine: Routine)

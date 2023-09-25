@@ -4,13 +4,9 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
-import androidx.room.TypeConverter
 import com.guardy.guardyapp.data.TokenManager
 import com.squareup.moshi.Json
 
-enum class TriggerType {
-    MANUAL, SCHEDULED
-}
 
 @Entity(
     tableName = "routines",
@@ -26,6 +22,7 @@ enum class TriggerType {
 
     @Json(name = "routine_id")
     @PrimaryKey
+    @ColumnInfo(name = "routine_id")
     var routineId: String,
 
     @Json(name = "name")
@@ -36,21 +33,17 @@ enum class TriggerType {
     @ColumnInfo(name = "designated_contacts")
     var designatedContacts: List<String>,
 
-    @Json(name = "trigger_type")
-    @ColumnInfo(name = "trigger_type")
-    var triggerType: TriggerType,
+    @Json(name = "is_time_based")
+    @ColumnInfo(name = "is_time_based")
+    var isTimeBased: Boolean,
 
-    @Json(name = "text_information")
-    @ColumnInfo(name = "text_information")
-    var textInformation:String,
-
-    @Json(name = "minutes")
-    @ColumnInfo(name = "minutes")
-    var minutes: Int,
+    @Json(name = "is_location_based")
+    @ColumnInfo(name = "is_location_based")
+    var isLocationBased: Boolean,
 
     @Json(name = "isFavourite")
     @ColumnInfo(name = "isFavourite")
-    var isFavourite: Boolean,
+    var isFavourite: Boolean = false,
 
     @Json(name = "ownerUserId")
     @ColumnInfo(name = "owner_user_id")
