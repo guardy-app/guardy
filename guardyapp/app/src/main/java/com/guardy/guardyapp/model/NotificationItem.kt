@@ -14,6 +14,11 @@ sealed class NotificationItem {
         @Json(name = "routine_user_last_name") val routineUserLastName: String,
         @Json(name = "routine_user_email") val routineUserEmail: String,
         @Json(name = "alarm_status") val alarmStatus: String,
+        @Json(name = "execution_time") val executionTime: String,
+        @Json(name = "encrypted_data") val encryptedData: String,
+        @Json(name = "encrypted_secret_key") val encryptedSecretKey: String,
+        @Json(name = "encrypted_iv") val encryptedIv: String,
+        var routineSensibleData: RoutineSensibleData? = null
     ): NotificationItem()
 
 

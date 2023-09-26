@@ -3,23 +3,25 @@ package com.guardy.guardyapp.network
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.network.Location.LocationListRequest
 import com.guardy.guardyapp.network.contacts.FriendResponse
-import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
+import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.firebase_token.FirebaseTokenUpdateResponse
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import okhttp3.OkHttpClient
 import okhttp3.RequestBody
+import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.moshi.MoshiConverterFactory
@@ -32,9 +34,6 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
-import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
-import java.security.PublicKey
 
 
 private const val BASE_URL = "http://10.0.2.2:3000/"
@@ -237,7 +236,7 @@ interface ServerApiService {
     suspend fun putPublicKey(
         @Header("Authorization") authorization: String,
         @Body publicKey: PublicKeyRequest
-    ) : Response<String>
+    ) : Response<PublicKeyRequest>
 
     @GET("users/public-key/{user_id}")
     suspend fun getPublicKey(
@@ -245,6 +244,11 @@ interface ServerApiService {
         @Path("user_id") userId: String
     ) : Response<PublicKeyRequest>
 
+    @POST("alarms/sensible-data/")
+    suspend fun postAlarmSensibleData(
+        @Header("Authorization") authorization: String,
+        @Body alarmSensibleDataPost: AlarmSensibleDataPost
+    ) : Response<StateRoutineResponse>
 
     /**
      ** GUARDAR LISTA DE UBICACIONES

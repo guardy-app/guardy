@@ -1,8 +1,9 @@
+import datetime
 import uuid
 
-from pydantic import BaseModel
-
 from db.models.alarm import Alarm, AlarmStatus
+from db.models.alarm_sensible_data import AlarmSensibleData
+from pydantic import BaseModel
 
 
 class AlarmCreate(BaseModel):
@@ -32,18 +33,18 @@ class IncomingAlarm(BaseModel):
     """
 
     alarm_id: uuid.UUID
-
     routine_name: str
-
     routine_user_name: str
-    routine_user_email: str
     routine_user_last_name: str
-
+    routine_user_email: str
     alarm_status: str
-
+    execution_time: datetime.datetime
+    encrypted_data: str
+    encrypted_secret_key: str
+    encrypted_iv: str
 
     @classmethod
-    def from_db(cls, alarm: Alarm) -> "IncomingAlarm":
+    def from_db(cls, alarm: Alarm, alarm_sensible_data: AlarmSensibleData) -> "IncomingAlarm":
         """Generate Alarm model from DB Alarm model"""
         return IncomingAlarm(
             alarm_id=alarm.id,
@@ -52,4 +53,19 @@ class IncomingAlarm(BaseModel):
             routine_user_last_name=alarm.routine.user.last_name,
             routine_user_email=alarm.routine.user.email,
             alarm_status=alarm.status.value,
+            execution_time=alarm.execution_time,
+            encrypted_data=alarm_sensible_data.encrypted_data,
+            encrypted_secret_key=alarm_sensible_data.encrypted_secret_key,
+            encrypted_iv=alarm_sensible_data.encrypted_iv
         )
+
+
+class AlarmSensibleDataPost(BaseModel):
+    """Input Alarm model"""
+
+    friend_id: uuid.UUID
+    alarm_id: uuid.UUID
+
+    encrypted_data: str
+    encrypted_secret_key: str
+    encrypted_iv: str

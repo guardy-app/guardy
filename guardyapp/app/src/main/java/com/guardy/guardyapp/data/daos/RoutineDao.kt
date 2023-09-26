@@ -29,6 +29,9 @@ interface RoutineDao {
     @Query("SELECT * from routines WHERE routine_id = :id")
     fun getRoutine(id: String): Flow<Routine>
 
+    @Query("SELECT * from routine_sensible_data WHERE routine_id = :id")
+    fun getRoutineSensibleData(id:String) : Flow<RoutineSensibleData>
+
     @Query("SELECT * from alarms WHERE alarm_id = :id")
     fun getAlarm(id: String): Flow<Alarm>
 

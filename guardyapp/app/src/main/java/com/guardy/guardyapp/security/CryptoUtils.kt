@@ -3,6 +3,7 @@ package com.guardy.guardyapp.security
 import java.security.PrivateKey
 import java.security.PublicKey
 import javax.crypto.Cipher
+import android.util.Base64
 
 object CryptoUtils {
 
@@ -17,7 +18,7 @@ object CryptoUtils {
      * It first generates an AES key and IV, which are then encrypted using RSA.
      * The plaintext is encrypted using AES with the generated key and IV.
      */
-    fun hybridEncrypt(publicKey: PublicKey, plaintext: String): Triple<ByteArray, ByteArray, ByteArray> {
+    fun hybridEncrypt(publicKey: PublicKey, plaintext: String): Triple<String, String, String> {
         // Generate AES Secret Key and Initialization Vector (IV)
         val secretKey = AESUtils.generateSecretKey()
         val iv = AESUtils.generateRandomIv()
@@ -29,7 +30,11 @@ object CryptoUtils {
         val encryptedSecretKey = encryptRSA(publicKey, secretKey.encoded)
         val encryptedIv = encryptRSA(publicKey, iv.iv)
 
-        return Triple(encryptedData, encryptedSecretKey, encryptedIv)
+        return Triple(
+            Base64.encodeToString(encryptedData, Base64.DEFAULT),
+            Base64.encodeToString(encryptedSecretKey, Base64.DEFAULT),
+            Base64.encodeToString(encryptedIv, Base64.DEFAULT),
+            )
     }
 
     /**
@@ -45,17 +50,23 @@ object CryptoUtils {
      * It first decrypts the AES key and IV using RSA decryption.
      * Then, it decrypts the actual data using AES decryption with the decrypted key and IV.
      */
-    fun hybridDecrypt(privateKey: PrivateKey, encryptedData: ByteArray, encryptedSecretKey: ByteArray, encryptedIv: ByteArray): String {
+    fun hybridDecrypt(privateKey: PrivateKey, encryptedData: String, encryptedSecretKey: String, encryptedIv: String): String {
+
+        // Decode the Base64-encoded strings
+        val encryptedDataBytes = Base64.decode(encryptedData, Base64.DEFAULT)
+        val encryptedSecretKeyBytes = Base64.decode(encryptedSecretKey, Base64.DEFAULT)
+        val encryptedIvBytes = Base64.decode(encryptedIv, Base64.DEFAULT)
+
         // Decrypt the AES Secret Key and IV using RSA private key
-        val decryptedSecretKeyBytes = decryptRSA(privateKey, encryptedSecretKey)
-        val decryptedIvBytes = decryptRSA(privateKey, encryptedIv)
+        val decryptedSecretKeyBytes = decryptRSA(privateKey, encryptedSecretKeyBytes)
+        val decryptedIvBytes = decryptRSA(privateKey, encryptedIvBytes)
 
         // Recreate the AES Secret Key and IV using the decrypted bytes
         val decryptedSecretKey = AESUtils.recreateSecretKey(decryptedSecretKeyBytes)
         val decryptedIv = AESUtils.recreateIv(decryptedIvBytes)
 
         // Decrypt the actual data using AES with the decrypted Secret Key and IV
-        return AESUtils.decryptAES(decryptedSecretKey, decryptedIv, encryptedData)
+        return AESUtils.decryptAES(decryptedSecretKey, decryptedIv, encryptedDataBytes)
     }
 
     /**

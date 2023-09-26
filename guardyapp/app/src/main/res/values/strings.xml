@@ -108,6 +108,7 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
     <string name="title_notifications2">Tus notificaciones</string>
+    <string name="alert_username_format">%1$s %2$s</string>
 
 
     <!-- PARA EL FIREBASE -->

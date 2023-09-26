@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.home
 
-import android.app.TimePickerDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -9,18 +8,22 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.security.PublicKeyRequest
+import com.guardy.guardyapp.security.KeystoreUtils
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
-import java.util.Calendar
+import kotlinx.coroutines.launch
 
 class HomeFragment : Fragment() {
 
@@ -117,25 +120,25 @@ class HomeFragment : Fragment() {
 
     fun dummyAction(){
         Log.d("HomeFragment", "dummyAction")
-        val c: Calendar = Calendar.getInstance()
-        val hour: Int = c.get(Calendar.HOUR_OF_DAY)
-        val minute: Int = c.get(Calendar.MINUTE)
+        viewModel.viewModelScope.launch{
+            val userId = TokenManager.getUserId()
+            Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
+            if (!KeystoreUtils.keyPairExists(userId)) {
+                Log.d("LoginViewModel", "Generating key pair for user $userId")
+                KeystoreUtils.generateKeyPair(userId)
+            }
+            val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey
+                ?: throw Exception("Failed to load public key")
+            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
 
-        val timePickerDialog = TimePickerDialog(
-            requireContext(),
-            { _, selectedHour, selectedMinute ->
-                // Do something with the time chosen by the user
-                // Example: set the alarm time
-                Log.d("RoutineDetailFragment", "Selected Time: $selectedHour:$selectedMinute")
-            },
-            hour,
-            minute,
-            true // 24-hour time
-        )
+            val s = KeystoreUtils.publicKeyToBase64(publicKey)
+            val request = PublicKeyRequest(s)
+            val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
 
-        timePickerDialog.setTitle("Selecciona la hora de disparo automatico")
+            Log.d("LoginViewModel", "Response: $response")
 
-        timePickerDialog.show()
+
+        }
 
     }
 
