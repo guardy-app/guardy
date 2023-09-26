@@ -70,8 +70,9 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     TokenManager.saveToken(body.accessToken)
                     TokenManager.saveUserId(body.id)
                     TokenManager.setDebugMode(false)
-                    _loginResult.value = GuardyTransactionResult.Success(user)
                     generatePublicKey(body.id)
+                    _loginResult.value = GuardyTransactionResult.Success(user)
+
 
                 } else {
                     _loginResult.value =

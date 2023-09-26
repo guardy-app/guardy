@@ -1,16 +1,15 @@
 import uuid
 
-from fastapi import Depends, status, HTTPException
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 from api.dependencies.auth import get_current_user
 from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import Forbidden, NotFound, ResourceExists
-from db.models.user import User
-
 from db.models.friendship import Friendship
-from starlette.responses import PlainTextResponse
+from db.models.user import User
+from fastapi import Depends, status, HTTPException
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+from starlette.responses import JSONResponse
 
 from .types import UserCreate, UserResponse, PublicKeyData
 
@@ -98,5 +97,7 @@ async def get_user_public_key_by_id(
 
         return PublicKeyData(public_key=public_key)
 
+    except HTTPException as http_exc:
+        raise HTTPException(status_code=http_exc.status_code, detail=http_exc.detail)
     except Exception as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
