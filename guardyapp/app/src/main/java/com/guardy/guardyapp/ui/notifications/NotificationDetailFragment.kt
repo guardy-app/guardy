@@ -66,7 +66,7 @@ class NotificationDetailFragment : Fragment() {
             // 2. Display the decrypted data in the UI
             // 3. Add a button to the UI to allow the user to delete/dismiss the alert
 
-            alertSpecificDetailsText.text = alert.encryptedData
+            alertSpecificDetailsText.text = alert.routineSensibleData?.description
         }
     }
 }
