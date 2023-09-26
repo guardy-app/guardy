@@ -81,13 +81,6 @@ class Alarm(Base):  # pylint: disable=R0903
         self.status = triggerType
         session.commit()
 
-    def is_triggered(self) -> bool:
-        return self.status in [
-            AlarmStatus.MANUALLY_TRIGGERED,
-            AlarmStatus.TIME_TRIGGERED,
-            AlarmStatus.LOCATION_TRIGGERED,
-        ]
-
     def should_trigger(self) -> bool:
         return (
                 self.status == AlarmStatus.ACTIVE
@@ -130,7 +123,11 @@ class Alarm(Base):  # pylint: disable=R0903
             .filter(
                 db.models.routine_friends_association.RoutineFriendsAssociation.friend_id
                 == user_id,
-                cls.is_triggered(),
+                cls.status.in_([
+                    AlarmStatus.MANUALLY_TRIGGERED,
+                    AlarmStatus.TIME_TRIGGERED,
+                    AlarmStatus.LOCATION_TRIGGERED,
+                ]),
             )
             .all()
         )

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import Column, ForeignKey, Table, String
 from sqlalchemy.dialects.postgresql import UUID
-from typing import List
+from sqlalchemy.orm import Session
 
 from . import Base, guardy_models, metadata_obj
 
@@ -56,5 +56,5 @@ class AlarmSensibleData(Base):  # pylint: disable=R0903
                 cls.alarm_id == alarm_id,
                 cls.friend_id == target_user,
             )
-            .all()
+            .first()
         )

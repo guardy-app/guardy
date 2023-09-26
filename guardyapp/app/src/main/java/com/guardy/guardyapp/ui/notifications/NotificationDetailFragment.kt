@@ -8,6 +8,7 @@ import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.NotificationItem
 
@@ -52,9 +53,20 @@ class NotificationDetailFragment : Fragment() {
 
     private fun bind(alert: NotificationItem.Alert) {
         binding.apply {
-            textAlertName.text = alert.routineName
-            textAlertUsername.text = alert.routineUserName
+            textAlertUsername.text = getString(R.string.alert_username_format, alert.routineUserName, alert.routineUserLastName)
             textAlertUserEmail.text = alert.routineUserEmail
+
+
+            textAlertName.text = alert.routineName
+            alertActivationTime.text = alert.executionTime
+            alertActivationType.text = alert.alarmStatus
+
+            // TODO:
+            // 1. Decrypt the data using the AES key and IV
+            // 2. Display the decrypted data in the UI
+            // 3. Add a button to the UI to allow the user to delete/dismiss the alert
+
+            alertSpecificDetailsText.text = alert.encryptedData
         }
     }
 }

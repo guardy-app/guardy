@@ -107,8 +107,9 @@ class RoutineDetailFragment : Fragment() {
         Log.d("RoutineDetailFragment", "activateAlarm")
 
         if (routine.isTimeBased) {
+            // TODO: UX. initially show time chosen in last alarm maybe?
             val c: Calendar = Calendar.getInstance()
-            val hour: Int = c.get(Calendar.HOUR_OF_DAY) // TODO: initial hour/minute should be taken from last alarm
+            val hour: Int = (c.get(Calendar.HOUR_OF_DAY) + 1) % 24  // Add 1 and take modulo 24 to handle overflow
             val minute: Int = c.get(Calendar.MINUTE)
 
             val timePickerDialog = TimePickerDialog(
@@ -120,7 +121,15 @@ class RoutineDetailFragment : Fragment() {
                     val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
                     val currentMinute = Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
 
-                    activateAlarm(routine, (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute))
+                    var minutesUntilActivation = (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute)
+
+                    // Check if the selected time is earlier than the current time
+                    if (minutesUntilActivation < 0) {
+                        // Adjust for the next day (24 hours * 60 minutes)
+                        minutesUntilActivation += 24 * 60
+                    }
+
+                    activateAlarm(routine, minutesUntilActivation)
                 },
                 hour,
                 minute,

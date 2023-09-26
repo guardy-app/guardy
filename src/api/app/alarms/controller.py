@@ -75,7 +75,7 @@ async def get_incoming_alarms(
         sensible_data = AlarmSensibleData.get_by_alarm_and_target_user(
             alarm_id=alarm.id, target_user=auth_user.id, session=db_session
         )
-        result.append(IncomingAlarm.from_db(alarm=alarm, sensible_data=sensible_data))
+        result.append(IncomingAlarm.from_db(alarm=alarm, alarm_sensible_data=sensible_data))
 
     return result
 

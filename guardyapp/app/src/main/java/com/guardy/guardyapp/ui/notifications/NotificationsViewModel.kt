@@ -114,35 +114,44 @@ class NotificationsViewModel : ViewModel() {
         return res.body()!!
     }
 
-    private fun fetchAlertsDummy(): List<NotificationItem.Alert > {
+    private fun fetchAlertsDummy(): List<NotificationItem.Alert> {
         // Dummy hardcoded list of alerts
         return listOf(
             NotificationItem.Alert(
-                "asd",
-                "Morning Routine",
-                "Jorge",
-                "Gutierres",
-                "",
-                "TRIGGERED",
-
+                alarmId = "asd",
+                routineName = "Morning Routine",
+                routineUserName = "Jorge",
+                routineUserLastName = "Gutierres",
+                routineUserEmail = "jorge@mail.com",
+                alarmStatus = "TRIGGERED",
+                executionTime = "10:30 AM",
+                encryptedData = "encryptedData1",
+                encryptedSecretKey = "secretKey1",
+                encryptedIv = "iv1"
             ),
             NotificationItem.Alert(
-                "asdd",
-                "Workout Routine",
-                "aaad",
-                "asdsadsa@mail.com",
-                "TRIGGERED",
-                "",
-
-                ),
+                alarmId = "asdd",
+                routineName = "Workout Routine",
+                routineUserName = "aaad",
+                routineUserLastName = "LastName",
+                routineUserEmail = "asdsadsa@mail.com",
+                alarmStatus = "TRIGGERED",
+                executionTime = "11:30 AM",
+                encryptedData = "encryptedData2",
+                encryptedSecretKey = "secretKey2",
+                encryptedIv = "iv2"
+            ),
             NotificationItem.Alert(
-                "asddd",
-                "Evening Routine",
-                "Time to relax",
-                "Time-based",
-                "",
-                "TRIGGERED",
-
+                alarmId = "asddd",
+                routineName = "Evening Routine",
+                routineUserName = "UserName",
+                routineUserLastName = "LastName",
+                routineUserEmail = "email@mail.com",
+                alarmStatus = "TRIGGERED",
+                executionTime = "6:30 PM",
+                encryptedData = "encryptedData3",
+                encryptedSecretKey = "secretKey3",
+                encryptedIv = "iv3"
             )
         )
     }
