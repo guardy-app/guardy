@@ -1,10 +1,6 @@
 import uuid
 from typing import List
 
-from fastapi import Depends, status
-from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
-
 from api.dependencies.auth import get_current_user
 from api.dependencies.db import get_db
 from api.router import get_api_router
@@ -15,7 +11,9 @@ from db.models.alarm import Alarm, AlarmStatus
 from db.models.alarm_sensible_data import AlarmSensibleData
 from db.models.routine import Routine
 from db.models.user import User
-from starlette.responses import PlainTextResponse
+from fastapi import Depends
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
 from .types import AlarmCreate, AlarmResponse, IncomingAlarm, AlarmSensibleDataPost
 
@@ -87,15 +85,14 @@ async def get_alarm(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.post("/{alarm_id}/sensible_data", response_model=AlarmResponse)
+@router.post("/sensible-data", response_model=AlarmResponse)
 async def add_sensible_data(
-        alarm_id: uuid.UUID,
         sensible_data: AlarmSensibleDataPost,
         auth_user: User = Depends(get_current_user),
         db_session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Add sensible data to an alarm"""
-    alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
+    alarm = Alarm.get_by_id(id=sensible_data.alarm_id, session=db_session)
     if not alarm:
         print("ERROR Alarm not found")
         raise NotFound()
@@ -107,11 +104,11 @@ async def add_sensible_data(
         raise InvalidRequest("Alarm is not active")
 
     alarm_sensible_data = AlarmSensibleData(
-        alarm_id=alarm_id,
+        alarm_id=alarm.id,
         friend_id=sensible_data.friend_id,
-        encryptedData=sensible_data.encrypted_data,
-        encryptedSecretKey=sensible_data.encrypted_secret_key,
-        encryptedIv=sensible_data.encrypted_iv,
+        encrypted_data=sensible_data.encrypted_data,
+        encrypted_secret_key=sensible_data.encrypted_secret_key,
+        encrypted_iv=sensible_data.encrypted_iv,
     )
 
     print("Adding sensible data")

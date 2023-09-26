@@ -244,10 +244,9 @@ interface ServerApiService {
         @Path("user_id") userId: String
     ) : Response<PublicKeyRequest>
 
-    @POST("alarms/{alarm_id}/sensible-data/")
+    @POST("alarms/sensible-data/")
     suspend fun postAlarmSensibleData(
         @Header("Authorization") authorization: String,
-        @Path("alarm_id") alarmId: String,
         @Body alarmSensibleDataPost: AlarmSensibleDataPost
     ) : Response<StateRoutineResponse>
 

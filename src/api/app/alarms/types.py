@@ -59,6 +59,7 @@ class AlarmSensibleDataPost(BaseModel):
     """Input Alarm model"""
 
     friend_id: uuid.UUID
+    alarm_id: uuid.UUID
 
     encrypted_data: bytes
     encrypted_secret_key: bytes

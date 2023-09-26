@@ -1,7 +1,7 @@
 import uuid
 from dataclasses import dataclass
 
-from sqlalchemy import Column, ForeignKey, Table
+from sqlalchemy import Column, ForeignKey, Table, String
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
 
@@ -27,9 +27,9 @@ alarms_table = Table(
         index=False,
         unique=False,
     ),
-    Column("encrypted_data", postgresql.BYTEA, nullable=False),
-    Column("encrypted_secret_key", postgresql.BYTEA, nullable=False),
-    Column("encrypted_iv", postgresql.BYTEA, nullable=False),
+    Column("encrypted_data", String, nullable=False),
+    Column("encrypted_secret_key", String, nullable=False),
+    Column("encrypted_iv", String, nullable=False),
 )
 
 
@@ -42,6 +42,6 @@ class AlarmSensibleData(Base):  # pylint: disable=R0903
     alarm_id: uuid.UUID
     friend_id: uuid.UUID
 
-    encrypted_data: bytes
-    encrypted_secret_key: bytes
-    encrypted_iv: bytes
+    encrypted_data: str
+    encrypted_secret_key: str
+    encrypted_iv: str

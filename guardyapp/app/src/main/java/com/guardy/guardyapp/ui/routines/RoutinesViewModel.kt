@@ -315,6 +315,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
             // send data
             val request = AlarmSensibleDataPost(
+                alarm.alarmId,
                 friend,
                 encryptedDataWithIv.first,
                 encryptedDataWithIv.second,
@@ -324,7 +325,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
             val response = ServerApi.retrofitService.postAlarmSensibleData(
                 "Bearer ${TokenManager.getToken().toString()}",
-                alarm.alarmId,
                 request
             )
 
