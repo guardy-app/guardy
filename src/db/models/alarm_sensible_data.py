@@ -2,8 +2,8 @@ import uuid
 from dataclasses import dataclass
 
 from sqlalchemy import Column, ForeignKey, Table, String
-from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
+from typing import List
 
 from . import Base, guardy_models, metadata_obj
 
@@ -45,3 +45,16 @@ class AlarmSensibleData(Base):  # pylint: disable=R0903
     encrypted_data: str
     encrypted_secret_key: str
     encrypted_iv: str
+
+    @classmethod
+    def get_by_alarm_and_target_user(
+            cls, alarm_id: uuid.UUID, target_user: uuid.UUID, session: Session
+    ) -> "AlarmSensibleData":
+        return (
+            session.query(cls)
+            .filter(
+                cls.alarm_id == alarm_id,
+                cls.friend_id == target_user,
+            )
+            .all()
+        )

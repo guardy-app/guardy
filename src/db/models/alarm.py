@@ -19,7 +19,9 @@ from . import Base, guardy_models, metadata_obj
 class AlarmStatus(Enum):
     ACTIVE = "ACTIVE"
     CANCELED = "CANCELED"
-    TRIGGERED = "TRIGGERED"
+    MANUALLY_TRIGGERED = "MANUALLY_TRIGGERED"
+    TIME_TRIGGERED = "TIME_TRIGGERED"
+    LOCATION_TRIGGERED = "LOCATION_TRIGGERED"
     SOLVED = "SOLVED"
 
 
@@ -37,6 +39,7 @@ alarms_table = Table(
     ),
     Column("status", postgresql.ENUM(AlarmStatus, name="alarm_status_enum")),
     Column("minutes_until_activation", postgresql.INTEGER, nullable=False),
+    Column("execution_time", postgresql.TIMESTAMP(timezone=True), nullable=True),
 )
 
 
@@ -49,6 +52,7 @@ class Alarm(Base):  # pylint: disable=R0903
     routine_id: uuid.UUID
     minutes_until_activation: int
     status: AlarmStatus
+    execution_time: datetime
 
     routine: "db.models.routine.Routine" = field(init=False)  # type: ignore
 
@@ -62,7 +66,7 @@ class Alarm(Base):  # pylint: disable=R0903
         self.status = AlarmStatus.CANCELED
         session.commit()
 
-    def trigger(self, session: Session, ses_client: SESClient) -> None:
+    def trigger(self, session: Session, ses_client: SESClient, triggerType=AlarmStatus.MANUALLY_TRIGGERED) -> None:
         self.execution_time = datetime.utcnow()
         print(f"Notifying to {self.routine.associated_friends(session=session)}")
         for friend in self.routine.associated_friends(session=session):
@@ -74,17 +78,24 @@ class Alarm(Base):  # pylint: disable=R0903
                 data={"type": "new_notification"},
             )
 
-        self.status = AlarmStatus.TRIGGERED
+        self.status = triggerType
         session.commit()
+
+    def is_triggered(self) -> bool:
+        return self.status in [
+            AlarmStatus.MANUALLY_TRIGGERED,
+            AlarmStatus.TIME_TRIGGERED,
+            AlarmStatus.LOCATION_TRIGGERED,
+        ]
 
     def should_trigger(self) -> bool:
         return (
-            self.status == AlarmStatus.ACTIVE
-            and self.routine.is_time_based
-            and self.minutes_until_activation is not None
-            and self.routine.created_time
-            + timedelta(minutes=self.minutes_until_activation)
-            <= datetime.utcnow()
+                self.status == AlarmStatus.ACTIVE
+                and self.routine.is_time_based
+                and self.minutes_until_activation is not None
+                and self.routine.created_time
+                + timedelta(minutes=self.minutes_until_activation)
+                <= datetime.utcnow()
         )
 
     @classmethod
@@ -93,7 +104,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_active_for_user(
-        cls, user_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -107,7 +118,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_triggered_for_target_user(
-        cls, user_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -119,14 +130,14 @@ class Alarm(Base):  # pylint: disable=R0903
             .filter(
                 db.models.routine_friends_association.RoutineFriendsAssociation.friend_id
                 == user_id,
-                cls.status == AlarmStatus.TRIGGERED,
+                cls.is_triggered(),
             )
             .all()
         )
 
     @classmethod
     def get_active_for_user_and_routine(
-        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)

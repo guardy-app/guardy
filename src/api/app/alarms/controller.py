@@ -67,7 +67,17 @@ async def get_incoming_alarms(
     alarms = Alarm.list_all_triggered_for_target_user(
         user_id=auth_user.id, session=db_session
     )
-    return [IncomingAlarm.from_db(alarm=alarm) for alarm in alarms]
+    result = []
+    for alarm in alarms:
+        # TODO: esto SEGURO se puede optimizar y hacer en una sola query, capaz incluso sumado a
+        #  list_all_triggered_for_target_user. Pero medio que no importa porque alarms siempre va a ser una lista
+        #  pequeña
+        sensible_data = AlarmSensibleData.get_by_alarm_and_target_user(
+            alarm_id=alarm.id, target_user=auth_user.id, session=db_session
+        )
+        result.append(IncomingAlarm.from_db(alarm=alarm, sensible_data=sensible_data))
+
+    return result
 
 
 @router.get("/{alarm_id}", response_model=AlarmResponse)
