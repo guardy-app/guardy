@@ -160,6 +160,9 @@
         <action
             android:id="@+id/action_navigation_routine_create_to_navigation_routine_create_2"
             app:destination="@id/navigation_routine_create_2" />
+        <action
+            android:id="@+id/action_navigation_routine_create_to_routineCreateSelectSafeLocations"
+            app:destination="@id/routineCreateSelectSafeLocations" />
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_create_2"
@@ -220,5 +223,16 @@
         android:name="com.guardy.guardyapp.ui.maps.MapsFragment"
         android:label="@string/app_name"
         tools:layout="@layout/fragment_maps" />
+    <fragment
+        android:id="@+id/routineCreateSelectSafeLocations"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineCreateSelectSafeLocations"
+        android:label="RoutineCreateSelectSafeLocations" >
+        <action
+            android:id="@+id/action_routineCreateSelectSafeLocations_to_navigation_routine_create_2"
+            app:destination="@id/navigation_routine_create_2" />
+        <action
+            android:id="@+id/action_routineCreateSelectSafeLocations_to_navigation_routine_create"
+            app:destination="@id/navigation_routine_create" />
+    </fragment>
 
 </navigation>

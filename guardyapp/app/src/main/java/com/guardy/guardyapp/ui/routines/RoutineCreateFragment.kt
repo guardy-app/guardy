@@ -156,7 +156,13 @@ class RoutineCreateFragment : Fragment() {
 
             //createRoutine(routine)
             viewModel.savePartialRoutine(routine)
-            goToRoutineCreate2()
+            if (binding.alarmTypeUbication.isChecked){
+                val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToRoutineCreateSelectSafeLocations()
+                findNavController().navigate(action)
+
+            }else{
+                goToRoutineCreate2()
+            }
         }
     }
 
@@ -174,8 +180,8 @@ class RoutineCreateFragment : Fragment() {
     fun onInfoImageClicked(){
         guardyAlertDialog.showErrorMessage("Información", "Los disparadores para la alarma son inteligentes y se ejecutan dependiendo de las características de cada uno. \n\n" +
                 "La alarma puede ser activada por horario definido o por ubicación: \n\n" +
-                "-La alarma por horario definido se activará a la hora que el usuario elija que se dispare. \n\n" +
-                "-La alarma por ubicación se activará si el usuario se desvía del recorrido marcado por él mismo.",requireContext())
+                "- La alarma por horario definido se activará a la hora que elijas que se dispare. \n\n" +
+                "- La alarma por ubicación se activará te desvias del recorrido o zona que podrás marcar mas tarde.",requireContext())
     }
 
     private fun goToAllRoutines(){
