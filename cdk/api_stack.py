@@ -123,15 +123,6 @@ class MakeStacks(Stack):
 
         self.security_groups.append(self.security_group)
 
-        # (ii) Create Fargate Cluster
-        api_health_check = aws_ecs.HealthCheck(
-            retries=3,
-            command=["CMD-SHELL", "exit 0"],
-            timeout=Duration.seconds(15),
-            interval=Duration.seconds(30),
-            start_period=Duration.seconds(60),
-        )
-
         self.port_mappings = [
             aws_ecs.PortMapping(
                 container_port=self.port,
@@ -178,7 +169,6 @@ class MakeStacks(Stack):
             container_name=self.service_name,
             image=self.image,
             port_mappings=self.port_mappings,
-            health_check=api_health_check,
             logging=aws_ecs.LogDrivers.aws_logs(
                 stream_prefix="my-log-group", log_retention=RetentionDays.THREE_DAYS
             ),
