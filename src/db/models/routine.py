@@ -17,22 +17,15 @@ if TYPE_CHECKING:
     import db.models.alarm
     import db.models.user
 
-
-class TriggerType(Enum):
-    MANUAL = "MANUAL"
-    SCHEDULED = "SCHEDULED"
-
-
 routines_table = Table(
     "routines",
     metadata_obj,
     *guardy_models(),
     UserIdColumn(),
     Column("name", String, index=True, nullable=False, unique=True),
-    Column("information", String, nullable=True),
-    Column("trigger_type", postgresql.ENUM(TriggerType, name="trigger_type_enum")),
-    Column("alarm_minutes", Integer, nullable=True),
-    Column("is_favourite", Boolean, nullable=False)
+    Column("is_time_based", Boolean, nullable=False),
+    Column("is_location_based", Boolean, nullable=False),
+    Column("is_favourite", Boolean, nullable=False),
 )
 
 
@@ -44,11 +37,9 @@ class Routine(Base):  # pylint: disable=R0903
 
     user_id: uuid.UUID
     name: str
-    trigger_type: TriggerType
+    is_time_based: bool
+    is_location_based: bool
     is_favourite: bool
-    information: Optional[str]
-
-    alarm_minutes: Optional[int]  # Interfaz comun?
 
     user: "db.models.user.User" = field(init=False)  # noqa: F811
     alarms: List["db.models.alarm.Alarm"] = field(
@@ -68,7 +59,7 @@ class Routine(Base):  # pylint: disable=R0903
 
     @classmethod
     def get_by_user_and_routine_id(
-        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> Optional["Routine"]:
         return (
             session.query(cls).filter_by(user_id=user_id, id=routine_id).one_or_none()

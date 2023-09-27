@@ -94,7 +94,7 @@
                     android:gravity="start|center_vertical">
 
                     <Switch
-                        android:id="@+id/alarm_type_manual2"
+                        android:id="@+id/alarm_type_timed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -115,7 +115,7 @@
                     android:gravity="start|center_vertical">
 
                     <Switch
-                        android:id="@+id/alarm_type_automatic2"
+                        android:id="@+id/alarm_type_ubication"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
@@ -127,34 +127,6 @@
                         tools:ignore="UseSwitchCompatOrMaterialXml" />
 
                 </LinearLayout>
-
-                <RadioGroup
-                    android:id="@+id/alarm_options"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="16sp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp">
-
-                    <RadioButton
-                        android:id="@+id/alarm_type_manual"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:checked="true"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:onClick="@{() -> routineCreateFragment.showTimePicker(false)}"
-                        android:text="@string/alarm_type_manual" />
-
-                    <RadioButton
-                        android:id="@+id/alarm_type_automatic"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:onClick="@{() -> routineCreateFragment.showTimePicker(true)}"
-                        android:text="@string/alarm_type_automatic" />
-
-                </RadioGroup>
 
                 <TextView
                     android:id="@+id/designated_contact_title"
@@ -182,30 +154,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_marginTop="10dp"/>
-
-                <TextView
-                    android:id="@+id/time_to_shoot"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/time_to_shoot"
-                    android:textColor="#9D65C9"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
-                    android:layout_marginTop="15dp"
-                    android:layout_marginStart="10dp"
-                    android:visibility="gone" />
-
-                <TimePicker
-                    android:id="@+id/timePicker"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:format24Hour="true"
-                    android:timePickerMode="spinner"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="16sp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp"
-                    android:visibility="gone" />
 
                 <LinearLayout
                     android:layout_width="match_parent"

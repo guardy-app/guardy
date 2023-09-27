@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.contacts
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -15,8 +14,6 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentAddContactBinding
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
 import kotlin.random.Random
 
 class AddContactFragment  : Fragment(){

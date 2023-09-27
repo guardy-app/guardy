@@ -67,6 +67,8 @@
     <string name="text_All_Notifications">Tus notificaciones</string>
     <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
     <string name="income_alert_message">%1$s te envió una alerta</string>
+    <string name="friend_request_extra_message">Mail: %1$s</string>
+
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
     <string name="title_alert_contact_data">Datos del contacto</string>
@@ -106,6 +108,7 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
     <string name="title_notifications2">Tus notificaciones</string>
+    <string name="alert_username_format">%1$s %2$s</string>
 
 
     <!-- PARA EL FIREBASE -->

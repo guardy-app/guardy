@@ -8,6 +8,7 @@ from mypy_boto3_secretsmanager.client import SecretsManagerClient
 from sqlalchemy.orm import Session, sessionmaker
 
 from common.aws import AWS
+from db.models import metadata_obj
 
 
 def get_db_uri(
@@ -35,44 +36,37 @@ def get_db_uri(
 
 
 def get_db_session_proxy(
-    environment: str,
-    secrets_client: SecretsManagerClient,
-    secret_id: str,
-    proxy_endpoint: str,
+    postgres_url: str,
+    create_engine: bool = False,
     **kwargs: Any,
 ) -> Session:
-    postgres_url = get_db_uri(
-        environment=environment,
-        secret_id=secret_id,
-        proxy_endpoint=proxy_endpoint,
-        secrets_client=secrets_client,
-    )
-
     # https://docs.sqlalchemy.org/en/14/changelog/migration_20.html#migration-to-2-0-step-two-turn-on-removedin20warnings
     os.environ["SQLALCHEMY_WARN_20"] = "true"
     engine = sqlalchemy.create_engine(postgres_url, **kwargs)
+    if create_engine:
+        metadata_obj.create_all(bind=engine)
     session_maker = sessionmaker(bind=engine)
     return session_maker()
 
 
 def db_session_decorator(func: Any = None, *args: Any, **kwargs: Any) -> Callable:
-    db_session_kwargs = kwargs
-
     if func is None:
         return partial(db_session_decorator, *args, **kwargs)
 
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Callable:
-        environment = os.environ["environment"]
-        db_secret_id = os.environ["db_secret_id"]
-        db_endpoint = os.environ["db_endpoint"]
         secrets_client: SecretsManagerClient = AWS().secretsmanager()
-        kwargs["db_session"] = get_db_session_proxy(
-            environment=environment,
-            secret_id=db_secret_id,
-            proxy_endpoint=db_endpoint,
+        postgres_url = get_db_uri(
+            environment=os.environ["environment"],
+            secret_id=os.environ["db_secret_id"],
+            proxy_endpoint=os.environ["db_endpoint"],
             secrets_client=secrets_client,
-            echo=True,
+        )
+
+        kwargs["db_session"] = get_db_session_proxy(
+            postgres_url=postgres_url,
+            create_engine=True,
+            # echo=True,
         )
 
         try:
