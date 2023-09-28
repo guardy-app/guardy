@@ -72,8 +72,24 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
             openSheetMenu()
         }
 
-        val cancel = binding.buttonCancel
-        cancel.setOnClickListener {
+        binding.undoFab.setOnClickListener {
+            when (currentMode) {
+                DrawingMode.ZONE -> {
+                    if (zonePoints.size > 0) {
+                        zonePoints.removeLast()
+                        drawZone()
+                    }
+                }
+                DrawingMode.ROUTE -> {
+                    if (routePoints.size > 0) {
+                        routePoints.removeLast()
+                        drawPolyLine()
+                    }
+                }
+            }
+        }
+
+        binding.buttonCancel.setOnClickListener {
             closeSheetMenu()
         }
 
@@ -191,13 +207,15 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     private fun handleZoneClick(latLng: LatLng) {
         zonePoints.add(latLng)
+        drawZone()
+    }
 
+    private fun drawZone() {
         // Clear previous drawings
         googleMap.clear()
 
         // Check if there are enough points to draw a trapezoid
         if (zonePoints.size >= 3) {
-
 
             // Create a PolygonOptions object
             val polygonOptions = PolygonOptions()
@@ -215,8 +233,10 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     private fun handleRouteClick(latLng: LatLng) {
         // Add point to routePoints
         routePoints.add(latLng)
+        drawPolyLine()
+    }
 
-
+    private fun drawPolyLine() {
         // Clear previous drawings
         googleMap.clear()
 
