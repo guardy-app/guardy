@@ -27,15 +27,25 @@
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
             android:layout_margin="16dp"
-            android:src="@drawable/logo_guardy"
+            android:src="@drawable/ic_undo"
+            android:contentDescription="Deshacer" />
 
-            />
+        <com.google.android.material.floatingactionbutton.FloatingActionButton
+            android:id="@+id/menu_fab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="16dp"
+            android:src="@drawable/logo_guardy"
+            android:contentDescription="Elegir modo de marcado" />
 
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/sheet"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
             android:layout_margin="16dp"
             app:cardElevation="8dp"
             android:visibility="invisible">
@@ -50,27 +60,29 @@
                     style="?attr/textAppearanceHeadline6"
                     android:layout_width="200dp"
                     android:layout_height="wrap_content"
-                    android:text="Opciones"
+                    android:text="Modo de marcado"
                     android:textColor="@color/material_on_surface_emphasis_medium" />
 
                 <com.google.android.material.button.MaterialButton
                     style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="Marcar zona"
-                    android:backgroundTint="?attr/colorSecondary"
+                    android:id="@+id/buttonZone"
+                    android:text="Zona"
+                    android:backgroundTint="@color/gray"
                     app:cornerRadius="0dp"
-                    app:icon="@drawable/ic_outline_album_24"
+                    app:icon="@drawable/ic_zone"
                     />
 
                 <com.google.android.material.button.MaterialButton
                     style="@style/Widget.MaterialComponents.Button.UnelevatedButton"
                     android:layout_width="match_parent"
                     android:layout_height="48dp"
-                    android:text="Marcar ruta"
-                    android:backgroundTint="?attr/colorSecondary"
+                    android:text="Ruta"
+                    android:id="@+id/buttonRoute"
+                    android:backgroundTint="@color/gray"
                     app:cornerRadius="0dp"
-                    app:icon="@drawable/ic_outline_edit_24"
+                    app:icon="@drawable/ic_route"
                     />
 
                 <com.google.android.material.button.MaterialButton

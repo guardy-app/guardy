@@ -1,10 +1,11 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -15,15 +16,20 @@ import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
+import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.transition.MaterialContainerTransform
-import com.google.maps.android.heatmaps.HeatmapTileProvider.Builder
-import com.google.maps.android.heatmaps.HeatmapTileProvider.DEFAULT_RADIUS
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateSelectSafeLocationsBinding
+import kotlin.math.atan2
+
+enum class DrawingMode {
+    ZONE, ROUTE
+}
 
 
 class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
@@ -36,6 +42,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         )
     }
 
+    var currentMode = DrawingMode.ROUTE
     private lateinit var googleMap: GoogleMap
 
     override fun onCreateView(
@@ -59,38 +66,39 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val fab: FloatingActionButton = binding.undoFab
-        val sheet: MaterialCardView = binding.sheet
+        updateButtons()
 
-        fab.setOnClickListener {
-            val transform = MaterialContainerTransform().apply {
-                startView = fab
-                endView = sheet
-                duration = 300 // Optional
-                // Other customization
-            }
-
-            // Cast binding.root to ViewGroup
-            TransitionManager.beginDelayedTransition(binding.root as ViewGroup, transform)
-            sheet.visibility = View.VISIBLE
-            fab.visibility = View.GONE
+        binding.menuFab.setOnClickListener {
+            openSheetMenu()
         }
 
         val cancel = binding.buttonCancel
         cancel.setOnClickListener {
-            val transform = MaterialContainerTransform().apply {
-                startView = sheet
-                endView = fab
-                duration = 300 // Optional
-                // Other customization
-            }
-
-            // Cast binding.root to ViewGroup
-            TransitionManager.beginDelayedTransition(binding.root as ViewGroup, transform)
-            sheet.visibility = View.GONE
-            fab.visibility = View.VISIBLE
+            closeSheetMenu()
         }
 
+        binding.buttonRoute.setOnClickListener {
+            if (currentMode == DrawingMode.ZONE && zonePoints.size > 0) {
+                // TODO: Show dialog to inform user that previous drawing will be deleted
+
+                clearMap()
+            }
+
+            currentMode = DrawingMode.ROUTE
+            updateButtons()
+            closeSheetMenu()
+        }
+
+        binding.buttonZone.setOnClickListener {
+            if (currentMode == DrawingMode.ROUTE && routePoints.size > 0) {
+                // TODO: Show dialog to inform user that previous drawing will be deleted
+                clearMap()
+            }
+
+            currentMode = DrawingMode.ZONE
+            updateButtons()
+            closeSheetMenu()
+        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -100,8 +108,65 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     }
 
+    private fun updateButtons() {
+        if (currentMode == DrawingMode.ROUTE) {
+            binding.buttonRoute.setBackgroundColor(
+                ContextCompat.getColor(
+                    requireContext(),
+                    R.color.custom_green
+                )
+            )
+            binding.buttonZone.setBackgroundColor(Color.GRAY)
+            binding.menuFab.setImageResource(R.drawable.ic_route)
+        } else {
+            binding.buttonRoute.setBackgroundColor(Color.GRAY)
+            binding.buttonZone.setBackgroundColor(
+                ContextCompat.getColor(
+                    requireContext(),
+                    R.color.custom_green
+                )
+            )
+            binding.menuFab.setImageResource(R.drawable.ic_zone)
+        }
+    }
 
-    private val points = mutableListOf<LatLng>()
+    private fun closeSheetMenu() {
+        val fab: FloatingActionButton = binding.menuFab
+        val sheet: MaterialCardView = binding.sheet
+
+        val transform = MaterialContainerTransform().apply {
+            startView = sheet
+            endView = fab
+            duration = 300 // Optional
+            // Other customization
+        }
+
+        // Cast binding.root to ViewGroup
+        TransitionManager.beginDelayedTransition(binding.root as ViewGroup, transform)
+        sheet.visibility = View.GONE
+        fab.visibility = View.VISIBLE
+    }
+
+    private fun openSheetMenu() {
+        val fab: FloatingActionButton = binding.menuFab
+        val sheet: MaterialCardView = binding.sheet
+
+        val transform = MaterialContainerTransform().apply {
+            startView = fab
+            endView = sheet
+            duration = 300 // Optional
+            // Other customization
+        }
+
+        // Cast binding.root to ViewGroup
+        TransitionManager.beginDelayedTransition(binding.root as ViewGroup, transform)
+        sheet.visibility = View.VISIBLE
+        fab.visibility = View.GONE
+    }
+
+
+    private val zonePoints = mutableListOf<LatLng>()
+    private val routePoints = mutableListOf<LatLng>()
 
 
     override fun onMapReady(map: GoogleMap) {
@@ -117,22 +182,63 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         // Set up touch event to add points to the Heatmap
         googleMap.setOnMapClickListener { latLng ->
-            points.add(latLng)
-            addHeatMap()
+            when (currentMode) {
+                DrawingMode.ZONE -> handleZoneClick(latLng)
+                DrawingMode.ROUTE -> handleRouteClick(latLng)
+            }        
         }
-
     }
 
-    private fun addHeatMap() {
-        // Create the HeatmapTileProvider, passing it the latlngs of the police stations.
-        val provider = Builder()
-            .data(points)
-            .radius(DEFAULT_RADIUS)
-            .build()
+    private fun handleZoneClick(latLng: LatLng) {
+        zonePoints.add(latLng)
 
-        // Add the tile overlay to the map.
-        val overlay = googleMap.addTileOverlay(com.google.android.gms.maps.model.TileOverlayOptions().tileProvider(provider))
+        // Clear previous drawings
+        googleMap.clear()
+
+        // Check if there are enough points to draw a trapezoid
+        if (zonePoints.size >= 3) {
+
+
+            // Create a PolygonOptions object
+            val polygonOptions = PolygonOptions()
+            polygonOptions.addAll(zonePoints)
+
+            // Set some properties (optional)
+            polygonOptions.strokeWidth(5f)
+            polygonOptions.strokeColor(Color.RED)
+
+            // Add the polygon to the map
+            googleMap.addPolygon(polygonOptions)
+        }
     }
+
+    private fun handleRouteClick(latLng: LatLng) {
+        // Add point to routePoints
+        routePoints.add(latLng)
+
+
+        // Clear previous drawings
+        googleMap.clear()
+
+        // Create a PolylineOptions object
+        val polylineOptions = PolylineOptions()
+        polylineOptions.addAll(routePoints)
+
+        // Set some properties (optional)
+        polylineOptions.width(5f)
+        polylineOptions.color(Color.BLUE)
+
+        // Add the polyline to the map
+        googleMap.addPolyline(polylineOptions)
+    }
+
+    fun clearMap() {
+        zonePoints.clear()
+        routePoints.clear()
+        googleMap.clear()  // This clears all drawings on the map
+    }
+
+
 
 
 
