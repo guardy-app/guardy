@@ -8,15 +8,14 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.transition.MaterialFadeThrough
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
-import com.guardy.guardyapp.ui.contacts.ContactsFragmentDirections
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import kotlinx.coroutines.launch
@@ -34,6 +33,11 @@ class NotificationsFragment : Fragment() {
         ContactsViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
     }
 
     override fun onCreateView(
@@ -121,6 +125,7 @@ class NotificationsFragment : Fragment() {
 
         binding.recyclerViewNotifications.layoutManager = LinearLayoutManager(context)
         binding.recyclerViewNotifications.adapter = notificationAdapter
+        binding.recyclerViewNotifications.post { startPostponedEnterTransition() }
 
         // Observe LiveData
         notificationsViewModel.notificationItems.observe(viewLifecycleOwner) { items ->

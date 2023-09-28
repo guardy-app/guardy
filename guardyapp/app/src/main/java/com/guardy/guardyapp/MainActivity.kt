@@ -183,6 +183,38 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    fun checkAndRequestLocationPermission() {
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Permission has already been granted, no need to ask again
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                // Show a dialog explaining why the permission is needed
+                val builder = AlertDialog.Builder(this)
+                builder.setTitle("Permiso para acceder a tu ubicacion")
+                builder.setMessage("Necistamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                    Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
+                    requestLocationPermission()
+                }
+                builder.setNegativeButton("Cancel") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
+            } else {
+                // Directly request for required permissions
+                requestLocationPermission()
+            }
+        }
+    }
+
     private fun initializeTokenManager() {
         TokenManager.initialize(this)
 
@@ -236,6 +268,14 @@ class MainActivity : AppCompatActivity() {
             e.printStackTrace()
 
         }
+    }
+
+    private fun requestLocationPermission() {
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+            LOCATION_PERMISSION_REQUEST_CODE
+        )
     }
 
     /**
@@ -330,5 +370,7 @@ class MainActivity : AppCompatActivity() {
     companion object {
         private const val TAG = "MainActivity"
         private const val PERMISSION_TAG = "MainActivity_Permission"
+        const val LOCATION_PERMISSION_REQUEST_CODE = 1
+
     }
 }
