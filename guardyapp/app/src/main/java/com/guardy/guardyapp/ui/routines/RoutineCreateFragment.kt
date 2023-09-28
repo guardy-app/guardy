@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.media.session.MediaSession.Token
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -13,6 +14,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
@@ -147,7 +149,9 @@ class RoutineCreateFragment : Fragment() {
     }
 
     fun saveRoutineButtonPressed(){
-        if (validateFields()) {
+
+
+        if (validateFields() or TokenManager.getDebugMode()) {
             val routineName = binding.routineName.text
             val designatedContacts = designatedContactsIds
 
