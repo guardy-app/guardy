@@ -7,12 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.LiveData
-import com.guardy.guardyapp.network.Location.LocationListRequest
 import com.guardy.guardyapp.network.Location.LocationRequest
 import com.guardy.guardyapp.network.ServerApi
 import kotlinx.coroutines.launch
-import java.net.IDN
-import java.time.LocalDateTime
 import java.util.Timer
 import java.util.TimerTask
 
@@ -35,7 +32,7 @@ class MapViewModel : ViewModel(){
         viewModelScope.launch {
             try {
                 val id = sendLocationListToBackend(liveData)
-                Log.d("IDD:", "${id}%")
+                Log.d("IDD:", "${id}")
                 if (id != null) {
 
                     _saveLocationStatus.value = GuardyTransactionResult.Success(liveData)
@@ -74,7 +71,7 @@ class MapViewModel : ViewModel(){
                 "123456",
                 liveData.lat,
                 liveData.long,
-                liveData.time,
+                liveData.time.toString(),
                 "123456798"
               )
             Log.d("LocationViewModelToBackend", "$locationRequest")
