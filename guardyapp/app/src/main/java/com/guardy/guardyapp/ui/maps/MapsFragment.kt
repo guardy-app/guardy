@@ -2,8 +2,12 @@ package com.guardy.guardyapp.ui.maps
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.IntentSender
 import android.content.pm.PackageManager
+import android.os.BatteryManager
 import androidx.fragment.app.Fragment
 
 import android.os.Bundle
@@ -81,6 +85,7 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
         lastLocation()
         createLocationRequest()
+
     }
 
     private fun lastLocation(){
@@ -92,8 +97,23 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
                 val ubicacion = LiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
                 viewModel.saveLocation(ubicacion)
                 Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
-
+                val batteryLevel = obtenerPorcentajeDeBateria(requireContext())
+                Log.d("Porcentaje de batería:", "$batteryLevel%")
             }
+        }
+    }
+    private fun obtenerPorcentajeDeBateria(context: Context): Int {
+        val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { intentFilter ->
+            context.registerReceiver(null, intentFilter)
+        }
+
+        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+
+        return if (level != -1 && scale != -1) {
+            (level * 100 / scale.toFloat()).toInt()
+        } else {
+            0
         }
     }
     private fun startLocationUpdates() {
@@ -124,6 +144,7 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
         }
     }
     private fun createLocationRequest() {
+        Log.d("QUE ONDAAAAAAAAAAAAAAA:", "holaaaaaaaaaaaaaaaaaaaaaa")
         // 1
         locationRequest = LocationRequest()
         // 2

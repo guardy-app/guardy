@@ -1,9 +1,18 @@
 package com.guardy.guardyapp.ui.maps
 
+import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.LiveData
+import com.guardy.guardyapp.network.Location.LocationListRequest
+import com.guardy.guardyapp.network.Location.LocationRequest
+import com.guardy.guardyapp.network.ServerApi
+import kotlinx.coroutines.launch
+import java.net.IDN
+import java.time.LocalDateTime
 import java.util.Timer
 import java.util.TimerTask
 
@@ -17,6 +26,27 @@ class MapViewModel : ViewModel(){
 
     fun saveLocation(liveData : LiveData){
         allLocations.add(liveData)
+        saveLocationAndSendToBackend(liveData)
+
+    }
+
+    private fun saveLocationAndSendToBackend(liveData: LiveData) {
+        _saveLocationStatus.value = GuardyTransactionResult.Loading
+        viewModelScope.launch {
+            try {
+                val id = sendLocationListToBackend(liveData)
+                Log.d("IDD:", "${id}%")
+                if (id != null) {
+
+                    _saveLocationStatus.value = GuardyTransactionResult.Success(liveData)
+                } else {
+                    _saveLocationStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
+                }
+            } catch (e: Exception) {
+                _saveLocationStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
+            }
+        }
     }
 
     fun triggerLocation(frecuency: Long) {
@@ -34,21 +64,26 @@ class MapViewModel : ViewModel(){
         timer.cancel()
     }
 
-    /*suspend fun sendLocationListToBackend(): String? {
+    private suspend fun sendLocationListToBackend(liveData : LiveData): String? {
         if (TokenManager.getDebugMode()){
             return java.util.UUID.randomUUID().toString()
         }
 
         return try {
-            val locationListRequest = LocationListRequest(
-              allLocations)
-            Log.d("AllLocationsViewModel", "$locationListRequest")
+            val locationRequest = LocationRequest(
+                "123456",
+                liveData.lat,
+                liveData.long,
+                liveData.time,
+                "123456798"
+              )
+            Log.d("LocationViewModelToBackend", "$locationRequest")
 
             val response =
-                ServerApi.retrofitService.postLocationList(
+                ServerApi.retrofitService.postLocation(
                     "Bearer ${
                         TokenManager.getToken().toString()
-                    }", locationListRequest)
+                    }", locationRequest)
 
             if (response.isSuccessful) {
                 response.body()!!.id
@@ -63,6 +98,6 @@ class MapViewModel : ViewModel(){
             null
         }
 
-    }*/
+    }
 
 }
