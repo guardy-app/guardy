@@ -393,7 +393,6 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_home,
                 R.id.navigation_notifications,
                 R.id.navigation_contacts,
-                R.id.navigation_profile
             )
         )
 
@@ -493,11 +492,6 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_contacts -> {
                     // Navega a la pantalla de contactos
                     navController.navigate(R.id.navigation_contacts)
-                    true
-                }
-                R.id.navigation_profile -> {
-                    // Navega a la pantalla de perfil
-                    navController.navigate(R.id.navigation_profile)
                     true
                 }
                 else -> false

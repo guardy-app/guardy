@@ -153,6 +153,6 @@ class HomeFragment : Fragment() {
     }
     fun viewMap(){
         val navController = findNavController()
-        navController.navigate(R.id.action_navigation_home_to_mapsFragment)
+        navController.navigate(R.id.action_navigation_home_to_notificationAlertMapFragment)
     }
 }
