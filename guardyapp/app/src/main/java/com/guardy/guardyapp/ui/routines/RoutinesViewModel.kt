@@ -202,7 +202,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 routine.designatedContacts,
                 routine.isFavourite,
                 routine.isTimeBased,
-                routine.isLocationBased
+                routine.isLocationBased,
+                routine.shareLocationHistory
+
             )
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")
@@ -477,6 +479,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             e.printStackTrace()
             false
         }
+    }
+
+    fun setShareLocationHistory(checked: Boolean) {
+        _partialRoutine.value?.shareLocationHistory = checked
+
+
     }
 
 

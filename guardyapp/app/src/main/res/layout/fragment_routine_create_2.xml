@@ -126,7 +126,7 @@
                     android:gravity="start|center_vertical">
 
                     <Switch
-                        android:id="@+id/alarm_type_automatic2"
+                        android:id="@+id/share_location_history_switch"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"

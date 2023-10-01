@@ -56,6 +56,10 @@ class RoutineCreateFragment2 : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
+            viewModel.setShareLocationHistory(isChecked)
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineCreateFragment2 = this@RoutineCreateFragment2
