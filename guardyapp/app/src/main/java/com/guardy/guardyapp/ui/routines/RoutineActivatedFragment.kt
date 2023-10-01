@@ -34,6 +34,7 @@ import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.LiveData
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.ui.maps.MapRepository
 import kotlinx.coroutines.launch
 import java.time.LocalDateTime
 
@@ -55,11 +56,6 @@ class RoutineActivatedFragment : Fragment() {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
-    private val REQUEST_CHECK_SETTINGS = 2
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private lateinit var locationCallback: LocationCallback
-    private lateinit var locationRequest: LocationRequest
-    private var locationUpdateState = false
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -72,7 +68,6 @@ class RoutineActivatedFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
 
         val routineId = navigationArgs.routineId
         val alarmId = navigationArgs.alarmId
@@ -110,88 +105,16 @@ class RoutineActivatedFragment : Fragment() {
 
     }
 
-    override fun onStart(){
+    override fun onStart() {
         super.onStart()
-        initializeLocation()
-    }
-
-    override fun onPause() {
-        super.onPause()
-
-        //lastLocation()
-        //createLocationRequest()
-    }
-    private fun initializeLocation(){
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
-        lastLocation()
-        createLocationRequest()
-
-    }
-    private fun lastLocation(){
-        locationCallback = object : LocationCallback() {
-            override fun onLocationResult(p0: LocationResult) {
-                super.onLocationResult(p0)
-                val lastLocation = p0.lastLocation
-                val ubicacion = LiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
-                //viewModel.saveLocation(ubicacion)
-                Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
+        val ac = activity as MainActivity
+        if (activity is MainActivity) {
+            if (!MapRepository.locationActive) {
+                ac.initializeLocation()
+                MapRepository.locationActive = true
             }
         }
     }
-    @SuppressLint("MissingPermission")
-    private fun startLocationUpdates() {
-        if (ActivityCompat.checkSelfPermission(requireContext(),
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(requireActivity(),
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
-                MainActivity.LOCATION_PERMISSION_REQUEST_CODE
-            )
-            return
-        }
-        fusedLocationClient.requestLocationUpdates(
-            locationRequest,
-            locationCallback, Looper.myLooper())
-    }
-    private fun createLocationRequest() {
-
-        locationRequest = LocationRequest()
-        locationRequest.interval = 10000
-        locationRequest.fastestInterval = 5000
-        locationRequest.priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-
-        val builder = LocationSettingsRequest.Builder()
-            .addLocationRequest(locationRequest)
-
-        val client = LocationServices.getSettingsClient(requireActivity())
-        val task = client.checkLocationSettings(builder.build())
-
-        task.addOnSuccessListener {
-            locationUpdateState = true
-            startLocationUpdates()
-        }
-        task.addOnFailureListener { e ->
-            if (e is ResolvableApiException) {
-                // Location settings are not satisfied, but this can be fixed
-                // by showing the user a dialog.
-                try {
-                    // Show the dialog by calling startResolutionForResult(),
-                    // and check the result in onActivityResult().
-                    e.startResolutionForResult(
-                        requireActivity(),
-                        REQUEST_CHECK_SETTINGS
-                    )
-                } catch (sendEx: IntentSender.SendIntentException) {
-                    // Ignore the error.
-                }
-            }
-        }
-    }
-
-    private fun stopLocationUpdates() {
-        Log.d("RoutineActivatedFragment", "ENTRO AL STOP")
-        fusedLocationClient.removeLocationUpdates(locationCallback)
-    }
-
 
     private fun startCountdownTimer(secondsToActivation: Long) {
 
@@ -224,7 +147,11 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun desactiveAlarm(){
-        stopLocationUpdates()
+        val ac = activity as MainActivity
+        if (activity is MainActivity) {
+            ac.stopLocationUpdates()
+        }
+
         routinesViewModel.deactivateAlarm(alarm)
 
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
