@@ -61,10 +61,11 @@ class NotificationDetailFragment : Fragment() {
             alertActivationTime.text = alert.executionTime
             alertActivationType.text = alert.alarmStatus
 
-            // TODO:
-            // 1. Decrypt the data using the AES key and IV
-            // 2. Display the decrypted data in the UI
-            // 3. Add a button to the UI to allow the user to delete/dismiss the alert
+            if (alert.routineSensibleData == null) {
+                binding.detailsGroup.visibility = View.GONE
+                binding.decryptingError.visibility = View.VISIBLE
+                return
+            }
 
             alertSpecificDetailsText.text = alert.routineSensibleData?.description
         }

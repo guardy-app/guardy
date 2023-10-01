@@ -1,15 +1,12 @@
 """General Models"""
 import uuid
 from dataclasses import dataclass, field
-from enum import Enum
 from typing import TYPE_CHECKING, List, Optional
-
-from sqlalchemy import Boolean, Column, Integer, String, Table
-from sqlalchemy.dialects import postgresql
-from sqlalchemy.orm import Session, relationship
 
 import db.models.routine_friends_association
 import db.models.user
+from sqlalchemy import Boolean, Column, String, Table
+from sqlalchemy.orm import Session, relationship
 
 from . import Base, UserIdColumn, guardy_models, metadata_obj
 

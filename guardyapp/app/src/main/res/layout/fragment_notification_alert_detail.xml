@@ -177,41 +177,62 @@
                 android:layout_marginTop="8dp"
                 android:background="#555555"/>
 
+            <LinearLayout
+                android:id="@+id/detailsGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">  <!-- set to "gone" to hide, "visible" to show -->
+
+
+                <TextView
+                    android:id="@+id/alertSpecificDetailsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Detalles compartidos"
+                    android:textColor="#9D65C9"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="18sp"
+                    android:layout_marginTop="20dp"/>
+
+
+                <TextView
+                    android:id="@+id/alertSpecificDetailsTextTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Texto"
+                    android:textColor="#666666"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="18sp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginStart="10dp"/>
+
+                <TextView
+                    android:id="@+id/alertSpecificDetailsText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9B9B9B"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="16sp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginStart="10dp"
+                    android:gravity="top|start"
+                    android:minLines="1"
+                    android:scrollbars="vertical"/>
+
+            </LinearLayout>
+
             <TextView
-                android:id="@+id/alertSpecificDetailsTitle"
+                android:id="@+id/decryptingError"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Detalles compartidos"
+                android:text="Hubo un error al obtener los detalles de la alerta."
                 android:textColor="#9D65C9"
                 android:fontFamily="@font/work_sans_medium"
                 android:textSize="18sp"
-                android:layout_marginTop="20dp"/>
-
-
-            <TextView
-                android:id="@+id/alertSpecificDetailsTextTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Texto"
-                android:textColor="#666666"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
-                android:layout_marginTop="10dp"
-                android:layout_marginStart="10dp"/>
-
-            <TextView
-                android:id="@+id/alertSpecificDetailsText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
-                android:layout_marginTop="4dp"
-                android:layout_marginStart="10dp"
-                android:gravity="top|start"
-                android:minLines="1"
-                android:scrollbars="vertical"/>
-
+                android:layout_marginTop="20dp"
+                android:visibility="invisible"
+                />
 
         </LinearLayout>
 

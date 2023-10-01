@@ -105,6 +105,7 @@ class NotificationsViewModel : ViewModel() {
 
         // decrypt sensible data for each alert
         // TODO: move to a separate function and exception handling
+
         Log.d("NotificationsViewModel", "Decrypting sensible data for each alert")
         val moshi = Moshi.Builder()
             .add(KotlinJsonAdapterFactory())
@@ -113,10 +114,15 @@ class NotificationsViewModel : ViewModel() {
 
         alerts.forEach { alert ->
 
-            val keyPair = KeystoreUtils.loadKeyPair(TokenManager.getUserId())
-            val bla = CryptoUtils.hybridDecrypt(keyPair!!.privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
-
-            alert.routineSensibleData = jsonAdapter.fromJson(bla)
+            try {
+                val keyPair = KeystoreUtils.loadKeyPair(TokenManager.getUserId())
+                val bla = CryptoUtils.hybridDecrypt(keyPair!!.privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
+                alert.routineSensibleData = jsonAdapter.fromJson(bla)
+                Log.d("NotificationsViewModel", "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}")
+            } catch (e: Exception) {
+                Log.d("NotificationsViewModel", "Error decrypting sensible data for alert ${alert.alarmId}: $e")
+                e.printStackTrace()
+            }
         }
 
         return alerts

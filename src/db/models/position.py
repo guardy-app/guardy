@@ -2,15 +2,14 @@
 import datetime
 import uuid
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, List
-
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Table
-from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Session, relationship
+from typing import TYPE_CHECKING
 
 import db.models.user
+from sqlalchemy import Column, DateTime, ForeignKey, String, Table
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import relationship
 
-from . import Base, UserIdColumn, guardy_models, metadata_obj
+from . import Base, guardy_models, metadata_obj
 
 if TYPE_CHECKING:
     import db.models.alarm

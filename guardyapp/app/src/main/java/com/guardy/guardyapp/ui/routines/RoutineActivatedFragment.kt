@@ -1,30 +1,20 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.Manifest
-import android.annotation.SuppressLint
-import android.content.IntentSender
-import android.content.pm.PackageManager
+
+import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.os.CountDownTimer
-import android.os.Looper
 import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.app.ActivityCompat
+import android.view.animation.DecelerateInterpolator
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
-import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
-import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.LocationSettingsRequest
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
@@ -32,11 +22,9 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
-import com.guardy.guardyapp.model.LiveData
+
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.maps.MapRepository
-import kotlinx.coroutines.launch
-import java.time.LocalDateTime
 
 class RoutineActivatedFragment : Fragment() {
 
@@ -102,9 +90,37 @@ class RoutineActivatedFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
+        binding.myseek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                if (progress > 95){
+                    Toast.makeText(context, "Desactivando alarma", Toast.LENGTH_SHORT).show()
+                    desactiveAlarm()
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
+
+                //
+
+
+
+            }
+
+            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {
+                // return to initial position if not dragged enough, smooth animation
+                if (seekBar?.progress!! < 95) {
+                    val animation = ObjectAnimator.ofInt(seekBar, "progress", seekBar.progress, 0)
+                    animation.duration = 300 // 0.3 second
+                    animation.interpolator = DecelerateInterpolator()
+                    animation.start()
+                } else {
+                    Toast.makeText(context, "Desactivando alarma2", Toast.LENGTH_SHORT).show()
+                    desactiveAlarm()
+                }
+            }
+        })
 
     }
-
     override fun onStart() {
         super.onStart()
         val ac = activity as MainActivity

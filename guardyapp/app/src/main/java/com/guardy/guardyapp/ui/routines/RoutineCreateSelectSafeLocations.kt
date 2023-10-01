@@ -1,10 +1,13 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.content.Context
 import android.graphics.Color
+import android.location.LocationManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -14,8 +17,8 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
+import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolygonOptions
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.card.MaterialCardView
@@ -25,7 +28,10 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateSelectSafeLocationsBinding
-import kotlin.math.atan2
+
+import android.Manifest
+import android.content.pm.PackageManager
+
 
 enum class DrawingMode {
     ZONE, ROUTE
@@ -185,16 +191,42 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     private val routePoints = mutableListOf<LatLng>()
 
 
+    private fun moveToUserLocation() {
+        // Check if permissions are granted
+        if (ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
+                requireContext(),
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Permission is granted
+            googleMap.isMyLocationEnabled = true
+
+            val locationManager = requireActivity().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+            val location = locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            if (location != null) {
+                val userLocation = LatLng(location.latitude, location.longitude)
+                googleMap.moveCamera(CameraUpdateFactory.newLatLng(userLocation))
+                googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(userLocation, 18f), 4000, null)
+            } else {
+                // Handle situation where location is null (e.g., display a message to the user)
+            }
+
+        } else {
+            // Request location permissions
+            ActivityCompat.requestPermissions(
+                requireActivity(),
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION),
+                REQUEST_LOCATION_PERMISSION_CODE
+            )
+        }
+    }
+
     override fun onMapReady(map: GoogleMap) {
         googleMap = map
-
-        // Add a marker in Sydney and move the camera
-        val sydney = LatLng(-34.0, 151.0)
-        googleMap.addMarker(MarkerOptions().position(sydney).title("Marker in Sydney"))
-        googleMap.moveCamera(CameraUpdateFactory.newLatLng(sydney))
-
-        googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(sydney, 18f), 4000, null)
-
+        moveToUserLocation()
 
         // Set up touch event to add points to the Heatmap
         googleMap.setOnMapClickListener { latLng ->
@@ -210,9 +242,23 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         drawZone()
     }
 
+    private fun drawSmallCirclesOn(points: List<LatLng>) {
+        for (point in points) {
+            val circleOptions = CircleOptions()
+            circleOptions.center(point)
+            circleOptions.radius(5.0)
+            circleOptions.fillColor(Color.RED)
+            circleOptions.strokeColor(Color.RED)
+            circleOptions.strokeWidth(1f)
+            googleMap.addCircle(circleOptions)
+        }
+    }
+
     private fun drawZone() {
         // Clear previous drawings
         googleMap.clear()
+
+        drawSmallCirclesOn(zonePoints)
 
         // Check if there are enough points to draw a trapezoid
         if (zonePoints.size >= 3) {
@@ -240,6 +286,9 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         // Clear previous drawings
         googleMap.clear()
 
+        drawSmallCirclesOn(routePoints)
+
+
         // Create a PolylineOptions object
         val polylineOptions = PolylineOptions()
         polylineOptions.addAll(routePoints)
@@ -252,15 +301,11 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         googleMap.addPolyline(polylineOptions)
     }
 
-    fun clearMap() {
+    private fun clearMap() {
         zonePoints.clear()
         routePoints.clear()
         googleMap.clear()  // This clears all drawings on the map
     }
-
-
-
-
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -275,5 +320,9 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     fun onChangedMyMindClick() {
         val action = RoutineCreateSelectSafeLocationsDirections.actionRoutineCreateSelectSafeLocationsToNavigationRoutineCreate2()
         findNavController().navigate(action)
+    }
+
+    companion object {
+        private const val REQUEST_LOCATION_PERMISSION_CODE = 1
     }
 }
