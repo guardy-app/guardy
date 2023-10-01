@@ -59,34 +59,11 @@ class RoutineCreateFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         /**
-         * Primer adaptador para el RecyclerView
-         */
-        val adapter = ContactAdapter(1) { _ ->
-            // Aquí puedes manejar la acción cuando se hace clic en un elemento
-            // Por ejemplo, puedes mostrar información sobre el contacto o realizar otras acciones.
-        }
-
-        binding.designatedContactRecyclerView.layoutManager = LinearLayoutManager(this.context)
-        binding.designatedContactRecyclerView.adapter = adapter
-
-        contactsViewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
-            contacts.let {
-                adapter.submitList(it)
-            }
-        }
-
-        adapter.selectedContacts.observe(this.viewLifecycleOwner){contacts ->
-            contacts.let {
-                designatedContactsIds = adapter.selectedContacts.value!!.map { contact -> contact.id  }
-            }
-        }
-
-        /**
-         * Segundo adaptador para el Spinner
+         * Adaptador para el Spinner
          */
 
         // Crea un adaptador para el Spinner
-        val adapter2 = ContactAdapter2(requireContext()) { isChecked, contactMail ->
+        val adapter = ContactAdapter2(requireContext()) { isChecked, contactMail ->
             // Maneja el cambio en la casilla de verificación si es necesario
             if (isChecked) {
                 // Agrega el ID del contacto seleccionado a designatedContactsIds
@@ -104,11 +81,11 @@ class RoutineCreateFragment : Fragment() {
         }
 
         // Establece el adaptador en el Spinner
-        binding.contactSpinner.adapter = adapter2
+        binding.contactSpinner.adapter = adapter
 
         // Carga tus datos en el adaptador (reemplaza listOfContacts con tu lista de correos electrónicos)
         val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
-        adapter2.setContacts(contactList ?: emptyList())
+        adapter.setContacts(contactList ?: emptyList())
 
         // Configura un listener para el Spinner si deseas manejar eventos de selección
         binding.contactSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
