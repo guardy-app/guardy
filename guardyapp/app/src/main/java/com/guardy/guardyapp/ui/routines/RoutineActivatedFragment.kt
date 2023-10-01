@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
@@ -7,6 +8,8 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.animation.DecelerateInterpolator
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
@@ -80,11 +83,42 @@ class RoutineActivatedFragment : Fragment() {
         }
 
 
-
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
+
+        binding.myseek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
+                if (progress > 95){
+                    Toast.makeText(context, "Desactivando alarma", Toast.LENGTH_SHORT).show()
+                    desactiveAlarm()
+                }
+            }
+
+            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
+
+                //
+
+
+
+            }
+
+            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {
+                // return to initial position if not dragged enough, smooth animation
+                if (seekBar?.progress!! < 95) {
+                    val animation = ObjectAnimator.ofInt(seekBar, "progress", seekBar.progress, 0)
+                    animation.duration = 300 // 0.3 second
+                    animation.interpolator = DecelerateInterpolator()
+                    animation.start()
+                } else {
+                    Toast.makeText(context, "Desactivando alarma2", Toast.LENGTH_SHORT).show()
+                    desactiveAlarm()
+                }
+            }
+        })
+
+
     }
 
     private fun startCountdownTimer(secondsToActivation: Long) {
