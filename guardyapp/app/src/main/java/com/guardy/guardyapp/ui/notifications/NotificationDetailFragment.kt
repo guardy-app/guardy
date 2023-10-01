@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
@@ -68,6 +69,12 @@ class NotificationDetailFragment : Fragment() {
             }
 
             alertSpecificDetailsText.text = alert.routineSensibleData?.description
+            
+        }
+
+        binding.showMapButton.setOnClickListener {
+            val navController = findNavController()
+            navController.navigate(R.id.action_navigation_notification_detail_to_notificationAlertMapFragment)
         }
     }
 }

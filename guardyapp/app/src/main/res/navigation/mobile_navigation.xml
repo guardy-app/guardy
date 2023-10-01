@@ -146,6 +146,9 @@
         <argument
             android:name="notification_id"
             app:argType="string" />
+        <action
+            android:id="@+id/action_navigation_notification_detail_to_notificationAlertMapFragment"
+            app:destination="@id/notificationAlertMapFragment" />
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_create"
@@ -234,5 +237,9 @@
             android:id="@+id/action_routineCreateSelectSafeLocations_to_navigation_routine_create"
             app:destination="@id/navigation_routine_create" />
     </fragment>
+    <fragment
+        android:id="@+id/notificationAlertMapFragment"
+        android:name="com.guardy.guardyapp.ui.notifications.NotificationAlertMapFragment"
+        android:label="NotificationAlertMapFragment" />
 
 </navigation>
