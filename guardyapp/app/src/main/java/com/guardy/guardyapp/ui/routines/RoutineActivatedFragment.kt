@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.routines
 
-
 import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.os.CountDownTimer

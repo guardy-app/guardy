@@ -4,8 +4,12 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.IntentSender
 import android.content.pm.PackageManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
@@ -90,8 +94,7 @@ class MainActivity : AppCompatActivity() {
                     sendLocationListToBackend()
                 }
             }
-        }, 1, frecuency * 60 * 1000) // Le configuramos la frecuencia por parametro
-
+        }, 1, frecuency * 60 * 1000)
         // Mantener el programa en ejecución para que el temporizador funcione
         //Thread.sleep(5 * 60 * 1000 * 10) // Esto mantiene el programa en ejecución durante 50 minutos
     }
@@ -126,6 +129,8 @@ class MainActivity : AppCompatActivity() {
                 val ubicacion = UserLiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now().toString(), alarmId)
                 allLocationsCurrent.add(ubicacion)
                 Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
+                //val batteryLevel = obtenerPorcentajeDeBateria(requireContext())
+                //Log.d("Porcentaje de batería:", "$batteryLevel%")
             }
         }
     }
@@ -184,6 +189,19 @@ class MainActivity : AppCompatActivity() {
         MapRepository.changeState(false)
         stopTrigger()
     }
+    private fun obtenerPorcentajeDeBateria(context: Context): Int {
+        val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { intentFilter ->
+            context.registerReceiver(null, intentFilter)
+        }
+        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
+
+        return if (level != -1 && scale != -1) {
+            (level * 100 / scale.toFloat()).toInt()
+        } else {
+            0
+        }
+    }
 
     private fun testEncryption() {
 
@@ -208,7 +226,6 @@ class MainActivity : AppCompatActivity() {
         val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
         val jsonData = jsonAdapter.toJson(sensitiveData)
 
-
         // Step 3: Encrypt the data
         val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey!!, jsonData)
         val encryptedData = encryptedDataWithIv.first
@@ -216,7 +233,6 @@ class MainActivity : AppCompatActivity() {
         val encryptedIv = encryptedDataWithIv.third
 
         Log.d(TAG, "Encrypted data: $encryptedData")
-
         // Step 4: Decrypt the data
         val decryptedData =
             CryptoUtils.hybridDecrypt(privateKey!!, encryptedData, encryptedSecretKey, encryptedIv)
