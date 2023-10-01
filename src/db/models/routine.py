@@ -23,6 +23,7 @@ routines_table = Table(
     Column("is_time_based", Boolean, nullable=False),
     Column("is_location_based", Boolean, nullable=False),
     Column("is_favourite", Boolean, nullable=False),
+    Column("share_location_history", Boolean, nullable=False),
 )
 
 
@@ -37,6 +38,7 @@ class Routine(Base):  # pylint: disable=R0903
     is_time_based: bool
     is_location_based: bool
     is_favourite: bool
+    share_location_history: bool
 
     user: "db.models.user.User" = field(init=False)  # noqa: F811
     alarms: List["db.models.alarm.Alarm"] = field(

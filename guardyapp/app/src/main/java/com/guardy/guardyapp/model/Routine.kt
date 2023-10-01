@@ -55,6 +55,12 @@ import com.squareup.moshi.Json
 
     @Json(name = "updateTime")
     @ColumnInfo(name = "update_time")
-    var updateTime: Long = System.currentTimeMillis()
+    var updateTime: Long = System.currentTimeMillis(),
+
+    @Json(name = "shareLocationHistory")
+    @ColumnInfo(name = "save_location_history")
+    var shareLocationHistory: Boolean = false,
 
     )
+
+

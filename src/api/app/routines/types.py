@@ -15,6 +15,7 @@ class RoutineCreate(BaseModel):
     is_time_based: bool
     is_location_based: bool
     is_favourite: bool
+    share_location_history: bool
 
 
 class RoutinePatch(BaseModel):
@@ -24,6 +25,7 @@ class RoutinePatch(BaseModel):
     is_time_based: Optional[bool]
     is_location_based: Optional[bool]
     is_favourite: Optional[bool]
+    share_location_history: Optional[bool]
 
 
 class RoutineResponse(BaseModel):
@@ -34,6 +36,7 @@ class RoutineResponse(BaseModel):
     is_time_based: bool
     is_location_based: bool
     is_favourite: bool
+    share_location_history: bool
     friends_ids: List[uuid.UUID]
 
     @classmethod
@@ -44,6 +47,7 @@ class RoutineResponse(BaseModel):
             is_time_based=routine.is_time_based,
             is_location_based=routine.is_location_based,
             is_favourite=routine.is_favourite,
+            share_location_history=routine.share_location_history,
             friends_ids=[
                 friend.id for friend in routine.associated_friends(session=session)
             ],
