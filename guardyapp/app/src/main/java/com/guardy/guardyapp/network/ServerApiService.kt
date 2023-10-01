@@ -3,6 +3,7 @@ package com.guardy.guardyapp.network
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.Location.LocationRequest
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
@@ -254,16 +255,11 @@ interface ServerApiService {
     /**
      ** GUARDAR LISTA DE UBICACIONES
      */
-   /* @POST("locations/")
+    @POST("positions/")
     suspend fun postLocationList(
         @Header("Authorization") authorization: String,
-        @Body locationListRequest: LocationListRequest) : Response<LocationListRequest>
-    */
-     @POST("locations/")
-    suspend fun postLocation(
-        @Header("Authorization") authorization: String,
-        @Body locationRequest: LocationRequest
-    ) : Response<LocationRequest>
+        @Body locationListRequest: List<UserLiveData>) : Response<List<UserLiveData>>
+
 }
 
 /**

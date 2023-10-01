@@ -36,7 +36,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.model.LiveData
+import com.guardy.guardyapp.model.UserLiveData
 import java.time.LocalDateTime
 
 class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
@@ -94,8 +94,8 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
                 super.onLocationResult(p0)
                 val lastLocation = p0.lastLocation
                 //sendLocation(lastLocation)
-                val ubicacion = LiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
-                viewModel.saveLocation(ubicacion)
+                //val ubicacion = UserLiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
+                //viewModel.saveLocation(ubicacion)
                 Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
                 val batteryLevel = obtenerPorcentajeDeBateria(requireContext())
                 Log.d("Porcentaje de batería:", "$batteryLevel%")

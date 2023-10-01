@@ -6,7 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.LiveData
+import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.Location.LocationRequest
 import com.guardy.guardyapp.network.ServerApi
 import kotlinx.coroutines.launch
@@ -15,19 +15,19 @@ import java.util.TimerTask
 
 class MapViewModel : ViewModel(){
 
-    val allLocations: MutableList<LiveData> = mutableListOf()
+    /*val allLocations: MutableList<UserLiveData> = mutableListOf()
 
-    private val _saveLocationStatus = MutableLiveData<GuardyTransactionResult<LiveData>>()
-    val saveLocationStatus: MutableLiveData<GuardyTransactionResult<LiveData>> get() = _saveLocationStatus
+    private val _saveLocationStatus = MutableLiveData<GuardyTransactionResult<UserLiveData>>()
+    val saveLocationStatus: MutableLiveData<GuardyTransactionResult<UserLiveData>> get() = _saveLocationStatus
     val timer = Timer()
 
-    fun saveLocation(liveData : LiveData){
+    fun saveLocation(liveData : UserLiveData){
         allLocations.add(liveData)
         saveLocationAndSendToBackend(liveData)
 
     }
 
-    private fun saveLocationAndSendToBackend(liveData: LiveData) {
+    private fun saveLocationAndSendToBackend(liveData: UserLiveData) {
         _saveLocationStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -61,7 +61,7 @@ class MapViewModel : ViewModel(){
         timer.cancel()
     }
 
-    private suspend fun sendLocationListToBackend(liveData : LiveData): String? {
+    private suspend fun sendLocationListToBackend(liveData : UserLiveData): String? {
         if (TokenManager.getDebugMode()){
             return java.util.UUID.randomUUID().toString()
         }
@@ -95,7 +95,5 @@ class MapViewModel : ViewModel(){
             e.printStackTrace()
             null
         }
-
-    }
-
+    }*/
 }

@@ -100,10 +100,6 @@ class RoutineActivatedFragment : Fragment() {
 
             override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
 
-                //
-
-
-
             }
 
             override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {
@@ -119,18 +115,19 @@ class RoutineActivatedFragment : Fragment() {
                 }
             }
         })
-
-    }
-    override fun onStart() {
-        super.onStart()
         val ac = activity as MainActivity
         if (activity is MainActivity) {
             if (!MapRepository.locationActive) {
-                ac.initializeLocation()
-                MapRepository.locationActive = true
+                Log.d("RoutinActivatedFragmet", "INITIALIZE LOCATION")
+                ac.initializeLocation(alarmId)
+                MapRepository.changeState(true)
             }
         }
     }
+    /*override fun onStart() {
+        super.onStart()
+
+    }*/
 
     private fun startCountdownTimer(secondsToActivation: Long) {
 

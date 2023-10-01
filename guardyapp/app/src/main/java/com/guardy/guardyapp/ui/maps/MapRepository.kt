@@ -1,27 +1,19 @@
 package com.guardy.guardyapp.ui.maps
 
-import android.annotation.SuppressLint
-import android.app.Activity
-import android.content.Context
-import android.content.IntentSender
-import android.os.Looper
 import android.util.Log
-import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.LocationSettingsRequest
-import com.guardy.guardyapp.model.LiveData
-import com.guardy.guardyapp.ui.routines.RoutineDetailFragment
-import java.time.LocalDateTime
+import androidx.lifecycle.MutableLiveData
+import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.network.ServerApi
+import kotlinx.coroutines.launch
+import java.util.TimerTask
 
 object MapRepository {
 
     var locationActive = false
 
-    fun changeState(){
-        locationActive = !locationActive
+    fun changeState(boolean: Boolean){
+        locationActive = boolean
     }
 }

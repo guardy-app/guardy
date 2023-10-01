@@ -16,10 +16,8 @@ import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
-import androidx.fragment.app.activityViewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
@@ -35,16 +33,20 @@ import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
-import com.guardy.guardyapp.model.LiveData
+import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
 import com.guardy.guardyapp.ui.maps.MapRepository
-import com.guardy.guardyapp.ui.maps.MapViewModel
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import java.nio.charset.Charset
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import java.time.LocalDateTime
+import java.util.Timer
+import java.util.TimerTask
 
 
 class MainActivity : AppCompatActivity() {
@@ -59,6 +61,10 @@ class MainActivity : AppCompatActivity() {
     private lateinit var locationRequest: LocationRequest
     private var locationUpdateState = false
 
+    val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
+    val allLocations: MutableList<UserLiveData> = mutableListOf()
+    lateinit var timer : Timer
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         initializeBinding()
@@ -67,26 +73,63 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         setupMenu()
-        MapRepository.initializeLocationActivity(this@MainActivity)
     }
-    fun initializeLocation(){
-        Log.d("RoutineActivatedFragment", "CUANTAS VECES SE LLAMA")
+    fun initializeLocation(alarm: String){
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        lastLocation()
+        lastLocation(alarm)
         createLocationRequest()
-
+        triggerLocation(1)
     }
-    private fun lastLocation(){
+
+    fun triggerLocation(frecuency: Long) {
+        timer = Timer()
+        val scope = CoroutineScope(Dispatchers.Default)
+        timer.scheduleAtFixedRate(object : TimerTask() {
+            override fun run() {
+                scope.launch {
+                    sendLocationListToBackend()
+                }
+            }
+        }, 1, frecuency * 60 * 1000) // Le configuramos la frecuencia por parametro
+
+        // Mantener el programa en ejecución para que el temporizador funcione
+        //Thread.sleep(5 * 60 * 1000 * 10) // Esto mantiene el programa en ejecución durante 50 minutos
+    }
+    fun stopTrigger(){
+        timer.cancel()
+    }
+    private suspend fun sendLocationListToBackend() {
+        try {
+            Log.d("LocationViewModelToBackend", "$locationRequest")
+            val response =
+                ServerApi.retrofitService.postLocationList(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }", allLocationsCurrent)
+            if (response.isSuccessful) {
+                allLocations.addAll(allLocationsCurrent)
+                allLocationsCurrent.clear()
+            } else {
+                Log.d("AllLocationsViewModel", "Error sending location list to backend: ${response.errorBody()}")
+            }
+        } catch (e: Exception) {
+            Log.d("AllLocationsViewModel", "Exception send list location to backend: ${e.message}")
+            e.printStackTrace()
+        }
+    }
+
+    private fun lastLocation(alarmId : String) {
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
                 super.onLocationResult(p0)
                 val lastLocation = p0.lastLocation
-                val ubicacion = LiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now())
-                //viewModel.saveLocation(ubicacion)
+                val ubicacion = UserLiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now().toString(), alarmId)
+                allLocationsCurrent.add(ubicacion)
                 Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
             }
         }
     }
+
     @SuppressLint("MissingPermission")
     private fun startLocationUpdates() {
         if (ActivityCompat.checkSelfPermission(this,
@@ -137,10 +180,9 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun stopLocationUpdates() {
-        Log.d("RoutineActivatedFragment", "ENTRO AL STOP")
         fusedLocationClient.removeLocationUpdates(locationCallback)
-        MapRepository.locationActive = false
-
+        MapRepository.changeState(false)
+        stopTrigger()
     }
 
     private fun testEncryption() {

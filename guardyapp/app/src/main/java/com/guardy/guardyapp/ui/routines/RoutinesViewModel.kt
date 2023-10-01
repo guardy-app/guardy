@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.network.Location.LocationRequest
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
 import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
@@ -28,6 +29,8 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
+import java.util.Timer
+import java.util.TimerTask
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -64,6 +67,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
 
     }
+
 
     fun loadRoutines() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
