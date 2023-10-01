@@ -148,6 +148,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         viewModelScope.launch {
             try {
                 val id = sendRoutineToBackend(routine)
+                Log.d("IDD:", "${id}")
                 if (id != null) {
                     routine.routineId = id
                     insertRoutine(routine)

@@ -144,7 +144,6 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
         }
     }
     private fun createLocationRequest() {
-        Log.d("QUE ONDAAAAAAAAAAAAAAA:", "holaaaaaaaaaaaaaaaaaaaaaa")
         // 1
         locationRequest = LocationRequest()
         // 2
@@ -225,29 +224,6 @@ class MapsFragment : Fragment(), GoogleMap.OnMarkerClickListener {
 
     override fun onMarkerClick(p0: Marker) = false
 
-    /* private fun sendLocation(Ubicacion : ubicacion){
-        viewModel.saveLocation()
-        viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                is GuardyTransactionResult.Loading -> {
-                    binding.loadingSpinner.visibility = ProgressBar.VISIBLE
-                    Log.d("CreateRoutineFragment", "Loading...")
-                }
-                is GuardyTransactionResult.Success -> {
-                    binding.loadingSpinner.visibility = ProgressBar.GONE
-                    goToAllRoutines()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} creada.",requireContext())
-
-                }
-                is GuardyTransactionResult.Error -> {
-                    binding.loadingSpinner.visibility = ProgressBar.GONE
-                    Log.d("CreateRoutineFragment", "Error creating routine: ${result.exception.message}")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())
-
-                }
-                is GuardyTransactionResult.UserError -> TODO()
-            }
-        }*/
 
     override fun onDestroyView() {
         super.onDestroyView()

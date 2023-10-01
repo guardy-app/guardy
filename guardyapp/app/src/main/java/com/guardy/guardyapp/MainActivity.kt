@@ -15,17 +15,24 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
+import androidx.fragment.app.activityViewModels
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationServices
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.ui.maps.MapRepository
+import com.guardy.guardyapp.ui.maps.MapViewModel
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.nio.charset.Charset
@@ -45,6 +52,7 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         setupMenu()
+        MapRepository.initializeLocationActivity(this@MainActivity)
     }
 
     private fun testEncryption() {

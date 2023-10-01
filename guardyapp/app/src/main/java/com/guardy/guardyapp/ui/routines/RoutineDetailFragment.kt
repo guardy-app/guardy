@@ -154,7 +154,6 @@ class RoutineDetailFragment : Fragment() {
                     Log.d("RoutineDetailFragment", "Success")
                     guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
                     goToActivatedRoutine(result.data.alarmId)
-
                 }
                 is GuardyTransactionResult.Error -> {
                     Log.d("RoutineDetailFragment", "Error")
@@ -170,7 +169,6 @@ class RoutineDetailFragment : Fragment() {
         }
 
     }
-
 
     fun deleteRoutine(){
         Log.d("RoutineDetailFragment", "deleteRoutine")

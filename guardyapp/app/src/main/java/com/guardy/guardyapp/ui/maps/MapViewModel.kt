@@ -68,12 +68,13 @@ class MapViewModel : ViewModel(){
 
         return try {
             val locationRequest = LocationRequest(
-                "123456",
+                "9e2c2189-e53c-4830-9284-d5e27c5af847",
                 liveData.lat,
                 liveData.long,
                 liveData.time.toString(),
-                "123456798"
+                "fc4b88d4-09ca-44eb-9afd-6b53eb4366db"
               )
+            //16d42fc3-0579-4be6-8777-2d956a106544
             Log.d("LocationViewModelToBackend", "$locationRequest")
 
             val response =
