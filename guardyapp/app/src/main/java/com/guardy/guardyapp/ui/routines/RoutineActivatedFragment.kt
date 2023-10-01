@@ -117,17 +117,15 @@ class RoutineActivatedFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
-        lifecycleScope.launch {
-            lastLocation()
-            createLocationRequest()
-        }
+
+        //lastLocation()
+        //createLocationRequest()
     }
     private fun initializeLocation(){
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
-        lifecycleScope.launch {
-            lastLocation()
-            createLocationRequest()
-        }
+        lastLocation()
+        createLocationRequest()
+
     }
     private fun lastLocation(){
         locationCallback = object : LocationCallback() {
@@ -190,7 +188,7 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun stopLocationUpdates() {
-        // Stop location updates when they are no longer needed
+        Log.d("RoutineActivatedFragment", "ENTRO AL STOP")
         fusedLocationClient.removeLocationUpdates(locationCallback)
     }
 
@@ -226,7 +224,7 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun desactiveAlarm(){
-
+        stopLocationUpdates()
         routinesViewModel.deactivateAlarm(alarm)
 
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
