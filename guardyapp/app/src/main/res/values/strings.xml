@@ -13,6 +13,7 @@
     <string name="title_detail_routine">Detalle rutina</string>
     <string name="title_login">Iniciar Sesion</string>
     <string name="title_signup">Registrarse</string>
+    <string name="title_menu">Menú</string>
 
     <!-- PARA EL FRAGMENT HOME -->
     <string name="button_to_routines">Ver rutinas</string>

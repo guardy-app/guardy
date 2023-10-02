@@ -65,6 +65,9 @@
         <action
             android:id="@+id/action_navigation_home_to_notificationAlertMapFragment"
             app:destination="@id/notificationAlertMapFragment" />
+        <action
+            android:id="@+id/action_navigation_home_to_navigation_settings"
+            app:destination="@id/navigation_menu" />
     </fragment>
 
     <fragment
@@ -228,5 +231,15 @@
             app:argType="string" />
     </fragment>
 
+    <fragment
+        android:id="@+id/navigation_menu"
+        android:name="com.guardy.guardyapp.ui.menu.MenuFragment"
+        android:label="@string/title_menu">
+        <action
+            android:id="@+id/action_navigation_settings_to_navigation_login"
+            app:destination="@id/navigation_login"
+            app:popUpTo="@+id/navigation_menu"
+            app:popUpToInclusive="true"/>
+    </fragment>
 
 </navigation>

@@ -80,25 +80,13 @@ class RoutineCreateFragment : Fragment() {
             }
         }
 
-        // Establece el adaptador en el Spinner
-        binding.contactSpinner.adapter = adapter
+        // Establece el adaptador en el falso Spinner
+        binding.autoCompleteTextView.setAdapter(adapter)
 
         // Carga tus datos en el adaptador (reemplaza listOfContacts con tu lista de correos electrónicos)
         val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
+
         adapter.setContacts(contactList ?: emptyList())
-
-        // Configura un listener para el Spinner si deseas manejar eventos de selección
-        binding.contactSpinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
-            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-                // No hagas nada específico aquí, ya que las selecciones se manejarán en CheckBox
-            }
-
-            override fun onNothingSelected(parent: AdapterView<*>?) {
-                // No hagas nada específico aquí, ya que las selecciones se manejarán en CheckBox
-            }
-        }
-
-
 
         Log.d("boca1","$designatedContactsIds")
 
@@ -113,14 +101,23 @@ class RoutineCreateFragment : Fragment() {
         val routineName = binding.routineName.text
         val designatedContact = designatedContactsIds
         var valid = true
+
         if (routineName.isEmpty()){
             binding.routineName.error = "El nombre de la rutina no puede estar vacío"
             valid = false
+        } else {
+            // Borra el error si el campo no está vacío
+            binding.routineName.error = null
         }
+
         if (designatedContact.isEmpty()){
-            //binding.designatedContact.error = "El contacto designado no puede estar vacío"
+            binding.autoCompleteTextView.error = "Debe elegir por lo menos un contacto de confianza"
             valid = false
+        } else {
+            // Borra el error si se ha seleccionado al menos un contacto
+            binding.autoCompleteTextView.error = null
         }
+
         return valid
 
     }

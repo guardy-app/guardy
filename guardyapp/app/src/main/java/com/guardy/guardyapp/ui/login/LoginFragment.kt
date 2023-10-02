@@ -65,7 +65,7 @@ class LoginFragment:Fragment(){
         val menuHost: MenuHost = requireActivity()
         menuHost.addMenuProvider(object : MenuProvider {
             override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_logout)
+                val logoutMenuItem = menu.findItem(R.id.action_menu)
                 logoutMenuItem.isVisible = false
             }
 

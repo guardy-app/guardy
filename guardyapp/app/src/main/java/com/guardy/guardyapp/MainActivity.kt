@@ -257,10 +257,10 @@ class MainActivity : AppCompatActivity() {
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
-                    R.id.action_logout -> {
+                    R.id.action_menu -> {
                         // Maneja la selección del ícono de configuración aquí
                         // Puedes abrir la pantalla de configuración u realizar otra acción
-                        showLogoutDialog()
+                        navController.navigate(R.id.navigation_menu)
                         true
                     }
 
@@ -500,22 +500,6 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
-    }
-
-
-    fun showLogoutDialog() {
-        val builder: android.app.AlertDialog.Builder = android.app.AlertDialog.Builder(this)
-        builder.setTitle("Cerrar Sesión")
-        builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
-        builder.setPositiveButton("Cerrar Sesión") { dialog, which ->
-            exitSession()}
-        builder.setNegativeButton("Cancelar") { dialog, which -> dialog.dismiss() }
-        builder.show()
-    }
-
-    private fun exitSession(){
-        TokenManager.saveToken("")
-        navController.navigate(R.id.navigation_login)
     }
 
     companion object {
