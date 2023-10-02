@@ -222,6 +222,11 @@
     <fragment
         android:id="@+id/notificationAlertMapFragment"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationAlertMapFragment"
-        android:label="NotificationAlertMapFragment" />
+        android:label="NotificationAlertMapFragment" >
+        <argument
+            android:name="alert_id"
+            app:argType="string" />
+    </fragment>
+
 
 </navigation>

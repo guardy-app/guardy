@@ -259,6 +259,11 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Body locationListRequest: List<UserLiveData>) : Response<List<UserLiveData>>
 
+    @GET("positions/{alarm_id}")
+    suspend fun getLocationList(
+        @Header("Authorization") authorization: String,
+        @Path("alarm_id") alarmId: String) : Response<List<UserLiveData>>
+
 }
 
 /**

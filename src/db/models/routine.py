@@ -72,3 +72,13 @@ class Routine(Base):  # pylint: disable=R0903
             .filter(Routine.id == self.id)
             .all()
         )
+
+    def is_friend_associated(self, friend_id: uuid.UUID, session: Session) -> bool:
+        return (
+            session.query(db.models.user.User)
+            .join(db.models.routine_friends_association.RoutineFriendsAssociation)
+            .join(Routine)
+            .filter(Routine.id == self.id, db.models.user.User.id == friend_id)
+            .one_or_none()
+            is not None
+        )

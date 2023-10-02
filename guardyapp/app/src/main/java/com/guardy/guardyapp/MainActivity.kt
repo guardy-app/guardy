@@ -79,6 +79,7 @@ class MainActivity : AppCompatActivity() {
         setupMenu()
     }
     fun initializeLocation(alarm: String){
+        Log.d("LocationViewModel", "initializeLocation")
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
         lastLocation(alarm)
         createLocationRequest()
@@ -122,8 +123,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun lastLocation(alarmId : String) {
+        Log.d("LocationViewModel", "lastLocation")
         locationCallback = object : LocationCallback() {
             override fun onLocationResult(p0: LocationResult) {
+                Log.d("LocationViewModel", "onLocationResult")
                 super.onLocationResult(p0)
                 val lastLocation = p0.lastLocation
                 val ubicacion = UserLiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now().toString(), alarmId)

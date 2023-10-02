@@ -73,8 +73,11 @@ class NotificationDetailFragment : Fragment() {
         }
 
         binding.showMapButton.setOnClickListener {
-            val navController = findNavController()
-            navController.navigate(R.id.action_navigation_notification_detail_to_notificationAlertMapFragment)
+            // navigate to map fragment, send alarm id as parameter
+            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(alert.alarmId)
+            this.findNavController().navigate(action)
+
+
         }
     }
 }

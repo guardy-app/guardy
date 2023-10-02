@@ -10,6 +10,7 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
@@ -21,7 +22,6 @@ class NotificationsViewModel : ViewModel() {
 
     private val _notificationItems = MutableLiveData<List<NotificationItem>>()
     val notificationItems: LiveData<List<NotificationItem>> get() = _notificationItems
-    val alertsSensibleData = mutableMapOf<String, String>()
 
     val alerts get() = _notificationItems.value?.filterIsInstance<NotificationItem.Alert>()
     val friendRequests get() = _notificationItems.value?.filterIsInstance<NotificationItem.FriendRequest>()
@@ -218,6 +218,10 @@ class NotificationsViewModel : ViewModel() {
             ),
         )
     }
+
+
+
+
 
 
 }

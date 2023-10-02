@@ -62,7 +62,7 @@ def get_positions(
     if not alarm:
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
 
-    if alarm.routine.user_id != auth_user.id:
+    if alarm.routine.user_id != auth_user.id and not alarm.routine.is_friend_associated(auth_user.id):
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
 
     return [PositionPost.from_orm(pos) for pos in alarm.positions]
