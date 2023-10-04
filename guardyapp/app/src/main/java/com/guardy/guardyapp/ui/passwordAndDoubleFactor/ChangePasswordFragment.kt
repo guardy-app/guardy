@@ -15,7 +15,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentChangePasswordBinding
-import com.guardy.guardyapp.databinding.FragmentDoubleFactorBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 
 class ChangePasswordFragment : Fragment() {
