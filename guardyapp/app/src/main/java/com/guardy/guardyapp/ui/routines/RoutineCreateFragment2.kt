@@ -25,6 +25,8 @@ import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 import java.io.File
 import java.io.FileOutputStream
 
@@ -239,6 +241,59 @@ class RoutineCreateFragment2 : Fragment() {
             guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar",requireContext())
         }
     }
+
+    /**
+     * TODO --> Ver como encarar esto
+     */
+    /*
+    private fun saveFileToServer(fileUri: Uri) {
+        val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+
+        if (inputStream != null) {
+            val fileName = getFileName(fileUri) // Función para obtener el nombre del archivo
+
+            // Crea una solicitud HTTP para cargar el archivo al servidor
+            val request = createUploadRequest(inputStream, fileName)
+
+            // Realiza la solicitud HTTP utilizando una biblioteca como Retrofit
+            val retrofit = Retrofit.Builder()
+                .baseUrl(BASE_URL) // Reemplaza BASE_URL con la URL de tu servidor
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+
+            val fileUploadService = retrofit.create(FileUploadService::class.java)
+
+            val call = fileUploadService.uploadFile(request)
+
+            // Ejecuta la solicitud de carga de archivos
+            call.enqueue(object : Callback<UploadResponse> {
+                override fun onResponse(call: Call<UploadResponse>, response: Response<UploadResponse>) {
+                    if (response.isSuccessful) {
+                        // Archivo cargado exitosamente en el servidor
+                        val uploadResponse = response.body()
+                        // Puedes manejar la respuesta del servidor aquí, por ejemplo, obtener la URL del archivo
+                        val fileUrl = uploadResponse?.fileUrl
+                        // Notificar al usuario sobre el éxito
+                        guardyAlertDialog.showSuccessMessage("Éxito", "Archivo cargado con éxito.", requireContext())
+                    } else {
+                        // Error al cargar el archivo en el servidor
+                        guardyAlertDialog.showErrorMessage("Aviso", "Error al cargar el archivo en el servidor.", requireContext())
+                    }
+                }
+
+                override fun onFailure(call: Call<UploadResponse>, t: Throwable) {
+                    // Error de red o de otra naturaleza
+                    guardyAlertDialog.showErrorMessage("Aviso", "Error al cargar el archivo: ${t.message}", requireContext())
+                }
+            })
+        } else {
+            // Manejar el caso en el que no se pueda obtener el InputStream del archivo.
+            // Puedes mostrar un mensaje de error al usuario.
+            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo cargar.", requireContext())
+        }
+    }
+
+     */
 
     @SuppressLint("Range")
     private fun getFileName(uri: Uri): String {

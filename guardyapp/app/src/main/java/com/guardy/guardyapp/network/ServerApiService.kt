@@ -20,6 +20,7 @@ import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.logging.HttpLoggingInterceptor
@@ -263,6 +264,18 @@ interface ServerApiService {
     suspend fun getLocationList(
         @Header("Authorization") authorization: String,
         @Path("alarm_id") alarmId: String) : Response<List<UserLiveData>>
+
+
+    /**
+     * TODO --> Ver como encarar esto
+     */
+    @Multipart
+    @POST("upload-file/") // Reemplaza "upload-file/" con la URL real en tu servidor para cargar archivos
+    suspend fun uploadFile(
+        @Header("Authorization") authorization: String,
+        @Part filePart: MultipartBody.Part
+    )// : Response<UploadResponse>
+
 
 }
 
