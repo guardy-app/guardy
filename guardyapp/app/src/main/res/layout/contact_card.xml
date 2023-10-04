@@ -16,20 +16,31 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
 
-        <!-- Datos de la notificación, como el nombre de la rutina -->
+        <ImageView
+            android:id="@+id/contactImage"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:src="@drawable/ic_contact"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
         <TextView
             android:id="@+id/friend_request_main_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
             android:fontFamily="@font/work_sans_medium"
-            android:text="Nombre del contacto"
-            android:gravity="top|start"
+            android:gravity="start"
             android:minLines="1"
             android:scrollbars="vertical"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"/>
+            android:text="Nombre del contacto"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:layout_marginStart="5dp"
+            app:layout_constraintStart_toEndOf="@+id/contactImage"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintVertical_bias="0.5" />
 
         <ImageView
             android:id="@+id/goToDetailImage"
