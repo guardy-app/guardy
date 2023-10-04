@@ -105,6 +105,10 @@ class LoginFragment:Fragment(){
         findNavController().navigate(R.id.action_navigation_login_to_navigation_signup)
     }
 
+    fun goToResetPassword(){
+        findNavController().navigate(R.id.action_navigation_login_to_navigation_forbidden_password)
+    }
+
     private fun validateFields(mail : String, password : String): Boolean{
         // Validate fields here, if fields are empty show error message to the user
         var valid = true
