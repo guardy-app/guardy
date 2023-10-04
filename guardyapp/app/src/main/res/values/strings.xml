@@ -120,8 +120,8 @@
     <string name="submit_button_label">Enviar</string>
 
     <!-- PARA EL FRAGMENT DOUBLE FACTOR -->
-    <string name="reset_password_title">Recuperar Contraseña</string>
-    <string name="code_label">Código de Verificación</string>
+    <string name="verification_title">Código de verificación de Guardy</string>
+    <string name="code_label">Se le ha enviado un mail a su casilla de correos, por favor, introduzca los 6 dígitos recibidos:</string>
     <string name="code_hint">Ingrese el código de 6 dígitos</string>
 
     <!-- PARA EL FIREBASE -->
