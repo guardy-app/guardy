@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.forbiddenPassword
+package com.guardy.guardyapp.ui.passwordAndDoubleFactor
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,13 +14,11 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.databinding.FragmentForbiddenPasswordBinding
+import com.guardy.guardyapp.databinding.FragmentDoubleFactorBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
-import com.guardy.guardyapp.ui.doubleFactor.DoubleFactorViewModel
 
-
-class ForbiddenPasswordFragment : Fragment() {
-    private var _binding: FragmentForbiddenPasswordBinding? = null
+class DoubleFactorFragment : Fragment() {
+    private var _binding: FragmentDoubleFactorBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: DoubleFactorViewModel by viewModels()
@@ -31,7 +29,7 @@ class ForbiddenPasswordFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentForbiddenPasswordBinding.inflate(inflater, container, false)
+        _binding = FragmentDoubleFactorBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -42,7 +40,8 @@ class ForbiddenPasswordFragment : Fragment() {
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            forbiddenPasswordFragment = this@ForbiddenPasswordFragment
+            doubleFactorViewModel = viewModel
+            doubleFactorFragment = this@DoubleFactorFragment
         }
 
     }
@@ -52,14 +51,19 @@ class ForbiddenPasswordFragment : Fragment() {
         _binding = null
     }
 
-    fun submitForgotPassword() {
-        //viewModel.submitPassword()
-        goToEnterCode()
+    fun submitVerification() {
+        viewModel.submitVerification()
+        goToChangePassword()
     }
 
-    private fun goToEnterCode(){
-        findNavController().navigate(R.id.action_navigation_forbidden_password_to_navigation_double_factor)
+    private fun goToLogin(){
+        findNavController().navigate(R.id.action_navigation_double_factor_to_navigation_login)
     }
+
+    private fun goToChangePassword(){
+        findNavController().navigate(R.id.action_navigation_double_factor_to_navigation_change_password)
+    }
+
     private fun hideMenu() {
         val menuHost: MenuHost = requireActivity()
         menuHost.addMenuProvider(object : MenuProvider {

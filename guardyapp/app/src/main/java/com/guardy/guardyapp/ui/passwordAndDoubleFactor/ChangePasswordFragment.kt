@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.ui.doubleFactor
+package com.guardy.guardyapp.ui.passwordAndDoubleFactor
 
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -14,11 +14,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.databinding.FragmentChangePasswordBinding
 import com.guardy.guardyapp.databinding.FragmentDoubleFactorBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 
-class DoubleFactorFragment : Fragment() {
-    private var _binding: FragmentDoubleFactorBinding? = null
+class ChangePasswordFragment : Fragment() {
+    private var _binding: FragmentChangePasswordBinding? = null
     private val binding get() = _binding!!
 
     private val viewModel: DoubleFactorViewModel by viewModels()
@@ -29,7 +30,7 @@ class DoubleFactorFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentDoubleFactorBinding.inflate(inflater, container, false)
+        _binding = FragmentChangePasswordBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -40,8 +41,7 @@ class DoubleFactorFragment : Fragment() {
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            doubleFactorViewModel = viewModel
-            doubleFactorFragment = this@DoubleFactorFragment
+            changePasswordFragment = this@ChangePasswordFragment
         }
 
     }
@@ -52,12 +52,12 @@ class DoubleFactorFragment : Fragment() {
     }
 
     fun submitResetPassword() {
-        //viewModel.submitResetPassword()
+        viewModel.submitResetPassword()
         goToLogin()
     }
 
     private fun goToLogin(){
-        findNavController().navigate(R.id.action_navigation_double_factor_to_navigation_login)
+        findNavController().navigate(R.id.action_navigation_change_password_to_navigation_login)
     }
     private fun hideMenu() {
         val menuHost: MenuHost = requireActivity()

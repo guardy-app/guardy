@@ -124,6 +124,16 @@
     <string name="code_label">Se le ha enviado un mail a su casilla de correos, por favor, introduzca los 6 dígitos recibidos:</string>
     <string name="code_hint">Ingrese el código de 6 dígitos</string>
 
+    <!-- PARA EL FRAGMENT CHANGE PASSWORD -->
+    <string name="change_password_title">Cambiar Contraseña</string>
+    <string name="new_password_label">Nueva Contraseña</string>
+    <string name="new_password_hint">Ingrese su nueva contraseña</string>
+    <string name="confirm_password_label">Confirmar Contraseña</string>
+    <string name="confirm_password_hint">Confirme su nueva contraseña</string>
+    <string name="password_mismatch_error">Las contraseñas no coinciden</string>
+    <string name="submit_button_label_change_password">Cambiar Contraseña</string>
+
+
     <!-- PARA EL FIREBASE -->
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
     <string name="default_notification_channel_name" translatable="true">Canal de notificaciones principal</string>
