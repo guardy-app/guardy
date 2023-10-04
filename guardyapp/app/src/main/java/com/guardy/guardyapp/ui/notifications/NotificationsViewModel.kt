@@ -68,11 +68,11 @@ class NotificationsViewModel : ViewModel() {
 
                 val items = mutableListOf<NotificationItem>()
                 if (alerts.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Tus Alertas"))
+                    items.add(NotificationItem.Header("Alertas"))
                     items.addAll(alerts)
                 }
                 if (friendRequests.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Tus Solicitudes de amistad"))
+                    items.add(NotificationItem.Header("Solicitudes de amistad"))
                     items.addAll(friendRequests)
                 }
 
