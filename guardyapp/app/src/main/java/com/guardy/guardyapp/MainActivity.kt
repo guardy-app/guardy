@@ -52,22 +52,11 @@ import java.time.LocalDateTime
 import java.util.Timer
 import java.util.TimerTask
 
-
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
     private val PERMISSION_REQUEST_CODE = 112
-
-    private val REQUEST_CHECK_SETTINGS = 2
-    private lateinit var fusedLocationClient: FusedLocationProviderClient
-    private lateinit var locationCallback: LocationCallback
-    private lateinit var locationRequest: LocationRequest
-    private var locationUpdateState = false
-
-    val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
-    val allLocations: MutableList<UserLiveData> = mutableListOf()
-    lateinit var timer : Timer
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,121 +65,41 @@ class MainActivity : AppCompatActivity() {
         initializeTokenManager()
         setupBottomNavigationBar()
         createNotificationChannel()
+        createNotificationLocationChannel()
         setupMenu()
-    }
-    fun initializeLocation(alarm: String){
-        Log.d("LocationViewModel", "initializeLocation")
-        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
-        lastLocation(alarm)
-        createLocationRequest()
-        triggerLocation(1)
-    }
 
-    fun triggerLocation(frecuency: Long) {
-        timer = Timer()
-        val scope = CoroutineScope(Dispatchers.Default)
-        timer.scheduleAtFixedRate(object : TimerTask() {
-            override fun run() {
-                scope.launch {
-                    sendLocationListToBackend()
-                }
-            }
-        }, 1, frecuency * 60 * 1000)
-        // Mantener el programa en ejecución para que el temporizador funcione
-        //Thread.sleep(5 * 60 * 1000 * 10) // Esto mantiene el programa en ejecución durante 50 minutos
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+            ),
+            0
+        )
     }
-    fun stopTrigger(){
-        timer.cancel()
-    }
-    private suspend fun sendLocationListToBackend() {
-        try {
-            Log.d("LocationViewModelToBackend", "$locationRequest")
-            val response =
-                ServerApi.retrofitService.postLocationList(
-                    "Bearer ${
-                        TokenManager.getToken().toString()
-                    }", allLocationsCurrent)
-            if (response.isSuccessful) {
-                allLocations.addAll(allLocationsCurrent)
-                allLocationsCurrent.clear()
-            } else {
-                Log.d("AllLocationsViewModel", "Error sending location list to backend: ${response.errorBody()}")
-            }
-        } catch (e: Exception) {
-            Log.d("AllLocationsViewModel", "Exception send list location to backend: ${e.message}")
-            e.printStackTrace()
-        }
-    }
-
-    private fun lastLocation(alarmId : String) {
-        Log.d("LocationViewModel", "lastLocation")
-        locationCallback = object : LocationCallback() {
-            override fun onLocationResult(p0: LocationResult) {
-                Log.d("LocationViewModel", "onLocationResult")
-                super.onLocationResult(p0)
-                val lastLocation = p0.lastLocation
-                val ubicacion = UserLiveData(lastLocation?.latitude.toString(),lastLocation?.longitude.toString(), LocalDateTime.now().toString(), alarmId)
-                allLocationsCurrent.add(ubicacion)
-                Log.d("LastLocation", " ${lastLocation?.latitude.toString()}, ${lastLocation?.longitude.toString()}")
-                //val batteryLevel = obtenerPorcentajeDeBateria(requireContext())
-                //Log.d("Porcentaje de batería:", "$batteryLevel%")
-            }
-        }
-    }
-
-    @SuppressLint("MissingPermission")
-    private fun startLocationUpdates() {
-        if (ActivityCompat.checkSelfPermission(this,
-                Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this,
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
-                MainActivity.LOCATION_PERMISSION_REQUEST_CODE
+    private fun createNotificationLocationChannel(){
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "location",
+                "Location",
+                NotificationManager.IMPORTANCE_LOW
             )
-            return
-        }
-        fusedLocationClient.requestLocationUpdates(
-            locationRequest,
-            locationCallback, Looper.myLooper())
-    }
-    private fun createLocationRequest() {
-
-        locationRequest = LocationRequest()
-        locationRequest.interval = 10000
-        locationRequest.fastestInterval = 5000
-        locationRequest.priority = LocationRequest.PRIORITY_HIGH_ACCURACY
-
-        val builder = LocationSettingsRequest.Builder()
-            .addLocationRequest(locationRequest)
-
-        val client = LocationServices.getSettingsClient(this)
-        val task = client.checkLocationSettings(builder.build())
-
-        task.addOnSuccessListener {
-            locationUpdateState = true
-            startLocationUpdates()
-        }
-        task.addOnFailureListener { e ->
-            if (e is ResolvableApiException) {
-                // Location settings are not satisfied, but this can be fixed
-                // by showing the user a dialog.
-                try {
-                    // Show the dialog by calling startResolutionForResult(),
-                    // and check the result in onActivityResult().
-                    e.startResolutionForResult(
-                        this,
-                        REQUEST_CHECK_SETTINGS
-                    )
-                } catch (sendEx: IntentSender.SendIntentException) {
-                    // Ignore the error.
-                }
-            }
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
         }
     }
-
+    fun initializeLocation(alarmId: String){
+        Log.d("LocationViewModel", "initializeLocation")
+        Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
+            action = LocationService.ACTION_START
+            startService(this)
+        }
+    }
     fun stopLocationUpdates() {
-        fusedLocationClient.removeLocationUpdates(locationCallback)
-        MapRepository.changeState(false)
-        stopTrigger()
+        Intent(applicationContext, LocationService::class.java).apply {
+            action = LocationService.ACTION_STOP
+            startService(this)
+        }
     }
     private fun obtenerPorcentajeDeBateria(context: Context): Int {
         val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { intentFilter ->
@@ -302,7 +211,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-
 
     /**
      * If a notification message is tapped, any data accompanying the notification

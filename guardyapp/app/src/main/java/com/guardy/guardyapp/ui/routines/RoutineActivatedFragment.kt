@@ -28,6 +28,7 @@ import com.guardy.guardyapp.ui.maps.MapRepository
 class RoutineActivatedFragment : Fragment() {
 
     lateinit var routine: Routine
+    var needHistoryLocation: Boolean = false
     lateinit var alarm: Alarm
     private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
 
@@ -66,7 +67,6 @@ class RoutineActivatedFragment : Fragment() {
             if (selectedItem != null) {
                 routine = selectedItem
                 bind(routine)
-
                 if (!routine.isTimeBased){
                     binding.isTimeBased.visibility = View.GONE
                     binding.countdownTimer.visibility = View.GONE
@@ -114,19 +114,15 @@ class RoutineActivatedFragment : Fragment() {
                 }
             }
         })
+        /*Log.d("RoutinActivatedFragmet", "FLAG ${needHistoryLocation}")
+        if (needHistoryLocation) {
+            Log.d("RoutinActivatedFragmet", "FLAG ${needHistoryLocation}")*/
         val ac = activity as MainActivity
         if (activity is MainActivity) {
-            if (!MapRepository.locationActive) {
-                Log.d("RoutinActivatedFragmet", "INITIALIZE LOCATION")
-                ac.initializeLocation(alarmId)
-                MapRepository.changeState(true)
-            }
+            Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
+            ac.initializeLocation(alarmId)
         }
     }
-    /*override fun onStart() {
-        super.onStart()
-
-    }*/
 
     private fun startCountdownTimer(secondsToActivation: Long) {
 
@@ -159,10 +155,6 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun desactiveAlarm(){
-        val ac = activity as MainActivity
-        if (activity is MainActivity) {
-            ac.stopLocationUpdates()
-        }
 
         routinesViewModel.deactivateAlarm(alarm)
 
