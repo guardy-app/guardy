@@ -11,6 +11,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.model.FileData
+
 enum class FileTypeAdapter {
     CREACION_RUTINA,
     ALARMA_RECIBIDA
@@ -63,6 +64,7 @@ class FileAdapter(private val fileList: MutableList<FileData>, val fileTypeAdapt
         holder.downloadButton.setOnClickListener {
 
         }
+
     }
 
     override fun getItemCount() = fileList.size
