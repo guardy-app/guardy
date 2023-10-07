@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -22,6 +23,7 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
+import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
@@ -212,17 +214,22 @@ class RoutineCreateFragment2 : Fragment() {
 
     private fun saveFileToAppStorage(fileUri: Uri) {
         val inputStream = requireContext().contentResolver.openInputStream(fileUri)
-        Log.d("CreateRoutineFragment2", "File name: ${getFileName(fileUri)}")
+        val fileName = getFileName(fileUri)
+        Log.d("CreateRoutineFragment2", "File name: $fileName")
 
         if (inputStream != null) {
             Log.d("CreateRoutineFragment2", "input stream: $inputStream")
             val byteArray = inputStream.readBytes()
+            val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
+
             val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
                 description = "",
                 routineId = ""  // Set a default value or obtain the routineId from the appropriate source
             )
-            val updatedFilesList = (currentData.files ?: emptyList()) + byteArray
+
+            val updatedFilesList = (currentData.files ?: emptyList()) + fileData  // Update files list with new FileData instance
             Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
+
             viewModel.partialRoutineSensibleData.value = currentData.copy(
                 files = updatedFilesList
             )

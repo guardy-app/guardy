@@ -38,6 +38,6 @@ data class RoutineSensibleData(
 
     @Json(name = "files")
     @ColumnInfo(name = "files")
-    val files: List<ByteArray>? = null
+    val files: List<FileData>? = null
 
 )
