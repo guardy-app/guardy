@@ -20,6 +20,8 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
@@ -27,10 +29,7 @@ import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import java.io.File
-import java.io.FileOutputStream
+import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 
 private const val FILE_PICKER_REQUEST_CODE = 123
 class RoutineCreateFragment2 : Fragment() {
@@ -44,6 +43,9 @@ class RoutineCreateFragment2 : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private val fileList = mutableListOf<FileData>() // Lista para mantener los archivos
+    private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
@@ -63,6 +65,13 @@ class RoutineCreateFragment2 : Fragment() {
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
             viewModel.setShareLocationHistory(isChecked)
         }
+
+        // Crear la instancia del adaptador
+        adapter = FileAdapter(fileList)
+
+        val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = adapter // Usar la instancia del adaptador
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -234,6 +243,12 @@ class RoutineCreateFragment2 : Fragment() {
                 files = updatedFilesList
             )
 
+            // Agrega el nuevo FileData a la lista en el adaptador
+            fileList.add(fileData)
+
+            // Notifica al adaptador que los datos han cambiado
+            adapter.notifyDataSetChanged()
+
             Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
             // Notify user about successful file addition
             guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
@@ -242,6 +257,7 @@ class RoutineCreateFragment2 : Fragment() {
             guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
         }
     }
+
 
 
     @SuppressLint("Range")
