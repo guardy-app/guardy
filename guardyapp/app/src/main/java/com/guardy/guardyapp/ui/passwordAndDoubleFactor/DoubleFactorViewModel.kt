@@ -9,7 +9,11 @@ class DoubleFactorViewModel : ViewModel() {
 
     }
 
-    fun submitVerification(){
+    fun submitVerificationForbiddenPassword(){
+
+    }
+
+    fun submitVerificationSignUp(){
 
     }
 

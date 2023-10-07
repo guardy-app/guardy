@@ -7,6 +7,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
@@ -16,6 +17,8 @@ import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentDoubleFactorBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
+
+var ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT = false
 
 class DoubleFactorFragment : Fragment() {
     private var _binding: FragmentDoubleFactorBinding? = null
@@ -38,6 +41,13 @@ class DoubleFactorFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
         hideMenu()
 
+        if (ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT) {
+            view.findViewById<Button>(R.id.buttonSubmitVerificationFromForbiddenPassword).visibility = View.VISIBLE
+        } else {
+            view.findViewById<Button>(R.id.buttonSubmitVerificationFromSignUp).visibility = View.VISIBLE
+        }
+
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             doubleFactorViewModel = viewModel
@@ -51,9 +61,14 @@ class DoubleFactorFragment : Fragment() {
         _binding = null
     }
 
-    fun submitVerification() {
-        viewModel.submitVerification()
+    fun submitVerificationForbiddenPassword() {
+        viewModel.submitVerificationForbiddenPassword()
         goToChangePassword()
+    }
+
+    fun submitVerificationSignUp() {
+        viewModel.submitVerificationSignUp()
+        goToLogin()
     }
 
     private fun goToLogin(){

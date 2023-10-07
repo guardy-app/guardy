@@ -57,6 +57,10 @@ class ForbiddenPasswordFragment : Fragment() {
     }
 
     private fun goToEnterCode(){
+        /**
+         * TODO no se si esta bien cambiar una variable global desde aca mmmm
+         */
+        ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT = true
         findNavController().navigate(R.id.action_navigation_forbidden_password_to_navigation_double_factor)
     }
     private fun hideMenu() {
