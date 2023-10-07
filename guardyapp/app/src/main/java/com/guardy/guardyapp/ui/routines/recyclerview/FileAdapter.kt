@@ -1,15 +1,16 @@
 package com.guardy.guardyapp.ui.routines.recyclerview
 
+import android.graphics.BitmapFactory
+import android.text.format.Formatter
+import android.util.Base64
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.model.FileData
-import java.io.File
 
 class FileAdapter(private val fileList: MutableList<FileData>) :
     RecyclerView.Adapter<FileAdapter.FileViewHolder>() {
@@ -23,6 +24,16 @@ class FileAdapter(private val fileList: MutableList<FileData>) :
         val fileData = fileList[position]
         holder.fileNameTextView.text = fileData.fileName
 
+        val byteArray = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Formatear el tamaño en una cadena legible por humanos
+        val formattedSize = Formatter.formatFileSize(holder.itemView.context, byteArray.size.toLong())
+
+        holder.fileSizeTextView.text = formattedSize
+
+        val bitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+        holder.thumbnailImageView.setImageBitmap(bitmap)
+
         // Agrega un clic para eliminar el archivo
         holder.deleteButton.setOnClickListener {
             // Elimina el archivo del almacenamiento (si es necesario)
@@ -34,13 +45,21 @@ class FileAdapter(private val fileList: MutableList<FileData>) :
             // Notifica al adaptador que se ha eliminado un elemento
             notifyItemRemoved(position)
         }
+
+        holder.expandButton.setOnClickListener {
+
+        }
     }
 
     override fun getItemCount() = fileList.size
 
     inner class FileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val fileNameTextView: TextView = itemView.findViewById(R.id.fileNameTextView)
+        val fileSizeTextView: TextView = itemView.findViewById(R.id.fileSizeTextView)
         val deleteButton: ImageView = itemView.findViewById(R.id.deleteButton)
+        val expandButton: ImageView = itemView.findViewById(R.id.expandButton)
+        val thumbnailImageView: ImageView = itemView.findViewById(R.id.thumbnailImageView)
     }
+
 }
 

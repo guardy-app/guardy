@@ -9,9 +9,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.NotificationItem
+import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -69,7 +72,16 @@ class NotificationDetailFragment : Fragment() {
             }
 
             alertSpecificDetailsText.text = alert.routineSensibleData?.description
-            
+
+            // Crear la instancia del adaptador
+            val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList()) }
+
+            val recyclerView = view?.findViewById<RecyclerView>(binding.recyclerView.id)
+            if (recyclerView != null) {
+                recyclerView.layoutManager = LinearLayoutManager(requireContext())
+                recyclerView.adapter = adapter // Usar la instancia del adaptador
+            }
+
         }
 
         binding.showMapButton.setOnClickListener {

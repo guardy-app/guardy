@@ -285,8 +285,12 @@ class RoutineCreateFragment2 : Fragment() {
         return result ?: "unknown"
     }
 
-    fun onInfoImageClicked(){
+    fun onInfoConfigImageClicked(){
         guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar más tu rutina.",requireContext())
+    }
+
+    fun onInfoMultimImageClicked(){
+        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 8kB",requireContext())
     }
 
     private fun goToAllRoutines(){

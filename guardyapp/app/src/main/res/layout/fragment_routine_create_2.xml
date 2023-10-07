@@ -58,37 +58,53 @@
                     android:scrollbars="vertical"
                     android:maxLength="500"/>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="10dp"
+                android:gravity="center_vertical">
+
                 <TextView
                     android:id="@+id/filesToShareTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/files_to_share_title"
+                    android:layout_weight="1"
                     android:textColor="#9D65C9"
                     android:fontFamily="@font/work_sans_medium"
                     android:textSize="18sp"
-                    android:layout_marginTop="10dp"
                     android:layout_marginStart="10dp"/>
 
-                <com.google.android.material.floatingactionbutton.FloatingActionButton
-                    android:id="@+id/buttonAttachFiles"
-                    android:layout_width="match_parent"
+                <ImageView
+                    android:id="@+id/filesToShareInfoImage"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="16sp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="4dp"
-                    android:onClick="@{() -> routineCreateFragment2.attachFiles()}"
-                    android:backgroundTint="#745F9A"
-                    android:src="@drawable/attach_file" />
+                    android:onClick="@{() -> routineCreateFragment2.onInfoMultimImageClicked()}"
+                    android:src="@drawable/baseline_info_24" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerView"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="16dp"/>
+            </LinearLayout>
+
+            <com.google.android.material.floatingactionbutton.FloatingActionButton
+                android:id="@+id/buttonAttachFiles"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="16sp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
+                android:onClick="@{() -> routineCreateFragment2.attachFiles()}"
+                android:backgroundTint="#745F9A"
+                android:src="@drawable/attach_file" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:layout_marginTop="16dp"
+                android:layout_marginStart="16dp"
+                android:layout_marginEnd="16dp"
+                android:layout_marginBottom="16dp"/>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -109,86 +125,85 @@
                     android:layout_marginStart="10dp"/>
 
                 <ImageView
-                    android:id="@+id/favorite_button"
+                    android:id="@+id/moreConfigurationsInfoImage"
                     android:layout_width="25dp"
                     android:layout_height="25dp"
                     android:src="@drawable/baseline_info_24"
-                    android:onClick="@{() -> routineCreateFragment2.onInfoImageClicked()}"
-                    android:contentDescription="Favorito" />
+                    android:onClick="@{() -> routineCreateFragment2.onInfoConfigImageClicked()}"/>
 
             </LinearLayout>
 
-                <LinearLayout
-                    android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="10dp"
+                android:gravity="start|center_vertical">
+
+                <Switch
+                    android:id="@+id/share_location_history_switch"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="10dp"
-                    android:gravity="start|center_vertical">
+                    android:layout_weight="1"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:text="@string/share_historial"
+                    android:textSize="16sp"
+                    android:layout_marginStart="10dp"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
 
-                    <Switch
-                        android:id="@+id/share_location_history_switch"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:text="@string/share_historial"
-                        android:textSize="16sp"
-                        android:layout_marginStart="10dp"
-                        tools:ignore="UseSwitchCompatOrMaterialXml" />
-
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_horizontal"
-                    android:gravity="center_horizontal"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="50dp">
-
-                    <Button
-                        android:id="@+id/buttonCancel"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:backgroundTint="@color/gray"
-                        android:elevation="4dp"
-                        android:onClick="@{() -> routineCreateFragment2.returnToRoutineCreateFragment1()}"
-                        android:padding="12dp"
-                        android:text="Volver"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textColor="@android:color/white" />
-
-                    <View
-                        android:layout_width="8dp"
-                        android:layout_height="0dp" />
-
-                    <Button
-                        android:id="@+id/buttonSave"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:elevation="4dp"
-                        android:padding="12dp"
-                        android:text="Guardar"
-                        android:onClick="@{() -> routineCreateFragment2.saveRoutineButtonPressed()}"
-                        android:backgroundTint="#745F9A"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textColor="@android:color/white" />
-
-                </LinearLayout>
             </LinearLayout>
-        </ScrollView>
 
-        <ProgressBar
-            android:id="@+id/loadingSpinner"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:indeterminate="true"
-            android:visibility="gone" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:gravity="center_horizontal"
+                android:orientation="horizontal"
+                android:layout_marginTop="50dp">
+
+                <Button
+                    android:id="@+id/buttonCancel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:backgroundTint="@color/gray"
+                    android:elevation="4dp"
+                    android:onClick="@{() -> routineCreateFragment2.returnToRoutineCreateFragment1()}"
+                    android:padding="12dp"
+                    android:text="Volver"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="@android:color/white" />
+
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="0dp" />
+
+                <Button
+                    android:id="@+id/buttonSave"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:elevation="4dp"
+                    android:padding="12dp"
+                    android:text="Guardar"
+                    android:onClick="@{() -> routineCreateFragment2.saveRoutineButtonPressed()}"
+                    android:backgroundTint="#745F9A"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textAppearance="?android:attr/textAppearanceMedium"
+                    android:textColor="@android:color/white" />
+
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    <ProgressBar
+        android:id="@+id/loadingSpinner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        android:visibility="gone" />
 
     </FrameLayout>
 

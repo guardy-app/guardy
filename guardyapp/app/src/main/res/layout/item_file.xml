@@ -1,33 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android">
-<!-- item_file.xml -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="horizontal">
-
-    <!-- Muestra el nombre del archivo -->
-    <TextView
-        android:id="@+id/fileNameTextView"
-        android:layout_width="wrap_content"
+    <!-- item_file.xml -->
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:fontFamily="@font/work_sans_medium"
-        android:layout_gravity="center_vertical"
-        android:minLines="1"
-        android:scrollbars="vertical"
-        android:textColor="#9B9B9B"
-        android:textSize="20sp" />
+        android:orientation="horizontal"
+        android:layout_marginBottom="8dp">
 
+        <!-- Miniatura del archivo -->
+        <ImageView
+            android:id="@+id/thumbnailImageView"
+            android:layout_width="50dp"
+            android:layout_height="50dp"
+            android:layout_gravity="center_vertical"
+            android:src="@drawable/ic_default_thumbnail"/>
 
-    <!-- Botón para eliminar el archivo -->
-    <ImageView
-        android:id="@+id/deleteButton"
-        android:layout_width="35dp"
-        android:layout_height="35dp"
-        android:src="@drawable/ic_delete_forever"
-        android:text="Eliminar">
-    </ImageView>
+        <!-- Contenedor vertical para el nombre del archivo y el tamaño -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical"
+            android:layout_gravity="center_vertical"
+            android:layout_marginStart="8dp">
 
-</LinearLayout>
+            <!-- Muestra el nombre del archivo -->
+            <TextView
+                android:id="@+id/fileNameTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/work_sans_medium"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:textColor="#9B9B9B"
+                android:textSize="14sp" />
+
+            <!-- Muestra el tamaño del archivo -->
+            <TextView
+                android:id="@+id/fileSizeTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/work_sans_medium"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:textColor="#9B9B9B"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- Botón para expandir el archivo -->
+        <ImageView
+            android:id="@+id/expandButton"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:src="@drawable/ic_expand"
+            android:layout_gravity="center_vertical">
+        </ImageView>
+
+        <!-- Botón para eliminar el archivo -->
+        <ImageView
+            android:id="@+id/deleteButton"
+            android:layout_width="35dp"
+            android:layout_height="35dp"
+            android:src="@drawable/ic_delete_forever"
+            android:layout_gravity="center_vertical"
+            android:text="Eliminar">
+        </ImageView>
+    </LinearLayout>
 </layout>
