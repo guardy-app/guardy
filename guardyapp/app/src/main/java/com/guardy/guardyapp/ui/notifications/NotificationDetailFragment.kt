@@ -43,6 +43,16 @@ class NotificationDetailFragment : Fragment() {
         Log.d("NotificationDetailFragment", "onViewCreated, notificationId: $id")
         alert = notificationsViewModel.getAlertById(id)!!
 
+
+        // Crear la instancia del adaptador
+        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA) }
+
+        val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
+        if (recyclerView != null) {
+            recyclerView.layoutManager = LinearLayoutManager(requireContext())
+            recyclerView.adapter = adapter // Usar la instancia del adaptador
+        }
+
         bind(alert)
 
         binding.apply {
@@ -73,15 +83,6 @@ class NotificationDetailFragment : Fragment() {
             }
 
             alertSpecificDetailsText.text = alert.routineSensibleData?.description
-
-            // Crear la instancia del adaptador
-            val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA) }
-
-            val recyclerView = view?.findViewById<RecyclerView>(binding.recyclerView.id)
-            if (recyclerView != null) {
-                recyclerView.layoutManager = LinearLayoutManager(requireContext())
-                recyclerView.adapter = adapter // Usar la instancia del adaptador
-            }
 
         }
 

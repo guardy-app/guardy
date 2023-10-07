@@ -1,6 +1,13 @@
 package com.guardy.guardyapp.ui.routines.recyclerview
 
+import android.Manifest
+import android.app.Activity
+import android.app.DownloadManager
+import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Environment
 import android.text.format.Formatter
 import android.util.Base64
 import android.view.LayoutInflater
@@ -8,10 +15,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.model.FileData
 
+private const val PERMISSION_REQUEST_CODE = 1001
 enum class FileTypeAdapter {
     CREACION_RUTINA,
     ALARMA_RECIBIDA
