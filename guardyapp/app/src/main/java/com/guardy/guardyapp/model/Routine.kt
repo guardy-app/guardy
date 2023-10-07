@@ -63,4 +63,3 @@ import com.squareup.moshi.Json
 
     )
 
-
