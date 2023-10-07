@@ -23,6 +23,7 @@ import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.StateType
 import com.guardy.guardyapp.ui.maps.MapRepository
 
 class RoutineActivatedFragment : Fragment() {
@@ -81,8 +82,13 @@ class RoutineActivatedFragment : Fragment() {
 
             val trascurredTime = System.currentTimeMillis() - alarm.creationTime
             Log.d("RoutineActivatedFragment", "trascurredTime: $trascurredTime")
-            startCountdownTimer(alarm.minutesUntilActivation * 60 - trascurredTime / 1000)
+            val trascurredTimeInSeconds = trascurredTime / 1000
+            val remainingTimeInSeconds = alarm.minutesUntilActivation * 60 - trascurredTimeInSeconds
+            startCountdownTimer(remainingTimeInSeconds)
 
+            if(alarm.stateType == StateType.ALARMED) {
+                goToHome()
+            }
         }
 
         binding.apply {
