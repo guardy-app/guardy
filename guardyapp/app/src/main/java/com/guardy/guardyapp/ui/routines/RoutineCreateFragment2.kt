@@ -30,6 +30,7 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
+import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 private const val FILE_PICKER_REQUEST_CODE = 123
 class RoutineCreateFragment2 : Fragment() {
@@ -67,7 +68,7 @@ class RoutineCreateFragment2 : Fragment() {
         }
 
         // Crear la instancia del adaptador
-        adapter = FileAdapter(fileList)
+        adapter = FileAdapter(fileList,FileTypeAdapter.CREACION_RUTINA)
 
         val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())

@@ -11,8 +11,11 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.model.FileData
-
-class FileAdapter(private val fileList: MutableList<FileData>) :
+enum class FileTypeAdapter {
+    CREACION_RUTINA,
+    ALARMA_RECIBIDA
+}
+class FileAdapter(private val fileList: MutableList<FileData>, val fileTypeAdapter: FileTypeAdapter) :
     RecyclerView.Adapter<FileAdapter.FileViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FileViewHolder {
@@ -34,6 +37,13 @@ class FileAdapter(private val fileList: MutableList<FileData>) :
         val bitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
         holder.thumbnailImageView.setImageBitmap(bitmap)
 
+        // Chequeo que tipo de adapter es para mostrar los botones correspondientes
+        if(fileTypeAdapter == FileTypeAdapter.CREACION_RUTINA) {
+            holder.deleteButton.visibility = View.VISIBLE
+        } else {
+            holder.downloadButton.visibility = View.VISIBLE
+        }
+
         // Agrega un clic para eliminar el archivo
         holder.deleteButton.setOnClickListener {
             // Elimina el archivo del almacenamiento (si es necesario)
@@ -49,6 +59,10 @@ class FileAdapter(private val fileList: MutableList<FileData>) :
         holder.expandButton.setOnClickListener {
 
         }
+
+        holder.downloadButton.setOnClickListener {
+
+        }
     }
 
     override fun getItemCount() = fileList.size
@@ -58,6 +72,7 @@ class FileAdapter(private val fileList: MutableList<FileData>) :
         val fileSizeTextView: TextView = itemView.findViewById(R.id.fileSizeTextView)
         val deleteButton: ImageView = itemView.findViewById(R.id.deleteButton)
         val expandButton: ImageView = itemView.findViewById(R.id.expandButton)
+        val downloadButton: ImageView = itemView.findViewById(R.id.downloadButton)
         val thumbnailImageView: ImageView = itemView.findViewById(R.id.thumbnailImageView)
     }
 

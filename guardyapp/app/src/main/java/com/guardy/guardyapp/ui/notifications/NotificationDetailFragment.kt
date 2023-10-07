@@ -15,6 +15,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
+import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -74,7 +75,7 @@ class NotificationDetailFragment : Fragment() {
             alertSpecificDetailsText.text = alert.routineSensibleData?.description
 
             // Crear la instancia del adaptador
-            val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList()) }
+            val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA) }
 
             val recyclerView = view?.findViewById<RecyclerView>(binding.recyclerView.id)
             if (recyclerView != null) {
