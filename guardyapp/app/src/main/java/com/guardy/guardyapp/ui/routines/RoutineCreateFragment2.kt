@@ -124,6 +124,10 @@ class RoutineCreateFragment2 : Fragment() {
 
                 }
                 is GuardyTransactionResult.UserError -> TODO()
+                else -> {
+                    binding.loadingSpinner.visibility = ProgressBar.GONE
+                    Log.d("CreateRoutineFragment2", "Unknown error creating routine")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())}
             }
         }
     }
