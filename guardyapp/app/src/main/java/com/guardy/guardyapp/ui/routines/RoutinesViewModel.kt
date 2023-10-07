@@ -308,7 +308,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 friend
             )
 
-            val publicKey = KeystoreUtils.base64ToPublicKey(responsePublickKey.body()!!.publicKey)
+            val publicKey = CryptoUtils.base64ToPublicKey(responsePublickKey.body()!!.publicKey)
             Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
 
             val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)

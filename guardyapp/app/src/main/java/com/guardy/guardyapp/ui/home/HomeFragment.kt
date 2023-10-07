@@ -18,6 +18,7 @@ import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.security.PublicKeyRequest
+import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
@@ -124,26 +125,6 @@ class HomeFragment : Fragment() {
     }
 
     fun dummyAction(){
-        Log.d("HomeFragment", "dummyAction")
-        viewModel.viewModelScope.launch{
-            val userId = TokenManager.getUserId()
-            Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
-            if (!KeystoreUtils.keyPairExists(userId)) {
-                Log.d("LoginViewModel", "Generating key pair for user $userId")
-                KeystoreUtils.generateKeyPair(userId)
-            }
-            val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey
-                ?: throw Exception("Failed to load public key")
-            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
-
-            val s = KeystoreUtils.publicKeyToBase64(publicKey)
-            val request = PublicKeyRequest(s)
-            val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
-
-            Log.d("LoginViewModel", "Response: $response")
-
-
-        }
 
     }
 

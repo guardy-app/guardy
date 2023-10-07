@@ -3,13 +3,25 @@ package com.guardy.guardyapp.security
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import android.util.Base64
+import java.security.KeyPair
 import java.security.KeyPairGenerator
 import java.security.KeyStore
 import java.security.PublicKey
 
-object KeystoreUtils {
 
-    private const val ANDROID_KEY_STORE = "AndroidKeyStore"
+interface KeyManager {
+    fun generateKeyPair(alias: String): KeyPair
+    fun loadKeyPair(alias: String): KeyPair?
+    fun deleteKeyPair(alias: String)
+    fun keyPairExists(alias: String): Boolean
+}
+
+
+class KeystoreUtils : KeyManager {
+
+    companion object {
+        private const val ANDROID_KEY_STORE = "AndroidKeyStore"
+    }
 
 
     // Initialize Android KeyStore
@@ -20,7 +32,8 @@ object KeystoreUtils {
     }
 
     // Generate a new RSA Key Pair and store it in AndroidKeyStore
-    fun generateKeyPair(alias: String){
+
+    override fun generateKeyPair(alias: String): KeyPair {
         val keyPairGenerator = KeyPairGenerator.getInstance(
             KeyProperties.KEY_ALGORITHM_RSA,
             ANDROID_KEY_STORE
@@ -36,36 +49,28 @@ object KeystoreUtils {
                 .build()
         )
 
-        keyPairGenerator.generateKeyPair()
+        return keyPairGenerator.generateKeyPair()
     }
 
+
     // Load the KeyPair from Android KeyStore
-    fun loadKeyPair(alias: String): KeyStore.PrivateKeyEntry? {
+    override fun loadKeyPair(alias: String): KeyPair? {
         val keyStore = getKeyStoreInstance()
-        return keyStore.getEntry(alias, null) as? KeyStore.PrivateKeyEntry
+        val entry = keyStore.getEntry(alias, null) as? KeyStore.PrivateKeyEntry ?: return null
+        return KeyPair(entry.certificate.publicKey, entry.privateKey)
     }
 
     // Delete KeyPair from Android KeyStore
-    fun deleteKeyPair(alias: String) {
+    override fun deleteKeyPair(alias: String) {
         val keyStore = getKeyStoreInstance()
         keyStore.deleteEntry(alias)
     }
 
     // Check if KeyPair exists in Android KeyStore
-    fun keyPairExists(alias: String): Boolean {
+    override fun keyPairExists(alias: String): Boolean {
         val keyStore = getKeyStoreInstance()
         return keyStore.containsAlias(alias)
     }
-
-    fun publicKeyToBase64(publicKey: PublicKey): String {
-        return Base64.encodeToString(publicKey.encoded, Base64.DEFAULT)
-    }
-
-    fun base64ToPublicKey(base64PublicKey: String): PublicKey {
-        val keyBytes = Base64.decode(base64PublicKey, Base64.DEFAULT)
-        return java.security.KeyFactory.getInstance("RSA").generatePublic(java.security.spec.X509EncodedKeySpec(keyBytes))
-    }
-
 
 }
 
