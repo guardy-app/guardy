@@ -33,6 +33,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val _partialRoutine by lazy { MutableLiveData<Routine>() }
     val partialRoutine: LiveData<Routine> get() = _partialRoutine
 
+    val partialRoutineSensibleData = MutableLiveData<RoutineSensibleData>()
+
+
+
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
     val allRoutines: LiveData<List<Routine>> get() = _allRoutines
 
@@ -145,8 +149,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         viewModelScope.launch {
             try {
                 val id = sendRoutineToBackend(routine)
-                Log.d("IDD:", "${id}")
+                Log.d("saveRoutineAndSensibleData:", "$routine")
+                Log.d("saveRoutineAndSensibleData:", "$routineSensibleData")
+
                 if (id != null) {
+
                     routine.routineId = id
                     insertRoutine(routine)
                     routineSensibleData.routineId = id

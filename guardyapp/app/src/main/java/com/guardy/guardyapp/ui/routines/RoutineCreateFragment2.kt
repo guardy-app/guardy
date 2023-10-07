@@ -75,18 +75,21 @@ class RoutineCreateFragment2 : Fragment() {
 
     fun saveRoutineButtonPressed(){
         val textShared = binding.infoToShare.text
-
         val routine = viewModel.partialRoutine.value!!
 
-        val routineSensibleData = RoutineSensibleData(
+        val routineSensibleData = viewModel.partialRoutineSensibleData.value?.copy(
+            description = textShared.toString(),
+            routineId = routine.routineId  // Set the routineId from the routine object
+        ) ?: RoutineSensibleData(
             description = textShared.toString(),
             routineId = routine.routineId
         )
 
+        Log.d("CreateRoutineFragment2", "routine: $routine")
+        Log.d("CreateRoutineFragment2", "routineSensibleData: $routineSensibleData")
         createRoutineAndSensibleData(routine, routineSensibleData)
+    }
 
-
-        }
 
     private fun createRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
         viewModel.saveRoutineAndSensibleData(routine, routineSensibleData)
@@ -209,91 +212,30 @@ class RoutineCreateFragment2 : Fragment() {
 
     private fun saveFileToAppStorage(fileUri: Uri) {
         val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+        Log.d("CreateRoutineFragment2", "File name: ${getFileName(fileUri)}")
 
         if (inputStream != null) {
-            val fileName = getFileName(fileUri) // Función para obtener el nombre del archivo
-            val outputFile = File(requireContext().filesDir, fileName)
+            Log.d("CreateRoutineFragment2", "input stream: $inputStream")
+            val byteArray = inputStream.readBytes()
+            val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
+                description = "",
+                routineId = ""  // Set a default value or obtain the routineId from the appropriate source
+            )
+            val updatedFilesList = (currentData.files ?: emptyList()) + byteArray
+            Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
+            viewModel.partialRoutineSensibleData.value = currentData.copy(
+                files = updatedFilesList
+            )
 
-            try {
-                val outputStream = FileOutputStream(outputFile)
-                val buffer = ByteArray(1024)
-                var length: Int
-
-                while (inputStream.read(buffer).also { length = it } > 0) {
-                    outputStream.write(buffer, 0, length)
-                }
-
-                outputStream.close()
-                inputStream.close()
-
-                // Aquí, puedes notificar al usuario que el archivo se ha guardado exitosamente.
-                // Por ejemplo, mediante un diálogo o un mensaje en la interfaz de usuario.
-                guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.",requireContext())
-            } catch (e: Exception) {
-                e.printStackTrace()
-                // Manejar cualquier excepción que pueda ocurrir al guardar el archivo.
-                // Por ejemplo, puedes mostrar un mensaje de error al usuario.
-                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar: ${e.message.toString()}.",requireContext())
-            }
+            Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
+            // Notify user about successful file addition
+            guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
         } else {
-            // Manejar el caso en el que no se pueda obtener el InputStream del archivo.
-            // Puedes mostrar un mensaje de error al usuario.
-            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar",requireContext())
+            // Handle case where InputStream could not be obtained
+            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
         }
     }
 
-    /**
-     * TODO --> Ver como encarar esto
-     */
-    /*
-    private fun saveFileToServer(fileUri: Uri) {
-        val inputStream = requireContext().contentResolver.openInputStream(fileUri)
-
-        if (inputStream != null) {
-            val fileName = getFileName(fileUri) // Función para obtener el nombre del archivo
-
-            // Crea una solicitud HTTP para cargar el archivo al servidor
-            val request = createUploadRequest(inputStream, fileName)
-
-            // Realiza la solicitud HTTP utilizando una biblioteca como Retrofit
-            val retrofit = Retrofit.Builder()
-                .baseUrl(BASE_URL) // Reemplaza BASE_URL con la URL de tu servidor
-                .addConverterFactory(GsonConverterFactory.create())
-                .build()
-
-            val fileUploadService = retrofit.create(FileUploadService::class.java)
-
-            val call = fileUploadService.uploadFile(request)
-
-            // Ejecuta la solicitud de carga de archivos
-            call.enqueue(object : Callback<UploadResponse> {
-                override fun onResponse(call: Call<UploadResponse>, response: Response<UploadResponse>) {
-                    if (response.isSuccessful) {
-                        // Archivo cargado exitosamente en el servidor
-                        val uploadResponse = response.body()
-                        // Puedes manejar la respuesta del servidor aquí, por ejemplo, obtener la URL del archivo
-                        val fileUrl = uploadResponse?.fileUrl
-                        // Notificar al usuario sobre el éxito
-                        guardyAlertDialog.showSuccessMessage("Éxito", "Archivo cargado con éxito.", requireContext())
-                    } else {
-                        // Error al cargar el archivo en el servidor
-                        guardyAlertDialog.showErrorMessage("Aviso", "Error al cargar el archivo en el servidor.", requireContext())
-                    }
-                }
-
-                override fun onFailure(call: Call<UploadResponse>, t: Throwable) {
-                    // Error de red o de otra naturaleza
-                    guardyAlertDialog.showErrorMessage("Aviso", "Error al cargar el archivo: ${t.message}", requireContext())
-                }
-            })
-        } else {
-            // Manejar el caso en el que no se pueda obtener el InputStream del archivo.
-            // Puedes mostrar un mensaje de error al usuario.
-            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo cargar.", requireContext())
-        }
-    }
-
-     */
 
     @SuppressLint("Range")
     private fun getFileName(uri: Uri): String {
