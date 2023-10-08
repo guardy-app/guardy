@@ -211,38 +211,41 @@
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.checkbox.MaterialCheckBox
-            android:id="@+id/termsAndConditionsCheckBox"
-            android:layout_width="match_parent"
+        <LinearLayout
+            android:id="@+id/termsAndConditionsLinearLayout"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="70dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
-            android:gravity="center_vertical"
-            android:text="Acepto los"
-            android:textColor="#5B5B5B"
-            android:textSize="15sp"
-            android:textStyle="bold"
+            android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/txtPasswordSignUp" />
+            app:layout_constraintTop_toBottomOf="@+id/txtPasswordSignUp">
 
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/termsAndConditionsTextView"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:layout_marginStart="190dp"
-            android:layout_marginTop="10dp"
-            android:layout_marginEnd="70dp"
-            android:gravity="center_vertical"
-            android:text="términos y condiciones"
-            android:textColor="#3BA8BE"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            android:onClick="@{() -> signUpFragment.showTermsAndConditions()}"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/txtPasswordSignUp" />
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/termsAndConditionsCheckBox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:text="Acepto los"
+                android:textColor="#5B5B5B"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/termsAndConditionsTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:layout_marginStart="3dp"
+                android:text="términos y condiciones"
+                android:textColor="#3BA8BE"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:onClick="@{() -> signUpFragment.showTermsAndConditions()}" />
+        </LinearLayout>
+
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_signup"
@@ -261,7 +264,7 @@
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/termsAndConditionsCheckBox" />
+            app:layout_constraintTop_toBottomOf="@id/termsAndConditionsLinearLayout" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

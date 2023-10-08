@@ -201,10 +201,10 @@ class SignupFragment : Fragment() {
         }
 
         if(!termsAndConditionsCheckbox){
-            binding.termsAndConditionsCheckBox.error = "Debes aceptar los términos y condiciones para continuar"
+            binding.termsAndConditionsTextView.error = "Debes aceptar los términos y condiciones para continuar"
             valid = false
         } else {
-            binding.termsAndConditionsCheckBox.error = null
+            binding.termsAndConditionsTextView.error = null
         }
 
         return valid
