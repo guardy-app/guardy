@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.data
+package com.guardy.guardyapp.data.converters
 
 import androidx.room.TypeConverter
 

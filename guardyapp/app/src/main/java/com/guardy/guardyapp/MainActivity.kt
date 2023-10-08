@@ -115,45 +115,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun testEncryption() {
-
-        val dummyAlias = "dummyAlias"
-        // Step 1: Generate RSA Key Pair and load it
-        if (!KeystoreUtils.keyPairExists(dummyAlias)) {
-            KeystoreUtils.generateKeyPair(dummyAlias)
-        }
-        val privateKeyEntry = KeystoreUtils.loadKeyPair(dummyAlias)
-        val privateKey = privateKeyEntry?.privateKey
-        val publicKey = privateKeyEntry?.certificate?.publicKey
-
-        Log.d(TAG, "My private key is $privateKey")
-        Log.d(TAG, "My public key is $publicKey")
-
-        // Step 2: Prepare some data to encrypt
-        val sensitiveData = RoutineSensibleData(7578, "This is a description", "1234")
-        val moshi = Moshi.Builder()
-            .add(KotlinJsonAdapterFactory())
-            .build()
-
-        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
-        val jsonData = jsonAdapter.toJson(sensitiveData)
-
-        // Step 3: Encrypt the data
-        val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey!!, jsonData)
-        val encryptedData = encryptedDataWithIv.first
-        val encryptedSecretKey = encryptedDataWithIv.second
-        val encryptedIv = encryptedDataWithIv.third
-
-        Log.d(TAG, "Encrypted data: $encryptedData")
-        // Step 4: Decrypt the data
-        val decryptedData =
-            CryptoUtils.hybridDecrypt(privateKey!!, encryptedData, encryptedSecretKey, encryptedIv)
-
-        val parsedData = jsonAdapter.fromJson(decryptedData)
-
-        Log.d(TAG, "Decrypted data: $parsedData")
-    }
-
     private fun setupMenu() {
         // Add menu items without overriding methods in the Activity
 

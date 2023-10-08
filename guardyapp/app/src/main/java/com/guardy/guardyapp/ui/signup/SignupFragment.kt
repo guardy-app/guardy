@@ -21,6 +21,7 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
+import com.guardy.guardyapp.ui.passwordAndDoubleFactor.ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.TimeZone
@@ -59,9 +60,9 @@ class SignupFragment : Fragment() {
                 is SignUpResult.Success -> {
                     // El registro fue exitoso
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
-                    goToLogin()
+                    //goToLogin()
+                    goToEnterCode()
                     guardyAlertDialog.showErrorMessage("Aviso","Registro exitoso",requireContext())
-
                 }
 
                 is SignUpResult.Error -> {
@@ -111,6 +112,14 @@ class SignupFragment : Fragment() {
     private fun goToLogin() {
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_signup_to_navigation_login)
+    }
+
+    private fun goToEnterCode(){
+        /**
+         * TODO no se si esta bien cambiar una variable global desde aca mmmm
+         */
+        ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT = false
+        findNavController().navigate(R.id.action_navigation_signup_to_navigation_double_factor)
     }
 
     private fun hideMenu() {

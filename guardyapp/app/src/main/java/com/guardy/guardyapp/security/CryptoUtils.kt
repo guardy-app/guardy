@@ -94,4 +94,13 @@ object CryptoUtils {
         cipher.init(Cipher.DECRYPT_MODE, privateKey)
         return cipher.doFinal(ciphertext)
     }
+
+    fun publicKeyToBase64(publicKey: PublicKey): String {
+        return Base64.encodeToString(publicKey.encoded, Base64.DEFAULT)
+    }
+
+    fun base64ToPublicKey(base64PublicKey: String): PublicKey {
+        val keyBytes = Base64.decode(base64PublicKey, Base64.DEFAULT)
+        return java.security.KeyFactory.getInstance("RSA").generatePublic(java.security.spec.X509EncodedKeySpec(keyBytes))
+    }
 }

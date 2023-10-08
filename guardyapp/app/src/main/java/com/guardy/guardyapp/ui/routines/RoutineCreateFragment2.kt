@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -19,14 +20,17 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
+import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
-import java.io.File
-import java.io.FileOutputStream
+import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
+import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 private const val FILE_PICKER_REQUEST_CODE = 123
 class RoutineCreateFragment2 : Fragment() {
@@ -40,6 +44,9 @@ class RoutineCreateFragment2 : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private val fileList = mutableListOf<FileData>() // Lista para mantener los archivos
+    private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
@@ -60,6 +67,13 @@ class RoutineCreateFragment2 : Fragment() {
             viewModel.setShareLocationHistory(isChecked)
         }
 
+        // Crear la instancia del adaptador
+        adapter = FileAdapter(fileList,FileTypeAdapter.CREACION_RUTINA)
+
+        val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = adapter // Usar la instancia del adaptador
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineCreateFragment2 = this@RoutineCreateFragment2
@@ -73,18 +87,21 @@ class RoutineCreateFragment2 : Fragment() {
 
     fun saveRoutineButtonPressed(){
         val textShared = binding.infoToShare.text
-
         val routine = viewModel.partialRoutine.value!!
 
-        val routineSensibleData = RoutineSensibleData(
+        val routineSensibleData = viewModel.partialRoutineSensibleData.value?.copy(
+            description = textShared.toString(),
+            routineId = routine.routineId  // Set the routineId from the routine object
+        ) ?: RoutineSensibleData(
             description = textShared.toString(),
             routineId = routine.routineId
         )
 
+        Log.d("CreateRoutineFragment2", "routine: $routine")
+        Log.d("CreateRoutineFragment2", "routineSensibleData: $routineSensibleData")
         createRoutineAndSensibleData(routine, routineSensibleData)
+    }
 
-
-        }
 
     private fun createRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
         viewModel.saveRoutineAndSensibleData(routine, routineSensibleData)
@@ -108,6 +125,10 @@ class RoutineCreateFragment2 : Fragment() {
 
                 }
                 is GuardyTransactionResult.UserError -> TODO()
+                else -> {
+                    binding.loadingSpinner.visibility = ProgressBar.GONE
+                    Log.d("CreateRoutineFragment2", "Unknown error creating routine")
+                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())}
             }
         }
     }
@@ -207,38 +228,42 @@ class RoutineCreateFragment2 : Fragment() {
 
     private fun saveFileToAppStorage(fileUri: Uri) {
         val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+        val fileName = getFileName(fileUri)
+        Log.d("CreateRoutineFragment2", "File name: $fileName")
 
         if (inputStream != null) {
-            val fileName = getFileName(fileUri) // Función para obtener el nombre del archivo
-            val outputFile = File(requireContext().filesDir, fileName)
+            Log.d("CreateRoutineFragment2", "input stream: $inputStream")
+            val byteArray = inputStream.readBytes()
+            val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
 
-            try {
-                val outputStream = FileOutputStream(outputFile)
-                val buffer = ByteArray(1024)
-                var length: Int
+            val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
+                description = "",
+                routineId = ""  // Set a default value or obtain the routineId from the appropriate source
+            )
 
-                while (inputStream.read(buffer).also { length = it } > 0) {
-                    outputStream.write(buffer, 0, length)
-                }
+            val updatedFilesList = (currentData.files ?: emptyList()) + fileData  // Update files list with new FileData instance
+            Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
 
-                outputStream.close()
-                inputStream.close()
+            viewModel.partialRoutineSensibleData.value = currentData.copy(
+                files = updatedFilesList
+            )
 
-                // Aquí, puedes notificar al usuario que el archivo se ha guardado exitosamente.
-                // Por ejemplo, mediante un diálogo o un mensaje en la interfaz de usuario.
-                guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.",requireContext())
-            } catch (e: Exception) {
-                e.printStackTrace()
-                // Manejar cualquier excepción que pueda ocurrir al guardar el archivo.
-                // Por ejemplo, puedes mostrar un mensaje de error al usuario.
-                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar: ${e.message.toString()}.",requireContext())
-            }
+            // Agrega el nuevo FileData a la lista en el adaptador
+            fileList.add(fileData)
+
+            // Notifica al adaptador que los datos han cambiado
+            adapter.notifyDataSetChanged()
+
+            Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
+            // Notify user about successful file addition
+            guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
         } else {
-            // Manejar el caso en el que no se pueda obtener el InputStream del archivo.
-            // Puedes mostrar un mensaje de error al usuario.
-            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar",requireContext())
+            // Handle case where InputStream could not be obtained
+            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
         }
     }
+
+
 
     @SuppressLint("Range")
     private fun getFileName(uri: Uri): String {
@@ -261,8 +286,12 @@ class RoutineCreateFragment2 : Fragment() {
         return result ?: "unknown"
     }
 
-    fun onInfoImageClicked(){
+    fun onInfoConfigImageClicked(){
         guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar más tu rutina.",requireContext())
+    }
+
+    fun onInfoMultimImageClicked(){
+        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 8kB",requireContext())
     }
 
     private fun goToAllRoutines(){

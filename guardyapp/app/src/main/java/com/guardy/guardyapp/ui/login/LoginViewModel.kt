@@ -13,6 +13,7 @@ import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
+import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
@@ -88,16 +89,18 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
     private suspend fun generatePublicKey(userId: String) {
         // TODO: handle exceptions?
+            val keyStoreUtils = KeystoreUtils()
+
             Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
-            if (!KeystoreUtils.keyPairExists(userId)) {
+            if (!keyStoreUtils.keyPairExists(userId)) {
                 Log.d("LoginViewModel", "Generating key pair for user $userId")
-                KeystoreUtils.generateKeyPair(userId)
+                keyStoreUtils.generateKeyPair(userId)
             }
-            val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey
-                ?: throw Exception("Failed to load public key")
+            val keyPair = keyStoreUtils.loadKeyPair(userId)
+            val publicKey = keyPair?.public ?: throw Exception("Failed to load public key")
             Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
 
-            val s = KeystoreUtils.publicKeyToBase64(publicKey)
+            val s = CryptoUtils.publicKeyToBase64(publicKey)
             val request = PublicKeyRequest(s)
             val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
 

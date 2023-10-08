@@ -77,7 +77,17 @@ class RoutineDetailFragment : Fragment() {
         binding.apply {
             routineNameDetail.text = routine.name
             routineTitle.text = routine.name
-            //alarmOptionsDetail.text = routine.triggerType.toString()
+
+            if(routine.isTimeBased && routine.isLocationBased){
+                alarmOptionsDetail.text = "Por hora y ubicación"
+            } else if(routine.isTimeBased){
+                alarmOptionsDetail.text = "Por hora"
+            } else if(routine.isLocationBased){
+                alarmOptionsDetail.text = "Por ubicación"
+            } else{
+                alarmOptionsDetail.text = "Manual"
+            }
+
             designatedContactDetail.text =
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
                     .joinToString(", ") { contact -> contact.mail }
@@ -89,12 +99,6 @@ class RoutineDetailFragment : Fragment() {
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
             }
-/*
-            if(alarmOptionsDetail.text.toString() == TriggerType.SCHEDULED.toString()){
-                binding.timeToAlarmTitle.visibility = View.VISIBLE
-                binding.timeToAlarm.visibility = View.VISIBLE
-            }
-*/
         }
     }
 

@@ -19,6 +19,7 @@ import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.security.PublicKeyRequest
+import com.guardy.guardyapp.security.CryptoUtils
 import com.guardy.guardyapp.security.KeystoreUtils
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory

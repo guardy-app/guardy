@@ -4,6 +4,8 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.guardy.guardyapp.data.converters.FileConverter
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
@@ -18,7 +20,7 @@ import com.squareup.moshi.JsonClass
             onDelete = ForeignKey.NO_ACTION
         )
     ])
-
+@TypeConverters(FileConverter::class)
 data class RoutineSensibleData(
     // automatic generated id
     @Json(name = "id")
@@ -33,5 +35,9 @@ data class RoutineSensibleData(
     @Json(name = "routine_id")
     @ColumnInfo(name = "routine_id")
     var routineId: String,
+
+    @Json(name = "files")
+    @ColumnInfo(name = "files")
+    val files: List<FileData>? = null
 
 )

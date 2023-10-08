@@ -96,7 +96,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <Button
-            android:id="@+id/buttonSubmitVerification"
+            android:id="@+id/buttonSubmitVerificationFromForbiddenPassword"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="@string/submit_button_label"
@@ -108,7 +108,28 @@
             android:layout_marginEnd="32dp"
             android:layout_marginBottom="32dp"
             android:fontFamily="@font/work_sans_medium"
-            android:onClick="@{() -> doubleFactorFragment.submitVerification()}"
+            android:onClick="@{() -> doubleFactorFragment.submitVerificationForbiddenPassword()}"
+            android:visibility="gone"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/txtInputVerification"
+            android:layout_marginTop="16dp" />
+
+        <Button
+            android:id="@+id/buttonSubmitVerificationFromSignUp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/submit_button_label"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:backgroundTint="#745F9A"
+            android:layout_marginStart="32dp"
+            android:layout_marginEnd="32dp"
+            android:layout_marginBottom="32dp"
+            android:fontFamily="@font/work_sans_medium"
+            android:onClick="@{() -> doubleFactorFragment.submitVerificationSignUp()}"
+            android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtInputVerification"

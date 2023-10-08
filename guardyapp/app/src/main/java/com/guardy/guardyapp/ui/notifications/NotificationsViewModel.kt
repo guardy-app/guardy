@@ -68,11 +68,11 @@ class NotificationsViewModel : ViewModel() {
 
                 val items = mutableListOf<NotificationItem>()
                 if (alerts.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Tus Alertas"))
+                    items.add(NotificationItem.Header("Alertas"))
                     items.addAll(alerts)
                 }
                 if (friendRequests.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Tus Solicitudes de amistad"))
+                    items.add(NotificationItem.Header("Solicitudes de amistad"))
                     items.addAll(friendRequests)
                 }
 
@@ -111,13 +111,16 @@ class NotificationsViewModel : ViewModel() {
             .add(KotlinJsonAdapterFactory())
             .build()
         val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+        val keystoreUtils = KeystoreUtils()
 
         alerts.forEach { alert ->
 
             try {
-                val keyPair = KeystoreUtils.loadKeyPair(TokenManager.getUserId())
-                val bla = CryptoUtils.hybridDecrypt(keyPair!!.privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
-                alert.routineSensibleData = jsonAdapter.fromJson(bla)
+                val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
+                val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
+
+                val routineSensibleDataString = CryptoUtils.hybridDecrypt(privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
+                alert.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
                 Log.d("NotificationsViewModel", "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}")
             } catch (e: Exception) {
                 Log.d("NotificationsViewModel", "Error decrypting sensible data for alert ${alert.alarmId}: $e")
