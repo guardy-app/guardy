@@ -57,7 +57,7 @@
     <string name="forgotYourAccount">¿Olvidaste tu contraseña?</string>
 
     <!-- PARA EL FRAGMENT SIGNUP -->
-    <string name="button_signup">Hecho</string>
+    <string name="button_signup">Crear cuenta</string>
     <string name="putYourInformation">Ingresa tus datos:</string>
     <string name="name_signup">Nombre <font color='#FF0000'>*</font></string>
     <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
