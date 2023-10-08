@@ -66,6 +66,15 @@ class Alarm(Base):  # pylint: disable=R0903
 
     def cancel(self, session: Session):
         self.status = AlarmStatus.CANCELED
+        for friend in self.routine.associated_friends(session=session):
+            print(f"Sending notification to {friend.email}")
+            firebase_utils.send_notification(
+                token=friend.firebase_token,
+                title="Guardy",
+                body=f"{self.routine.user.first_name} ha anulado su alarma disparada",
+                data={"type": "new_notification"},
+            )
+
         session.commit()
 
     def trigger(self, session: Session, ses_client: SESClient, triggerType=AlarmStatus.MANUALLY_TRIGGERED) -> None:

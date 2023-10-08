@@ -134,7 +134,7 @@ async def add_sensible_data(
 async def delete_alarm(
         alarm_id: uuid.UUID, session: Session = Depends(get_db)
 ) -> AlarmResponse:
-    """Generate a new alarm"""
+    """Change alarm status to CANCELLED"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
         raise InvalidRequest()
