@@ -52,6 +52,7 @@
             android:id="@+id/recyclerViewContacts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:layout_marginBottom="358dp"
             app:layout_constraintBottom_toTopOf="@+id/goToAddContact"
             app:layout_constraintEnd_toEndOf="parent"
