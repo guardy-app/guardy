@@ -12,6 +12,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
 import com.google.android.material.transition.MaterialSharedAxis
+import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
@@ -124,27 +125,11 @@ class HomeFragment : Fragment() {
     }
 
     fun dummyAction(){
-        Log.d("HomeFragment", "dummyAction")
-        viewModel.viewModelScope.launch{
-            val userId = TokenManager.getUserId()
-            Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
-            if (!KeystoreUtils.keyPairExists(userId)) {
-                Log.d("LoginViewModel", "Generating key pair for user $userId")
-                KeystoreUtils.generateKeyPair(userId)
-            }
-            val publicKey = KeystoreUtils.loadKeyPair(userId)?.certificate?.publicKey
-                ?: throw Exception("Failed to load public key")
-            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
-
-            val s = KeystoreUtils.publicKeyToBase64(publicKey)
-            val request = PublicKeyRequest(s)
-            val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
-
-            Log.d("LoginViewModel", "Response: $response")
-
-
+        val ac = activity as MainActivity
+        if (activity is MainActivity) {
+            Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
+            ac.initializeLocation("ac2a2f40-f99c-46d4-b7c6-526a4a3651f3")
         }
-
     }
 
     fun goToCreateRoutines(){
