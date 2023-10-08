@@ -85,7 +85,7 @@
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_login"
             android:layout_width="271dp"
             android:layout_height="55dp"

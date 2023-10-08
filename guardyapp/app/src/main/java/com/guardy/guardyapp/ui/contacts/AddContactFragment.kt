@@ -58,7 +58,12 @@ class AddContactFragment  : Fragment(){
         // Validate fields here, if fields are empty show error message to the user
         val contactMail = binding.emailAdded.text
         var valid = true
-        if (contactMail.isEmpty() || !isValidEmail(contactMail.toString()) ){
+        if (contactMail != null) {
+            if (contactMail.isEmpty() || !isValidEmail(contactMail.toString()) ){
+                binding.emailAdded.error = "El mail indicado es incorrecto"
+                valid = false
+            }
+        } else {
             binding.emailAdded.error = "El mail indicado es incorrecto"
             valid = false
         }

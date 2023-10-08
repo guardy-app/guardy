@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_Add_Contact"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -30,7 +30,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_Add_Email"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -38,27 +38,41 @@
             android:text="@string/text_Add_Email"
             android:textColor="#9D65C9"
             android:textSize="16sp"
-            android:padding="10dp"
+            android:padding="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_Add_Contact" />
 
-        <EditText
-            android:id="@+id/email_Added"
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/email_Added_title"
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/work_sans_medium"
-            android:gravity="top|start"
-            android:inputType="textEmailAddress"
-            android:maxLength="50"
-            android:minLines="1"
-            android:padding="10dp"
-            android:scrollbars="vertical"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:textColorHint="#A7A7A7"
+            app:boxStrokeColor="#EAEAEE"
+            android:padding="8dp"
+            android:hint="123@example.com"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/text_Add_Email" />
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/text_Add_Email">
 
-        <Button
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/email_Added"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:fontFamily="@font/work_sans_medium"
+                android:gravity="top|start"
+                android:inputType="textEmailAddress"
+                android:maxLength="50"
+                android:minLines="1"
+                android:padding="10dp"
+                android:scrollbars="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/text_Add_Email" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_save"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -70,7 +84,7 @@
             android:layout_marginStart="200dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/email_Added" />
+            app:layout_constraintTop_toBottomOf="@+id/email_Added_title" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>
