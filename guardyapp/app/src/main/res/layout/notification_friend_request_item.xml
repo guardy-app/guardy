@@ -23,7 +23,7 @@
                 android:orientation="vertical"
                 app:layout_constraintGuide_end="108dp" />
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/friend_request_main_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -40,7 +40,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/friend_request_extra_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"

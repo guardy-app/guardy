@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_Fav_Routines"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -32,7 +32,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_to_routines"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -68,7 +68,7 @@
                 android:background="@drawable/custom_square_background" />
 
             <!-- Texto superpuesto -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
@@ -95,7 +95,7 @@
                 android:background="@drawable/custom_square_background" />
 
             <!-- Texto superpuesto -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
@@ -122,7 +122,7 @@
                 android:background="@drawable/custom_square_background" />
 
             <!-- Texto superpuesto -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
@@ -149,7 +149,7 @@
                 android:background="@drawable/custom_square_background" />
 
             <!-- Texto superpuesto -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
@@ -176,7 +176,7 @@
                 android:background="@drawable/custom_square_background" />
 
             <!-- Texto superpuesto -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
@@ -203,7 +203,7 @@
                 android:background="@drawable/custom_square_background" />
 
             <!-- Texto superpuesto -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
@@ -215,7 +215,7 @@
                 android:layout_centerInParent="true" />
         </RelativeLayout>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_map"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -231,7 +231,7 @@
             app:layout_constraintStart_toStartOf="@+id/routineFav4"
             app:layout_constraintTop_toBottomOf="@+id/routineFav4" />
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_dummy"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

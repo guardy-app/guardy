@@ -18,7 +18,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent">
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/text_Fav_Routines"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -31,7 +31,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_to_routines"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -48,7 +48,7 @@
                 app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
                 app:layout_constraintTop_toTopOf="parent"  />
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/info_routine_activated"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -60,7 +60,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/is_time_based"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -74,7 +74,7 @@
                 app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
 
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/countdownTimer"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -85,7 +85,7 @@
                 app:layout_constraintStart_toEndOf="@+id/is_time_based"
                 app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/is_location_based"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
@@ -97,7 +97,7 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/is_time_based" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_active_routine"
                 android:layout_width="match_parent"
                 android:layout_height="84dp"

@@ -34,7 +34,7 @@
             app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Texto "Todos mis contactos" -->
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_all_contacts"
             android:layout_width="0dp"
             android:layout_height="wrap_content"

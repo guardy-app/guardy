@@ -32,7 +32,7 @@
             android:layout_marginStart="8dp">
 
             <!-- Muestra el nombre del archivo -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/fileNameTextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -43,7 +43,7 @@
                 android:textSize="14sp" />
 
             <!-- Muestra el tamaño del archivo -->
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/fileSizeTextView"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

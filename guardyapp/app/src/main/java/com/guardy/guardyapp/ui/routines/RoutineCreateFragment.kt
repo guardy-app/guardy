@@ -102,12 +102,14 @@ class RoutineCreateFragment : Fragment() {
         val designatedContact = designatedContactsIds
         var valid = true
 
-        if (routineName.isEmpty()){
-            binding.routineName.error = "El nombre de la rutina no puede estar vacío"
-            valid = false
-        } else {
-            // Borra el error si el campo no está vacío
-            binding.routineName.error = null
+        if (routineName != null) {
+            if (routineName.isEmpty()){
+                binding.routineName.error = "El nombre de la rutina no puede estar vacío"
+                valid = false
+            } else {
+                // Borra el error si el campo no está vacío
+                binding.routineName.error = null
+            }
         }
 
         if (designatedContact.isEmpty()){

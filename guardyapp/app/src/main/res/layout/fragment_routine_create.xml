@@ -22,7 +22,7 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical">
 
-                <TextView
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/routineCreateTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -32,7 +32,7 @@
                     android:textSize="20sp"
                     android:textColor="#9D65C9"/>
 
-                <TextView
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/routine_name_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -43,20 +43,29 @@
                     android:layout_marginTop="15dp"
                     android:layout_marginStart="10dp"/>
 
-                <EditText
-                    android:id="@+id/routine_name"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/routine_name_layout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textMultiLine"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="16sp"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp"
-                    android:padding="16dp"
-                    android:gravity="top|start"
-                    android:minLines="1"
-                    android:scrollbars="vertical"
-                    android:maxLength="100" />
+                    android:layout_marginTop="10dp">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/routine_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textMultiLine"
+                        android:fontFamily="@font/work_sans_medium"
+                        android:textSize="16sp"
+                        android:layout_marginStart="10dp"
+                        android:padding="16dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"
+                        android:background="@android:color/transparent"
+                        android:maxLength="100"/>
+
+                </com.google.android.material.textfield.TextInputLayout>
+
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -65,7 +74,7 @@
                     android:layout_marginTop="10dp"
                     android:gravity="center_vertical">
 
-                    <TextView
+                    <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alarm_type_title"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -93,7 +102,7 @@
                     android:layout_marginTop="10dp"
                     android:gravity="start|center_vertical">
 
-                    <Switch
+                    <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/alarm_type_timed"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -114,7 +123,7 @@
                     android:layout_marginTop="10dp"
                     android:gravity="start|center_vertical">
 
-                    <Switch
+                    <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/alarm_type_ubication"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
@@ -128,7 +137,7 @@
 
                 </LinearLayout>
 
-                <TextView
+                <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/designated_contact_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -165,7 +174,7 @@
                     android:orientation="horizontal"
                     android:layout_marginTop="50dp">
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_cancel"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
@@ -183,7 +192,7 @@
                         android:layout_width="8dp"
                         android:layout_height="0dp" />
 
-                    <Button
+                    <com.google.android.material.button.MaterialButton
                         android:id="@+id/button_save"
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"

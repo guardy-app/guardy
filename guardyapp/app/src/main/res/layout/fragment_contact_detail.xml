@@ -23,7 +23,7 @@ tools:context=".ContactDetailFragment">
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/titleContactDetail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -33,7 +33,7 @@ tools:context=".ContactDetailFragment">
             android:textSize="18sp"
             android:layout_marginTop="20dp"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/titleContactName"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -44,7 +44,7 @@ tools:context=".ContactDetailFragment">
             android:textSize="18sp"
             android:layout_marginTop="10dp"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/contactName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -57,7 +57,7 @@ tools:context=".ContactDetailFragment">
             android:minLines="1"
             android:scrollbars="vertical"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/titleContactLastname"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -68,7 +68,7 @@ tools:context=".ContactDetailFragment">
             android:textSize="18sp"
             android:layout_marginTop="10dp"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/contactLastname"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -81,7 +81,7 @@ tools:context=".ContactDetailFragment">
             android:minLines="1"
             android:scrollbars="vertical"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/titleContactMail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -92,7 +92,7 @@ tools:context=".ContactDetailFragment">
             android:textSize="18sp"
             android:layout_marginTop="10dp"/>
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/contactMail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -105,7 +105,7 @@ tools:context=".ContactDetailFragment">
             android:minLines="1"
             android:scrollbars="vertical"/>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_delete_routine"
             android:layout_width="130dp"
             android:layout_height="55dp"
