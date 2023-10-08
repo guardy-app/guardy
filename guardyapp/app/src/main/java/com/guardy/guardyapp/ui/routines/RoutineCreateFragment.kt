@@ -58,43 +58,68 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        /**
-         * Adaptador para el Spinner
-         */
+        setupAutoCompleteTextView()
+        setupObservers()
 
-        // Crea un adaptador para el Spinner
-        val adapter = ContactAdapter2(requireContext()) { isChecked, contactMail ->
-            // Maneja el cambio en la casilla de verificación si es necesario
-            if (isChecked) {
-                // Agrega el ID del contacto seleccionado a designatedContactsIds
-                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
-                contact?.let {
-                    designatedContactsIds = designatedContactsIds + it.id
-                }
-            } else {
-                // Remueve el ID del contacto deseleccionado de designatedContactsIds
-                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
-                contact?.let {
-                    designatedContactsIds = designatedContactsIds - it.id
-                }
-            }
+        // Restaurar los contactos seleccionados si hay datos guardados en el Bundle
+        savedInstanceState?.let { savedState ->
+            designatedContactsIds =
+                savedState.getStringArrayList(KEY_SELECTED_CONTACTS) ?: emptyList()
         }
 
-        // Establece el adaptador en el falso Spinner
-        binding.autoCompleteTextView.setAdapter(adapter)
-
-        // Carga tus datos en el adaptador (reemplaza listOfContacts con tu lista de correos electrónicos)
-        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
-
-        adapter.setContacts(contactList ?: emptyList())
-
-        Log.d("boca1","$designatedContactsIds")
+        // Actualiza el texto en el campo de texto cuando se carga la vista
+        updateSelectedContactsText()
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineCreateFragment = this@RoutineCreateFragment
         }
     }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        // Guardar los IDs de los contactos seleccionados en el Bundle
+        outState.putStringArrayList(KEY_SELECTED_CONTACTS, ArrayList(designatedContactsIds))
+        super.onSaveInstanceState(outState)
+    }
+
+    private fun setupAutoCompleteTextView() {
+        val adapter = ContactAdapter2(requireContext()) { isChecked, contactMail ->
+            handleContactSelection(isChecked, contactMail)
+        }
+        binding.autoCompleteTextView.setAdapter(adapter)
+
+        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
+        adapter.setContacts(contactList ?: emptyList())
+    }
+
+    private fun updateSelectedContactsText() {
+        val selectedContactNames = designatedContactsIds
+            .mapNotNull { contactId ->
+                contactsViewModel.allContacts.value?.find { it.id == contactId }?.name
+            }
+        val selectedContactsText = selectedContactNames.joinToString(", ")
+        binding.selectedContactsTextView.setText(selectedContactsText)
+        binding.selectedContactsTextView.visibility = if (selectedContactsText.isEmpty()) View.GONE else View.VISIBLE
+    }
+
+    private fun handleContactSelection(isChecked: Boolean, contactMail: String) {
+        val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+        contact?.let {
+            if (isChecked) {
+                designatedContactsIds = designatedContactsIds + it.id
+            } else {
+                designatedContactsIds = designatedContactsIds - it.id
+            }
+            // Actualiza el texto en el campo de texto cuando se selecciona/deselecciona un contacto
+            updateSelectedContactsText()
+        }
+    }
+
+    private fun setupObservers() {
+        // Aquí puedes configurar observadores para otros componentes si es necesario
+        // Por ejemplo, para observar cambios en designatedContactsIds
+    }
+
 
     private fun validateFields(): Boolean{
         // Validate fields here, if fields are empty show error message to the user
@@ -184,6 +209,10 @@ class RoutineCreateFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    companion object {
+        private const val KEY_SELECTED_CONTACTS = "selected_contacts"
     }
 
 }

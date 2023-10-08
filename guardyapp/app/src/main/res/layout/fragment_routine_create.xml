@@ -149,6 +149,7 @@
                     android:layout_marginStart="10dp"/>
 
                 <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/autoCompleteTextViewLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu">
@@ -162,6 +163,23 @@
                         android:focusable="false"
                         android:clickable="true"
                         android:maxLines="5" />
+                    <!-- TextView para mostrar contactos seleccionados -->
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/selectedContactsTextView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text=""
+                        android:visibility="gone"
+                        android:inputType="textMultiLine"
+                        android:fontFamily="@font/work_sans_medium"
+                        android:textSize="16sp"
+                        android:layout_marginStart="10dp"
+                        android:padding="16dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"
+                        android:background="@android:color/transparent"
+                        android:maxLength="100"/> <!-- Inicialmente oculto -->
                 </com.google.android.material.textfield.TextInputLayout>
 
 
