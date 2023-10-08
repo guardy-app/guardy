@@ -14,17 +14,20 @@
         android:padding="10dp">
 
         <!-- TextView -->
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/contactMail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:layout_gravity="center_vertical"
             android:text="Mail del contacto"
-            android:textSize="18dp"/>
+            android:textSize="18dp"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical"/>
 
         <!-- CheckBox -->
-        <CheckBox
+        <com.google.android.material.checkbox.MaterialCheckBox
             android:id="@+id/contactCheckBox"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

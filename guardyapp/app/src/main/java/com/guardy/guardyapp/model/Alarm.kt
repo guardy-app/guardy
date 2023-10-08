@@ -11,7 +11,7 @@ import com.squareup.moshi.Json
     foreignKeys = [
         ForeignKey(
             entity = Routine::class,
-            parentColumns = ["routineId"],
+            parentColumns = ["routine_id"],
             childColumns = ["routine_id"],
             onDelete = ForeignKey.CASCADE
         )
@@ -31,6 +31,10 @@ data class Alarm(
     @ColumnInfo(name = "routine_id")
     val routineId : String,
 
+    @Json(name = "minutes_until_activation")
+    @ColumnInfo(name = "minutes_until_activation")
+    var minutesUntilActivation: Int,
+
     @Json(name = "creation_time")
     @ColumnInfo(name = "creation_time")
     var creationTime: Long = System.currentTimeMillis(),
@@ -38,9 +42,11 @@ data class Alarm(
     @Json(name = "update_time")
     @ColumnInfo(name = "update_time")
     var updateTime: Long = System.currentTimeMillis()
-){
 
-}
+
+
+)
+
 enum class StateType {
-    ACTIVE, ALARMED, DESACTIVATED
+    ACTIVE, ALARMED, DEACTIVATED
 }

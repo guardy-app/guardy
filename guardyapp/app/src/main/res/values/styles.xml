@@ -16,4 +16,29 @@
         <item name="android:textAppearance">?attr/textAppearanceOverline</item>
     </style>
 
+
+    <style name="StandardButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:backgroundTint">#745F9A</item>
+        <!-- ... other attributes ... -->
+    </style>
+
+    <style name="BigButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">170dp</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:backgroundTint">#745F9A</item>
+        <!-- ... other attributes ... -->
+    </style>
+
+    <style name="StandardText">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#9D65C9</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+
 </resources>

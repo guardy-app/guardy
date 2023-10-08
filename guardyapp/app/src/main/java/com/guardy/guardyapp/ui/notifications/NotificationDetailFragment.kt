@@ -7,9 +7,15 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.NotificationItem
+import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
+import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -37,6 +43,16 @@ class NotificationDetailFragment : Fragment() {
         Log.d("NotificationDetailFragment", "onViewCreated, notificationId: $id")
         alert = notificationsViewModel.getAlertById(id)!!
 
+
+        // Crear la instancia del adaptador
+        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA) }
+
+        val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
+        if (recyclerView != null) {
+            recyclerView.layoutManager = LinearLayoutManager(requireContext())
+            recyclerView.adapter = adapter // Usar la instancia del adaptador
+        }
+
         bind(alert)
 
         binding.apply {
@@ -52,12 +68,30 @@ class NotificationDetailFragment : Fragment() {
 
     private fun bind(alert: NotificationItem.Alert) {
         binding.apply {
-            textAlertName.text = alert.routineName
-            textAlertInformation.text = alert.routineInformation
-            textAlertTriggerType.text = alert.routineTriggerType
-            textAlertUsername.text = alert.routineUserName
+            textAlertUsername.text = getString(R.string.alert_username_format, alert.routineUserName, alert.routineUserLastName)
             textAlertUserEmail.text = alert.routineUserEmail
-            textAlertStatus.text = alert.alarmStatus
+
+
+            textAlertName.text = alert.routineName
+            alertActivationTime.text = alert.executionTime
+            alertActivationType.text = alert.alarmStatus
+
+            if (alert.routineSensibleData == null) {
+                binding.detailsGroup.visibility = View.GONE
+                binding.decryptingError.visibility = View.VISIBLE
+                return
+            }
+
+            alertSpecificDetailsText.text = alert.routineSensibleData?.description
+
+        }
+
+        binding.showMapButton.setOnClickListener {
+            // navigate to map fragment, send alarm id as parameter
+            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(alert.alarmId)
+            this.findNavController().navigate(action)
+
+
         }
     }
 }

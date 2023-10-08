@@ -1,11 +1,18 @@
 package com.guardy.guardyapp
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.IntentSender
 import android.content.pm.PackageManager
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
 import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
@@ -13,16 +20,37 @@ import android.view.MenuItem
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.MenuProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
+import com.google.android.gms.common.api.ResolvableApiException
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
-
+import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.ui.maps.MapRepository
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.time.LocalDateTime
+import java.util.Timer
+import java.util.TimerTask
 
 class MainActivity : AppCompatActivity() {
 
@@ -37,10 +65,59 @@ class MainActivity : AppCompatActivity() {
         initializeTokenManager()
         setupBottomNavigationBar()
         createNotificationChannel()
-        handleIntentExtras()
+        createNotificationLocationChannel()
+        setupMenu()
 
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+            ),
+            0
+        )
+    }
+    private fun createNotificationLocationChannel(){
+        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "location",
+                "Location",
+                NotificationManager.IMPORTANCE_LOW
+            )
+            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
+        }
+    }
+    fun initializeLocation(alarmId: String){
+        Log.d("LocationViewModel", "initializeLocation")
+        Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
+            action = LocationService.ACTION_START
+            startService(this)
+        }
+    }
+    fun stopLocationUpdates() {
+        Intent(applicationContext, LocationService::class.java).apply {
+            action = LocationService.ACTION_STOP
+            startService(this)
+        }
+    }
+    private fun obtenerPorcentajeDeBateria(context: Context): Int {
+        val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { intentFilter ->
+            context.registerReceiver(null, intentFilter)
+        }
+        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
+        val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
 
+        return if (level != -1 && scale != -1) {
+            (level * 100 / scale.toFloat()).toInt()
+        } else {
+            0
+        }
+    }
+
+    private fun setupMenu() {
         // Add menu items without overriding methods in the Activity
+
         addMenuProvider(object : MenuProvider {
 
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
@@ -50,10 +127,10 @@ class MainActivity : AppCompatActivity() {
 
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
-                    R.id.action_logout -> {
+                    R.id.action_menu -> {
                         // Maneja la selección del ícono de configuración aquí
                         // Puedes abrir la pantalla de configuración u realizar otra acción
-                        showLogoutDialog()
+                        navController.navigate(R.id.navigation_menu)
                         true
                     }
 
@@ -61,22 +138,37 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         })
-
-
-
-        // TODO: This function should be moved as late as possible.
-        //  For example, when creating an Alarm
-        //  Good practice is not requesting notification permission until it is actually needed
-        checkAndRequestNotificationPermission()
     }
 
-    private fun checkAndRequestNotificationPermission() {
+    fun checkAndRequestNotificationPermission() {
         // Check user has granted permission for push notifications.
         // if not, prompt them to grant permissions
+
+        // Check if the permission has already been granted
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Permission has already been granted, no need to ask again
+            return
+        }
+
         if (Build.VERSION.SDK_INT > 32) {
             if (!shouldShowRequestPermissionRationale("112")) {
-                Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
-                getNotificationPermission();
+                // Show a dialog explaining why the permission is needed
+                val builder = AlertDialog.Builder(this)
+                builder.setTitle("Permiso para enviarte notificaciones")
+                builder.setMessage("A continuacion, solicitaremos tu permiso para enviarte notificaciones. ¡Así podremos mantenerte al tanto antes de que se activen tus alarmas o si alguno de tus contactos necesita de tu ayuda!")
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                    Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
+                    getNotificationPermission()
+                }
+                builder.setNegativeButton("Cancelar") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
             }
         }
     }
@@ -117,6 +209,38 @@ class MainActivity : AppCompatActivity() {
         )
     }
 
+    fun checkAndRequestLocationPermission() {
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            // Permission has already been granted, no need to ask again
+            return
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                // Show a dialog explaining why the permission is needed
+                val builder = AlertDialog.Builder(this)
+                builder.setTitle("Permiso para acceder a tu ubicacion")
+                builder.setMessage("Necistamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
+                builder.setPositiveButton("OK") { dialog, _ ->
+                    dialog.dismiss()
+                    Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
+                    requestLocationPermission()
+                }
+                builder.setNegativeButton("Cancel") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
+            } else {
+                // Directly request for required permissions
+                requestLocationPermission()
+            }
+        }
+    }
+
     private fun initializeTokenManager() {
         TokenManager.initialize(this)
 
@@ -141,7 +265,6 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_home,
                 R.id.navigation_notifications,
                 R.id.navigation_contacts,
-                R.id.navigation_profile
             )
         )
 
@@ -170,6 +293,14 @@ class MainActivity : AppCompatActivity() {
             e.printStackTrace()
 
         }
+    }
+
+    private fun requestLocationPermission() {
+        ActivityCompat.requestPermissions(
+            this,
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION),
+            LOCATION_PERMISSION_REQUEST_CODE
+        )
     }
 
     /**
@@ -235,34 +366,15 @@ class MainActivity : AppCompatActivity() {
                     navController.navigate(R.id.navigation_contacts)
                     true
                 }
-                R.id.navigation_profile -> {
-                    // Navega a la pantalla de perfil
-                    navController.navigate(R.id.navigation_profile)
-                    true
-                }
                 else -> false
             }
         }
     }
 
-
-    fun showLogoutDialog() {
-        val builder: android.app.AlertDialog.Builder = android.app.AlertDialog.Builder(this)
-        builder.setTitle("Cerrar Sesión")
-        builder.setMessage("¿Estás seguro de que deseas cerrar sesión?")
-        builder.setPositiveButton("Cerrar Sesión") { dialog, which ->
-            exitSession()}
-        builder.setNegativeButton("Cancelar") { dialog, which -> dialog.dismiss() }
-        builder.show()
-    }
-
-    fun exitSession(){
-        TokenManager.saveToken("")
-        navController.navigate(R.id.navigation_login)
-    }
-
     companion object {
         private const val TAG = "MainActivity"
         private const val PERMISSION_TAG = "MainActivity_Permission"
+        const val LOCATION_PERMISSION_REQUEST_CODE = 1
+
     }
 }

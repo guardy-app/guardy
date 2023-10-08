@@ -19,11 +19,15 @@ def get_db(
     """
     secrets = aws.secretsmanager()
 
-    session = get_db_session_proxy(
+    postgres_url = get_db_uri(
         environment=env.environment,
         secret_id=env.db_secret_id,
         proxy_endpoint=env.db_endpoint,
         secrets_client=secrets,
+    )
+
+    session = get_db_session_proxy(
+        postgres_url=postgres_url,
         echo=True,
     )
 

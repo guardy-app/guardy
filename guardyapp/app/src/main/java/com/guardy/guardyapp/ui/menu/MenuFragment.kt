@@ -1,0 +1,68 @@
+package com.guardy.guardyapp.ui.menu
+
+import android.app.AlertDialog
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.databinding.FragmentMenuBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
+
+class MenuFragment : Fragment() {
+    private var _binding: FragmentMenuBinding? = null
+    private val binding get() = _binding!!
+
+    private val viewModel: MenuViewModel by viewModels()
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentMenuBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        binding.apply {
+            lifecycleOwner = viewLifecycleOwner
+            menuFragment = this@MenuFragment
+        }
+
+    }
+
+    fun showLogoutDialog() {
+        var alertDialog: AlertDialog?
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cerrar Sesión")
+            .setMessage("¿Estás seguro de que deseas cerrar sesión?")
+            .setPositiveButton("Cerrar Sesión") { dialog, _ ->
+                exitSession()
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .create()
+
+        alertDialog?.show()
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        val action = MenuFragmentDirections.actionNavigationSettingsToNavigationLogin()
+        findNavController().navigate(action)
+    }
+
+}

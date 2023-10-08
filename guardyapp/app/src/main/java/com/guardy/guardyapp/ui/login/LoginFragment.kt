@@ -8,6 +8,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
@@ -34,6 +35,11 @@ class LoginFragment:Fragment(){
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        requireActivity().window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -59,7 +65,7 @@ class LoginFragment:Fragment(){
         val menuHost: MenuHost = requireActivity()
         menuHost.addMenuProvider(object : MenuProvider {
             override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_logout)
+                val logoutMenuItem = menu.findItem(R.id.action_menu)
                 logoutMenuItem.isVisible = false
             }
 
@@ -92,10 +98,15 @@ class LoginFragment:Fragment(){
 
         val ac = activity as MainActivity
         ac.showNavigationOptions(true)
+        ac.checkAndRequestNotificationPermission()
     }
 
     fun goToCreateAccount(){
         findNavController().navigate(R.id.action_navigation_login_to_navigation_signup)
+    }
+
+    fun goToResetPassword(){
+        findNavController().navigate(R.id.action_navigation_login_to_navigation_forbidden_password)
     }
 
     private fun validateFields(mail : String, password : String): Boolean{

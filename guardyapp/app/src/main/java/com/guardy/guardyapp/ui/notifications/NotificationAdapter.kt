@@ -92,12 +92,14 @@ class NotificationAdapter(
     }
 
     inner class FriendRequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val friendRequestDetailsTextView: TextView = itemView.findViewById(R.id.text_contact_email)
+        private val friendRequestDetailsTextView: TextView = itemView.findViewById(R.id.friend_request_main_text)
+        private val friendRequestExtraTextView: TextView = itemView.findViewById(R.id.friend_request_extra_text)
         private val acceptButton: ImageButton = itemView.findViewById(R.id.acceptFriend)
         private val denyButton: ImageButton = itemView.findViewById(R.id.declineFriend)
 
         fun bind(friendRequest: NotificationItem.FriendRequest) {
             friendRequestDetailsTextView.text = itemView.context.getString(R.string.friend_request_message, friendRequest.fromFirstName, friendRequest.fromLastName)
+            friendRequestExtraTextView.text = itemView.context.getString(R.string.friend_request_extra_message, friendRequest.fromEmail)
 
 
             acceptButton.setOnClickListener {

@@ -1,15 +1,12 @@
 """General Models"""
 import uuid
 from dataclasses import dataclass, field
-from enum import Enum
 from typing import TYPE_CHECKING, List, Optional
-
-from sqlalchemy import Boolean, Column, Integer, String, Table
-from sqlalchemy.dialects import postgresql
-from sqlalchemy.orm import Session, relationship
 
 import db.models.routine_friends_association
 import db.models.user
+from sqlalchemy import Boolean, Column, String, Table
+from sqlalchemy.orm import Session, relationship
 
 from . import Base, UserIdColumn, guardy_models, metadata_obj
 
@@ -17,22 +14,16 @@ if TYPE_CHECKING:
     import db.models.alarm
     import db.models.user
 
-
-class TriggerType(Enum):
-    MANUAL = "MANUAL"
-    SCHEDULED = "SCHEDULED"
-
-
 routines_table = Table(
     "routines",
     metadata_obj,
     *guardy_models(),
     UserIdColumn(),
     Column("name", String, index=True, nullable=False, unique=True),
-    Column("information", String, nullable=True),
-    Column("trigger_type", postgresql.ENUM(TriggerType, name="trigger_type_enum")),
-    Column("alarm_minutes", Integer, nullable=True),
-    Column("is_favourite", Boolean, nullable=False)
+    Column("is_time_based", Boolean, nullable=False),
+    Column("is_location_based", Boolean, nullable=False),
+    Column("is_favourite", Boolean, nullable=False),
+    Column("share_location_history", Boolean, nullable=False),
 )
 
 
@@ -44,11 +35,10 @@ class Routine(Base):  # pylint: disable=R0903
 
     user_id: uuid.UUID
     name: str
-    trigger_type: TriggerType
+    is_time_based: bool
+    is_location_based: bool
     is_favourite: bool
-    information: Optional[str]
-
-    alarm_minutes: Optional[int]  # Interfaz comun?
+    share_location_history: bool
 
     user: "db.models.user.User" = field(init=False)  # noqa: F811
     alarms: List["db.models.alarm.Alarm"] = field(
@@ -68,7 +58,7 @@ class Routine(Base):  # pylint: disable=R0903
 
     @classmethod
     def get_by_user_and_routine_id(
-        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> Optional["Routine"]:
         return (
             session.query(cls).filter_by(user_id=user_id, id=routine_id).one_or_none()
@@ -81,4 +71,14 @@ class Routine(Base):  # pylint: disable=R0903
             .join(Routine)
             .filter(Routine.id == self.id)
             .all()
+        )
+
+    def is_friend_associated(self, friend_id: uuid.UUID, session: Session) -> bool:
+        return (
+            session.query(db.models.user.User)
+            .join(db.models.routine_friends_association.RoutineFriendsAssociation)
+            .join(Routine)
+            .filter(Routine.id == self.id, db.models.user.User.id == friend_id)
+            .one_or_none()
+            is not None
         )

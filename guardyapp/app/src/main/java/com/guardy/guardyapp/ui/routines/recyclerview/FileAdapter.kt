@@ -1,0 +1,93 @@
+package com.guardy.guardyapp.ui.routines.recyclerview
+
+import android.Manifest
+import android.app.Activity
+import android.app.DownloadManager
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Environment
+import android.text.format.Formatter
+import android.util.Base64
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.guardy.guardyapp.R
+import com.guardy.guardyapp.model.FileData
+
+private const val PERMISSION_REQUEST_CODE = 1001
+enum class FileTypeAdapter {
+    CREACION_RUTINA,
+    ALARMA_RECIBIDA
+}
+class FileAdapter(private val fileList: MutableList<FileData>, val fileTypeAdapter: FileTypeAdapter) :
+    RecyclerView.Adapter<FileAdapter.FileViewHolder>() {
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FileViewHolder {
+        val itemView = LayoutInflater.from(parent.context).inflate(R.layout.item_file, parent, false)
+        return FileViewHolder(itemView)
+    }
+
+    override fun onBindViewHolder(holder: FileViewHolder, position: Int) {
+        val fileData = fileList[position]
+        holder.fileNameTextView.text = fileData.fileName
+
+        val byteArray = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Formatear el tamaño en una cadena legible por humanos
+        val formattedSize = Formatter.formatFileSize(holder.itemView.context, byteArray.size.toLong())
+
+        holder.fileSizeTextView.text = formattedSize
+
+        val bitmap = BitmapFactory.decodeByteArray(byteArray, 0, byteArray.size)
+        holder.thumbnailImageView.setImageBitmap(bitmap)
+
+        // Chequeo que tipo de adapter es para mostrar los botones correspondientes
+        if(fileTypeAdapter == FileTypeAdapter.CREACION_RUTINA) {
+            holder.deleteButton.visibility = View.VISIBLE
+        } else {
+            holder.downloadButton.visibility = View.VISIBLE
+        }
+
+        // Agrega un clic para eliminar el archivo
+        holder.deleteButton.setOnClickListener {
+            // Elimina el archivo del almacenamiento (si es necesario)
+            // Si el archivo se almacena en el dispositivo, aquí puedes implementar la lógica para eliminarlo.
+
+            // Elimina el archivo de la lista
+            fileList.removeAt(position)
+
+            // Notifica al adaptador que se ha eliminado un elemento
+            notifyItemRemoved(position)
+        }
+
+        holder.expandButton.setOnClickListener {
+
+        }
+
+        holder.downloadButton.setOnClickListener {
+
+        }
+
+    }
+
+    override fun getItemCount() = fileList.size
+
+    inner class FileViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val fileNameTextView: TextView = itemView.findViewById(R.id.fileNameTextView)
+        val fileSizeTextView: TextView = itemView.findViewById(R.id.fileSizeTextView)
+        val deleteButton: ImageView = itemView.findViewById(R.id.deleteButton)
+        val expandButton: ImageView = itemView.findViewById(R.id.expandButton)
+        val downloadButton: ImageView = itemView.findViewById(R.id.downloadButton)
+        val thumbnailImageView: ImageView = itemView.findViewById(R.id.thumbnailImageView)
+    }
+
+}
+

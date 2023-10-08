@@ -34,3 +34,9 @@ class Notification(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class PublicKeyData(BaseModel):
+    """Input PublicKey model"""
+
+    public_key: str

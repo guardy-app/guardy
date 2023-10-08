@@ -1,0 +1,186 @@
+package com.guardy.guardyapp.ui.notifications
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.SeekBar
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.GoogleMap
+import com.google.android.gms.maps.OnMapReadyCallback
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.Polyline
+import com.google.android.gms.maps.model.PolylineOptions
+import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.model.GuardyAlertDialog
+import com.guardy.guardyapp.model.UserLiveData
+
+class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
+
+    lateinit var googleMap: GoogleMap
+    private val viewModel: NotificationAlertMapViewModel by activityViewModels()
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
+
+    val navigationArgs = NotificationAlertMapFragmentArgs.fromBundle(requireArguments())
+
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        return inflater.inflate(R.layout.fragment_notification_alert_map, container, false)
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val mapFragment = childFragmentManager.findFragmentById(R.id.map) as com.google.android.gms.maps.SupportMapFragment?
+        mapFragment?.getMapAsync(this)
+
+
+        val id = navigationArgs.alertId
+
+        // Trigger the fetchLocation method from your ViewModel
+        viewModel.fetchLocation(id)
+
+    }
+
+
+    private fun getPosition(userLiveData: UserLiveData): LatLng {
+        return LatLng(userLiveData.latitude.toDouble(), userLiveData.longitude.toDouble())
+    }
+
+
+    override fun onMapReady(p0: GoogleMap) {
+        googleMap = p0
+        viewModel.fetchLocation("your-alert-id")
+
+        val progressBar: ProgressBar? = view?.findViewById(R.id.progress_bar)
+
+        viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Loading -> {
+                    progressBar?.visibility = View.VISIBLE
+                }
+
+                is GuardyTransactionResult.Success -> {
+                    progressBar?.visibility = View.GONE
+                    updateMap(result.data)
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    guardyAlertDialog.showErrorMessage("Error", result.reason, requireContext())
+                }
+
+
+                else -> {}
+            }
+        }
+    }
+
+
+    private fun updateMap(locationHistory: List<UserLiveData>) {
+
+        val sk = view?.findViewById(R.id.timeSlider) as SeekBar
+
+        var currentPolyline: Polyline? = null
+
+        // Create a LatLngBounds.Builder
+        val builder = LatLngBounds.Builder()
+
+        // Draw a line connecting all the points in locationHistory
+        val polylineOptions = PolylineOptions().apply {
+            color(Color.BLUE)
+            width(4f)
+        }
+        locationHistory.forEach { i ->
+            val position = getPosition(i)
+            polylineOptions.add(position)
+            builder.include(position)
+        }
+        googleMap.addPolyline(polylineOptions)
+
+
+        // Build the LatLngBounds
+        val bounds = builder.build()
+
+        // Create a CameraUpdate with the bounds, and set some padding (e.g., 50 pixels)
+        val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 50)
+
+        // Move and zoom the camera to show the entire polyline
+        googleMap.moveCamera(cameraUpdate)
+
+
+        // Add markers for the start and end points
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[0]))
+                .title("Comienzo")
+        )
+
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[locationHistory.size -1]))
+                .title("Fin")
+        )
+
+
+        // Add a marker for the current point
+        val movementTimeMarker = googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[0]))
+                .title("Comienzo")
+        )
+
+
+        sk.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, b: Boolean) {
+                val index = (progress / 100.0 * (locationHistory.size - 1)).toInt()
+                val selectedLocation = locationHistory[index]
+
+                currentPolyline?.remove()
+
+                // Draw a new polyline up to the selected point
+                val currentPolylineOptions = PolylineOptions().apply {
+                    color(Color.RED)
+                    width(10f)
+                }
+                for (i in 0..index) {
+                    currentPolylineOptions.add(getPosition(locationHistory[i]))
+                }
+                currentPolyline = googleMap.addPolyline(currentPolylineOptions)
+
+                movementTimeMarker!!.position = getPosition(selectedLocation)
+
+                movementTimeMarker.title = selectedLocation.timestamp
+                movementTimeMarker.showInfoWindow()
+
+            }
+
+            override fun onStartTrackingTouch(p0: SeekBar?) {
+                // Optionally, add any logic you want to handle here when tracking starts
+            }
+
+            override fun onStopTrackingTouch(p0: SeekBar?) {
+                // Optionally, add any logic you want to handle here when tracking stops
+            }
+
+        })
+
+
+
+
+    }
+
+
+
+}

@@ -28,6 +28,7 @@
             android:textColorHint="#A7A7A7"
             app:boxStrokeColor="#EAEAEE"
             android:fontFamily="@font/work_sans_medium"
+            android:imeOptions="actionDone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -42,6 +43,10 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="50"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -58,6 +63,7 @@
             app:boxStrokeColor="#EAEAEE"
             app:endIconMode="password_toggle"
             android:fontFamily="@font/work_sans_medium"
+            android:imeOptions="actionDone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent">
@@ -72,10 +78,14 @@
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:fontFamily="@font/work_sans_medium"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"
+                android:maxLength="50"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <Button
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/button_login"
             android:layout_width="271dp"
             android:layout_height="55dp"
@@ -93,7 +103,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/txtNotHaveAccountLogin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -109,7 +119,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/button_login" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/txtCreateAccountLogin"
             android:layout_width="135dp"
             android:layout_height="16dp"
@@ -127,7 +137,7 @@
             app:layout_constraintStart_toEndOf="@id/txtNotHaveAccountLogin"
             app:layout_constraintTop_toBottomOf="@+id/button_login" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/titleLogin"
             android:layout_width="100dp"
             android:layout_height="40dp"
@@ -153,7 +163,7 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/titleLogin" />
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/txtForgotYourPwdLogin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -163,6 +173,7 @@
             android:text="@string/forgotYourAccount"
             android:textColor="#3BA8BE"
             android:fontFamily="@font/work_sans_medium"
+            android:onClick="@{() -> loginFragment.goToResetPassword()}"
             app:layout_constraintBottom_toTopOf="@+id/button_login"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

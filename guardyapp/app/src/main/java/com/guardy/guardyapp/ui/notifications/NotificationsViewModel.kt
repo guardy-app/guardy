@@ -9,7 +9,13 @@ import com.guardy.guardyapp.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.NotificationItem
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.launch
 
 class NotificationsViewModel : ViewModel() {
@@ -62,11 +68,11 @@ class NotificationsViewModel : ViewModel() {
 
                 val items = mutableListOf<NotificationItem>()
                 if (alerts.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Tus Alertas"))
+                    items.add(NotificationItem.Header("Alertas"))
                     items.addAll(alerts)
                 }
                 if (friendRequests.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Tus Solicitudes de amistad"))
+                    items.add(NotificationItem.Header("Solicitudes de amistad"))
                     items.addAll(friendRequests)
                 }
 
@@ -93,7 +99,36 @@ class NotificationsViewModel : ViewModel() {
             Log.d("NotificationsViewModel", "Error fetching alerts: $res")
             throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
         }
-        return res.body()!!
+
+        val alerts = res.body()!!
+        Log.d("NotificationsViewModel", "alerts: $alerts")
+
+        // decrypt sensible data for each alert
+        // TODO: move to a separate function and exception handling
+
+        Log.d("NotificationsViewModel", "Decrypting sensible data for each alert")
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+        val keystoreUtils = KeystoreUtils()
+
+        alerts.forEach { alert ->
+
+            try {
+                val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
+                val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
+
+                val routineSensibleDataString = CryptoUtils.hybridDecrypt(privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
+                alert.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
+                Log.d("NotificationsViewModel", "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}")
+            } catch (e: Exception) {
+                Log.d("NotificationsViewModel", "Error decrypting sensible data for alert ${alert.alarmId}: $e")
+                e.printStackTrace()
+            }
+        }
+
+        return alerts
     }
 
 
@@ -114,38 +149,44 @@ class NotificationsViewModel : ViewModel() {
         return res.body()!!
     }
 
-    private fun fetchAlertsDummy(): List<NotificationItem.Alert > {
+    private fun fetchAlertsDummy(): List<NotificationItem.Alert> {
         // Dummy hardcoded list of alerts
         return listOf(
             NotificationItem.Alert(
-                "asd",
-                "Morning Routine",
-                "Wake up and get ready",
-                "Time-based",
-                "Dummy1",
-                "alice@email.com",
-                "TRIGGERED",
-
+                alarmId = "asd",
+                routineName = "Morning Routine",
+                routineUserName = "Jorge",
+                routineUserLastName = "Gutierres",
+                routineUserEmail = "jorge@mail.com",
+                alarmStatus = "TRIGGERED",
+                executionTime = "10:30 AM",
+                encryptedData = "encryptedData1",
+                encryptedSecretKey = "secretKey1",
+                encryptedIv = "iv1"
             ),
             NotificationItem.Alert(
-                "asdd",
-                "Workout Routine",
-                "Time for some exercise",
-                "Location-based",
-                "Bob",
-                "bob@email.com",
-                "TRIGGERED",
-
+                alarmId = "asdd",
+                routineName = "Workout Routine",
+                routineUserName = "aaad",
+                routineUserLastName = "LastName",
+                routineUserEmail = "asdsadsa@mail.com",
+                alarmStatus = "TRIGGERED",
+                executionTime = "11:30 AM",
+                encryptedData = "encryptedData2",
+                encryptedSecretKey = "secretKey2",
+                encryptedIv = "iv2"
             ),
             NotificationItem.Alert(
-                "asddd",
-                "Evening Routine",
-                "Time to relax",
-                "Time-based",
-                "Charlie",
-                "charlie@email.com",
-                "TRIGGERED",
-
+                alarmId = "asddd",
+                routineName = "Evening Routine",
+                routineUserName = "UserName",
+                routineUserLastName = "LastName",
+                routineUserEmail = "email@mail.com",
+                alarmStatus = "TRIGGERED",
+                executionTime = "6:30 PM",
+                encryptedData = "encryptedData3",
+                encryptedSecretKey = "secretKey3",
+                encryptedIv = "iv3"
             )
         )
     }
@@ -180,6 +221,10 @@ class NotificationsViewModel : ViewModel() {
             ),
         )
     }
+
+
+
+
 
 
 }

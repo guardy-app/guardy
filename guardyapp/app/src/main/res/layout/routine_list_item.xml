@@ -18,7 +18,7 @@ xmlns:app="http://schemas.android.com/apk/res-auto">
         android:layout_gravity="center"
         android:padding="16dp">
 
-        <TextView
+        <com.google.android.material.textview.MaterialTextView
             android:id="@+id/routine_item_name"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -26,7 +26,10 @@ xmlns:app="http://schemas.android.com/apk/res-auto">
             android:textColor="#FFFFFF"
             android:textSize="20sp"
             android:fontFamily="@font/work_sans_medium"
-            android:text="ALERTA" />
+            android:text="ALERTA"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical" />
 
         <FrameLayout
             android:layout_width="wrap_content"

@@ -1,17 +1,16 @@
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, List, Optional
+from typing import List, Optional
 
 from pydantic import EmailStr
 from sqlalchemy import Column, String, Table
 from sqlalchemy.dialects.postgresql import ENUM
 from sqlalchemy.orm import Session, relationship
 
-from . import Base, UserIdColumn, guardy_models, metadata_obj
+import db.models.user
 
-if TYPE_CHECKING:
-    import db.models.user
+from . import Base, UserIdColumn, guardy_models, metadata_obj
 
 
 class FriendshipRequestStatus(str, Enum):

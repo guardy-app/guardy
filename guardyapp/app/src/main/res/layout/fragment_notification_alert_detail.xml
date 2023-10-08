@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-tools:context=".NotificationDetailFragment">
+    tools:context=".NotificationDetailFragment">
 
     <data>
         <variable
@@ -23,121 +22,246 @@ tools:context=".NotificationDetailFragment">
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- ... (código posterior) ... -->
-
-            <TextView
-                android:id="@+id/alertName"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/titleAlertContactData"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/text_alert_name"
+                android:text="@string/title_alert_contact_data"
                 android:textColor="#9D65C9"
                 android:fontFamily="@font/work_sans_medium"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:layout_marginTop="20dp"/>
 
-            <TextView
-                android:id="@+id/textAlertName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
-                android:layout_marginTop="4dp"/>
-
-            <TextView
-                android:id="@+id/alertInformation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/text_alert_information"
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="20sp"
-                android:layout_marginTop="10dp"/>
-
-            <TextView
-                android:id="@+id/textAlertInformation"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
-                android:layout_marginTop="4dp"/>
-
-            <TextView
-                android:id="@+id/alertTriggerType"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/text_alert_trigger_type"
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="20sp"
-                android:layout_marginTop="10dp"/>
-
-            <TextView
-                android:id="@+id/textAlertTriggerType"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
-                android:layout_marginTop="4dp"/>
-
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/alertUsername"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/text_alert_username"
-                android:textColor="#9D65C9"
+                android:text="Nombre"
+                android:textColor="#666666"
+                android:layout_marginStart="10dp"
                 android:fontFamily="@font/work_sans_medium"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:layout_marginTop="10dp"/>
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/textAlertUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
-                android:layout_marginTop="4dp" />
+                android:textSize="16sp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/alertUserEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/text_alert_user_email"
-                android:textColor="#9D65C9"
+                android:text="Mail"
+                android:textColor="#666666"
                 android:fontFamily="@font/work_sans_medium"
-                android:textSize="20sp"
-                android:layout_marginTop="10dp"/>
+                android:textSize="18sp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="10dp"/>
 
-            <TextView
+            <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/textAlertUserEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
-                android:layout_marginTop="4dp" />
+                android:textSize="16sp"
+                android:layout_marginTop="4dp"
+                android:layout_marginStart="10dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
 
-            <TextView
-                android:id="@+id/alertStatus"
+            <View
+                android:id="@+id/lineView"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:background="#555555"
+            />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/titleRoutineInformation"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/text_alert_status"
+                android:text="Información de la rutina:"
                 android:textColor="#9D65C9"
                 android:fontFamily="@font/work_sans_medium"
-                android:textSize="20sp"
+                android:textSize="18sp"
+                android:layout_marginTop="20dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/alertName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Nombre"
+                android:textColor="#666666"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginStart="10dp"
                 android:layout_marginTop="10dp"/>
 
-            <TextView
-                android:id="@+id/textAlertStatus"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/textAlertName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:textColor="#9B9B9B"
                 android:fontFamily="@font/work_sans_medium"
+                android:textSize="16sp"
+                android:layout_marginTop="4dp"
+                android:layout_marginStart="10dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/alertActivationTimeTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Horario de activacion"
+                android:textColor="#666666"
+                android:fontFamily="@font/work_sans_medium"
                 android:textSize="18sp"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="10dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/alertActivationTime"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="16dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginStart="10dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/alertActivationTypeTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tipo de activación"
+                android:textColor="#666666"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="10dp"
+                android:layout_marginStart="10dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/alertActivationType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#9B9B9B"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="16sp"
+                android:layout_marginTop="4dp"
+                android:layout_marginStart="10dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
+
+            <View
+                android:id="@+id/lineView2"
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="8dp"
+                android:background="#555555"/>
+
+            <LinearLayout
+                android:id="@+id/detailsGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="visible">  <!-- set to "gone" to hide, "visible" to show -->
+
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/alertSpecificDetailsTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Detalles compartidos"
+                    android:textColor="#9D65C9"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="18sp"
+                    android:layout_marginTop="20dp"/>
+
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/alertSpecificDetailsTextTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Texto"
+                    android:textColor="#666666"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="18sp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginStart="10dp"/>
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/alertSpecificDetailsText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="#9B9B9B"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="16sp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginStart="10dp"
+                    android:gravity="top|start"
+                    android:minLines="1"
+                    android:scrollbars="vertical"/>
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/alertFilesTextTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Archivos"
+                    android:textColor="#666666"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:textSize="18sp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginStart="10dp"/>
+
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/recyclerView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginEnd="16dp"
+                    android:layout_marginBottom="16dp"/>
+
+            </LinearLayout>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/decryptingError"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Hubo un error al obtener los detalles de la alerta."
+                android:textColor="#9D65C9"
+                android:fontFamily="@font/work_sans_medium"
+                android:textSize="18sp"
+                android:layout_marginTop="20dp"
+                android:visibility="invisible"
+                />
+
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/showMapButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Mostrar Mapa"
+                android:layout_marginTop="16dp"
+                android:layout_gravity="center_horizontal"/>
 
         </LinearLayout>
 

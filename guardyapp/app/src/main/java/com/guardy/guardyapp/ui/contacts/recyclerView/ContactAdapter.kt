@@ -67,7 +67,7 @@ class ContactAdapter(private val contactAdapterType : Int, private val onImageCl
             }
         }
         fun bind(contact: Contact) {
-            binding.textContactEmail.text = contact.mail
+            binding.friendRequestMainText.text = contact.mail
         }
     }
 

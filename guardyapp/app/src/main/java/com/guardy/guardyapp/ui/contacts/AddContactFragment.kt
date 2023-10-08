@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.ui.contacts
 
-import android.app.AlertDialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -15,8 +14,6 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentAddContactBinding
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.TriggerType
 import kotlin.random.Random
 
 class AddContactFragment  : Fragment(){
@@ -61,7 +58,12 @@ class AddContactFragment  : Fragment(){
         // Validate fields here, if fields are empty show error message to the user
         val contactMail = binding.emailAdded.text
         var valid = true
-        if (contactMail.isEmpty() || !isValidEmail(contactMail.toString()) ){
+        if (contactMail != null) {
+            if (contactMail.isEmpty() || !isValidEmail(contactMail.toString()) ){
+                binding.emailAdded.error = "El mail indicado es incorrecto"
+                valid = false
+            }
+        } else {
             binding.emailAdded.error = "El mail indicado es incorrecto"
             valid = false
         }

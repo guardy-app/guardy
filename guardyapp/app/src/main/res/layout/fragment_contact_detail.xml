@@ -23,64 +23,101 @@ tools:context=".ContactDetailFragment">
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <TextView
-                android:id="@+id/titleContactDetail"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="26sp"
-                android:text="@string/title_contact_detail"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintHorizontal_bias="0" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <TextView
-            android:id="@+id/contactMail"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleContactDetail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/contact_mail"
+            android:text="@string/title_contact_detail"
             android:textColor="#9D65C9"
             android:fontFamily="@font/work_sans_medium"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:layout_marginTop="20dp"/>
 
-        <TextView
-            android:id="@+id/contactMailDetail"
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleContactName"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/contact_name"
+            android:textColor="#666666"
+            android:layout_marginStart="10dp"
+            android:fontFamily="@font/work_sans_medium"
+            android:textSize="18sp"
+            android:layout_marginTop="10dp"/>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/contactName"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:textColor="#9B9B9B"
             android:fontFamily="@font/work_sans_medium"
+            android:textSize="16sp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="4dp"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical"/>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleContactLastname"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/contact_lastname"
+            android:textColor="#666666"
+            android:layout_marginStart="10dp"
+            android:fontFamily="@font/work_sans_medium"
             android:textSize="18sp"
-            android:layout_marginTop="4dp"/>
+            android:layout_marginTop="10dp"/>
 
-
-        <LinearLayout
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/contactLastname"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:layout_marginTop="400dp">
+            android:textColor="#9B9B9B"
+            android:fontFamily="@font/work_sans_medium"
+            android:textSize="16sp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="4dp"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical"/>
 
-            <Button
-                android:id="@+id/button_delete_routine"
-                android:layout_width="130dp"
-                android:layout_height="55dp"
-                android:text="@string/button_delete_routine"
-                android:textAlignment="center"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                android:onClick="@{() -> contactDetailFragment.deleteContact()}"
-                android:fontFamily="@font/work_sans_medium"
-                android:backgroundTint="#ADACAC"/>
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleContactMail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/contact_mail"
+            android:textColor="#666666"
+            android:layout_marginStart="10dp"
+            android:fontFamily="@font/work_sans_medium"
+            android:textSize="18sp"
+            android:layout_marginTop="10dp"/>
 
-        </LinearLayout>
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/contactMail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#9B9B9B"
+            android:fontFamily="@font/work_sans_medium"
+            android:textSize="16sp"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="4dp"
+            android:gravity="top|start"
+            android:minLines="1"
+            android:scrollbars="vertical"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_delete_routine"
+            android:layout_width="130dp"
+            android:layout_height="55dp"
+            android:text="@string/button_delete_routine"
+            android:textAlignment="center"
+            android:textColor="#FFFFFF"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:onClick="@{() -> contactDetailFragment.deleteContact()}"
+            android:fontFamily="@font/work_sans_medium"
+            android:backgroundTint="#ADACAC"
+            android:layout_marginTop="50dp"/>
 
     </LinearLayout>
 

@@ -92,6 +92,12 @@ App -> Server : del /alarms/id
 App <- Server : 200 StateRoutineResponse
 App -> ApplicationDB : [UPDATE] Alarm
 
+== location ==
+
+App -> Server : post /positions ListOf(UserLiveData)
+App <- Server : 200 ListOf(UserLiveData)
+App -> ApplicationDB : [INSERT] ListOf(UserLiveData)
+
 
 == log out ==
 AppSharedPrefereces <- App : token=null

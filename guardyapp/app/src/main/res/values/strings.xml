@@ -13,6 +13,8 @@
     <string name="title_detail_routine">Detalle rutina</string>
     <string name="title_login">Iniciar Sesion</string>
     <string name="title_signup">Registrarse</string>
+    <string name="title_menu">Menú</string>
+    <string name="title_forbidden_password">Recuperar contraseña</string>
 
     <!-- PARA EL FRAGMENT HOME -->
     <string name="button_to_routines">Ver rutinas</string>
@@ -24,6 +26,7 @@
     <string name="button_active_alarm">ACTIVAR</string>
     <string name="button_delete_routine">Eliminar</string>
     <string name="button_edit_routine">Editar</string>
+    <string name="routine_title">Nombre de la rutina</string>
     <string name="routine_detail_name">Nombre</string>
     <string name="routine_detail_type_alarm">Tipo de alarma</string>
     <string name="time_to_alarm_title">Horario a disparar la alarma</string>
@@ -31,14 +34,20 @@
     <string name="routine_detail_shared_information">Informacion textual a compartir</string>
 
     <!-- PARA EL FRAGMENT ROUTINE CREATE -->
-    <string name="routine_name_title">Nombre de la rutina</string>
-    <string name="alarm_type_title">Tipo de alarma</string>
+    <string name="routine_create_title">Crear nueva rutina - Datos generales</string>
+    <string name="routine_create_title_2">Crear nueva rutina - Informacion a compartir</string>
+    <string name="routine_name_title">Nombre</string>
+    <string name="alarm_type_title">Disparadores para la alarma</string>
     <string name="alarm_type_manual">Activación manual</string>
+    <string name="alarm_type_definited_scheduled">Activación por horario definido</string>
+    <string name="alarm_type_ubication">Activación por ubicación</string>
     <string name="alarm_type_automatic">Activación automatica</string>
-    <string name="info_to_share_title">Información textual a compartir</string>
-    <string name="files_to_share_title">Archivos a compartir</string>
+    <string name="info_to_share_title">Contenido textual a compartir</string>
+    <string name="files_to_share_title">Contenido multimedia a compartir</string>
     <string name="designated_contact_title">Contactos designados</string>
     <string name="time_to_shoot">¿A que hora quieres que la alarma se dispare?</string>
+    <string name="more_configurations">Más configuraciones</string>
+    <string name="share_historial">Compartir historial de ubicación</string>
 
 
     <!-- PARA EL FRAGMENT LOGIN -->
@@ -60,12 +69,16 @@
     <string name="text_All_Notifications">Tus notificaciones</string>
     <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
     <string name="income_alert_message">%1$s te envió una alerta</string>
+    <string name="friend_request_extra_message">Mail: %1$s</string>
+
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
-    <string name="text_alert_name">Nombre de la rutina del usuario</string>
-    <string name="text_alert_information">Información textual de la alerta</string>
+    <string name="title_alert_contact_data">Datos del contacto</string>
+    <string name="title_shared_information">Informacion compartida</string>
+    <string name="text_alert_name">Nombre de su rutina</string>
+    <string name="text_alert_information">Contenido textual</string>
     <string name="text_alert_trigger_type">Tipo de alerta</string>
-    <string name="text_alert_username">Nombre del usuario</string>
+    <string name="text_alert_username">Nombre de usuario</string>
     <string name="text_alert_user_email">Mail del usuario</string>
     <string name="text_alert_status">Status de la alerta</string>
 
@@ -81,8 +94,10 @@
     <string name="button_abort_alarm">ABORTAR</string>
 
     <!-- PARA EL FRAGMENT CONTACT DETAIL -->
-    <string name="title_contact_detail">Detalle del contacto</string>
-    <string name="contact_mail">Mail del contacto</string>
+    <string name="title_contact_detail">Datos del contacto</string>
+    <string name="contact_name">Nombre</string>
+    <string name="contact_lastname">Apellido</string>
+    <string name="contact_mail">Mail</string>
 
     <!-- PARA EL FRAGMENT PROFILE -->
     <string name="button_edit_profile">Editar</string>
@@ -93,10 +108,37 @@
     <string name="user_age">Edad</string>
     <string name="user_mail">Mail</string>
 
+    <!-- PARA EL FRAGMENT NOTIFICATIONS -->
+    <string name="title_notifications2">Tus notificaciones</string>
+    <string name="alert_username_format">%1$s %2$s</string>
+
+    <!-- PARA EL FRAGMENT FORBIDDEN PASSWORD -->
+    <string name="forgot_password_title">Recuperar Contraseña</string>
+    <string name="forgot_password_instructions">Por favor, ingrese su dirección de correo electrónico para restablecer su contraseña.</string>
+    <string name="email_label">Correo Electrónico</string>
+    <string name="email_hint">Ejemplo: tu@email.com</string>
+    <string name="submit_button_label">Enviar</string>
+
+    <!-- PARA EL FRAGMENT DOUBLE FACTOR -->
+    <string name="verification_title">Código de verificación de Guardy</string>
+    <string name="code_label">Se le ha enviado un mail a su casilla de correos, por favor, introduzca los 6 dígitos recibidos:</string>
+    <string name="code_hint">Ingrese el código de 6 dígitos</string>
+
+    <!-- PARA EL FRAGMENT CHANGE PASSWORD -->
+    <string name="change_password_title">Cambiar Contraseña</string>
+    <string name="new_password_label">Nueva Contraseña</string>
+    <string name="new_password_hint">Ingrese su nueva contraseña</string>
+    <string name="confirm_password_label">Confirmar Contraseña</string>
+    <string name="confirm_password_hint">Confirme su nueva contraseña</string>
+    <string name="password_mismatch_error">Las contraseñas no coinciden</string>
+    <string name="submit_button_label_change_password">Cambiar Contraseña</string>
+
 
     <!-- PARA EL FIREBASE -->
     <string name="default_notification_channel_id" translatable="false">fcm_default_channel</string>
     <string name="default_notification_channel_name" translatable="true">Canal de notificaciones principal</string>
     <string name="fcm_message">FCM Message</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 
 </resources>

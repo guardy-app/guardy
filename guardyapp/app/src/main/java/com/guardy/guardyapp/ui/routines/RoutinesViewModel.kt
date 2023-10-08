@@ -6,7 +6,6 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.asLiveData
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.TokenManager
@@ -20,15 +19,23 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
-import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
+import com.squareup.moshi.Moshi
+import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
-import kotlinx.coroutines.flow.toList
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private val _partialRoutine by lazy { MutableLiveData<Routine>() }
     val partialRoutine: LiveData<Routine> get() = _partialRoutine
+
+    val partialRoutineSensibleData = MutableLiveData<RoutineSensibleData>()
+
+
 
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
     val allRoutines: LiveData<List<Routine>> get() = _allRoutines
@@ -58,7 +65,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         refreshTrigger.observeForever {
             loadRoutines()
         }
-
     }
 
     fun loadRoutines() {
@@ -78,7 +84,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             }
         }
     }
-
 
     override fun onCleared() {
         super.onCleared()
@@ -126,6 +131,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     /**
      * Saves a routine both to the backend server and the local database.
+     * Saves sensible data only locally
      *
      * This function initiates the process of saving a routine in two steps:
      * 1. Sends the routine to the backend server for creation and retrieves its ID.
@@ -138,14 +144,20 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      *
      * @param routine The [Routine] object to be saved.
      */
-    fun saveRoutine(routine: Routine) {
+    fun saveRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
         _saveRoutineStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
                 val id = sendRoutineToBackend(routine)
+                Log.d("saveRoutineAndSensibleData:", "$routine")
+                Log.d("saveRoutineAndSensibleData:", "$routineSensibleData")
+
                 if (id != null) {
+
                     routine.routineId = id
                     insertRoutine(routine)
+                    routineSensibleData.routineId = id
+                    routineDao.insertRoutineSensibleData(routineSensibleData)
                     _saveRoutineStatus.value = GuardyTransactionResult.Success(routine)
                 } else {
                     _saveRoutineStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
@@ -156,6 +168,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             }
         }
     }
+
 
     fun savePartialRoutine(routine: Routine){
         _partialRoutine.value = routine
@@ -186,11 +199,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return try {
             val createRoutineRequest = CreateRoutineRequest(
                 routine.name,
-                routine.triggerType.toString(),
-                routine.textInformation,
-                routine.minutes,
                 routine.designatedContacts,
-                routine.isFavourite)
+                routine.isFavourite,
+                routine.isTimeBased,
+                routine.isLocationBased,
+                routine.shareLocationHistory
+
+            )
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")
 
@@ -216,14 +231,14 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
 
-    private suspend fun sendRoutineActivationToBackend(routine: Routine): String? {
+    private suspend fun sendRoutineActivationToBackend(routine: Routine, minutesUntilActivation: Int): String? {
 
         // TODO: this is only temporary, for testing purposes
         if (TokenManager.getDebugMode()){
             return java.util.UUID.randomUUID().toString()
         }
 
-        val activeRoutineRequest = ActiveRoutineRequest(routine.routineId)
+        val activeRoutineRequest = ActiveRoutineRequest(routine.routineId, minutesUntilActivation)
 
         return try {
             val response =
@@ -246,7 +261,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
-    fun activateAlarm(routine: Routine) {
+    fun activateAlarm(routine: Routine, minutesUntilActivation: Int) {
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -257,10 +272,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     return@launch
                 }
 
-                val id = sendRoutineActivationToBackend(routine)
+                val id = sendRoutineActivationToBackend(routine, minutesUntilActivation)
                 if (id != null) {
-                    val alarm = Alarm(id, StateType.ACTIVE, routine.routineId)
+                    val alarm = Alarm(id, StateType.ACTIVE, routine.routineId, minutesUntilActivation)
                     insertAlarm(alarm)
+                    sendSensibleDataToFriends(routine, alarm)
+
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
                     _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
@@ -269,6 +286,60 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
             }
+        }
+    }
+
+    private suspend fun sendSensibleDataToFriends(routine:Routine, alarm: Alarm){
+        // TODO: error handling
+
+        // setup converter
+        val moshi = Moshi.Builder()
+            .add(KotlinJsonAdapterFactory())
+            .build()
+
+        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+
+        // retrieve sensible data
+        val flowSensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
+
+        // convert to json
+        val jsonData = jsonAdapter.toJson(flowSensitiveData)
+
+
+        Log.d("RoutinesViewModel", "Sending sensible data to friends: ${routine.designatedContacts}")
+        for (friend in routine.designatedContacts) {
+
+            // retrieve public key
+            val responsePublickKey = ServerApi.retrofitService.getPublicKey(
+                "Bearer ${TokenManager.getToken().toString()}",
+                friend
+            )
+
+            val publicKey = CryptoUtils.base64ToPublicKey(responsePublickKey.body()!!.publicKey)
+            Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
+
+            val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)
+
+            // send data
+            val request = AlarmSensibleDataPost(
+                alarm.alarmId,
+                friend,
+                encryptedDataWithIv.first,
+                encryptedDataWithIv.second,
+                encryptedDataWithIv.third
+            )
+
+
+            val response = ServerApi.retrofitService.postAlarmSensibleData(
+                "Bearer ${TokenManager.getToken().toString()}",
+                request
+            )
+
+            Log.d("RoutinesViewModel", "Response postAlarmSensibleData: $response")
+            if (!response.isSuccessful) {
+                Log.d("RoutinesViewModel", "Error sending sensible data to backend: ${response.errorBody()}")
+            }
+
         }
     }
 
@@ -338,7 +409,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             try {
                     // Deactivate the alarm in the backend, if needed
                     sendAlarmDeactivationToBackend(alarm)
-                    alarm.stateType = StateType.DESACTIVATED
+                    alarm.stateType = StateType.DEACTIVATED
                     updateAlarm(alarm)
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 }
@@ -408,6 +479,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             e.printStackTrace()
             false
         }
+    }
+
+    fun setShareLocationHistory(checked: Boolean) {
+        _partialRoutine.value?.shareLocationHistory = checked
+
+
     }
 
 

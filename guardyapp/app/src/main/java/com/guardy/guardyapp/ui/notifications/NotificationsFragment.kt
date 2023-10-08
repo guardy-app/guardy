@@ -8,15 +8,14 @@ import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.google.android.material.transition.MaterialFadeThrough
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
-import com.guardy.guardyapp.ui.contacts.ContactsFragmentDirections
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import kotlinx.coroutines.launch
@@ -36,6 +35,11 @@ class NotificationsFragment : Fragment() {
         )
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -53,15 +57,10 @@ class NotificationsFragment : Fragment() {
         notificationAdapter = NotificationAdapter(
             emptyList(),
             onAlertClicked = { alert ->
-                // Display Toast for alert click
-                Toast.makeText(context, "Alert clicked: ${alert.routineUserName}", Toast.LENGTH_SHORT).show()
                 val action = NotificationsFragmentDirections.actionNavigationNotificationsToNavigationNotificationDetail(alert.alarmId)
                 this.findNavController().navigate(action)
             },
             onAcceptClicked = { friendRequest ->
-                // Display Toast for accept click
-                Toast.makeText(context, "Accept clicked: ${friendRequest.fromFirstName}", Toast.LENGTH_SHORT).show()
-
                 // Launch a coroutine to execute suspend functions
                 notificationsViewModel.viewModelScope.launch {
                     contactsViewModel.acceptContact(friendRequest)
@@ -72,8 +71,6 @@ class NotificationsFragment : Fragment() {
             },
 
             onDeclineClicked = { friendRequest ->
-                // Display Toast for decline click
-                Toast.makeText(context, "Decline clicked: ${friendRequest.fromFirstName}", Toast.LENGTH_SHORT).show()
                 // Launch a coroutine to execute suspend functions
                 notificationsViewModel.viewModelScope.launch {
                     contactsViewModel.declineContact(friendRequest)
@@ -88,13 +85,13 @@ class NotificationsFragment : Fragment() {
         contactsViewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Toast.makeText(context, "Operation successful for ${result.data.fromFirstName}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "DEBUG: Operation successful for ${result.data.fromFirstName}", Toast.LENGTH_SHORT).show()
                 }
                 is GuardyTransactionResult.Error -> {
-                    Toast.makeText(context, "Operation failed: ${result.exception.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "DEBUG: Operation failed: ${result.exception.message}", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    Toast.makeText(context, "Operation failed: Unknown error", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "DEBUG: Operation failed: Unknown error", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -128,6 +125,7 @@ class NotificationsFragment : Fragment() {
 
         binding.recyclerViewNotifications.layoutManager = LinearLayoutManager(context)
         binding.recyclerViewNotifications.adapter = notificationAdapter
+        binding.recyclerViewNotifications.post { startPostponedEnterTransition() }
 
         // Observe LiveData
         notificationsViewModel.notificationItems.observe(viewLifecycleOwner) { items ->

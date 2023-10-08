@@ -10,11 +10,15 @@ sealed class NotificationItem {
     data class Alert(
         @Json(name = "alarm_id") val alarmId: String,
         @Json(name = "routine_name") val routineName: String,
-        @Json(name = "routine_information") val routineInformation: String,
-        @Json(name = "routine_trigger_type") val routineTriggerType: String,
         @Json(name = "routine_user_name") val routineUserName: String,
+        @Json(name = "routine_user_last_name") val routineUserLastName: String,
         @Json(name = "routine_user_email") val routineUserEmail: String,
         @Json(name = "alarm_status") val alarmStatus: String,
+        @Json(name = "execution_time") val executionTime: String,
+        @Json(name = "encrypted_data") val encryptedData: String,
+        @Json(name = "encrypted_secret_key") val encryptedSecretKey: String,
+        @Json(name = "encrypted_iv") val encryptedIv: String,
+        var routineSensibleData: RoutineSensibleData? = null
     ): NotificationItem()
 
 

@@ -12,11 +12,13 @@ import com.guardy.guardyapp.data.daos.UserDao
 import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.login.LoginResponse
+import com.guardy.guardyapp.network.security.PublicKeyRequest
+import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.security.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
+import retrofit2.HttpException
 import retrofit2.Response
-import java.security.Guard
-import kotlin.math.log
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
@@ -46,12 +48,11 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
         // TODO: esto es solo temporario
         if (mail.startsWith("admin")) {
             viewModelScope.launch {
-                // TODO: este ID, name y lastname deberia sacarse de la respuesta de la API
                 val dummyId = mail
                 val user = User(dummyId, "", "", "", "")
                 upsertUser(user)
                 TokenManager.saveToken(dummyId)
-                TokenManager.saveUserId(dummyId) // TODO: este ID deberia sacarse de la respuesta de la API
+                TokenManager.saveUserId(dummyId)
                 TokenManager.setDebugMode(true)
 
                 _loginResult.value = GuardyTransactionResult.Success(user)
@@ -64,13 +65,16 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             try {
                 val loginResponse = validateLoginWithBackend(mail, password)
                 if (loginResponse.isSuccessful) {
-                    val response = loginResponse.body()!!
-                    val user = User(response.id, response.firstName, response.lastName, response.bornDate, response.email)
+                    val body = loginResponse.body()!!
+                    val user = User(body.id, body.firstName, body.lastName, body.bornDate, body.email)
                     upsertUser(user)
-                    TokenManager.saveToken(response.accessToken)
-                    TokenManager.saveUserId(response.id)
+                    TokenManager.saveToken(body.accessToken)
+                    TokenManager.saveUserId(body.id)
                     TokenManager.setDebugMode(false)
+                    generatePublicKey(body.id)
                     _loginResult.value = GuardyTransactionResult.Success(user)
+
+
                 } else {
                     _loginResult.value =
                         GuardyTransactionResult.Error(Exception("Failed to validate login from backend"))
@@ -80,7 +84,30 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 e.printStackTrace()
             }
         }
+
     }
+
+    private suspend fun generatePublicKey(userId: String) {
+        // TODO: handle exceptions?
+            val keyStoreUtils = KeystoreUtils()
+
+            Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
+            if (!keyStoreUtils.keyPairExists(userId)) {
+                Log.d("LoginViewModel", "Generating key pair for user $userId")
+                keyStoreUtils.generateKeyPair(userId)
+            }
+            val keyPair = keyStoreUtils.loadKeyPair(userId)
+            val publicKey = keyPair?.public ?: throw Exception("Failed to load public key")
+            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
+
+            val s = CryptoUtils.publicKeyToBase64(publicKey)
+            val request = PublicKeyRequest(s)
+            val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
+
+            Log.d("LoginViewModel", "Response: $response")
+
+    }
+
 }
 
 class LoginViewModelFactory(private val userDao: UserDao) : ViewModelProvider.Factory {

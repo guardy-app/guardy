@@ -3,20 +3,13 @@ package com.guardy.guardyapp.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
-import android.widget.Toast
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import androidx.security.crypto.MasterKeys
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
-import com.guardy.guardyapp.network.login.LoginResponse
-import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-import okhttp3.RequestBody
-import retrofit2.Response
 
 object TokenManager {
     private const val PREF_NAME = "MyAppPrefs"
