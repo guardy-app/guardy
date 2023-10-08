@@ -17,6 +17,7 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
@@ -24,6 +25,8 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.passwordAndDoubleFactor.ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.TimeZone
 
 class SignupFragment : Fragment() {
@@ -74,8 +77,6 @@ class SignupFragment : Fragment() {
             }
         }
 
-        binding.datePickerFechaNacimiento.maxDate = System.currentTimeMillis()
-
         val ac = activity as MainActivity
         ac.showNavigationOptions(false)
 
@@ -88,6 +89,36 @@ class SignupFragment : Fragment() {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
         hideMenu()
+
+        /**
+         * Start Datepicker
+         */
+        // Accede al TextInputEditText directamente desde 'binding'
+        val datePickerEditText = binding.datePickerFechaNacimiento2
+
+        // Crea una instancia del selector de fecha
+        val datePicker = MaterialDatePicker.Builder.datePicker()
+            .setTitleText("Selecciona una fecha")
+            .setSelection(MaterialDatePicker.todayInUtcMilliseconds())
+            .build()
+
+        // Declara isoFormat con el formato deseado
+        val isoFormat = SimpleDateFormat("yyyy-MM-dd")
+
+        datePicker.addOnPositiveButtonClickListener { selectedDate ->
+            // Formatea la fecha seleccionada en el formato deseado (yyyy-MM-dd)
+            val formattedDate = isoFormat.format(Date(selectedDate))
+            // Actualiza el texto en el campo de entrada con la fecha formateada
+            datePickerEditText.setText(formattedDate)
+        }
+
+        // Asigna un OnClickListener al TextInputLayout para mostrar el selector de fecha
+        datePickerEditText.setOnClickListener {
+            datePicker.show(parentFragmentManager, "DatePicker")
+        }
+        /**
+         * Fin Datepicker
+         */
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -140,22 +171,8 @@ class SignupFragment : Fragment() {
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
-
-
-    @SuppressLint("SimpleDateFormat")
     fun register(){
-
-        val calendar = Calendar.getInstance()
-        calendar.set(
-            binding.datePickerFechaNacimiento.year,
-            binding.datePickerFechaNacimiento.month,
-            binding.datePickerFechaNacimiento.dayOfMonth
-        )
-
-        val isoFormat = SimpleDateFormat("yyyy-MM-dd")
-        isoFormat.timeZone = TimeZone.getTimeZone("UTC")
-        val bornDate = isoFormat.format(calendar.time)
-
+        val bornDate = binding.datePickerFechaNacimiento2.text.toString()
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
         val mail = binding.inputEmailSignUp.text.toString()
