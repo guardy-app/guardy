@@ -3,6 +3,15 @@ package com.guardy.guardyapp.model
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
+enum class AlarmStatus {
+    ACTIVE,
+    CANCELED,
+    MANUALLY_TRIGGERED,
+    TIME_TRIGGERED,
+    LOCATION_TRIGGERED,
+    SOLVED,
+}
+
 sealed class NotificationItem {
     data class Header(val title: String) : NotificationItem()
 
@@ -13,7 +22,7 @@ sealed class NotificationItem {
         @Json(name = "routine_user_name") val routineUserName: String,
         @Json(name = "routine_user_last_name") val routineUserLastName: String,
         @Json(name = "routine_user_email") val routineUserEmail: String,
-        @Json(name = "alarm_status") val alarmStatus: String,
+        @Json(name = "alarm_status") val alarmStatus: AlarmStatus,
         @Json(name = "execution_time") val executionTime: String,
         @Json(name = "encrypted_data") val encryptedData: String,
         @Json(name = "encrypted_secret_key") val encryptedSecretKey: String,

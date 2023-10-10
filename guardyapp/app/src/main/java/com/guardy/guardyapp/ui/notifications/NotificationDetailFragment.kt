@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
+import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
@@ -47,11 +48,10 @@ class NotificationDetailFragment : Fragment() {
         // Crear la instancia del adaptador
         val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA) }
 
-        val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
-        if (recyclerView != null) {
-            recyclerView.layoutManager = LinearLayoutManager(requireContext())
-            recyclerView.adapter = adapter // Usar la instancia del adaptador
-        }
+        val recyclerView = binding.recyclerView
+        recyclerView.layoutManager = LinearLayoutManager(requireContext())
+        recyclerView.adapter = adapter // Usar la instancia del adaptador
+
 
         bind(alert)
 
@@ -74,7 +74,14 @@ class NotificationDetailFragment : Fragment() {
 
             textAlertName.text = alert.routineName
             alertActivationTime.text = alert.executionTime
-            alertActivationType.text = alert.alarmStatus
+            alertActivationType.text = when (alert.alarmStatus) {
+                AlarmStatus.ACTIVE -> getString(R.string.alert_status_active)
+                AlarmStatus.CANCELED -> getString(R.string.alert_status_canceled)
+                AlarmStatus.MANUALLY_TRIGGERED -> getString(R.string.alert_status_manually_triggered)
+                AlarmStatus.TIME_TRIGGERED -> getString(R.string.alert_status_time_triggered)
+                AlarmStatus.LOCATION_TRIGGERED -> getString(R.string.alert_status_location_triggered)
+                AlarmStatus.SOLVED -> getString(R.string.alert_status_solved)
+            }
 
             if (alert.routineSensibleData == null) {
                 binding.detailsGroup.visibility = View.GONE

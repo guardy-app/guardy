@@ -140,5 +140,11 @@
     <string name="fcm_message">FCM Message</string>
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="alert_status_active">Activa</string>
+    <string name="alert_status_canceled">Cancelada</string>
+    <string name="alert_status_manually_triggered">Disparada manualmente</string>
+    <string name="alert_status_time_triggered">Disparada automaticamente por alcanzar horario limite</string>
+    <string name="alert_status_location_triggered">Disparada automaticamente por abandono de zona segura</string>
+    <string name="alert_status_solved">Resuelta</string>
 
 </resources>
