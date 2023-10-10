@@ -9,6 +9,7 @@ import android.widget.ProgressBar
 import android.widget.SeekBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.navArgs
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -29,8 +30,10 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
+//    private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
+    private val navigationArgs: NotificationAlertMapFragmentArgs by navArgs()
 
-    val navigationArgs = NotificationAlertMapFragmentArgs.fromBundle(requireArguments())
+
 
 
     override fun onCreateView(
@@ -62,7 +65,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     override fun onMapReady(p0: GoogleMap) {
         googleMap = p0
-        viewModel.fetchLocation("your-alert-id")
 
         val progressBar: ProgressBar? = view?.findViewById(R.id.progress_bar)
 
