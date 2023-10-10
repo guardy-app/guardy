@@ -31,6 +31,7 @@ import com.guardy.guardyapp.databinding.FragmentRoutineCreateSelectSafeLocations
 
 import android.Manifest
 import android.content.pm.PackageManager
+import com.google.android.gms.maps.model.MarkerOptions
 
 
 enum class DrawingMode {
@@ -72,6 +73,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        binding.sheet.visibility = View.GONE
         updateButtons()
 
         binding.menuFab.setOnClickListener {
@@ -153,6 +155,12 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     }
 
     private fun closeSheetMenu() {
+
+        // If already closed dont do anything
+        if (binding.sheet.visibility == View.GONE) {
+            return
+        }
+
         val fab: FloatingActionButton = binding.menuFab
         val sheet: MaterialCardView = binding.sheet
 
@@ -226,10 +234,12 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     override fun onMapReady(map: GoogleMap) {
         googleMap = map
+        map.uiSettings.isMapToolbarEnabled = false
         moveToUserLocation()
 
         // Set up touch event to add points to the Heatmap
         googleMap.setOnMapClickListener { latLng ->
+            closeSheetMenu()
             when (currentMode) {
                 DrawingMode.ZONE -> handleZoneClick(latLng)
                 DrawingMode.ROUTE -> handleRouteClick(latLng)
@@ -242,15 +252,14 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         drawZone()
     }
 
-    private fun drawSmallCirclesOn(points: List<LatLng>) {
+    private fun drawMarkersOnPoints(points: List<LatLng>) {
         for (point in points) {
-            val circleOptions = CircleOptions()
-            circleOptions.center(point)
-            circleOptions.radius(5.0)
-            circleOptions.fillColor(Color.RED)
-            circleOptions.strokeColor(Color.RED)
-            circleOptions.strokeWidth(1f)
-            googleMap.addCircle(circleOptions)
+            // draw a marker on the points
+            val m = MarkerOptions()
+                .position(point)
+
+            googleMap.addMarker(m)
+
         }
     }
 
@@ -258,7 +267,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         // Clear previous drawings
         googleMap.clear()
 
-        drawSmallCirclesOn(zonePoints)
+        drawMarkersOnPoints(zonePoints)
 
         // Check if there are enough points to draw a trapezoid
         if (zonePoints.size >= 3) {
@@ -286,7 +295,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         // Clear previous drawings
         googleMap.clear()
 
-        drawSmallCirclesOn(routePoints)
+        drawMarkersOnPoints(routePoints)
 
 
         // Create a PolylineOptions object
