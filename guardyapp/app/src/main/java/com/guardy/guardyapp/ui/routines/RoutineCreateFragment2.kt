@@ -227,41 +227,48 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     private fun saveFileToAppStorage(fileUri: Uri) {
-        val inputStream = requireContext().contentResolver.openInputStream(fileUri)
         val fileName = getFileName(fileUri)
         Log.d("CreateRoutineFragment2", "File name: $fileName")
 
-        if (inputStream != null) {
-            Log.d("CreateRoutineFragment2", "input stream: $inputStream")
-            val byteArray = inputStream.readBytes()
-            val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
+        // Verifica si el archivo ya existe en la lista
+        if (fileList.none { it.fileName == fileName }) {
+            val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+            if (inputStream != null) {
+                Log.d("CreateRoutineFragment2", "input stream: $inputStream")
+                val byteArray = inputStream.readBytes()
+                val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
 
-            val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
-                description = "",
-                routineId = ""  // Set a default value or obtain the routineId from the appropriate source
-            )
+                val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
+                    description = "",
+                    routineId = ""  // Set a default value or obtain the routineId from the appropriate source
+                )
 
-            val updatedFilesList = (currentData.files ?: emptyList()) + fileData  // Update files list with new FileData instance
-            Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
+                val updatedFilesList = (currentData.files ?: emptyList()) + fileData  // Update files list with new FileData instance
+                Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
 
-            viewModel.partialRoutineSensibleData.value = currentData.copy(
-                files = updatedFilesList
-            )
+                viewModel.partialRoutineSensibleData.value = currentData.copy(
+                    files = updatedFilesList
+                )
 
-            // Agrega el nuevo FileData a la lista en el adaptador
-            fileList.add(fileData)
+                // Agrega el nuevo FileData a la lista en el adaptador
+                fileList.add(fileData)
 
-            // Notifica al adaptador que los datos han cambiado
-            adapter.notifyDataSetChanged()
+                // Notifica al adaptador que los datos han cambiado
+                adapter.notifyDataSetChanged()
 
-            Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
-            // Notify user about successful file addition
-            guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
+                Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
+                // Notify user about successful file addition
+                guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
+            } else {
+                // Handle case where InputStream could not be obtained
+                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
+            }
         } else {
-            // Handle case where InputStream could not be obtained
-            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
+            // Muestra un diálogo al usuario si el archivo ya existe
+            guardyAlertDialog.showErrorMessage("Aviso", "Ya has agregado este archivo.", requireContext())
         }
     }
+
 
 
 

@@ -58,15 +58,25 @@ class FileAdapter(private val fileList: MutableList<FileData>, val fileTypeAdapt
 
         // Agrega un clic para eliminar el archivo
         holder.deleteButton.setOnClickListener {
-            // Elimina el archivo del almacenamiento (si es necesario)
-            // Si el archivo se almacena en el dispositivo, aquí puedes implementar la lógica para eliminarlo.
+            if (fileList.isNotEmpty()) {
+                // Elimina el archivo del almacenamiento (si es necesario)
+                // Si el archivo se almacena en el dispositivo, aquí puedes implementar la lógica para eliminarlo.
 
-            // Elimina el archivo de la lista
-            fileList.removeAt(position)
+                // Verifica si se trata del último elemento en la lista
+                if (fileList.size == 1) {
+                    // Maneja el caso del último elemento
+                    fileList.clear() // Borra la lista si es el último elemento
+                } else {
+                    // Elimina el archivo de la lista
+                    fileList.removeAt(position)
+                }
 
-            // Notifica al adaptador que se ha eliminado un elemento
-            notifyItemRemoved(position)
+                // Notifica al adaptador que se ha eliminado un elemento
+                notifyItemRemoved(position)
+            }
         }
+
+
 
         holder.expandButton.setOnClickListener {
 
