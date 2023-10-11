@@ -48,6 +48,9 @@ class RoutineCreateFragment2 : Fragment() {
     private val fileList = mutableListOf<FileData>() // Lista para mantener los archivos
     private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
 
+    //Lista de archivos que vamos a querer compartir de la rutina
+    private lateinit var updatedFilesList : List<FileData>
+
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
 
@@ -68,7 +71,12 @@ class RoutineCreateFragment2 : Fragment() {
         }
 
         // Crear la instancia del adaptador
-        adapter = FileAdapter(fileList,FileTypeAdapter.CREACION_RUTINA)
+        adapter = FileAdapter(fileList, FileTypeAdapter.CREACION_RUTINA) { fileData ->
+            // Esta es la función que se ejecutará cuando se haga clic en el botón de eliminación
+            // Realiza la lógica para eliminar el archivo
+            deleteFile(fileData)
+        }
+
 
         val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -269,8 +277,18 @@ class RoutineCreateFragment2 : Fragment() {
         }
     }
 
+    private fun deleteFile(fileData: FileData) {
+        // Primero, elimina el archivo del adaptador
+        fileList.remove(fileData)
 
-
+        // A continuación, elimina el archivo de la lista en viewModel
+        val currentData = viewModel.partialRoutineSensibleData.value
+        currentData?.let { sensibleData ->
+            val updatedFilesList = sensibleData.files?.filter { it.fileName != fileData.fileName }
+            val updatedSensibleData = sensibleData.copy(files = updatedFilesList)
+            viewModel.partialRoutineSensibleData.value = updatedSensibleData
+        }
+    }
 
     @SuppressLint("Range")
     private fun getFileName(uri: Uri): String {
