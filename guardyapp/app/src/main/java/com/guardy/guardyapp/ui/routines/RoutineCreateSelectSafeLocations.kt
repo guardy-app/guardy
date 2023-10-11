@@ -17,7 +17,6 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
-import com.google.android.gms.maps.model.CircleOptions
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.PolygonOptions
 import com.google.android.gms.maps.model.PolylineOptions
@@ -32,9 +31,10 @@ import com.guardy.guardyapp.databinding.FragmentRoutineCreateSelectSafeLocations
 import android.Manifest
 import android.content.pm.PackageManager
 import com.google.android.gms.maps.model.MarkerOptions
+import com.guardy.guardyapp.model.RoutineSafeLocation
 
 
-enum class DrawingMode {
+enum class ZoneMarkupMode {
     ZONE, ROUTE
 }
 
@@ -49,7 +49,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         )
     }
 
-    var currentMode = DrawingMode.ROUTE
+    var currentMode = ZoneMarkupMode.ROUTE
     private lateinit var googleMap: GoogleMap
 
     override fun onCreateView(
@@ -82,13 +82,13 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         binding.undoFab.setOnClickListener {
             when (currentMode) {
-                DrawingMode.ZONE -> {
+                ZoneMarkupMode.ZONE -> {
                     if (zonePoints.size > 0) {
                         zonePoints.removeLast()
                         drawZone()
                     }
                 }
-                DrawingMode.ROUTE -> {
+                ZoneMarkupMode.ROUTE -> {
                     if (routePoints.size > 0) {
                         routePoints.removeLast()
                         drawPolyLine()
@@ -102,24 +102,24 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         }
 
         binding.buttonRoute.setOnClickListener {
-            if (currentMode == DrawingMode.ZONE && zonePoints.size > 0) {
+            if (currentMode == ZoneMarkupMode.ZONE && zonePoints.size > 0) {
                 // TODO: Show dialog to inform user that previous drawing will be deleted
 
                 clearMap()
             }
 
-            currentMode = DrawingMode.ROUTE
+            currentMode = ZoneMarkupMode.ROUTE
             updateButtons()
             closeSheetMenu()
         }
 
         binding.buttonZone.setOnClickListener {
-            if (currentMode == DrawingMode.ROUTE && routePoints.size > 0) {
+            if (currentMode == ZoneMarkupMode.ROUTE && routePoints.size > 0) {
                 // TODO: Show dialog to inform user that previous drawing will be deleted
                 clearMap()
             }
 
-            currentMode = DrawingMode.ZONE
+            currentMode = ZoneMarkupMode.ZONE
             updateButtons()
             closeSheetMenu()
         }
@@ -133,7 +133,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     }
 
     private fun updateButtons() {
-        if (currentMode == DrawingMode.ROUTE) {
+        if (currentMode == ZoneMarkupMode.ROUTE) {
             binding.buttonRoute.setBackgroundColor(
                 ContextCompat.getColor(
                     requireContext(),
@@ -241,8 +241,8 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         googleMap.setOnMapClickListener { latLng ->
             closeSheetMenu()
             when (currentMode) {
-                DrawingMode.ZONE -> handleZoneClick(latLng)
-                DrawingMode.ROUTE -> handleRouteClick(latLng)
+                ZoneMarkupMode.ZONE -> handleZoneClick(latLng)
+                ZoneMarkupMode.ROUTE -> handleRouteClick(latLng)
             }        
         }
     }
@@ -297,7 +297,6 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         drawMarkersOnPoints(routePoints)
 
-
         // Create a PolylineOptions object
         val polylineOptions = PolylineOptions()
         polylineOptions.addAll(routePoints)
@@ -322,6 +321,17 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     }
 
     fun onNextClick() {
+        val routineSafeLocation = RoutineSafeLocation(
+            currentMode,
+            0.0,
+            when (currentMode) {
+                ZoneMarkupMode.ZONE -> zonePoints
+                ZoneMarkupMode.ROUTE -> routePoints
+            }
+        )
+
+        viewModel.setRoutineSafeLocation(routineSafeLocation)
+
         val action = RoutineCreateSelectSafeLocationsDirections.actionRoutineCreateSelectSafeLocationsToNavigationRoutineCreate2()
         findNavController().navigate(action)
     }

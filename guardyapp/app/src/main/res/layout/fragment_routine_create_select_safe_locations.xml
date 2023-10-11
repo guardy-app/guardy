@@ -106,10 +106,6 @@
         </FrameLayout>
 
 
-
-
-
-
         <LinearLayout
             android:id="@+id/bottomLayout"
             android:layout_width="match_parent"
