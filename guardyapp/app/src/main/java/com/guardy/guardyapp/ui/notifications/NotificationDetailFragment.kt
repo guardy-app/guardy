@@ -1,6 +1,11 @@
 package com.guardy.guardyapp.ui.notifications
 
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -10,12 +15,16 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import com.guardy.guardyapp.ImageDetailActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import java.io.File
+import java.io.FileOutputStream
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -45,7 +54,12 @@ class NotificationDetailFragment : Fragment() {
 
 
         // Crear la instancia del adaptador
-        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null) }
+        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null,
+            onExpandClicked = { fileData ->
+            // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+            // Realiza la lógica para expandir la imagen en pantalla completa
+            expandImage(fileData)
+        }) }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -100,4 +114,25 @@ class NotificationDetailFragment : Fragment() {
 
         }
     }
+
+    // Agrega esta función para expandir la imagen
+    private fun expandImage(fileData: FileData) {
+        val imageBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Convierte los bytes de la imagen en un bitmap
+        val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+        // Guarda el Bitmap en la memoria interna o en la memoria caché
+        val file = File(requireContext().cacheDir, "image.png")
+        val outputStream = FileOutputStream(file)
+        bitmap.compress(Bitmap.CompressFormat.PNG, 100, outputStream)
+        outputStream.flush()
+        outputStream.close()
+
+        // Pasa la ubicación del archivo a través del Intent
+        val intent = Intent(context, ImageDetailActivity::class.java)
+        intent.putExtra("imageUri", Uri.fromFile(file).toString())
+        startActivity(intent)
+    }
+
 }

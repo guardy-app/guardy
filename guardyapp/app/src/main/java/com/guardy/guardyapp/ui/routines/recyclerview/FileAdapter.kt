@@ -20,7 +20,8 @@ enum class FileTypeAdapter {
 class FileAdapter(
     private val fileList: MutableList<FileData>,
     private val fileTypeAdapter: FileTypeAdapter,
-    val onDeleteClicked: ((FileData) -> Unit)?
+    private val onDeleteClicked: ((FileData) -> Unit)?,
+    private val onExpandClicked: ((FileData) -> Unit)?
 ) :
     RecyclerView.Adapter<FileAdapter.FileViewHolder>() {
 
@@ -73,11 +74,9 @@ class FileAdapter(
             }
         }
 
-
-
-
         holder.expandButton.setOnClickListener {
-
+            val fileData = fileList[position] // Obtiene el FileData correspondiente a esta posición
+            onExpandClicked?.invoke(fileData)
         }
 
         holder.downloadButton.setOnClickListener {
