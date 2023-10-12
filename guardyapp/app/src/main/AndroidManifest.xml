@@ -55,7 +55,7 @@
         </activity>
 
         <activity
-            android:name=".ImageDetailActivity"
+            android:name=".ui.notifications.ImageDetailActivity"
             android:label="Guardy"
             android:exported="true">
             <intent-filter>

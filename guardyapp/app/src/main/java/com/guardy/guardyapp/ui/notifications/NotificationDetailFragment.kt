@@ -1,10 +1,7 @@
 package com.guardy.guardyapp.ui.notifications
 
 import android.app.Dialog
-import android.content.Intent
-import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.net.Uri
 import android.os.Bundle
 import android.util.Base64
 import android.util.Log
@@ -12,14 +9,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Button
-import android.widget.ImageView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.guardy.guardyapp.ImageDetailActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
@@ -28,8 +22,6 @@ import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
-import java.io.File
-import java.io.FileOutputStream
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -63,8 +55,11 @@ class NotificationDetailFragment : Fragment() {
             onExpandClicked = { fileData ->
             // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
             // Realiza la lógica para expandir la imagen en pantalla completa
-            expandImage(fileData)
-        }) }
+            expandImage(fileData) },
+            onDownloadClicked = { fileData ->
+                // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                // Realiza la lógica para expandir la imagen en pantalla completa
+                expandImage(fileData) }) }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())

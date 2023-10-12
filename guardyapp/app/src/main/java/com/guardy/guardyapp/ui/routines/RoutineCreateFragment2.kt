@@ -7,7 +7,6 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -23,7 +22,6 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.guardy.guardyapp.ImageDetailActivity
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
@@ -80,7 +78,7 @@ class RoutineCreateFragment2 : Fragment() {
                 // Esta es la función que se ejecutará cuando se haga clic en el botón de eliminación
                 // Realiza la lógica para eliminar el archivo
                 deleteFile(fileData)
-            }, null)
+            }, null, null)
 
 
         val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
