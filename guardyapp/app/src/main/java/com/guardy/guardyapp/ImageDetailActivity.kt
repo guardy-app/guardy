@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 class ImageDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_image_detail) // Asegúrate de que tengas un diseño XML apropiado
+        setContentView(R.layout.activity_image_detail)
 
         val imageUriString = intent.getStringExtra("imageUri")
         if (imageUriString != null) {
@@ -21,9 +21,4 @@ class ImageDetailActivity : AppCompatActivity() {
             // Puedes mostrar un mensaje de error o realizar alguna otra acción
         }
     }
-
-    override fun onBackPressed() {
-        super.onBackPressed()
-    }
-
 }
