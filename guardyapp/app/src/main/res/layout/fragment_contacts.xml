@@ -66,6 +66,7 @@
             android:layout_gravity="end|bottom"
             android:layout_margin="16dp"
             android:backgroundTint="#745F9A"
+            app:tint="#FFFFFF"
             android:contentDescription="Agregar nuevo contacto"
             android:onClick="@{()-> contactsFragment.goToAddContact()}"
             android:src="@drawable/baseline_add_24"

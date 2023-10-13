@@ -25,8 +25,10 @@ import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withContext
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -100,9 +102,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return routineDao.getAlarm(id)
     }
 
-    private suspend fun deleteRoutine(routine: Routine){
+    private suspend fun deleteRoutine(routine: Routine) {
         Log.d("RoutinesViewModel", "Deleting routine: $routine")
-        routineDao.delete(routine)
+        withContext(Dispatchers.IO) {
+            routineDao.delete(routine)
+        }
     }
 
     private suspend fun updateRoutine(r: Routine){
@@ -200,11 +204,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             val createRoutineRequest = CreateRoutineRequest(
                 routine.name,
                 routine.designatedContacts,
-                routine.isFavourite,
                 routine.isTimeBased,
                 routine.isLocationBased,
+                routine.isFavourite,
                 routine.shareLocationHistory
-
             )
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")

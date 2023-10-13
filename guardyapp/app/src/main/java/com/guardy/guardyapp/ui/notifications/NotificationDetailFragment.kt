@@ -1,22 +1,38 @@
 package com.guardy.guardyapp.ui.notifications
 
+import android.app.Dialog
+import android.app.DownloadManager
+import android.content.Context
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
+import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -27,6 +43,7 @@ class NotificationDetailFragment : Fragment() {
     private var _binding: FragmentNotificationAlertDetailBinding? = null
     private val binding get() = _binding!!
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -37,6 +54,7 @@ class NotificationDetailFragment : Fragment() {
         return binding.root
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val id = navigationArgs.notificationId
@@ -46,7 +64,15 @@ class NotificationDetailFragment : Fragment() {
 
 
         // Crear la instancia del adaptador
-        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA) }
+        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null,
+            onExpandClicked = { fileData ->
+            // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+            // Realiza la lógica para expandir la imagen en pantalla completa
+            expandImage(fileData) },
+            onDownloadClicked = { fileData ->
+                // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                // Realiza la lógica para expandir la imagen en pantalla completa
+                downloadFile(fileData) }) }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -101,4 +127,64 @@ class NotificationDetailFragment : Fragment() {
 
         }
     }
+
+    // Agrega esta función para expandir la imagen
+    private fun expandImage(fileData: FileData) {
+        val imageBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Convierte los bytes de la imagen en un bitmap
+        val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+        // Crear una vista de diálogo personalizada
+        val dialogView = ActivityImageDetailBinding.inflate(LayoutInflater.from(requireContext()))
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(dialogView.root)
+
+        // Configura el tamaño de la ventana emergente
+        val layoutParams = WindowManager.LayoutParams()
+        layoutParams.copyFrom(dialog.window?.attributes)
+        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT  // Ajusta el ancho
+        layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT // Ajusta la altura
+        dialog.window?.attributes = layoutParams
+
+        // Configura el botón de cierre
+        dialogView.closeButton.setOnClickListener {
+            // Cierra el diálogo
+            dialog.dismiss()
+        }
+
+        // Establece la imagen en la vista de diálogo
+        dialogView.imageView.setImageBitmap(bitmap)
+
+        // Muestra el diálogo
+        dialog.show()
+    }
+    private fun downloadFile(fileData: FileData) {
+        val decodedBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+        val fileName = fileData.fileName
+
+        // Extraer la extensión del nombre del archivo
+        val fileExtension = fileName.substringAfterLast(".", "")
+        val validFileExtension = if (fileExtension.isNotEmpty()) ".$fileExtension" else ""
+
+        val directory = Environment.DIRECTORY_DOWNLOADS
+        val path = Environment.getExternalStoragePublicDirectory(directory)
+        val file = File(path, fileName)
+
+        try {
+            val fileWithExtension = File(path, fileName + validFileExtension)
+            FileOutputStream(fileWithExtension).use { fileOutputStream ->
+                fileOutputStream.write(decodedBytes)
+                fileOutputStream.close()
+                guardyAlertDialog.showErrorMessage("Aviso","Archivo descargado con éxito en la carpeta 'Descargas'.",requireContext())
+            }
+        } catch (e: IOException) {
+            guardyAlertDialog.showErrorMessage("Error","El archivo no se pudo descargar.",requireContext())
+            e.printStackTrace()
+        }
+    }
+
+
+
+
 }

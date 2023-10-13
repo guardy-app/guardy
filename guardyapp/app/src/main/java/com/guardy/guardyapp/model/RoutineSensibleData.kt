@@ -18,7 +18,7 @@ import com.squareup.moshi.JsonClass
             entity = Routine::class,
             parentColumns = ["routine_id"],
             childColumns = ["routine_id"],
-            onDelete = ForeignKey.NO_ACTION
+            onDelete = ForeignKey.CASCADE
         )
     ])
 @TypeConverters(FileConverter::class)

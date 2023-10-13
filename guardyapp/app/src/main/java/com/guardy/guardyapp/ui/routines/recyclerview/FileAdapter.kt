@@ -1,13 +1,6 @@
 package com.guardy.guardyapp.ui.routines.recyclerview
 
-import android.Manifest
-import android.app.Activity
-import android.app.DownloadManager
-import android.content.Context
-import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
-import android.net.Uri
-import android.os.Environment
 import android.text.format.Formatter
 import android.util.Base64
 import android.view.LayoutInflater
@@ -15,9 +8,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
-import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.model.FileData
@@ -27,7 +17,13 @@ enum class FileTypeAdapter {
     CREACION_RUTINA,
     ALARMA_RECIBIDA
 }
-class FileAdapter(private val fileList: MutableList<FileData>, val fileTypeAdapter: FileTypeAdapter) :
+class FileAdapter(
+    private val fileList: MutableList<FileData>,
+    private val fileTypeAdapter: FileTypeAdapter,
+    private val onDeleteClicked: ((FileData) -> Unit)?,
+    private val onExpandClicked: ((FileData) -> Unit)?,
+    private val onDownloadClicked: ((FileData) -> Unit)?
+) :
     RecyclerView.Adapter<FileAdapter.FileViewHolder>() {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): FileViewHolder {
@@ -58,22 +54,35 @@ class FileAdapter(private val fileList: MutableList<FileData>, val fileTypeAdapt
 
         // Agrega un clic para eliminar el archivo
         holder.deleteButton.setOnClickListener {
-            // Elimina el archivo del almacenamiento (si es necesario)
-            // Si el archivo se almacena en el dispositivo, aquí puedes implementar la lógica para eliminarlo.
+            if (fileList.isNotEmpty()) {
+                val fileData = fileList[position] // Obtiene el FileData correspondiente a esta posición
+                // Elimina el archivo del almacenamiento (si es necesario)
+                // Si el archivo se almacena en el dispositivo, aquí puedes implementar la lógica para eliminarlo.
 
-            // Elimina el archivo de la lista
-            fileList.removeAt(position)
+                // Verifica si se trata del último elemento en la lista
+                if (fileList.size == 1) {
+                    // Maneja el caso del último elemento
+                    fileList.clear() // Borra la lista si es el último elemento
+                    onDeleteClicked?.let { it1 -> it1(fileData) } // Llama a la función onDeleteClicked con el FileData correspondiente
+                } else {
+                    // Elimina el archivo de la lista
+                    fileList.removeAt(position)
+                    onDeleteClicked?.let { it1 -> it1(fileData) } // Llama a la función onDeleteClicked con el FileData correspondiente
+                }
 
-            // Notifica al adaptador que se ha eliminado un elemento
-            notifyItemRemoved(position)
+                // Notifica al adaptador que se ha eliminado un elemento
+                notifyItemRemoved(position)
+            }
         }
 
         holder.expandButton.setOnClickListener {
-
+            val fileData = fileList[position] // Obtiene el FileData correspondiente a esta posición
+            onExpandClicked?.invoke(fileData)
         }
 
         holder.downloadButton.setOnClickListener {
-
+            val fileData = fileList[position] // Obtiene el FileData correspondiente a esta posición
+            onDownloadClicked?.invoke(fileData)
         }
 
     }

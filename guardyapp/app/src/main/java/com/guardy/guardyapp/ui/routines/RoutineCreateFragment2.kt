@@ -5,8 +5,10 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Bundle
 import android.provider.OpenableColumns
@@ -15,6 +17,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -24,6 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentRoutineCreate2Binding
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
@@ -33,6 +37,8 @@ import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 private const val FILE_PICKER_REQUEST_CODE = 123
+private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
+
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
 
@@ -47,6 +53,9 @@ class RoutineCreateFragment2 : Fragment() {
 
     private val fileList = mutableListOf<FileData>() // Lista para mantener los archivos
     private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
+
+    //Lista de archivos que vamos a querer compartir de la rutina
+    private lateinit var updatedFilesList : List<FileData>
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
@@ -67,8 +76,21 @@ class RoutineCreateFragment2 : Fragment() {
             viewModel.setShareLocationHistory(isChecked)
         }
 
-        // Crear la instancia del adaptador
-        adapter = FileAdapter(fileList,FileTypeAdapter.CREACION_RUTINA)
+// Crear la instancia del adaptador
+        adapter = FileAdapter(
+            fileList,
+            FileTypeAdapter.CREACION_RUTINA,
+            onDeleteClicked = { fileData ->
+                // Esta es la función que se ejecutará cuando se haga clic en el botón de eliminación
+                // Realiza la lógica para eliminar el archivo
+                deleteFile(fileData)
+            },
+            onExpandClicked = { fileData ->
+                // Esta es la función que se ejecutará cuando se haga clic en el botón de eliminación
+                // Realiza la lógica para eliminar el archivo
+                expandImage(fileData)
+            }, null)
+
 
         val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -83,6 +105,38 @@ class RoutineCreateFragment2 : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    // Agrega esta función para expandir la imagen
+    private fun expandImage(fileData: FileData) {
+        val imageBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Convierte los bytes de la imagen en un bitmap
+        val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+        // Crear una vista de diálogo personalizada
+        val dialogView = ActivityImageDetailBinding.inflate(LayoutInflater.from(requireContext()))
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(dialogView.root)
+
+        // Configura el tamaño de la ventana emergente
+        val layoutParams = WindowManager.LayoutParams()
+        layoutParams.copyFrom(dialog.window?.attributes)
+        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT  // Ajusta el ancho
+        layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT // Ajusta la altura
+        dialog.window?.attributes = layoutParams
+
+        // Configura el botón de cierre
+        dialogView.closeButton.setOnClickListener {
+            // Cierra el diálogo
+            dialog.dismiss()
+        }
+
+        // Establece la imagen en la vista de diálogo
+        dialogView.imageView.setImageBitmap(bitmap)
+
+        // Muestra el diálogo
+        dialog.show()
     }
 
     fun saveRoutineButtonPressed(){
@@ -227,43 +281,78 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     private fun saveFileToAppStorage(fileUri: Uri) {
-        val inputStream = requireContext().contentResolver.openInputStream(fileUri)
         val fileName = getFileName(fileUri)
         Log.d("CreateRoutineFragment2", "File name: $fileName")
 
-        if (inputStream != null) {
-            Log.d("CreateRoutineFragment2", "input stream: $inputStream")
-            val byteArray = inputStream.readBytes()
-            val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
+        // Verifica si el archivo ya existe en la lista
+        if (fileList.none { it.fileName == fileName }) {
+            val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+            if (inputStream != null) {
+                Log.d("CreateRoutineFragment2", "input stream: $inputStream")
+                val byteArray = inputStream.readBytes()
+                val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
 
-            val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
-                description = "",
-                routineId = ""  // Set a default value or obtain the routineId from the appropriate source
-            )
+                if(byteArray.size<MAX_FILE_SIZE_BYTES) {
+                    val currentData =
+                        viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
+                            description = "",
+                            routineId = ""  // Set a default value or obtain the routineId from the appropriate source
+                        )
 
-            val updatedFilesList = (currentData.files ?: emptyList()) + fileData  // Update files list with new FileData instance
-            Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
+                    val updatedFilesList = (currentData.files
+                        ?: emptyList()) + fileData  // Update files list with new FileData instance
+                    Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
 
-            viewModel.partialRoutineSensibleData.value = currentData.copy(
-                files = updatedFilesList
-            )
+                    viewModel.partialRoutineSensibleData.value = currentData.copy(
+                        files = updatedFilesList
+                    )
 
-            // Agrega el nuevo FileData a la lista en el adaptador
-            fileList.add(fileData)
+                    // Agrega el nuevo FileData a la lista en el adaptador
+                    fileList.add(fileData)
 
-            // Notifica al adaptador que los datos han cambiado
-            adapter.notifyDataSetChanged()
+                    // Notifica al adaptador que los datos han cambiado
+                    adapter.notifyDataSetChanged()
 
-            Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
-            // Notify user about successful file addition
-            guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
+                    Log.d(
+                        "CreateRoutineFragment2",
+                        "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}"
+                    )
+                    // Notify user about successful file addition
+                    guardyAlertDialog.showErrorMessage(
+                        "Aviso",
+                        "Archivo guardado con éxito.",
+                        requireContext()
+                    )
+                } else {
+                    // Notify user about successful file addition
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "El tamaño total permitido para adjuntar archivos es de 1MB.",
+                        requireContext()
+                    )
+                }
+            } else {
+                // Handle case where InputStream could not be obtained
+                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
+            }
         } else {
-            // Handle case where InputStream could not be obtained
-            guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
+            // Muestra un diálogo al usuario si el archivo ya existe
+            guardyAlertDialog.showErrorMessage("Aviso", "Ya has agregado este archivo.", requireContext())
         }
     }
 
+    private fun deleteFile(fileData: FileData) {
+        // Primero, elimina el archivo del adaptador
+        fileList.remove(fileData)
 
+        // A continuación, elimina el archivo de la lista en viewModel
+        val currentData = viewModel.partialRoutineSensibleData.value
+        currentData?.let { sensibleData ->
+            val updatedFilesList = sensibleData.files?.filter { it.fileName != fileData.fileName }
+            val updatedSensibleData = sensibleData.copy(files = updatedFilesList)
+            viewModel.partialRoutineSensibleData.value = updatedSensibleData
+        }
+    }
 
     @SuppressLint("Range")
     private fun getFileName(uri: Uri): String {
@@ -291,7 +380,7 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     fun onInfoMultimImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 8kB",requireContext())
+        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 1MB",requireContext())
     }
 
     private fun goToAllRoutines(){

@@ -53,6 +53,7 @@
             android:contentDescription="Crear nueva rutina"
             android:onClick="@{()-> routinesFragment.createNewRoutine()}"
             android:src="@drawable/baseline_add_24"
+            app:tint="#FFFFFF"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 
