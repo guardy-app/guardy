@@ -1,5 +1,5 @@
 package com.guardy.guardyapp
-import com.guardy.guardyapp.security.KeyManager
+import com.guardy.guardyapp.utils.KeyManager
 import java.security.KeyPair
 import java.security.KeyPairGenerator
 

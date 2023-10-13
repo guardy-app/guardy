@@ -36,6 +36,13 @@
                 android:contentDescription="Deshacer"
                 android:src="@drawable/ic_undo" />
 
+            <TextView
+                android:id="@+id/instructionTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|center"
+                android:text="Selecciona la zona"/>
+
             <com.google.android.material.floatingactionbutton.FloatingActionButton
                 android:id="@+id/menu_fab"
                 android:layout_width="wrap_content"

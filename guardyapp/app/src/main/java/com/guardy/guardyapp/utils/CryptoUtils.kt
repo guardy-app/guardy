@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.security
+package com.guardy.guardyapp.utils
 
 import java.security.PrivateKey
 import java.security.PublicKey

@@ -1,12 +1,16 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.LocationManager
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -18,6 +22,7 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolygonOptions
 import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.card.MaterialCardView
@@ -27,11 +32,8 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateSelectSafeLocationsBinding
-
-import android.Manifest
-import android.content.pm.PackageManager
-import com.google.android.gms.maps.model.MarkerOptions
 import com.guardy.guardyapp.model.RoutineSafeLocation
+import com.guardy.guardyapp.utils.GeometryUtils
 
 
 enum class ZoneMarkupMode {
@@ -49,7 +51,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         )
     }
 
-    var currentMode = ZoneMarkupMode.ROUTE
+    private var currentMode = ZoneMarkupMode.ROUTE
     private lateinit var googleMap: GoogleMap
 
     override fun onCreateView(
@@ -85,13 +87,13 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
                 ZoneMarkupMode.ZONE -> {
                     if (zonePoints.size > 0) {
                         zonePoints.removeLast()
-                        drawZone()
+                        handleZoneClick(null)
                     }
                 }
                 ZoneMarkupMode.ROUTE -> {
                     if (routePoints.size > 0) {
                         routePoints.removeLast()
-                        drawPolyLine()
+                        drawRoute()
                     }
                 }
             }
@@ -101,24 +103,42 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
             closeSheetMenu()
         }
 
+
         binding.buttonRoute.setOnClickListener {
+
+
+            if (currentMode == ZoneMarkupMode.ROUTE ) {
+                closeSheetMenu()
+                return@setOnClickListener
+            }
+
             if (currentMode == ZoneMarkupMode.ZONE && zonePoints.size > 0) {
                 // TODO: Show dialog to inform user that previous drawing will be deleted
 
                 clearMap()
             }
 
+            binding.instructionTextView.text =
+                getString(R.string.zone_selection_route_prompt)
             currentMode = ZoneMarkupMode.ROUTE
             updateButtons()
             closeSheetMenu()
         }
 
         binding.buttonZone.setOnClickListener {
+            if (currentMode == ZoneMarkupMode.ZONE ) {
+                closeSheetMenu()
+                return@setOnClickListener
+            }
+
+
             if (currentMode == ZoneMarkupMode.ROUTE && routePoints.size > 0) {
                 // TODO: Show dialog to inform user that previous drawing will be deleted
                 clearMap()
             }
 
+            binding.instructionTextView.text =
+                getString(R.string.zone_selection_zone_prompt)
             currentMode = ZoneMarkupMode.ZONE
             updateButtons()
             closeSheetMenu()
@@ -245,10 +265,50 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
                 ZoneMarkupMode.ROUTE -> handleRouteClick(latLng)
             }        
         }
+
+        when (currentMode){
+            ZoneMarkupMode.ZONE -> binding.instructionTextView.text =
+                getString(R.string.zone_selection_zone_prompt)
+            ZoneMarkupMode.ROUTE -> binding.instructionTextView.text =
+                getString(R.string.zone_selection_route_prompt)
+        }
     }
 
-    private fun handleZoneClick(latLng: LatLng) {
-        zonePoints.add(latLng)
+
+    private fun handleZoneClick(latLng: LatLng?) {
+
+        if (zonePoints.size == REQUIRED_POINTS) {
+            // If there are already 4 points, remove the last one
+            Toast.makeText(requireContext(), "Solo puedes seleccionar $REQUIRED_POINTS puntos", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+
+        if (latLng != null) {
+            zonePoints.add(latLng)
+        }
+
+        googleMap.clear()
+        drawMarkersOnPoints(zonePoints)
+
+        val pointsRemaining = REQUIRED_POINTS - zonePoints.size
+
+        if (pointsRemaining == 4) {
+            binding.instructionTextView.text = getString(R.string.zone_selection_zone_prompt)
+            return
+        }
+
+        if (pointsRemaining == 1) {
+            binding.instructionTextView.text = getString(R.string.zone_selection_1_remaining)
+            return
+        }
+
+        if (pointsRemaining > 0) {
+            binding.instructionTextView.text =
+                getString(R.string.zone_selection_N_remaining, pointsRemaining)
+            return
+        }
+
         drawZone()
     }
 
@@ -263,35 +323,41 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         }
     }
 
+
     private fun drawZone() {
-        // Clear previous drawings
-        googleMap.clear()
 
-        drawMarkersOnPoints(zonePoints)
+        // Check if there are exactly 4 points to draw a trapezoid
+        if (zonePoints.size == REQUIRED_POINTS) {
 
-        // Check if there are enough points to draw a trapezoid
-        if (zonePoints.size >= 3) {
+
+            val sortedPoints = GeometryUtils.findValidPermutation(zonePoints)
 
             // Create a PolygonOptions object
             val polygonOptions = PolygonOptions()
-            polygonOptions.addAll(zonePoints)
+            polygonOptions.addAll(sortedPoints!!)
+            // lOG points
+            Log.d("Points", sortedPoints.toString())
 
             // Set some properties (optional)
             polygonOptions.strokeWidth(5f)
-            polygonOptions.strokeColor(Color.RED)
+            polygonOptions.strokeColor(Color.GREEN)
+            polygonOptions.fillColor(Color.argb(70, 50, 150, 50))  // This fills the trapezoid with a semi-transparent red color
+
 
             // Add the polygon to the map
             googleMap.addPolygon(polygonOptions)
+
+            binding.instructionTextView.text = getString(R.string.zone_selection_selected)
         }
     }
 
     private fun handleRouteClick(latLng: LatLng) {
         // Add point to routePoints
         routePoints.add(latLng)
-        drawPolyLine()
+        drawRoute()
     }
 
-    private fun drawPolyLine() {
+    private fun drawRoute() {
         // Clear previous drawings
         googleMap.clear()
 
@@ -303,7 +369,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         // Set some properties (optional)
         polylineOptions.width(5f)
-        polylineOptions.color(Color.BLUE)
+        polylineOptions.color(Color.GREEN)
 
         // Add the polyline to the map
         googleMap.addPolyline(polylineOptions)
@@ -343,5 +409,6 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     companion object {
         private const val REQUEST_LOCATION_PERMISSION_CODE = 1
+        private const val REQUIRED_POINTS = 4
     }
 }

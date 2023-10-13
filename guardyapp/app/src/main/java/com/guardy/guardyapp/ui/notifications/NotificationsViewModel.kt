@@ -11,10 +11,9 @@ import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
-import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.security.CryptoUtils
-import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.utils.CryptoUtils
+import com.guardy.guardyapp.utils.KeystoreUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.launch
