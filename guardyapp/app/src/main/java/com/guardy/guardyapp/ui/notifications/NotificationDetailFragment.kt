@@ -1,14 +1,21 @@
 package com.guardy.guardyapp.ui.notifications
 
 import android.app.Dialog
+import android.app.DownloadManager
+import android.content.Context
 import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -22,6 +29,9 @@ import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
@@ -42,6 +52,7 @@ class NotificationDetailFragment : Fragment() {
         return binding.root
     }
 
+    @RequiresApi(Build.VERSION_CODES.Q)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val id = navigationArgs.notificationId
@@ -59,7 +70,7 @@ class NotificationDetailFragment : Fragment() {
             onDownloadClicked = { fileData ->
                 // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
                 // Realiza la lógica para expandir la imagen en pantalla completa
-                expandImage(fileData) }) }
+                downloadFile(fileData) }) }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -146,6 +157,31 @@ class NotificationDetailFragment : Fragment() {
         // Muestra el diálogo
         dialog.show()
     }
+    private fun downloadFile(fileData: FileData) {
+        val decodedBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+        val fileName = fileData.fileName
+
+        // Extraer la extensión del nombre del archivo
+        val fileExtension = fileName.substringAfterLast(".", "")
+        val validFileExtension = if (fileExtension.isNotEmpty()) ".$fileExtension" else ""
+
+        val directory = Environment.DIRECTORY_DOWNLOADS
+        val path = Environment.getExternalStoragePublicDirectory(directory)
+        val file = File(path, fileName)
+
+        try {
+            val fileWithExtension = File(path, fileName + validFileExtension)
+            FileOutputStream(fileWithExtension).use { fileOutputStream ->
+                fileOutputStream.write(decodedBytes)
+                fileOutputStream.close()
+                Toast.makeText(requireContext(), "File downloaded successfully", Toast.LENGTH_SHORT).show()
+            }
+        } catch (e: IOException) {
+            Toast.makeText(requireContext(), "Failed to download the file", Toast.LENGTH_SHORT).show()
+            e.printStackTrace()
+        }
+    }
+
 
 
 
