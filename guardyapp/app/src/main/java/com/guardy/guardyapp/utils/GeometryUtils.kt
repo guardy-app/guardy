@@ -68,13 +68,13 @@ object GeometryUtils {
         return true
     }
 
-    fun findValidPermutation(points: MutableList<LatLng>): List<LatLng>? {
+    fun findValidPermutation(points: List<LatLng>): List<LatLng>? {
         val permutations = ArrayList<List<LatLng>>()
         generatePermutations(points, 0, permutations)
         return permutations.find { isValidPermutation(it) }
     }
 
-    private fun generatePermutations(array: MutableList<LatLng>, index: Int, result: ArrayList<List<LatLng>>) {
+    private fun generatePermutations(array: List<LatLng>, index: Int, result: ArrayList<List<LatLng>>) {
         if (index >= array.size - 1) {
             result.add(array.toList())
         } else {

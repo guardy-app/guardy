@@ -62,7 +62,7 @@ class MenuFragment : Fragment() {
 
     private fun exitSession(){
         TokenManager.saveToken("")
-        MyFirebaseMessagingService().deleteToken()
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = MenuFragmentDirections.actionNavigationSettingsToNavigationLogin()
         findNavController().navigate(action)
     }

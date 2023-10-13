@@ -35,8 +35,9 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     private val _partialRoutine by lazy { MutableLiveData<Routine>() }
     val partialRoutine: LiveData<Routine> get() = _partialRoutine
 
-    val partialRoutineSensibleData = MutableLiveData<RoutineSensibleData>()
+    val partialRoutineSensibleData by lazy { MutableLiveData<RoutineSensibleData>() }
 
+    val partialRoutineSafeLocation by lazy { MutableLiveData<RoutineSafeLocation>() }
 
 
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
@@ -149,6 +150,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * @param routine The [Routine] object to be saved.
      */
     fun saveRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
+        if (routine.isLocationBased) {
+            routineSensibleData.routineSafeLocation = partialRoutineSafeLocation.value!!
+        }
+
         _saveRoutineStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -180,6 +185,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     fun deletePartialRoutine(){
         _partialRoutine.value = null
+        partialRoutineSensibleData.value = null
+        partialRoutineSafeLocation.value = null
     }
 
     /**
@@ -489,7 +496,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
-        //_partialRoutine.value!!.routineSafeLocation = routineSafeLocation
+        partialRoutineSafeLocation.value = routineSafeLocation
     }
 
 
