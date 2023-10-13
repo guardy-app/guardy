@@ -16,7 +16,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo">
 
         <!-- Buscador -->
         <androidx.appcompat.widget.SearchView
@@ -54,22 +55,23 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:layout_marginBottom="358dp"
-            app:layout_constraintBottom_toTopOf="@+id/goToAddContact"
+            app:layout_constraintBottom_toTopOf="@+id/extended_fab"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_all_contacts" />
 
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/goToAddContact"
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/extended_fab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="end|bottom"
             android:layout_margin="16dp"
+            android:text="Nuevo contacto"
+            android:textColor="@color/white"
+            app:icon="@drawable/baseline_add_24"
+            app:iconTint="@android:color/white"
             android:backgroundTint="#745F9A"
             app:tint="#FFFFFF"
-            android:contentDescription="Agregar nuevo contacto"
             android:onClick="@{()-> contactsFragment.goToAddContact()}"
-            android:src="@drawable/baseline_add_24"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
 

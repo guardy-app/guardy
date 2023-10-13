@@ -13,7 +13,8 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="match_parent"
+            android:background="@drawable/fondo_cards">
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/routine_item_name"
@@ -22,7 +23,7 @@
                 android:textColor="#FFFFFF"
                 android:textSize="20sp"
                 android:fontFamily="@font/work_sans_medium"
-                android:text="ALERTA"
+                android:text="Rutina"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toTopOf="parent"

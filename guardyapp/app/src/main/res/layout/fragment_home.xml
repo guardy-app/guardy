@@ -16,7 +16,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_Fav_Routines"
@@ -255,20 +256,21 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines"/>
 
-
-        <com.google.android.material.floatingactionbutton.FloatingActionButton
-            android:id="@+id/fab"
+        <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+            android:id="@+id/extended_fab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
-            android:layout_gravity="end|bottom"
+            android:text="Nueva rutina"
+            android:textColor="@color/white"
+            app:icon="@drawable/baseline_add_24"
+            app:iconTint="@android:color/white"
             android:backgroundTint="#745F9A"
-            android:contentDescription="Crear nueva rutina"
-            android:onClick="@{()-> homeFragment.goToCreateRoutines()}"
-            android:src="@drawable/baseline_add_24"
             app:tint="#FFFFFF"
+            android:onClick="@{()-> homeFragment.goToCreateRoutines()}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />
+
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

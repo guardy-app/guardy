@@ -8,96 +8,96 @@
         android:layout_margin="8dp"
         app:cardCornerRadius="8dp">
 
-    <!-- item_file.xml -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <!-- Miniatura del archivo -->
-        <ImageView
-            android:id="@+id/thumbnailImageView"
-            android:layout_width="50dp"
-            android:layout_height="50dp"
-            android:layout_gravity="center_vertical"
-            android:src="@drawable/ic_default_thumbnail"/>
-
-        <!-- Contenedor vertical para el nombre del archivo y el tamaño -->
+        <!-- item_file.xml -->
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:layout_gravity="center_vertical"
-            android:layout_marginStart="8dp">
+            android:orientation="horizontal">
 
-            <!-- Muestra el nombre del archivo -->
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/fileNameTextView"
+            <!-- Miniatura del archivo -->
+            <ImageView
+                android:id="@+id/thumbnailImageView"
+                android:layout_width="50dp"
+                android:layout_height="50dp"
+                android:layout_gravity="center_vertical"
+                android:src="@drawable/ic_default_thumbnail"/>
+
+            <!-- Contenedor vertical para el nombre del archivo y el tamaño -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/work_sans_medium"
-                android:minLines="1"
-                android:scrollbars="vertical"
-                android:textColor="#9B9B9B"
-                android:textSize="14sp" />
+                android:layout_weight="1"
+                android:orientation="vertical"
+                android:layout_gravity="center_vertical"
+                android:layout_marginStart="8dp">
 
-            <!-- Muestra el tamaño del archivo -->
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/fileSizeTextView"
+                <!-- Muestra el nombre del archivo -->
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/fileNameTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:minLines="1"
+                    android:scrollbars="vertical"
+                    android:textColor="#9B9B9B"
+                    android:textSize="14sp" />
+
+                <!-- Muestra el tamaño del archivo -->
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/fileSizeTextView"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="@font/work_sans_medium"
+                    android:minLines="1"
+                    android:scrollbars="vertical"
+                    android:textColor="#9B9B9B"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Botón para expandir el archivo -->
+            <ImageView
+                android:id="@+id/expandButton"
+                android:layout_width="35dp"
+                android:layout_height="35dp"
+                android:src="@drawable/ic_expand"
+                android:layout_gravity="center_vertical">
+            </ImageView>
+
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/work_sans_medium"
-                android:minLines="1"
-                android:scrollbars="vertical"
-                android:textColor="#9B9B9B"
-                android:textSize="14sp" />
+                android:layout_gravity="center_vertical">
+                <!-- Botón para eliminar el archivo -->
+                <ImageView
+                    android:id="@+id/deleteButton"
+                    android:layout_width="35dp"
+                    android:layout_height="35dp"
+                    android:src="@drawable/ic_delete_forever"
+                    android:layout_gravity="center_vertical"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+                </ImageView>
+
+                <!-- Botón para descargar el archivo -->
+                <ImageView
+                    android:id="@+id/downloadButton"
+                    android:layout_width="35dp"
+                    android:layout_height="35dp"
+                    android:layout_gravity="center_vertical"
+                    android:src="@drawable/ic_file_download"
+                    android:visibility="gone"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent">
+
+                </ImageView>
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
+
         </LinearLayout>
-
-        <!-- Botón para expandir el archivo -->
-        <ImageView
-            android:id="@+id/expandButton"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:src="@drawable/ic_expand"
-            android:layout_gravity="center_vertical">
-        </ImageView>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center_vertical">
-            <!-- Botón para eliminar el archivo -->
-            <ImageView
-                android:id="@+id/deleteButton"
-                android:layout_width="35dp"
-                android:layout_height="35dp"
-                android:src="@drawable/ic_delete_forever"
-                android:layout_gravity="center_vertical"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-            </ImageView>
-
-            <!-- Botón para descargar el archivo -->
-            <ImageView
-                android:id="@+id/downloadButton"
-                android:layout_width="35dp"
-                android:layout_height="35dp"
-                android:layout_gravity="center_vertical"
-                android:src="@drawable/ic_file_download"
-                android:visibility="gone"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-            </ImageView>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-    </LinearLayout>
     </androidx.cardview.widget.CardView>
 </layout>

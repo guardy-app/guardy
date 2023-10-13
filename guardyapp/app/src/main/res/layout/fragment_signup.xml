@@ -14,7 +14,8 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/titleSignUp"
@@ -23,7 +24,7 @@
             android:fontFamily="@font/work_sans_medium"
             android:gravity="center"
             android:text="@string/app_name"
-            android:textColor="#4E4E4E"
+            android:textColor="@color/white"
             android:textSize="24sp"
             android:textStyle="normal|bold"
             android:layout_marginTop="10dp"
@@ -229,7 +230,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:text="Acepto los"
-                android:textColor="#5B5B5B"
+                android:textColor="@color/white"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
@@ -259,7 +260,7 @@
             android:onClick="@{() -> signUpFragment.register()}"
             android:text="@string/button_signup"
             android:textAlignment="center"
-            android:textColor="#FFFFFF"
+            android:textColor="@color/white"
             android:textSize="16sp"
             android:textStyle="bold"
             app:layout_constraintEnd_toEndOf="parent"
