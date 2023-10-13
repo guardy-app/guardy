@@ -26,6 +26,7 @@ import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
@@ -42,6 +43,7 @@ class NotificationDetailFragment : Fragment() {
     private var _binding: FragmentNotificationAlertDetailBinding? = null
     private val binding get() = _binding!!
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -174,10 +176,10 @@ class NotificationDetailFragment : Fragment() {
             FileOutputStream(fileWithExtension).use { fileOutputStream ->
                 fileOutputStream.write(decodedBytes)
                 fileOutputStream.close()
-                Toast.makeText(requireContext(), "File downloaded successfully", Toast.LENGTH_SHORT).show()
+                guardyAlertDialog.showErrorMessage("Aviso","Archivo descargado con éxito en la carpeta 'Descargas'.",requireContext())
             }
         } catch (e: IOException) {
-            Toast.makeText(requireContext(), "Failed to download the file", Toast.LENGTH_SHORT).show()
+            guardyAlertDialog.showErrorMessage("Error","El archivo no se pudo descargar.",requireContext())
             e.printStackTrace()
         }
     }
