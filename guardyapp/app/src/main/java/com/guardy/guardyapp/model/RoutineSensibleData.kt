@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
@@ -38,6 +39,9 @@ data class RoutineSensibleData(
 
     @Json(name = "files")
     @ColumnInfo(name = "files")
-    val files: List<FileData>? = null
+    val files: List<FileData>? = null,
 
+    @Json(name = "routine_safe_location")
+    @Embedded(prefix = "routine_safe_location_")
+    val routineSafeLocation: RoutineSafeLocation? = null
 )

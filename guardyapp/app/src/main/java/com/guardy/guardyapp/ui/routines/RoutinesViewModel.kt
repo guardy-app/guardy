@@ -486,7 +486,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
-        _partialRoutine.value!!.routineSafeLocation = routineSafeLocation
+        //_partialRoutine.value!!.routineSafeLocation = routineSafeLocation
     }
 
 

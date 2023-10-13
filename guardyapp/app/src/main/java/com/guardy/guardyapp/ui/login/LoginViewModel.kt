@@ -71,6 +71,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     TokenManager.saveUserId(body.id)
                     TokenManager.setDebugMode(false)
                     generatePublicKey(body.id)
+                    TokenManager.putFirebaseTokenToServer() // maybe not needed here?
                     _loginResult.value = GuardyTransactionResult.Success(user)
 
 

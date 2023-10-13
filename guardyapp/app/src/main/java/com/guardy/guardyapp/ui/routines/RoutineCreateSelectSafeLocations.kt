@@ -305,14 +305,10 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     private fun handleZoneClick(latLng: LatLng?) {
 
-        if (zonePoints.size == REQUIRED_POINTS && false) {
-            // If there are already 4 points, remove the last one
-            val a = PolyUtil.containsLocation(latLng!!, zonePoints, true)
-            Toast.makeText(requireContext(), "$a", Toast.LENGTH_SHORT).show()
-            //Toast.makeText(requireContext(), "Solo puedes seleccionar $REQUIRED_POINTS puntos", Toast.LENGTH_SHORT).show()
+        if (zonePoints.size == REQUIRED_POINTS) {
+            Toast.makeText(requireContext(), "Solo puedes seleccionar $REQUIRED_POINTS puntos", Toast.LENGTH_SHORT).show()
             return
         }
-
 
         if (latLng != null) {
             zonePoints.add(latLng)
@@ -363,12 +359,10 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         // Create a PolygonOptions object
         val polygonOptions = PolygonOptions()
         polygonOptions.addAll(sortedPoints!!)
-        // lOG points
-        Log.d("Points", sortedPoints.toString())
 
         // Set some properties (optional)
         polygonOptions.strokeWidth(5f)
-        polygonOptions.strokeColor(Color.GREEN)
+        polygonOptions.strokeColor(ContextCompat.getColor(requireContext(), R.color.green_trigger))
         polygonOptions.fillColor(Color.argb(70, 50, 150, 50))  // This fills the trapezoid with a semi-transparent red color
 
 
@@ -396,8 +390,8 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         polylineOptions.addAll(routePoints)
 
         // Set some properties (optional)
-        polylineOptions.width(5f)
-        polylineOptions.color(Color.GREEN)
+        polylineOptions.width(10f)
+        polylineOptions.color(ContextCompat.getColor(requireContext(), R.color.green_trigger))
 
         // Add the polyline to the map
         googleMap.addPolyline(polylineOptions)
@@ -421,6 +415,11 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
             return
         }
 
+        if (currentMode == ZoneMarkupMode.ROUTE && routePoints.size < 2) {
+            Toast.makeText(requireContext(), "Debes seleccionar al menos 2 puntos", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val routineSafeLocation = RoutineSafeLocation(
             currentMode,
             200.0, // TODO: Change this to a user defined value
@@ -436,10 +435,6 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         findNavController().navigate(action)
     }
 
-    fun onChangedMyMindClick() {
-        val action = RoutineCreateSelectSafeLocationsDirections.actionRoutineCreateSelectSafeLocationsToNavigationRoutineCreate2()
-        findNavController().navigate(action)
-    }
 
     companion object {
         private const val REQUEST_LOCATION_PERMISSION_CODE = 1

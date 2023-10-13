@@ -65,9 +65,5 @@ data class Routine(
     @ColumnInfo(name = "save_location_history")
     var shareLocationHistory: Boolean = false,
 
-    @Json(name = "routineSafeLocation")
-    @Embedded
-    var routineSafeLocation: RoutineSafeLocation? = null
-
     )
 
