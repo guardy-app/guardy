@@ -13,11 +13,10 @@ import com.guardy.guardyapp.model.User
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
-import com.guardy.guardyapp.security.CryptoUtils
-import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.utils.CryptoUtils
+import com.guardy.guardyapp.utils.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
-import retrofit2.HttpException
 import retrofit2.Response
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
@@ -72,6 +71,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                     TokenManager.saveUserId(body.id)
                     TokenManager.setDebugMode(false)
                     generatePublicKey(body.id)
+                    TokenManager.putFirebaseTokenToServer() // maybe not needed here?
                     _loginResult.value = GuardyTransactionResult.Success(user)
 
 

@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.security
+package com.guardy.guardyapp.utils
 
 import java.security.SecureRandom
 import javax.crypto.Cipher

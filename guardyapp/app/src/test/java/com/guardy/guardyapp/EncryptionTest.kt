@@ -1,7 +1,7 @@
 package com.guardy.guardyapp
 
 import com.guardy.guardyapp.model.RoutineSensibleData
-import com.guardy.guardyapp.security.CryptoUtils
+import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import org.junit.Test

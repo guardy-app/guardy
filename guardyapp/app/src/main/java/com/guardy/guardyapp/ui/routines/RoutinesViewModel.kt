@@ -19,10 +19,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
-import com.guardy.guardyapp.security.CryptoUtils
-import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.Dispatchers
@@ -485,9 +485,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     fun setShareLocationHistory(checked: Boolean) {
-        _partialRoutine.value?.shareLocationHistory = checked
+        _partialRoutine.value!!.shareLocationHistory = checked
+    }
 
-
+    fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
+        //_partialRoutine.value!!.routineSafeLocation = routineSafeLocation
     }
 
 
