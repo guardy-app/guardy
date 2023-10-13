@@ -1,7 +1,10 @@
 package com.guardy.guardyapp.utils
 
+import android.util.Log
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.PolyUtil
 import java.util.Collections
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 
@@ -38,9 +41,31 @@ object GeometryUtils {
                 q.longitude >= min(p.longitude, r.longitude)
     }
 
-    private fun isValidPermutation(points: List<LatLng>): Boolean {
+    private fun isValidPermutationOld(points: List<LatLng>): Boolean {
         return !isIntersecting(points[0], points[1], points[2], points[3]) &&
                 !isIntersecting(points[1], points[2], points[3], points[0])
+    }
+
+    private fun isValidPermutation(points: List<LatLng>): Boolean {
+        val n = points.size
+        if (n < 4) return true  // If there are less than 4 points, no intersection can occur
+
+        for (i in 0 until n) {
+            for (j in i + 1 until n) {
+                val segment1Start = points[i]
+                val segment1End = points[(i + 1) % n]
+                val segment2Start = points[j]
+                val segment2End = points[(j + 1) % n]
+
+                // Skip adjacent segments as they share a vertex and are allowed to "intersect" at that vertex
+                if (abs(i - j) == 1 || abs(i - j) == n - 1) continue
+
+                if (isIntersecting(segment1Start, segment1End, segment2Start, segment2End)) {
+                    return false
+                }
+            }
+        }
+        return true
     }
 
     fun findValidPermutation(points: MutableList<LatLng>): List<LatLng>? {
@@ -60,5 +85,23 @@ object GeometryUtils {
             }
         }
     }
+
+    fun findDistanceToPolyline(polylinePoints: List<LatLng>, point: LatLng): Double {
+        var minDistance = Double.MAX_VALUE
+
+        for (i in 0 until polylinePoints.size - 1) {
+            val segmentStart = polylinePoints[i]
+            val segmentEnd = polylinePoints[i + 1]
+            val distance = PolyUtil.distanceToLine(point, segmentStart, segmentEnd)
+            if (distance < minDistance) {
+                minDistance = distance
+            }
+            Log.d("GeoMath", "Segment $i to ${i + 1} ($segmentStart -> $segmentEnd), distance: $distance, minDistance: $minDistance")
+        }
+
+        Log.d("GeoMath", "Final minDistance: $minDistance")
+        return minDistance
+    }
+
 
 }

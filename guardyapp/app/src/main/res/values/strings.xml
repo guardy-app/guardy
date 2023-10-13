@@ -149,7 +149,7 @@
     <string name="zone_selection_1_remaining">Selecciona 1 punto más</string>
     <string name="zone_selection_N_remaining">Selecciona %d puntos más</string>
     <string name="zone_selection_selected">Zona seleccionada!</string>
-    <string name="zone_selection_zone_prompt">Selecciona 4 puntos para formar una zona segura</string>
+    <string name="zone_selection_zone_prompt">Selecciona %d puntos para formar una zona segura</string>
     <string name="zone_selection_route_prompt">Selecciona los puntos por los que quieres que pase tu ruta</string>
 
 </resources>

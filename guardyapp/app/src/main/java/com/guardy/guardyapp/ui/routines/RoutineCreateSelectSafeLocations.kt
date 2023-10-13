@@ -11,6 +11,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
@@ -28,6 +29,7 @@ import com.google.android.gms.maps.model.PolylineOptions
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.transition.MaterialContainerTransform
+import com.google.maps.android.PolyUtil
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
@@ -106,23 +108,35 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         binding.buttonRoute.setOnClickListener {
 
-
             if (currentMode == ZoneMarkupMode.ROUTE ) {
                 closeSheetMenu()
                 return@setOnClickListener
             }
 
             if (currentMode == ZoneMarkupMode.ZONE && zonePoints.size > 0) {
-                // TODO: Show dialog to inform user that previous drawing will be deleted
-
-                clearMap()
+                // Show dialog to inform user that previous drawing will be deleted
+                val builder = AlertDialog.Builder(requireContext())
+                builder.setTitle("Reiniciar dibujo")
+                builder.setMessage("Cambiar de modo borrará el dibujo actual. ¿Deseas continuar?")
+                builder.setPositiveButton("Si") { _, _ ->
+                    clearMap()
+                    binding.instructionTextView.text =
+                        getString(R.string.zone_selection_route_prompt)
+                    currentMode = ZoneMarkupMode.ROUTE
+                    updateButtons()
+                    closeSheetMenu()
+                }
+                builder.setNegativeButton("Cancelar") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
+            } else {
+                binding.instructionTextView.text =
+                    getString(R.string.zone_selection_route_prompt)
+                currentMode = ZoneMarkupMode.ROUTE
+                updateButtons()
+                closeSheetMenu()
             }
-
-            binding.instructionTextView.text =
-                getString(R.string.zone_selection_route_prompt)
-            currentMode = ZoneMarkupMode.ROUTE
-            updateButtons()
-            closeSheetMenu()
         }
 
         binding.buttonZone.setOnClickListener {
@@ -131,17 +145,31 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
                 return@setOnClickListener
             }
 
-
             if (currentMode == ZoneMarkupMode.ROUTE && routePoints.size > 0) {
-                // TODO: Show dialog to inform user that previous drawing will be deleted
-                clearMap()
-            }
+                // Show dialog to inform user that previous drawing will be deleted
+                val builder = AlertDialog.Builder(requireContext())
+                builder.setTitle("Reiniciar dibujo")
+                builder.setMessage("Cambiar de modo borrará el dibujo actual. ¿Deseas continuar?")
+                builder.setPositiveButton("Si") { _, _ ->
+                    clearMap()
+                    binding.instructionTextView.text =
+                        getString(R.string.zone_selection_zone_prompt, REQUIRED_POINTS)
+                    currentMode = ZoneMarkupMode.ZONE
+                    updateButtons()
+                    closeSheetMenu()
+                }
+                builder.setNegativeButton("Cancelar") { dialog, _ ->
+                    dialog.dismiss()
+                }
+                builder.show()
 
-            binding.instructionTextView.text =
-                getString(R.string.zone_selection_zone_prompt)
-            currentMode = ZoneMarkupMode.ZONE
-            updateButtons()
-            closeSheetMenu()
+            } else {
+                binding.instructionTextView.text =
+                    getString(R.string.zone_selection_zone_prompt, REQUIRED_POINTS)
+                currentMode = ZoneMarkupMode.ZONE
+                updateButtons()
+                closeSheetMenu()
+            }
         }
 
         binding.apply {
@@ -277,9 +305,11 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     private fun handleZoneClick(latLng: LatLng?) {
 
-        if (zonePoints.size == REQUIRED_POINTS) {
+        if (zonePoints.size == REQUIRED_POINTS && false) {
             // If there are already 4 points, remove the last one
-            Toast.makeText(requireContext(), "Solo puedes seleccionar $REQUIRED_POINTS puntos", Toast.LENGTH_SHORT).show()
+            val a = PolyUtil.containsLocation(latLng!!, zonePoints, true)
+            Toast.makeText(requireContext(), "$a", Toast.LENGTH_SHORT).show()
+            //Toast.makeText(requireContext(), "Solo puedes seleccionar $REQUIRED_POINTS puntos", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -293,7 +323,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         val pointsRemaining = REQUIRED_POINTS - zonePoints.size
 
-        if (pointsRemaining == 4) {
+        if (pointsRemaining == REQUIRED_POINTS) {
             binding.instructionTextView.text = getString(R.string.zone_selection_zone_prompt)
             return
         }
@@ -310,6 +340,8 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
         }
 
         drawZone()
+
+
     }
 
     private fun drawMarkersOnPoints(points: List<LatLng>) {
@@ -326,29 +358,25 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
     private fun drawZone() {
 
-        // Check if there are exactly 4 points to draw a trapezoid
-        if (zonePoints.size == REQUIRED_POINTS) {
+        val sortedPoints = GeometryUtils.findValidPermutation(zonePoints)
+
+        // Create a PolygonOptions object
+        val polygonOptions = PolygonOptions()
+        polygonOptions.addAll(sortedPoints!!)
+        // lOG points
+        Log.d("Points", sortedPoints.toString())
+
+        // Set some properties (optional)
+        polygonOptions.strokeWidth(5f)
+        polygonOptions.strokeColor(Color.GREEN)
+        polygonOptions.fillColor(Color.argb(70, 50, 150, 50))  // This fills the trapezoid with a semi-transparent red color
 
 
-            val sortedPoints = GeometryUtils.findValidPermutation(zonePoints)
+        // Add the polygon to the map
+        googleMap.addPolygon(polygonOptions)
 
-            // Create a PolygonOptions object
-            val polygonOptions = PolygonOptions()
-            polygonOptions.addAll(sortedPoints!!)
-            // lOG points
-            Log.d("Points", sortedPoints.toString())
+        binding.instructionTextView.text = getString(R.string.zone_selection_selected)
 
-            // Set some properties (optional)
-            polygonOptions.strokeWidth(5f)
-            polygonOptions.strokeColor(Color.GREEN)
-            polygonOptions.fillColor(Color.argb(70, 50, 150, 50))  // This fills the trapezoid with a semi-transparent red color
-
-
-            // Add the polygon to the map
-            googleMap.addPolygon(polygonOptions)
-
-            binding.instructionTextView.text = getString(R.string.zone_selection_selected)
-        }
     }
 
     private fun handleRouteClick(latLng: LatLng) {
@@ -387,9 +415,15 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
     }
 
     fun onNextClick() {
+
+        if (currentMode == ZoneMarkupMode.ZONE && zonePoints.size < REQUIRED_POINTS) {
+            Toast.makeText(requireContext(), "Debes seleccionar $REQUIRED_POINTS puntos", Toast.LENGTH_SHORT).show()
+            return
+        }
+
         val routineSafeLocation = RoutineSafeLocation(
             currentMode,
-            0.0,
+            200.0, // TODO: Change this to a user defined value
             when (currentMode) {
                 ZoneMarkupMode.ZONE -> zonePoints
                 ZoneMarkupMode.ROUTE -> routePoints
