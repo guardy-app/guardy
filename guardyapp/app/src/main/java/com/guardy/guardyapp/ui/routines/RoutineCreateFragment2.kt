@@ -37,6 +37,8 @@ import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 private const val FILE_PICKER_REQUEST_CODE = 123
+private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
+
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
 
@@ -290,27 +292,45 @@ class RoutineCreateFragment2 : Fragment() {
                 val byteArray = inputStream.readBytes()
                 val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
 
-                val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
-                    description = "",
-                    routineId = ""  // Set a default value or obtain the routineId from the appropriate source
-                )
+                if(byteArray.size<MAX_FILE_SIZE_BYTES) {
+                    val currentData =
+                        viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
+                            description = "",
+                            routineId = ""  // Set a default value or obtain the routineId from the appropriate source
+                        )
 
-                val updatedFilesList = (currentData.files ?: emptyList()) + fileData  // Update files list with new FileData instance
-                Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
+                    val updatedFilesList = (currentData.files
+                        ?: emptyList()) + fileData  // Update files list with new FileData instance
+                    Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
 
-                viewModel.partialRoutineSensibleData.value = currentData.copy(
-                    files = updatedFilesList
-                )
+                    viewModel.partialRoutineSensibleData.value = currentData.copy(
+                        files = updatedFilesList
+                    )
 
-                // Agrega el nuevo FileData a la lista en el adaptador
-                fileList.add(fileData)
+                    // Agrega el nuevo FileData a la lista en el adaptador
+                    fileList.add(fileData)
 
-                // Notifica al adaptador que los datos han cambiado
-                adapter.notifyDataSetChanged()
+                    // Notifica al adaptador que los datos han cambiado
+                    adapter.notifyDataSetChanged()
 
-                Log.d("CreateRoutineFragment2", "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}")
-                // Notify user about successful file addition
-                guardyAlertDialog.showErrorMessage("Aviso", "Archivo guardado con éxito.", requireContext())
+                    Log.d(
+                        "CreateRoutineFragment2",
+                        "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}"
+                    )
+                    // Notify user about successful file addition
+                    guardyAlertDialog.showErrorMessage(
+                        "Aviso",
+                        "Archivo guardado con éxito.",
+                        requireContext()
+                    )
+                } else {
+                    // Notify user about successful file addition
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "El tamaño total permitido para adjuntar archivos es de 1MB.",
+                        requireContext()
+                    )
+                }
             } else {
                 // Handle case where InputStream could not be obtained
                 guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
@@ -360,7 +380,7 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     fun onInfoMultimImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 8kB",requireContext())
+        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 1MB",requireContext())
     }
 
     private fun goToAllRoutines(){
