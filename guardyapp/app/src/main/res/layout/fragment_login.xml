@@ -14,24 +14,50 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleLogin"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="70dp"
+            android:layout_marginTop="110dp"
+            android:layout_marginEnd="70dp"
+            android:text="@string/app_name"
+            android:textAlignment="center"
+            style="@style/BigTitleStandardText"
+            android:layout_marginBottom="32dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/imageViewLogin"/>
+
+        <ImageView
+            android:id="@+id/imageViewLogin"
+            android:layout_width="130dp"
+            android:layout_height="130dp"
+            android:layout_gravity="center_horizontal"
+            android:src="@drawable/logo_guardy"
+            android:layout_marginTop="10dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/titleLogin" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtMailLogin"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="271dp"
-            android:layout_height="63dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginStart="70dp"
-            android:layout_marginTop="240dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
             android:hint="Email"
             android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
             android:imeOptions="actionDone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/imageViewLogin">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputMailLogin"
@@ -39,10 +65,7 @@
                 android:layout_height="55dp"
                 android:inputType="textEmailAddress"
                 android:imeOptions="actionNext"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
+                style="@style/StandardText"
                 android:gravity="top|start"
                 android:minLines="1"
                 android:scrollbars="vertical"
@@ -53,20 +76,18 @@
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtPasswordLogin"
             style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
-            android:layout_width="271dp"
-            android:layout_height="63dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:layout_marginStart="70dp"
-            android:layout_marginTop="310dp"
+            android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
             android:hint="Contraseña"
             android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
             app:endIconMode="password_toggle"
-            android:fontFamily="@font/work_sans_medium"
             android:imeOptions="actionDone"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+            app:layout_constraintTop_toBottomOf="@id/txtMailLogin">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputPasswordLogin"
@@ -74,10 +95,7 @@
                 android:layout_height="55dp"
                 android:imeOptions="actionNext"
                 android:inputType="textPassword"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
+                style="@style/StandardText"
                 android:gravity="top|start"
                 android:minLines="1"
                 android:scrollbars="vertical"
@@ -85,99 +103,60 @@
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/txtForgotYourPwdLogin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="150dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="70dp"
+            android:text="@string/forgotYourAccount"
+            style="@style/LinkStandardText"
+            android:onClick="@{() -> loginFragment.goToResetPassword()}"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/txtPasswordLogin"/>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_login"
-            android:layout_width="271dp"
-            android:layout_height="55dp"
-            android:layout_marginTop="200dp"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="70dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="70dp"
             android:onClick="@{() -> loginFragment.login()}"
             android:text="@string/button_login"
             android:textAlignment="center"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/work_sans_medium"
-            android:backgroundTint="#745F9A"
-            app:layout_constraintBottom_toBottomOf="parent"
+            style="@style/StandardButton"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toBottomOf="@id/txtForgotYourPwdLogin"/>
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/txtNotHaveAccountLogin"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="70dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginEnd="283dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="130dp"
             android:text="@string/dontHaveAccount"
-            android:textColor="#A7A7A7"
-            android:textSize="13sp"
-            android:fontFamily="@font/work_sans_medium"
+            style="@style/StandardText"
             app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/button_login" />
+            app:layout_constraintTop_toBottomOf="@id/button_login" />
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/txtCreateAccountLogin"
-            android:layout_width="135dp"
-            android:layout_height="16dp"
-            android:layout_marginStart="80dp"
-            android:layout_marginTop="9dp"
-            android:layout_marginEnd="68dp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginStart="160dp"
             android:clickable="true"
             android:onClick="@{() -> loginFragment.goToCreateAccount()}"
             android:text="@string/createAnAccount"
-            android:textColor="#3BA8BE"
-            android:textSize="12sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/work_sans_medium"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@id/txtNotHaveAccountLogin"
-            app:layout_constraintTop_toBottomOf="@+id/button_login" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/titleLogin"
-            android:layout_width="100dp"
-            android:layout_height="40dp"
-            android:text="@string/app_name"
-            android:textAlignment="center"
-            android:textColor="#4E4E4E"
-            android:textSize="24sp"
-            android:textStyle="normal|bold"
-            android:fontFamily="@font/work_sans_medium"
-            app:layout_constraintBottom_toTopOf="@+id/txtMailLogin"
+            style="@style/LinkStandardText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.2" />
-
-        <ImageView
-            android:layout_width="130dp"
-            android:layout_height="130dp"
-            android:layout_gravity="center_horizontal"
-            android:src="@drawable/logo_guardy"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.5"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/titleLogin" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/txtForgotYourPwdLogin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="228dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginEnd="70dp"
-            android:text="@string/forgotYourAccount"
-            android:textColor="#3BA8BE"
-            android:fontFamily="@font/work_sans_medium"
-            android:onClick="@{() -> loginFragment.goToResetPassword()}"
-            app:layout_constraintBottom_toTopOf="@+id/button_login"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/txtPasswordLogin" />
+            app:layout_constraintTop_toBottomOf="@id/button_login" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

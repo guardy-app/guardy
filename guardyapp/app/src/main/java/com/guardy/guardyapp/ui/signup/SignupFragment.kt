@@ -94,7 +94,7 @@ class SignupFragment : Fragment() {
          * Start Datepicker
          */
         // Accede al TextInputEditText directamente desde 'binding'
-        val datePickerEditText = binding.datePickerFechaNacimiento2
+        val datePickerEditText = binding.datePickerFechaNacimiento
 
         // Crea una instancia del selector de fecha
         val datePicker = MaterialDatePicker.Builder.datePicker()
@@ -153,6 +153,10 @@ class SignupFragment : Fragment() {
         findNavController().navigate(R.id.action_navigation_signup_to_navigation_double_factor)
     }
 
+    fun showTermsAndConditions(){
+        guardyAlertDialog.showErrorMessage("Aviso","Aqui se muestran los terminos y condiciones",requireContext())
+    }
+
     private fun hideMenu() {
         val menuHost: MenuHost = requireActivity()
         menuHost.addMenuProvider(object : MenuProvider {
@@ -171,14 +175,58 @@ class SignupFragment : Fragment() {
         }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
+    private fun validateFields(name: String, lastName: String, mail: String, password: String, bornDate: String, termsAndConditionsCheckbox : Boolean): Boolean {
+        val fieldsToValidate = listOf(
+            Pair(name, binding.txtNameSignUp),
+            Pair(lastName, binding.txtLastNameSignUp),
+            Pair(password, binding.txtPasswordSignUp),
+            Pair(bornDate, binding.datePickerFechaNacimientoTitle) // Usamos el TextInputLayout en lugar del TextInputEditText
+        )
+
+        var valid = true
+
+        for ((fieldValue, fieldView) in fieldsToValidate) {
+            if (fieldValue.isEmpty()) {
+                fieldView.isErrorEnabled = true
+                fieldView.error = "Este campo es obligatorio"
+                valid = false
+            } else {
+                fieldView.error = null  // Limpia el mensaje de error si el campo es válido
+            }
+        }
+
+        if (!isValidEmail(mail)) {
+            binding.txtEmailSignUp.error = "Correo electrónico no válido"
+            valid = false
+        }
+
+        if(!termsAndConditionsCheckbox){
+            binding.termsAndConditionsTextView.error = "Debes aceptar los términos y condiciones para continuar"
+            valid = false
+        } else {
+            binding.termsAndConditionsTextView.error = null
+        }
+
+        return valid
+    }
+
+    private fun isValidEmail(email: String): Boolean {
+        val emailRegex = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,4}")
+        return emailRegex.matches(email)
+    }
+
+
+
     fun register(){
-        val bornDate = binding.datePickerFechaNacimiento2.text.toString()
+        val bornDate = binding.datePickerFechaNacimiento.text.toString()
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
         val mail = binding.inputEmailSignUp.text.toString()
         val password = binding.inputPasswordSignUp.text.toString()
+        val termsAndConditionsCheckBox = binding.termsAndConditionsCheckBox
 
-        viewModel.signUp(name, lastName, bornDate, mail, password)
+        if(validateFields(name,lastName,mail,password,bornDate,termsAndConditionsCheckBox.isChecked))
+            viewModel.signUp(name, lastName, bornDate, mail, password)
     }
 
 }

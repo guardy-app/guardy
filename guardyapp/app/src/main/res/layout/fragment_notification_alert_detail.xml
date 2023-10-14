@@ -14,22 +14,20 @@
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:padding="16dp">
+        android:layout_height="match_parent">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:padding="16dp">
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/titleAlertContactData"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/title_alert_contact_data"
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/TitleStandardText"
                 android:layout_marginTop="20dp"/>
 
             <com.google.android.material.textview.MaterialTextView
@@ -37,19 +35,15 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nombre"
-                android:textColor="#666666"
+                style="@style/SubtitleStandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
                 android:layout_marginTop="10dp"/>
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/textAlertUsername"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
+                style="@style/StandardText"
                 android:layout_marginStart="10dp"
                 android:layout_marginTop="4dp"
                 android:gravity="top|start"
@@ -61,9 +55,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mail"
-                android:textColor="#666666"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/SubtitleStandardText"
                 android:layout_marginTop="10dp"
                 android:layout_marginStart="10dp"/>
 
@@ -71,9 +63,7 @@
                 android:id="@+id/textAlertUserEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
+                style="@style/StandardText"
                 android:layout_marginTop="4dp"
                 android:layout_marginStart="10dp"
                 android:gravity="top|start"
@@ -93,9 +83,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Información de la rutina:"
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/TitleStandardText"
                 android:layout_marginTop="20dp"/>
 
             <com.google.android.material.textview.MaterialTextView
@@ -103,9 +91,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Nombre"
-                android:textColor="#666666"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/SubtitleStandardText"
                 android:layout_marginStart="10dp"
                 android:layout_marginTop="10dp"/>
 
@@ -113,9 +99,7 @@
                 android:id="@+id/textAlertName"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
+                style="@style/StandardText"
                 android:layout_marginTop="4dp"
                 android:layout_marginStart="10dp"
                 android:gravity="top|start"
@@ -127,9 +111,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Horario de activacion"
-                android:textColor="#666666"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/SubtitleStandardText"
                 android:layout_marginTop="10dp"
                 android:layout_marginStart="10dp"/>
 
@@ -137,9 +119,7 @@
                 android:id="@+id/alertActivationTime"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16dp"
+                style="@style/StandardText"
                 android:layout_marginTop="4dp"
                 android:layout_marginStart="10dp"
                 android:gravity="top|start"
@@ -151,9 +131,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Tipo de activación"
-                android:textColor="#666666"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/SubtitleStandardText"
                 android:layout_marginTop="10dp"
                 android:layout_marginStart="10dp"/>
 
@@ -161,9 +139,7 @@
                 android:id="@+id/alertActivationType"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
+                style="@style/StandardText"
                 android:layout_marginTop="4dp"
                 android:layout_marginStart="10dp"
                 android:gravity="top|start"
@@ -190,9 +166,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Detalles compartidos"
-                    android:textColor="#9D65C9"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
+                    style="@style/TitleStandardText"
                     android:layout_marginTop="20dp"/>
 
 
@@ -201,9 +175,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Texto"
-                    android:textColor="#666666"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
+                    style="@style/SubtitleStandardText"
                     android:layout_marginTop="10dp"
                     android:layout_marginStart="10dp"/>
 
@@ -211,9 +183,7 @@
                     android:id="@+id/alertSpecificDetailsText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="#9B9B9B"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="16sp"
+                    style="@style/StandardText"
                     android:layout_marginTop="4dp"
                     android:layout_marginStart="10dp"
                     android:gravity="top|start"
@@ -225,9 +195,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Archivos"
-                    android:textColor="#666666"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
+                    style="@style/SubtitleStandardText"
                     android:layout_marginTop="10dp"
                     android:layout_marginStart="10dp"/>
 
@@ -247,9 +215,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Hubo un error al obtener los detalles de la alerta."
-                android:textColor="#9D65C9"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
+                style="@style/StandardText"
                 android:layout_marginTop="20dp"
                 android:visibility="invisible"
                 />
@@ -260,6 +226,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Mostrar Mapa"
+                style="@style/StandardButton"
                 android:layout_marginTop="16dp"
                 android:layout_gravity="center_horizontal"/>
 

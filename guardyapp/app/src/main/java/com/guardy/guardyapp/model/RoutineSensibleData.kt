@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
@@ -17,7 +18,7 @@ import com.squareup.moshi.JsonClass
             entity = Routine::class,
             parentColumns = ["routine_id"],
             childColumns = ["routine_id"],
-            onDelete = ForeignKey.NO_ACTION
+            onDelete = ForeignKey.CASCADE
         )
     ])
 @TypeConverters(FileConverter::class)
@@ -38,6 +39,9 @@ data class RoutineSensibleData(
 
     @Json(name = "files")
     @ColumnInfo(name = "files")
-    val files: List<FileData>? = null
+    val files: List<FileData>? = null,
 
+    @Json(name = "routine_safe_location")
+    @Embedded(prefix = "routine_safe_location_")
+    var routineSafeLocation: RoutineSafeLocation? = null
 )

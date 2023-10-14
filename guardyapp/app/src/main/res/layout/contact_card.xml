@@ -2,19 +2,20 @@
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-<androidx.cardview.widget.CardView
+<com.google.android.material.card.MaterialCardView
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_margin="10dp"
     android:layout_marginTop="10dp"
     app:cardBackgroundColor="#745F9A"
     app:cardCornerRadius="8dp"
-    app:cardElevation="4dp"
-    app:contentPadding="16dp">
+    app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="match_parent"
+        android:padding="16dp"
+        android:background="@drawable/fondo_cards">
 
         <ImageView
             android:id="@+id/contactImage"
@@ -29,18 +30,15 @@
             android:id="@+id/friend_request_main_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/work_sans_medium"
             android:gravity="start"
             android:minLines="1"
             android:scrollbars="vertical"
             android:text="Nombre del contacto"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
             android:layout_marginStart="5dp"
+            style="@style/CardTitleStandardText"
             app:layout_constraintStart_toEndOf="@+id/contactImage"
             app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintVertical_bias="0.5" />
+            app:layout_constraintBottom_toBottomOf="parent" />
 
         <ImageView
             android:id="@+id/goToDetailImage"
@@ -48,10 +46,11 @@
             android:layout_height="35dp"
             android:src="@drawable/baseline_arrow_forward_24"
             android:background="@drawable/circle_background"
+            style="@style/StandardButton"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
-</androidx.cardview.widget.CardView>
+</com.google.android.material.card.MaterialCardView>
 </layout>

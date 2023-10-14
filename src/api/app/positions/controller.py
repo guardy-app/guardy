@@ -5,7 +5,7 @@ from api.dependencies.auth import get_current_user
 from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import NotFound, ResourceExists
-from db.models.alarm import Alarm
+from db.models.alarm import Alarm, AlarmStatus
 from db.models.position import Position
 from db.models.user import User
 from fastapi import Depends
@@ -23,7 +23,44 @@ async def create_position(
         auth_user: User = Depends(get_current_user),
         db_session: Session = Depends(get_db),
 ) -> List[PositionPost]:
-    """Generate a new routine"""
+    """Persist positions"""
+    return persist_positions(auth_user, db_session, requests)
+
+
+@router.get("/{alarm_id}", response_model=List[PositionPost])
+def get_positions(
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> List[PositionPost]:
+    """Get positions for an alarm"""
+    alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
+    if not alarm:
+        raise NotFound(message=f"Alarm with id {alarm_id} not found")
+
+    if alarm.routine.user_id != auth_user.id and not alarm.routine.is_friend_associated(auth_user.id,
+                                                                                        session=db_session):
+        raise NotFound(message=f"Alarm with id {alarm_id} not found")
+
+    return [PositionPost.from_orm(pos) for pos in alarm.positions]
+
+
+@router.post("/{alarm_id}/out_of_bounds", response_model=List[PositionPost])
+def post_positions_out_of_bounds(
+        requests: List[PositionPost],
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> List[PositionPost]:
+    """Persist positions and trigger alarm"""
+    position_response = persist_positions(auth_user, db_session, requests)
+
+    alarm = Alarm.get_by_id(id=requests[0].alarm_id, session=db_session)
+    alarm.trigger(session=db_session, trigger_type=AlarmStatus.LOCATION_TRIGGERED)
+
+    return position_response
+
+
+def persist_positions(auth_user, db_session, requests):
     positions = []
     for request in requests:
         try:
@@ -46,23 +83,5 @@ async def create_position(
         except IntegrityError:
             db_session.rollback()
             raise ResourceExists()
-
     db_session.commit()
     return [PositionPost.from_orm(pos) for pos in positions]
-
-
-@router.get("/{alarm_id}", response_model=List[PositionPost])
-def get_positions(
-        alarm_id: uuid.UUID,
-        auth_user: User = Depends(get_current_user),
-        db_session: Session = Depends(get_db),
-) -> List[PositionPost]:
-    """Get positions for an alarm"""
-    alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
-    if not alarm:
-        raise NotFound(message=f"Alarm with id {alarm_id} not found")
-
-    if alarm.routine.user_id != auth_user.id and not alarm.routine.is_friend_associated(auth_user.id):
-        raise NotFound(message=f"Alarm with id {alarm_id} not found")
-
-    return [PositionPost.from_orm(pos) for pos in alarm.positions]

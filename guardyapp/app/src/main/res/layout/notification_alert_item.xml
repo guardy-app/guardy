@@ -8,12 +8,13 @@
     android:layout_marginTop="10dp"
     app:cardBackgroundColor="#745F9A"
     app:cardCornerRadius="8dp"
-    app:cardElevation="4dp"
-    app:contentPadding="16dp">
+    app:cardElevation="4dp">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:background="@drawable/fondo_cards">
 
         <!-- Datos de la notificación, como el nombre de la rutina -->
         <com.google.android.material.textview.MaterialTextView
@@ -21,14 +22,12 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="34dp"
-            android:fontFamily="@font/work_sans_medium"
             android:gravity="top|start"
             android:maxLength="50"
             android:minLines="1"
             android:scrollbars="vertical"
-            android:text="ALERTA"
-            android:textColor="#FFFFFF"
-            android:textSize="25sp"
+            android:text="Nombre de la alerta"
+            style="@style/CardTitleStandardText"
             app:layout_constraintEnd_toEndOf="@+id/arrowImageButton"
             app:layout_constraintEnd_toStartOf="@id/arrowImageButton"
             app:layout_constraintHorizontal_bias="0.0"
@@ -40,14 +39,12 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginEnd="34dp"
-            android:fontFamily="@font/work_sans_medium"
             android:gravity="top|start"
             android:maxLength="50"
             android:minLines="1"
             android:scrollbars="vertical"
-            android:text="foo"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
+            android:text="Descripción de la alerta"
+            style="@style/CardSubtitleStandardText"
             app:layout_constraintEnd_toEndOf="@+id/arrowImageButton"
             app:layout_constraintEnd_toStartOf="@id/arrowImageButton"
             app:layout_constraintHorizontal_bias="0.0"
@@ -62,6 +59,7 @@
             android:background="@drawable/circle_background"
             android:contentDescription="Ver detalles de la alerta"
             android:src="@drawable/baseline_arrow_forward_24"
+            style="@style/StandardButton"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />

@@ -1,6 +1,5 @@
 package com.guardy.guardyapp
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -12,6 +11,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import com.google.firebase.messaging.FirebaseMessagingService
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.RemoteMessage
 import com.guardy.guardyapp.data.TokenManager
 
@@ -147,6 +147,9 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         notificationManager.notify(notificationId, notificationBuilder.build())
     }
 
+    fun deleteToken() {
+        FirebaseMessaging.getInstance().deleteToken()
+    }
 
 
     companion object {

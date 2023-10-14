@@ -14,7 +14,22 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:background="@drawable/fondo">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/titleSignUp"
+            android:layout_width="100dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="@string/app_name"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="32dp"
+            style="@style/BigTitleStandardText"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toTopOf="@+id/imageViewSignUp"/>
 
         <ImageView
             android:id="@+id/imageViewSignUp"
@@ -22,43 +37,10 @@
             android:layout_height="130dp"
             android:layout_gravity="center_horizontal"
             android:src="@drawable/logo_guardy"
-            android:layout_marginTop="32dp"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toTopOf="@+id/titleSignUp"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/titleSignUp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:fontFamily="@font/work_sans_medium"
-            android:gravity="center"
-            android:text="@string/app_name"
-            android:textColor="#4E4E4E"
-            android:textSize="24sp"
-            android:textStyle="normal|bold"
+            android:layout_marginTop="10dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/imageViewSignUp" />
-
-        <com.google.android.material.textview.MaterialTextView
-            android:id="@+id/putYourInformation"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="70dp"
-            android:layout_marginTop="20dp"
-            android:layout_marginEnd="70dp"
-            android:text="@string/putYourInformation"
-            android:textAlignment="textStart"
-            android:textColor="#9D65C9"
-            android:textSize="17sp"
-            android:textStyle="normal|bold"
-            android:fontFamily="@font/work_sans_medium"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/titleSignUp"/>
+            app:layout_constraintTop_toBottomOf="@+id/titleSignUp" />
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/txtNameSignUp"
@@ -70,20 +52,15 @@
             android:layout_marginEnd="70dp"
             android:hint="@string/name_signup"
             android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/putYourInformation">
+            app:layout_constraintTop_toBottomOf="@id/imageViewSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/inputNameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
+                style="@style/StandardText"
                 android:inputType="textMultiLine"
                 android:gravity="top|start"
                 android:minLines="1"
@@ -101,10 +78,8 @@
             android:layout_marginStart="70dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
-            android:fontFamily="@font/work_sans_medium"
             android:hint="@string/lastname_signup"
             android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/txtNameSignUp">
@@ -113,15 +88,12 @@
                 android:id="@+id/inputLastNameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:fontFamily="@font/work_sans_medium"
                 android:gravity="top|start"
                 android:inputType="textMultiLine"
                 android:maxLength="30"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
+                style="@style/StandardText"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -133,29 +105,24 @@
             android:layout_marginStart="70dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
-            android:fontFamily="@font/work_sans_medium"
             android:hint="@string/birthday_signup"
             android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtLastNameSignUp">
 
             <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/datePickerFechaNacimiento2"
+                android:id="@+id/datePickerFechaNacimiento"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 android:clickable="true"
                 android:focusable="false"
-                android:fontFamily="@font/work_sans_medium"
                 android:gravity="top|start"
                 android:inputType="none"
                 android:maxLength="50"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
+                style="@style/StandardText"
                 tools:ignore="TouchTargetSizeCheck" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -170,8 +137,6 @@
             android:layout_marginEnd="70dp"
             android:hint="@string/email_signup"
             android:textColorHint="#A7A7A7"
-            app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/datePickerFechaNacimientoTitle">
@@ -180,12 +145,9 @@
                 android:id="@+id/inputEmailSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:textColor="#5B5B5B"
                 android:inputType="textEmailAddress"
                 android:imeOptions="actionNext"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
+                style="@style/StandardText"
                 android:gravity="top|start"
                 android:minLines="1"
                 android:scrollbars="vertical"
@@ -204,8 +166,6 @@
             android:hint="@string/password_signup"
             android:textColorHint="#A7A7A7"
             app:endIconMode="password_toggle"
-            app:boxStrokeColor="#EAEAEE"
-            android:fontFamily="@font/work_sans_medium"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/txtEmailSignUp">
@@ -214,19 +174,47 @@
                 android:id="@+id/inputPasswordSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="55dp"
-                android:textColor="#5B5B5B"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:fontFamily="@font/work_sans_medium"
-                tools:ignore="TouchTargetSizeCheck"
                 android:gravity="top|start"
+                android:importantForAccessibility="yes"
+                android:inputType="textPassword"
+                android:maxLength="50"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                android:maxLength="50"
-                android:inputType="textPassword"
-                android:importantForAccessibility="yes"/>
+                style="@style/StandardText"
+                tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
+        <LinearLayout
+            android:id="@+id/termsAndConditionsLinearLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="70dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="70dp"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/txtPasswordSignUp">
+
+            <com.google.android.material.checkbox.MaterialCheckBox
+                android:id="@+id/termsAndConditionsCheckBox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:text="Acepto los"
+                style="@style/StandardText"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/termsAndConditionsTextView"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:gravity="center_vertical"
+                android:layout_marginStart="3dp"
+                android:text="términos y condiciones"
+                style="@style/LinkStandardText"
+                android:textSize="14sp"
+                android:onClick="@{() -> signUpFragment.showTermsAndConditions()}" />
+        </LinearLayout>
 
 
         <com.google.android.material.button.MaterialButton
@@ -236,17 +224,13 @@
             android:layout_marginStart="70dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
+            android:onClick="@{() -> signUpFragment.register()}"
             android:text="@string/button_signup"
             android:textAlignment="center"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:fontFamily="@font/work_sans_medium"
-            android:backgroundTint="#745F9A"
-            android:onClick="@{() -> signUpFragment.register()}"
+            style="@style/StandardButton"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/txtPasswordSignUp" />
+            app:layout_constraintTop_toBottomOf="@id/termsAndConditionsLinearLayout" />
 
 
     </androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,10 +1,13 @@
 package com.guardy.guardyapp.model
 
 import androidx.room.ColumnInfo
+import androidx.room.Embedded
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
+import androidx.room.TypeConverter
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.data.converters.PointsConverter
 import com.squareup.moshi.Json
 
 
@@ -18,7 +21,8 @@ import com.squareup.moshi.Json
             onDelete = ForeignKey.CASCADE
         )
     ]
-)data class Routine(
+)
+data class Routine(
 
     @Json(name = "routine_id")
     @PrimaryKey

@@ -2,35 +2,42 @@ package com.guardy.guardyapp.ui.notifications
 
 import android.graphics.Color
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ProgressBar
 import android.widget.SeekBar
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.navArgs
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
 import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
+import com.guardy.guardyapp.utils.GeometryUtils
 
 class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     lateinit var googleMap: GoogleMap
     private val viewModel: NotificationAlertMapViewModel by activityViewModels()
+    private val notificationsViewModel : NotificationsViewModel by activityViewModels()
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
-
-    val navigationArgs = NotificationAlertMapFragmentArgs.fromBundle(requireArguments())
+//    private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
+    private val navigationArgs: NotificationAlertMapFragmentArgs by navArgs()
 
 
     override fun onCreateView(
@@ -62,7 +69,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     override fun onMapReady(p0: GoogleMap) {
         googleMap = p0
-        viewModel.fetchLocation("your-alert-id")
 
         val progressBar: ProgressBar? = view?.findViewById(R.id.progress_bar)
 
@@ -74,19 +80,84 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
                 is GuardyTransactionResult.Success -> {
                     progressBar?.visibility = View.GONE
+                    if (result.data.isEmpty()) {
+                        guardyAlertDialog.showErrorMessage("Error", "No se pudo obtener la ubicación", requireContext())
+                        return@observe
+                    }
+
                     updateMap(result.data)
                 }
 
                 is GuardyTransactionResult.UserError -> {
                     guardyAlertDialog.showErrorMessage("Error", result.reason, requireContext())
                 }
-
-
                 else -> {}
             }
         }
     }
 
+    private fun showUserSafeZone() {
+        val alert = notificationsViewModel.getAlertById(navigationArgs.alertId)
+        val safeLocation = alert?.routineSensibleData?.routineSafeLocation
+
+        if(safeLocation != null){
+            when(safeLocation.zoneMarkupMode){
+                ZoneMarkupMode.ZONE -> drawSafeZone(safeLocation.points)
+                ZoneMarkupMode.ROUTE -> drawSafeRoute(safeLocation.points)
+            }
+        }else{
+            Log.d("NotificationAlertMapFragment", "showUserSafeZone: safeLocation is null")
+        }
+    }
+
+    private fun drawSafeRoute(points: List<LatLng>) {
+        // Should be similar to RoutineCreateSelectSafeLocations.kt -> drawRoute()
+
+        // Add start and end markers
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(points[0])
+                .title("Comienzo de ruta segura marcada por el usuario") // poner nombre del usuario
+        )
+
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(points[points.size - 1])
+                .title("Fin de ruta segura marcada por el usuario") // poner nombre del usuario
+        )
+
+
+        // Create a PolylineOptions object
+        val polylineOptions = PolylineOptions()
+        polylineOptions.addAll(points)
+
+        // Set some properties (optional)
+        polylineOptions.width(10f)
+        polylineOptions.color(ContextCompat.getColor(requireContext(), R.color.green_trigger))
+
+        // Add the polyline to the map
+        googleMap.addPolyline(polylineOptions)
+
+    }
+
+    private fun drawSafeZone(points: List<LatLng>) {
+        val sortedPoints = GeometryUtils.findValidPermutation(points)
+
+        // Create a PolygonOptions object
+        val polygonOptions = PolygonOptions()
+        polygonOptions.addAll(sortedPoints!!)
+
+        // Set some properties (optional)
+        polygonOptions.strokeWidth(5f)
+        polygonOptions.strokeColor(ContextCompat.getColor(requireContext(), R.color.green_trigger))
+        polygonOptions.fillColor(Color.argb(70, 50, 150, 50))  // This fills the trapezoid with a semi-transparent red color
+
+
+        // Add the polygon to the map
+        googleMap.addPolygon(polygonOptions)
+
+
+    }
 
     private fun updateMap(locationHistory: List<UserLiveData>) {
 
@@ -109,6 +180,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         }
         googleMap.addPolyline(polylineOptions)
 
+        showUserSafeZone()
 
         // Build the LatLngBounds
         val bounds = builder.build()

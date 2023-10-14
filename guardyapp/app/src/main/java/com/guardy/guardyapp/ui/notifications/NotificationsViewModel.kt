@@ -8,12 +8,12 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
-import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.security.CryptoUtils
-import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.utils.CryptoUtils
+import com.guardy.guardyapp.utils.KeystoreUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.launch
@@ -158,7 +158,7 @@ class NotificationsViewModel : ViewModel() {
                 routineUserName = "Jorge",
                 routineUserLastName = "Gutierres",
                 routineUserEmail = "jorge@mail.com",
-                alarmStatus = "TRIGGERED",
+                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
                 executionTime = "10:30 AM",
                 encryptedData = "encryptedData1",
                 encryptedSecretKey = "secretKey1",
@@ -170,7 +170,7 @@ class NotificationsViewModel : ViewModel() {
                 routineUserName = "aaad",
                 routineUserLastName = "LastName",
                 routineUserEmail = "asdsadsa@mail.com",
-                alarmStatus = "TRIGGERED",
+                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
                 executionTime = "11:30 AM",
                 encryptedData = "encryptedData2",
                 encryptedSecretKey = "secretKey2",
@@ -182,7 +182,7 @@ class NotificationsViewModel : ViewModel() {
                 routineUserName = "UserName",
                 routineUserLastName = "LastName",
                 routineUserEmail = "email@mail.com",
-                alarmStatus = "TRIGGERED",
+                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
                 executionTime = "6:30 PM",
                 encryptedData = "encryptedData3",
                 encryptedSecretKey = "secretKey3",

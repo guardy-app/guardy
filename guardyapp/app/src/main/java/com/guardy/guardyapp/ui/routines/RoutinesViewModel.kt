@@ -19,22 +19,25 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
-import com.guardy.guardyapp.security.CryptoUtils
-import com.guardy.guardyapp.security.KeystoreUtils
+import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.withContext
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private val _partialRoutine by lazy { MutableLiveData<Routine>() }
     val partialRoutine: LiveData<Routine> get() = _partialRoutine
 
-    val partialRoutineSensibleData = MutableLiveData<RoutineSensibleData>()
+    val partialRoutineSensibleData by lazy { MutableLiveData<RoutineSensibleData>() }
 
+    val partialRoutineSafeLocation by lazy { MutableLiveData<RoutineSafeLocation>() }
 
 
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
@@ -100,9 +103,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return routineDao.getAlarm(id)
     }
 
-    private suspend fun deleteRoutine(routine: Routine){
+    private suspend fun deleteRoutine(routine: Routine) {
         Log.d("RoutinesViewModel", "Deleting routine: $routine")
-        routineDao.delete(routine)
+        withContext(Dispatchers.IO) {
+            routineDao.delete(routine)
+        }
     }
 
     private suspend fun updateRoutine(r: Routine){
@@ -145,6 +150,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
      * @param routine The [Routine] object to be saved.
      */
     fun saveRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
+        if (routine.isLocationBased) {
+            routineSensibleData.routineSafeLocation = partialRoutineSafeLocation.value!!
+        }
+
         _saveRoutineStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -176,6 +185,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     fun deletePartialRoutine(){
         _partialRoutine.value = null
+        partialRoutineSensibleData.value = null
+        partialRoutineSafeLocation.value = null
     }
 
     /**
@@ -200,11 +211,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             val createRoutineRequest = CreateRoutineRequest(
                 routine.name,
                 routine.designatedContacts,
-                routine.isFavourite,
                 routine.isTimeBased,
                 routine.isLocationBased,
+                routine.isFavourite,
                 routine.shareLocationHistory
-
             )
 
             Log.d("RoutinesViewModel", "$createRoutineRequest")
@@ -482,9 +492,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
     fun setShareLocationHistory(checked: Boolean) {
-        _partialRoutine.value?.shareLocationHistory = checked
+        _partialRoutine.value!!.shareLocationHistory = checked
+    }
 
-
+    fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
+        partialRoutineSafeLocation.value = routineSafeLocation
     }
 
 
