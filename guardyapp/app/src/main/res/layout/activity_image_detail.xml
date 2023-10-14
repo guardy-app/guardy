@@ -16,7 +16,7 @@
             android:src="@drawable/ic_close"
             android:layout_gravity="end"
             android:layout_margin="16dp"
-            android:backgroundTint="#745F9A"
+            style="@style/StandardButton"
             app:tint="#FFFFFF"
             android:onClick="onCloseButtonClick" />
 

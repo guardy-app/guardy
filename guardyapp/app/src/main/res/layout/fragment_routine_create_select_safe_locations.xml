@@ -30,7 +30,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="bottom|start"
-
+                style="@style/StandardButton"
+                app:tint="#FFFFFF"
                 android:layout_marginStart="16dp"
                 android:layout_marginBottom="16dp"
                 android:contentDescription="Deshacer"
@@ -44,7 +45,8 @@
                 android:layout_gravity="bottom|end"
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="16dp"
-
+                style="@style/StandardButton"
+                app:tint="#FFFFFF"
 
                 android:onClick="@{() -> mapsFragment.onNextClick()}"
                 android:contentDescription="Continuar"
@@ -67,6 +69,8 @@
                 android:layout_marginEnd="16dp"
                 android:layout_marginBottom="86dp"
                 android:src="@drawable/logo_guardy"
+                style="@style/StandardButton"
+                app:tint="#FFFFFF"
                 android:contentDescription="Elegir modo de marcado" />
 
 

@@ -16,8 +16,7 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/fondo">
+        android:layout_height="match_parent">
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_Fav_Routines"
@@ -25,10 +24,8 @@
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="30dp"
-            android:fontFamily="@font/work_sans_medium"
             android:text="@string/text_Fav_Routines"
-            android:textColor="#9D65C9"
-            android:textSize="18sp"
+            style="@style/TitleStandardText"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
@@ -38,14 +35,11 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="195dp"
-            android:fontFamily="@font/work_sans_medium"
             android:onClick="@{() -> homeFragment.goToViewAllRoutines()}"
             android:text="@string/button_to_routines"
             android:textAlignment="center"
-            android:textColor="#FFFFFF"
-            android:textSize="13sp"
             android:layout_marginTop="15dp"
-            android:backgroundTint="#745F9A"
+            style="@style/StandardButton"
             app:layout_constraintBottom_toTopOf="@+id/routineFav1"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
@@ -73,11 +67,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
-                android:fontFamily="@font/work_sans_medium"
-                android:textColor="#ADACAC"
                 android:textSize="18sp"
-                android:padding="8dp"
-                android:elevation="4dp"
+                style="@style/HintStandardText"
                 android:layout_centerInParent="true" />
         </RelativeLayout>
 
@@ -100,11 +91,8 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
-                android:fontFamily="@font/work_sans_medium"
-                android:textColor="#ADACAC"
                 android:textSize="18sp"
-                android:padding="8dp"
-                android:elevation="4dp"
+                style="@style/HintStandardText"
                 android:layout_centerInParent="true" />
         </RelativeLayout>
 
@@ -127,12 +115,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
-                android:fontFamily="@font/work_sans_medium"
-                android:textColor="#ADACAC"
                 android:textSize="18sp"
-                android:padding="8dp"
-                android:elevation="4dp"
-                android:layout_centerInParent="true" />
+                style="@style/HintStandardText"
+                android:layout_centerInParent="true"  />
         </RelativeLayout>
 
         <RelativeLayout
@@ -154,12 +139,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
-                android:fontFamily="@font/work_sans_medium"
-                android:textColor="#ADACAC"
                 android:textSize="18sp"
-                android:padding="8dp"
-                android:elevation="4dp"
-                android:layout_centerInParent="true" />
+                style="@style/HintStandardText"
+                android:layout_centerInParent="true"  />
         </RelativeLayout>
 
         <RelativeLayout
@@ -181,12 +163,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
-                android:fontFamily="@font/work_sans_medium"
-                android:textColor="#ADACAC"
                 android:textSize="18sp"
-                android:padding="8dp"
-                android:elevation="4dp"
-                android:layout_centerInParent="true" />
+                style="@style/HintStandardText"
+                android:layout_centerInParent="true"  />
         </RelativeLayout>
 
         <RelativeLayout
@@ -208,12 +187,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Slot vacio"
-                android:fontFamily="@font/work_sans_medium"
-                android:textColor="#ADACAC"
                 android:textSize="18sp"
-                android:padding="8dp"
-                android:elevation="4dp"
-                android:layout_centerInParent="true" />
+                style="@style/HintStandardText"
+                android:layout_centerInParent="true"  />
         </RelativeLayout>
 
         <com.google.android.material.button.MaterialButton
@@ -262,11 +238,9 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             android:text="Nueva rutina"
-            android:textColor="@color/white"
             app:icon="@drawable/baseline_add_24"
-            app:iconTint="@android:color/white"
-            android:backgroundTint="#745F9A"
-            app:tint="#FFFFFF"
+            app:iconTint="#FFFFFF"
+            style="@style/StandardButton"
             android:onClick="@{()-> homeFragment.goToCreateRoutines()}"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent" />

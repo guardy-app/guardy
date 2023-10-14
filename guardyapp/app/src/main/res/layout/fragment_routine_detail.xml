@@ -21,8 +21,7 @@ tools:context=".RoutineDetailFragment">
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:padding="16dp"
-            android:orientation="vertical"
-            android:background="@drawable/fondo">
+            android:orientation="vertical">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -41,9 +40,7 @@ tools:context=".RoutineDetailFragment">
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:textColor="#9D65C9"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="24sp"
+                    style="@style/TitleStandardText"
                     android:text="@string/routine_title"
                     android:layout_marginEnd="16dp" />
 
@@ -62,20 +59,16 @@ tools:context=".RoutineDetailFragment">
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/routine_detail_name"
-                android:textColor="#666666"
+                style="@style/SubtitleStandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
                 android:layout_marginTop="15dp"/>
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/routine_name_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
+                style="@style/StandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
                 android:layout_marginTop="10dp"/>
 
             <com.google.android.material.textview.MaterialTextView
@@ -83,20 +76,16 @@ tools:context=".RoutineDetailFragment">
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/routine_detail_type_alarm"
-                android:textColor="#666666"
+                style="@style/SubtitleStandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
                 android:layout_marginTop="15dp"/>
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/alarm_options_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
+                style="@style/StandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
                 android:layout_marginTop="10dp"/>
 
             <com.google.android.material.textview.MaterialTextView
@@ -104,20 +93,16 @@ tools:context=".RoutineDetailFragment">
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/routine_detail_designated_contact"
-                android:textColor="#666666"
+                style="@style/SubtitleStandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
                 android:layout_marginTop="15dp"/>
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/designated_contact_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
+                style="@style/StandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
                 android:layout_marginTop="10dp"/>
 
             <com.google.android.material.textview.MaterialTextView
@@ -125,58 +110,56 @@ tools:context=".RoutineDetailFragment">
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/routine_detail_shared_information"
-                android:textColor="#666666"
+                style="@style/SubtitleStandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="18sp"
                 android:layout_marginTop="15dp"/>
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/info_to_share_detail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="#9B9B9B"
+                style="@style/StandardText"
                 android:layout_marginStart="10dp"
-                android:fontFamily="@font/work_sans_medium"
-                android:textSize="16sp"
                 android:layout_marginTop="10dp"/>
         </LinearLayout>
 
-                <LinearLayout
-                    android:id="@+id/bottomButtonsLayout"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:layout_marginTop="150dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:gravity="center_horizontal"
+            android:orientation="horizontal"
+            android:layout_marginTop="50dp">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_delete_routine"
-                        android:layout_width="130dp"
-                        android:layout_height="55dp"
-                        android:backgroundTint="#ADACAC"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:onClick="@{() -> routineDetailFragment.deleteRoutine()}"
-                        android:text="@string/button_delete_routine"
-                        android:textAlignment="center"
-                        android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_delete_routine"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="#ADACAC"
+                android:onClick="@{() -> routineDetailFragment.deleteRoutine()}"
+                android:padding="12dp"
+                android:text="@string/button_delete_routine"
+                android:textAlignment="center"
+                style="@style/StandardButton"/>
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_active_alarm"
-                        android:layout_width="130dp"
-                        android:layout_height="55dp"
-                        android:layout_marginStart="90dp"
-                        android:backgroundTint="#348140"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:onClick="@{() -> routineDetailFragment.activateAlarmPressed()}"
-                        android:text="@string/button_active_alarm"
-                        android:textAlignment="center"
-                        android:textColor="#FFFFFF"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+            <View
+                android:layout_width="8dp"
+                android:layout_height="0dp" />
 
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_active_alarm"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:backgroundTint="#348140"
+                android:padding="12dp"
+                android:onClick="@{() -> routineDetailFragment.activateAlarmPressed()}"
+                android:text="@string/button_active_alarm"
+                android:textAlignment="center"
+                style="@style/StandardButton"/>
+
+        </LinearLayout>
         </LinearLayout>
 
     </ScrollView>

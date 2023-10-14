@@ -32,13 +32,11 @@ xmlns:app="http://schemas.android.com/apk/res-auto">
             android:id="@+id/routine_item_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/work_sans_medium"
             android:gravity="start"
             android:minLines="1"
             android:scrollbars="vertical"
             android:text="Nombre de la rutina"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp"
+            style="@style/CardTitleStandardText"
             android:layout_marginStart="5dp"
             app:layout_constraintStart_toEndOf="@+id/routineImage"
             app:layout_constraintTop_toTopOf="parent"
@@ -59,7 +57,8 @@ xmlns:app="http://schemas.android.com/apk/res-auto">
                 android:layout_width="35dp"
                 android:layout_height="35dp"
                 android:background="@drawable/circle_background"
-                android:src="@drawable/baseline_arrow_forward_24" />
+                android:src="@drawable/baseline_arrow_forward_24"
+                style="@style/StandardButton"/>
         </FrameLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

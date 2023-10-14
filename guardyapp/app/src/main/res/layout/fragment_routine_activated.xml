@@ -16,8 +16,7 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@drawable/fondo">
+            android:layout_height="match_parent">
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/text_Fav_Routines"
@@ -25,10 +24,8 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="30dp"
-                android:fontFamily="@font/work_sans_medium"
                 android:text="@string/go_to_all_routines"
-                android:textColor="#9D65C9"
-                android:textSize="18sp"
+                style="@style/TitleStandardText"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
@@ -38,13 +35,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="15dp"
                 android:layout_marginStart="195dp"
-                android:backgroundTint="#745F9A"
-                android:fontFamily="@font/work_sans_medium"
                 android:onClick="@{() -> routineActivatedFragment.goToViewAllRoutines()}"
                 android:text="@string/button_to_routines"
                 android:textAlignment="center"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
+                style="@style/StandardButton"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
                 app:layout_constraintTop_toTopOf="parent"  />
@@ -54,10 +48,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
-                android:fontFamily="@font/work_sans_medium"
                 android:text="Informacion sobre activacion automatica:"
-                android:textColor="#9D65C9"
-                android:textSize="20sp"
+                style="@style/TitleStandardText"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
 
@@ -66,10 +58,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
-                android:fontFamily="@font/work_sans_medium"
                 android:text="Disparacion automatica en:"
-                android:textColor="#000000"
-                android:textSize="18sp"
+                style="@style/StandardText"
                 app:layout_constraintBottom_toBottomOf="@+id/countdownTimer"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
@@ -80,8 +70,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="00:00"
-                android:textColor="#000000"
-                android:textSize="24sp"
+                style="@style/StandardText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@+id/is_time_based"
                 app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
@@ -91,10 +80,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
-                android:fontFamily="@font/work_sans_medium"
                 android:text="Deteccion de desvio: deshabilitado"
-                android:textColor="#000000"
-                android:textSize="18sp"
+                style="@style/StandardText"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/is_time_based" />
 
@@ -105,13 +92,10 @@
                 android:layout_marginStart="15dp"
                 android:layout_marginEnd="15dp"
                 android:layout_marginTop="15dp"
-                android:backgroundTint="#745F9A"
-                android:fontFamily="@font/work_sans_medium"
                 android:onClick="@{() -> routineActivatedFragment.showDetailRoutine()}"
                 android:text="@string/routine_activated_name"
                 android:textAlignment="center"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                style="@style/BigButton"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/button_to_routines" />
 
@@ -122,13 +106,12 @@
                 android:layout_marginStart="15dp"
                 android:layout_marginTop="360dp"
                 android:layout_marginEnd="15dp"
-                android:backgroundTint="@color/green_trigger"
                 android:onClick="@{() -> routineActivatedFragment.triggerAlarm()}"
                 android:padding="40dp"
                 android:text="@string/button_trigger_alarm"
                 android:textAlignment="center"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:backgroundTint="@color/green_trigger"
+                style="@style/BigButton"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"/>
@@ -140,13 +123,12 @@
                 android:layout_marginStart="15dp"
                 android:layout_marginTop="540dp"
                 android:layout_marginEnd="15dp"
-                android:backgroundTint="@color/red_trigger"
                 android:onClick="@{() -> routineActivatedFragment.desactiveAlarm()}"
                 android:padding="20dp"
                 android:text="@string/button_desactive_alarm"
                 android:textAlignment="center"
-                android:textColor="#FFFFFF"
-                android:textSize="20sp"
+                android:backgroundTint="@color/red_trigger"
+                style="@style/BigButton"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent"/>

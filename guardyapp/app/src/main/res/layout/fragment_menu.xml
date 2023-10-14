@@ -13,21 +13,16 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/fondo">
+        android:layout_height="match_parent">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/button_logout"
             android:layout_width="wrap_content"
             android:layout_height="55dp"
-            android:backgroundTint="#745F9A"
-            android:fontFamily="@font/work_sans_medium"
             android:onClick="@{() -> menuFragment.showLogoutDialog()}"
             android:text="@string/button_logout"
             android:textAlignment="center"
-            android:textColor="#FFFFFF"
-            android:textSize="16sp"
-            android:textStyle="bold"
+            style="@style/StandardButton"
             android:layout_marginBottom="30dp"
             android:layout_marginStart="20dp"
             app:layout_constraintBottom_toBottomOf="parent"

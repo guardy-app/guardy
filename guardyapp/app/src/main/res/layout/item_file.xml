@@ -36,22 +36,20 @@
                     android:id="@+id/fileNameTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/work_sans_medium"
                     android:minLines="1"
                     android:scrollbars="vertical"
-                    android:textColor="#9B9B9B"
-                    android:textSize="14sp" />
+                    android:text="Nombre archivo"
+                    style="@style/StandardText"/>
 
                 <!-- Muestra el tamaño del archivo -->
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/fileSizeTextView"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/work_sans_medium"
                     android:minLines="1"
+                    android:text="Tamaño archivo"
                     android:scrollbars="vertical"
-                    android:textColor="#9B9B9B"
-                    android:textSize="14sp" />
+                    style="@style/StandardText"/>
             </LinearLayout>
 
             <!-- Botón para expandir el archivo -->

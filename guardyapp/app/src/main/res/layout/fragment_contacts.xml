@@ -16,8 +16,7 @@
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@drawable/fondo">
+        android:layout_height="match_parent">
 
         <!-- Buscador -->
         <androidx.appcompat.widget.SearchView
@@ -27,9 +26,9 @@
             android:layout_marginStart="16dp"
             android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
-            android:fontFamily="@font/work_sans_medium"
             app:actionViewClass="androidx.appcompat.widget.SearchView"
             app:showAsAction="ifRoom|collapseActionView"
+            style="@style/HintStandardText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
@@ -40,10 +39,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:padding="10dp"
-            android:fontFamily="@font/work_sans_medium"
             android:text="Todos mis contactos"
-            android:textSize="18sp"
-            android:textColor="#9D65C9"
+            style="@style/TitleStandardText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/searchContacts" />
@@ -66,10 +63,9 @@
             android:layout_height="wrap_content"
             android:layout_margin="16dp"
             android:text="Nuevo contacto"
-            android:textColor="@color/white"
+            style="@style/StandardButton"
             app:icon="@drawable/baseline_add_24"
             app:iconTint="@android:color/white"
-            android:backgroundTint="#745F9A"
             app:tint="#FFFFFF"
             android:onClick="@{()-> contactsFragment.goToAddContact()}"
             app:layout_constraintBottom_toBottomOf="parent"
