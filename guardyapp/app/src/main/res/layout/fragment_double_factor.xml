@@ -78,7 +78,7 @@
                 android:layout_height="wrap_content"
                 android:inputType="number"
                 android:imeOptions="actionDone"
-                style="@style/HintStandardText"
+                style="@style/StandardText"
                 android:gravity="top|start"
                 android:minLines="1"
                 android:scrollbars="vertical"

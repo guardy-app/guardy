@@ -60,7 +60,7 @@
                 android:id="@+id/inputNameSignUp"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                style="@style/HintStandardText"
+                style="@style/StandardText"
                 android:inputType="textMultiLine"
                 android:gravity="top|start"
                 android:minLines="1"
@@ -93,7 +93,7 @@
                 android:maxLength="30"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                style="@style/HintStandardText"
+                style="@style/StandardText"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -122,7 +122,7 @@
                 android:maxLength="50"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                style="@style/HintStandardText"
+                style="@style/StandardText"
                 tools:ignore="TouchTargetSizeCheck" />
 
         </com.google.android.material.textfield.TextInputLayout>
@@ -147,7 +147,7 @@
                 android:layout_height="match_parent"
                 android:inputType="textEmailAddress"
                 android:imeOptions="actionNext"
-                style="@style/HintStandardText"
+                style="@style/StandardText"
                 android:gravity="top|start"
                 android:minLines="1"
                 android:scrollbars="vertical"
@@ -180,7 +180,7 @@
                 android:maxLength="50"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                style="@style/HintStandardText"
+                style="@style/StandardText"
                 tools:ignore="TouchTargetSizeCheck" />
         </com.google.android.material.textfield.TextInputLayout>
 
