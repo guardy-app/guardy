@@ -33,14 +33,19 @@ def send_notification(token, title, body, data=None):
         print('No token provided, not sending notification')  # TODO: better handling?
         return
 
-    message = messaging.Message(
-        notification=messaging.Notification(
-            title=title,
-            body=body,
-        ),
-        token=token,
-        data=data or {},
-    )
-    response = messaging.send(message)
-    print('Sent message, response is:', response)
-    return response
+    try:
+        message = messaging.Message(
+            notification=messaging.Notification(
+                title=title,
+                body=body,
+            ),
+            token=token,
+            data=data or {},
+        )
+        response = messaging.send(message)
+        print('Sent message, response is:', response)
+        return response
+    except Exception as e:
+        print('Error sending firebase message:', e)
+        return None
+
