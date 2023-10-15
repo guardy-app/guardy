@@ -225,7 +225,7 @@
     <fragment
         android:id="@+id/routineCreateSelectSafeLocations"
         android:name="com.guardy.guardyapp.ui.routines.RoutineCreateSelectSafeLocations"
-        android:label="RoutineCreateSelectSafeLocations" >
+        android:label="Selección de zona segura" >
         <action
             android:id="@+id/action_routineCreateSelectSafeLocations_to_navigation_routine_create_2"
             app:destination="@id/navigation_routine_create_2" />
@@ -236,7 +236,7 @@
     <fragment
         android:id="@+id/notificationAlertMapFragment"
         android:name="com.guardy.guardyapp.ui.notifications.NotificationAlertMapFragment"
-        android:label="NotificationAlertMapFragment" >
+        android:label="Datos de ubicación" >
         <argument
             android:name="alert_id"
             app:argType="string" />

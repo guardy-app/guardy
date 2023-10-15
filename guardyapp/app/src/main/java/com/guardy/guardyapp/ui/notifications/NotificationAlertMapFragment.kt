@@ -12,7 +12,6 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
-import androidx.room.Index
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -20,7 +19,6 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolygonOptions
-import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
@@ -29,10 +27,6 @@ import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
 import com.guardy.guardyapp.utils.GeometryUtils
 import com.guardy.guardyapp.utils.TimeFormatterUtil
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
 
 class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
@@ -41,8 +35,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
     private val notificationsViewModel : NotificationsViewModel by activityViewModels()
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
-
-//    private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
     private val navigationArgs: NotificationAlertMapFragmentArgs by navArgs()
 
 
@@ -59,17 +51,28 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         val mapFragment = childFragmentManager.findFragmentById(R.id.map) as com.google.android.gms.maps.SupportMapFragment?
         mapFragment?.getMapAsync(this)
 
-
         val id = navigationArgs.alertId
 
         // Trigger the fetchLocation method from your ViewModel
         viewModel.fetchLocation(id)
 
+        val infoButton = view.findViewById<View>(R.id.moreInfo)
+        infoButton.setOnClickListener {
+            val alert = notificationsViewModel.getAlertById(navigationArgs.alertId)
+            val safeLocation = alert?.routineSensibleData?.routineSafeLocation
+
+            val message = when(safeLocation?.zoneMarkupMode){
+                ZoneMarkupMode.ZONE -> "El área verde indica la zona segura marcada por ${alert.routineUserName}.\nEl trayecto en azul muestra el recorrido de ${alert.routineUserName}.\nUtiliza el slider para ver su ubicación en diferentes momentos."
+                ZoneMarkupMode.ROUTE -> "El trayecto en verde muestra la ruta segura marcada por ${alert.routineUserName}.\nEl trayecto en azul indica el recorrido de ${alert.routineUserName}.\nUtiliza el slider para ver su ubicación en diferentes momentos."
+                else -> "El camino marcado en azul es el que el usuario ha recorrido.\nPuedes mover el slider para ver donde se encontraba el usuario ha recorrido en cada momento."
+            }
+            guardyAlertDialog.showErrorMessage("Más información", message, requireContext())
+        }
     }
 
 
     private fun getPosition(userLiveData: UserLiveData): LatLng {
-        return LatLng(userLiveData.latitude.toDouble(), userLiveData.longitude.toDouble())
+        return LatLng(userLiveData.latitude, userLiveData.longitude)
     }
 
 
@@ -165,7 +168,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     }
 
-    fun drawMapUntilIndex(index: Int, locationHistory: List<UserLiveData>){
+    fun drawMapUntilIndex(index: Int, locationHistory: List<UserLiveData>) {
         val selectedLocation = locationHistory[index]
 
         // Clear all polylines from the map
@@ -179,8 +182,8 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         googleMap.addMarker(
             MarkerOptions()
-                .position(getPosition(locationHistory[locationHistory.size -1]))
-                .title("Fin")
+                .position(getPosition(locationHistory[locationHistory.size - 1]))
+                .title("Ultima ubicación")
         )
 
         // Draw the user's safe zone again since the above clear() method will also remove the safe zone
@@ -189,7 +192,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         // Draw the entire location history polyline up to the selected point
         val entirePolylineOptions = PolylineOptions().apply {
             color(Color.BLUE)
-            width(4f)
+            width(10f)
         }
         for (i in 0..index) {
             entirePolylineOptions.add(getPosition(locationHistory[i]))
@@ -220,7 +223,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     private fun updateMap(locationHistory: List<UserLiveData>) {
 
-        val sk = view?.findViewById(R.id.timeSlider) as SeekBar
 
         // Create a LatLngBounds.Builder
         val builder = LatLngBounds.Builder()
@@ -247,7 +249,10 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         // Move and zoom the camera to show the entire polyline
         googleMap.moveCamera(cameraUpdate)
-        drawMapUntilIndex(0, locationHistory)
+        drawMapUntilIndex(locationHistory.size - 1, locationHistory)
+
+
+        val sk = view?.findViewById(R.id.timeSlider) as SeekBar
 
         sk.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, b: Boolean) {
