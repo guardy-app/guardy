@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.model
 
+import android.util.Log
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.PolyUtil
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
@@ -19,6 +20,7 @@ data class RoutineSafeLocation(
      * Checks whether a given point is within the defined safe location.
      */
     fun isPointWithinRange(point: LatLng): Boolean {
+        Log.d("LocationViewModelToBackend", "isPointWithinRange: $point")
         return when(zoneMarkupMode){
             ZoneMarkupMode.ZONE -> isPointInZone(point)
             ZoneMarkupMode.ROUTE -> isPointInRoute(point)

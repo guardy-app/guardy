@@ -65,20 +65,27 @@ class Alarm(Base):  # pylint: disable=R0903
     }
 
     def cancel(self, session: Session):
+        if self.is_triggered():
+            for friend in self.routine.associated_friends(session=session):
+                print(f"Sending notification to {friend.email}")
+                firebase_utils.send_notification(
+                    token=friend.firebase_token,
+                    title="Guardy",
+                    body=f"{self.routine.user.first_name} ha anulado su alarma disparada",
+                    data={"type": "new_notification"},
+                )
+
         self.status = AlarmStatus.CANCELED
-        for friend in self.routine.associated_friends(session=session):
-            print(f"Sending notification to {friend.email}")
-            firebase_utils.send_notification(
-                token=friend.firebase_token,
-                title="Guardy",
-                body=f"{self.routine.user.first_name} ha anulado su alarma disparada",
-                data={"type": "new_notification"},
-            )
 
         session.commit()
 
     def trigger(self, session: Session, ses_client: SESClient, trigger_type=AlarmStatus.MANUALLY_TRIGGERED) -> None:
         # TODO: ojo con ses_client, no se para que se usa asi que lo estoy pasando como None en algunos casos
+
+        if self.is_triggered():
+            print("Alarm already triggered. Skipping")
+            return
+        
         self.execution_time = datetime.utcnow()
         print(f"Notifying to {self.routine.associated_friends(session=session)}")
         for friend in self.routine.associated_friends(session=session):
@@ -120,6 +127,13 @@ class Alarm(Base):  # pylint: disable=R0903
             )
             .all()
         )
+
+    def is_triggered(self):
+        return self.status in [
+            AlarmStatus.MANUALLY_TRIGGERED,
+            AlarmStatus.TIME_TRIGGERED,
+            AlarmStatus.LOCATION_TRIGGERED,
+        ]
 
     @classmethod
     def list_all_triggered_for_target_user(

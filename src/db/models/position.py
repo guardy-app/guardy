@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import db.models.user
-from sqlalchemy import Column, DateTime, ForeignKey, String, Table
+from sqlalchemy import Column, ForeignKey, Table, BigInteger, Float
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -19,9 +19,9 @@ positions_table = Table(
     "positions",
     metadata_obj,
     *guardy_models(),
-    Column("timestamp", DateTime, index=True, nullable=False, unique=True),
-    Column("latitude", String, nullable=False),
-    Column("longitude", String, nullable=False),
+    Column("timestamp", BigInteger, index=True, nullable=False, unique=True),
+    Column("latitude", Float, nullable=False),
+    Column("longitude", Float, nullable=False),
     Column(
         "alarm_id",
         UUID(as_uuid=True),
@@ -40,9 +40,9 @@ class Position(Base):  # pylint: disable=R0903
     __table__ = positions_table
 
     alarm_id: uuid.UUID
-    timestamp: datetime.datetime
-    latitude: str
-    longitude: str
+    timestamp: int  # unix timestamp
+    latitude: float
+    longitude: float
 
     alarm: "db.models.alarm.Alarm" = field(init=False)  # noqa: F811
 

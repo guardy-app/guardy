@@ -36,7 +36,7 @@
             android:paddingStart="8dp"
             android:layout_marginStart="8dp"
             android:layout_marginEnd="8dp"
-            android:layout_weight="0"
-            android:checked="false" />
+            android:layout_weight="0" />
+
     </LinearLayout>
 </layout>

@@ -24,19 +24,22 @@ interface RoutineDao {
 
     @Transaction
     @Query("SELECT * FROM routines WHERE routine_id = :routineId")
-    fun getRoutineWithContacts(routineId : String): Flow<RoutineWithContacts>
+    fun getRoutineWithContacts(routineId: String): Flow<RoutineWithContacts>
 
     @Query("SELECT * from routines WHERE routine_id = :id")
     fun getRoutine(id: String): Flow<Routine>
 
     @Query("SELECT * from routine_sensible_data WHERE routine_id = :id")
-    fun getRoutineSensibleData(id:String) : Flow<RoutineSensibleData>
+    fun getRoutineSensibleData(id: String): Flow<RoutineSensibleData>
 
     @Query("SELECT * from alarms WHERE alarm_id = :id")
     fun getAlarm(id: String): Flow<Alarm>
 
     @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routine_id WHERE alarms.state_type='ACTIVE' AND routines.owner_user_id = :userId")
     fun getAllActiveAlarmsForUser(userId: String): Flow<List<Alarm>>
+
+    @Query("SELECT * from routine_sensible_data JOIN alarms ON routine_sensible_data.routine_id = alarms.routine_id WHERE alarms.alarm_id = :alarmId")
+    fun getRoutineSensibleDataForAlarm(alarmId: String): Flow<RoutineSensibleData>
 
     @Insert
     suspend fun insert(routine: Routine)

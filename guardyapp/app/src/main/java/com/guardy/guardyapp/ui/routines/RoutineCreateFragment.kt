@@ -1,41 +1,32 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.media.session.MediaSession.Token
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AdapterView
-import android.widget.ProgressBar
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.data.DbApplication
-import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
-import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
-import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter2
+import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapterDropdown
 
 
 class RoutineCreateFragment : Fragment() {
     private var _binding: FragmentRoutineCreateBinding? = null
-
-    // This property is only valid between onCreateView and
-    // onDestroyView.
     private val binding get() = _binding!!
+
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
-
     private val contactsViewModel: ContactsViewModel by activityViewModels {
         ContactsViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
@@ -44,8 +35,16 @@ class RoutineCreateFragment : Fragment() {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
-    private var designatedContactsIds : List<String> = emptyList()
+    private var designatedContactsIds: List<String> = emptyList()
 
+    // Mapa de contactos a seleccionar
+    private var selectedStates = mutableMapOf<String,Boolean>()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        // Inicializa la lista de contactos a seleccionar
+        selectedStates.putAll(contactsViewModel.allContacts.value?.associate { it.mail to false } ?: emptyMap())
+    }
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -58,68 +57,50 @@ class RoutineCreateFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        setupAutoCompleteTextView()
-        setupObservers()
+        /**
+         * Adaptador para el Spinner
+         */
+        // Inicializa la lista de contactos a seleccionar
+        selectedStates.putAll(
+            contactsViewModel.allContacts.value
+                ?.associate { it.mail to (selectedStates[it.mail] ?: false) }
+                ?: emptyMap()
+        )
 
-        // Restaurar los contactos seleccionados si hay datos guardados en el Bundle
-        savedInstanceState?.let { savedState ->
-            designatedContactsIds =
-                savedState.getStringArrayList(KEY_SELECTED_CONTACTS) ?: emptyList()
-        }
+        // Crea un adaptador para el Spinner
+        val adapter = ContactAdapterDropdown(requireContext(), { isChecked, contactMail ->
+            // Maneja el cambio en la casilla de verificación si es necesario
+            if (isChecked) {
+                // Agrega el ID del contacto seleccionado a designatedContactsIds
+                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+                contact?.let {
+                    designatedContactsIds = designatedContactsIds + it.id
+                    selectedStates[contactMail] = true // Marcar el estado del contacto como verdadero
+                }
+            } else {
+                // Remueve el ID del contacto deseleccionado de designatedContactsIds
+                val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
+                contact?.let {
+                    designatedContactsIds = designatedContactsIds - it.id
+                    selectedStates[contactMail] = false // Marcar el estado del contacto como falso
+                }
+            }
+        }, binding.autoCompleteTextView) // Pasa el AutoCompleteTextView al adaptador
 
-        // Actualiza el texto en el campo de texto cuando se carga la vista
-        updateSelectedContactsText()
+        // Establece el adaptador en el falso Spinner
+        binding.autoCompleteTextView.setAdapter(adapter)
+
+        adapter.setContacts(selectedStates)
+
+        Log.d("RoutineCreateFrag","${selectedStates.keys}")
+        Log.d("RoutineCreateFrag","$selectedStates")
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineCreateFragment = this@RoutineCreateFragment
         }
     }
-
-    override fun onSaveInstanceState(outState: Bundle) {
-        // Guardar los IDs de los contactos seleccionados en el Bundle
-        outState.putStringArrayList(KEY_SELECTED_CONTACTS, ArrayList(designatedContactsIds))
-        super.onSaveInstanceState(outState)
-    }
-
-    private fun setupAutoCompleteTextView() {
-        val adapter = ContactAdapter2(requireContext()) { isChecked, contactMail ->
-            handleContactSelection(isChecked, contactMail)
-        }
-        binding.autoCompleteTextView.setAdapter(adapter)
-
-        val contactList = contactsViewModel.allContacts.value?.map { contact -> contact.mail }
-        adapter.setContacts(contactList ?: emptyList())
-    }
-
-    private fun updateSelectedContactsText() {
-        val selectedContactNames = designatedContactsIds
-            .mapNotNull { contactId ->
-                contactsViewModel.allContacts.value?.find { it.id == contactId }?.name
-            }
-        val selectedContactsText = selectedContactNames.joinToString(", ")
-        binding.selectedContactsTextView.setText(selectedContactsText)
-        binding.selectedContactsTextView.visibility = if (selectedContactsText.isEmpty()) View.GONE else View.VISIBLE
-    }
-
-    private fun handleContactSelection(isChecked: Boolean, contactMail: String) {
-        val contact = contactsViewModel.allContacts.value?.find { it.mail == contactMail }
-        contact?.let {
-            if (isChecked) {
-                designatedContactsIds = designatedContactsIds + it.id
-            } else {
-                designatedContactsIds = designatedContactsIds - it.id
-            }
-            // Actualiza el texto en el campo de texto cuando se selecciona/deselecciona un contacto
-            updateSelectedContactsText()
-        }
-    }
-
-    private fun setupObservers() {
-        // Aquí puedes configurar observadores para otros componentes si es necesario
-        // Por ejemplo, para observar cambios en designatedContactsIds
-    }
-
 
     private fun validateFields(): Boolean{
         // Validate fields here, if fields are empty show error message to the user
@@ -209,10 +190,6 @@ class RoutineCreateFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        private const val KEY_SELECTED_CONTACTS = "selected_contacts"
     }
 
 }
