@@ -83,23 +83,5 @@ def persist_positions(auth_user, db_session, requests):
         except IntegrityError:
             db_session.rollback()
             raise ResourceExists()
-
     db_session.commit()
     return [PositionPost.from_orm(pos) for pos in positions]
-
-
-@router.get("/{alarm_id}", response_model=List[PositionPost])
-def get_positions(
-        alarm_id: uuid.UUID,
-        auth_user: User = Depends(get_current_user),
-        db_session: Session = Depends(get_db),
-) -> List[PositionPost]:
-    """Get positions for an alarm"""
-    alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
-    if not alarm:
-        raise NotFound(message=f"Alarm with id {alarm_id} not found")
-
-    if alarm.routine.user_id != auth_user.id and not alarm.routine.is_friend_associated(auth_user.id, session=db_session):
-        raise NotFound(message=f"Alarm with id {alarm_id} not found")
-
-    return [PositionPost.from_orm(pos) for pos in alarm.positions]

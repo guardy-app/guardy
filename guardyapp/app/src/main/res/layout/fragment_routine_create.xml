@@ -14,32 +14,27 @@
 
         <ScrollView
             android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:padding="16dp">
+            android:layout_height="match_parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:padding="16dp">
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/routineCreateTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/routine_create_title"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textAppearance="?android:attr/textAppearanceMedium"
-                    android:textSize="20sp"
-                    android:textColor="#9D65C9"/>
+                    style="@style/BigTitleStandardText"/>
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/routine_name_title"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/routine_name_title"
-                    android:textColor="#9D65C9"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
+                    style="@style/TitleStandardText"
                     android:layout_marginTop="15dp"
                     android:layout_marginStart="10dp"/>
 
@@ -54,15 +49,14 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:inputType="textMultiLine"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textSize="16sp"
                         android:layout_marginStart="10dp"
                         android:padding="16dp"
                         android:gravity="top|start"
                         android:minLines="1"
                         android:scrollbars="vertical"
                         android:background="@android:color/transparent"
-                        android:maxLength="100"/>
+                        android:maxLength="100"
+                        style="@style/StandardText"/>
 
                 </com.google.android.material.textfield.TextInputLayout>
 
@@ -80,9 +74,7 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/alarm_type_title"
-                        android:textColor="#9D65C9"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textSize="18sp"
+                        style="@style/TitleStandardText"
                         android:layout_marginStart="10dp"/>
 
                     <ImageView
@@ -107,10 +99,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/work_sans_medium"
                         android:onCheckedChanged="@{ (view, checked) -> routineCreateFragment.onSwitchCheckedChange(checked) }"
                         android:text="@string/alarm_type_definited_scheduled"
-                        android:textSize="16sp"
+                        style="@style/StandardText"
                         android:layout_marginStart="10dp"
                         tools:ignore="UseSwitchCompatOrMaterialXml" />
 
@@ -120,7 +111,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:layout_marginTop="10dp"
                     android:gravity="start|center_vertical">
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
@@ -128,10 +118,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:fontFamily="@font/work_sans_medium"
                         android:onCheckedChanged="@{ (view, checked) -> routineCreateFragment.onSwitchCheckedChange(checked) }"
                         android:text="@string/alarm_type_ubication"
-                        android:textSize="16sp"
+                        style="@style/StandardText"
                         android:layout_marginStart="10dp"
                         tools:ignore="UseSwitchCompatOrMaterialXml" />
 
@@ -142,9 +131,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/designated_contact_title"
-                    android:textColor="#9D65C9"
-                    android:fontFamily="@font/work_sans_medium"
-                    android:textSize="18sp"
+                    style="@style/TitleStandardText"
                     android:layout_marginTop="15dp"
                     android:layout_marginStart="10dp"/>
 
@@ -168,12 +155,10 @@
                         android:id="@+id/selectedContactsTextView"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:text=""
                         android:visibility="gone"
                         android:inputType="textMultiLine"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textSize="16sp"
                         android:layout_marginStart="10dp"
+                        style="@style/StandardText"
                         android:padding="16dp"
                         android:gravity="top|start"
                         android:minLines="1"
@@ -202,9 +187,7 @@
                         android:onClick="@{() -> routineCreateFragment.cancelButtonPressed()}"
                         android:padding="12dp"
                         android:text="Cancelar"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textColor="@android:color/white" />
+                        style="@style/StandardButton"/>
 
                     <View
                         android:layout_width="8dp"
@@ -219,10 +202,7 @@
                         android:onClick="@{() -> routineCreateFragment.saveRoutineButtonPressed()}"
                         android:padding="12dp"
                         android:text="Siguiente"
-                        android:backgroundTint="#745F9A"
-                        android:fontFamily="@font/work_sans_medium"
-                        android:textAppearance="?android:attr/textAppearanceMedium"
-                        android:textColor="@android:color/white" />
+                        style="@style/StandardButton"/>
 
                 </LinearLayout>
 

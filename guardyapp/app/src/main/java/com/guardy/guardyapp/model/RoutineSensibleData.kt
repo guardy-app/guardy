@@ -18,7 +18,7 @@ import com.squareup.moshi.JsonClass
             entity = Routine::class,
             parentColumns = ["routine_id"],
             childColumns = ["routine_id"],
-            onDelete = ForeignKey.NO_ACTION
+            onDelete = ForeignKey.CASCADE
         )
     ])
 @TypeConverters(FileConverter::class)
@@ -43,5 +43,5 @@ data class RoutineSensibleData(
 
     @Json(name = "routine_safe_location")
     @Embedded(prefix = "routine_safe_location_")
-    val routineSafeLocation: RoutineSafeLocation? = null
+    var routineSafeLocation: RoutineSafeLocation? = null
 )

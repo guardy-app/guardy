@@ -8,12 +8,13 @@
         android:layout_margin="10dp"
         app:cardBackgroundColor="#745F9A"
         app:cardCornerRadius="8dp"
-        app:cardElevation="4dp"
-        app:contentPadding="16dp">
+        app:cardElevation="4dp">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="wrap_content"
+            android:padding="16dp"
+            android:background="@drawable/fondo_cards">
 
             <!-- Vertical guideline -->
             <androidx.constraintlayout.widget.Guideline
@@ -27,14 +28,13 @@
                 android:id="@+id/friend_request_main_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/work_sans_medium"
                 android:gravity="top|start"
                 android:maxLength="50"
                 android:minLines="1"
                 android:scrollbars="vertical"
                 android:text="Nombre del contacto"
                 android:textColor="#FFFFFF"
-                android:textSize="16sp"
+                style="@style/CardTitleStandardText"
                 app:layout_constraintEnd_toEndOf="@+id/acceptFriend"
                 app:layout_constraintEnd_toStartOf="@id/guideline"
                 app:layout_constraintStart_toStartOf="parent"
@@ -44,19 +44,17 @@
                 android:id="@+id/friend_request_extra_text"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:fontFamily="@font/work_sans_medium"
                 android:gravity="top|start"
                 android:maxLength="50"
                 android:minLines="1"
                 android:scrollbars="vertical"
-                android:text=""
+                android:text="Mail del contacto"
                 android:textColor="#FFFFFF"
-                android:textSize="12sp"
+                style="@style/CardSubtitleStandardText"
                 app:layout_constraintEnd_toEndOf="@+id/acceptFriend"
                 app:layout_constraintEnd_toStartOf="@id/guideline"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/friend_request_main_text"
-                tools:text="secundary text" />
+                app:layout_constraintTop_toBottomOf="@+id/friend_request_main_text"/>
 
             <ImageButton
                 android:id="@+id/acceptFriend"
