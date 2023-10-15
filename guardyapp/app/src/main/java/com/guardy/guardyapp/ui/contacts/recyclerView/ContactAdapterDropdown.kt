@@ -1,9 +1,11 @@
 package com.guardy.guardyapp.ui.contacts.recyclerView
 
 import android.content.Context
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AutoCompleteTextView
 import android.widget.BaseAdapter
 import com.guardy.guardyapp.R
 import android.widget.CheckBox
@@ -11,13 +13,14 @@ import android.widget.Filter
 import android.widget.Filterable
 import android.widget.TextView
 
-class ContactAdapter2(
+class ContactAdapterDropdown(
     private val context: Context,
-    private val onCheckBoxClicked: (Boolean, String) -> Unit
+    private val onCheckBoxClicked: (Boolean, String) -> Unit,
+    private val autoCompleteTextView: AutoCompleteTextView // Agrega este parámetro para acceder al AutoCompleteTextView
 ) : BaseAdapter(), Filterable {
 
-    private val contacts = mutableListOf<String>()
-    private val selectedContacts = mutableListOf<Boolean>()
+    private var contacts = mutableListOf<String>()
+    private var selectedContacts = mutableListOf<Boolean>()
 
     override fun getCount(): Int {
         return contacts.size
@@ -50,18 +53,23 @@ class ContactAdapter2(
         contactCheckBox.setOnCheckedChangeListener { _, isChecked ->
             selectedContacts[position] = isChecked
             onCheckBoxClicked(isChecked, contactMail)
+
+            val selectedContactsText = selectedContacts
+                .mapIndexedNotNull { index, isSelected -> if (isSelected) contacts[index] else null }
+                .joinToString("\n")
+            autoCompleteTextView.setText(selectedContactsText, false)
         }
 
         return itemView
     }
 
-    fun setContacts(contactList: List<String>) {
+    fun setContacts(contactMap: Map<String, Boolean>) {
         contacts.clear()
-        contacts.addAll(contactList)
+        contacts.addAll(contactMap.keys.toList())
 
-        // Inicializa la lista de seleccionados con elementos en falso (no seleccionados)
+        // Limpia y luego copia todos los elementos del mapa de contactos seleccionados a selectedStates
         selectedContacts.clear()
-        selectedContacts.addAll(List(contactList.size) { false })
+        selectedContacts.addAll(contactMap.values.toList())
 
         notifyDataSetChanged()
     }
