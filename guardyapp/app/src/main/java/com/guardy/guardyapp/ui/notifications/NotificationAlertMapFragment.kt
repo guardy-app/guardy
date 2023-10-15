@@ -28,6 +28,7 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
 import com.guardy.guardyapp.utils.GeometryUtils
+import com.guardy.guardyapp.utils.TimeFormatterUtil
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -205,19 +206,11 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         }
         googleMap.addPolyline(restPolylineOptions)
 
-        // Convert the Unix timestamp to milliseconds (since Unix timestamp is in seconds)
-        val timestampInMillis = selectedLocation.timestamp //* 1000L
-        val date = Date(timestampInMillis)
-
-        // Format the date and time
-        val formatter = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
-        formatter.timeZone = TimeZone.getDefault()  // Set the user's default time zone
-
         // Add a marker for the current point
         val movementTimeMarker = googleMap.addMarker(
             MarkerOptions()
                 .position(getPosition(selectedLocation))
-                .title(formatter.format(date))
+                .title(TimeFormatterUtil.unixTimestampToUserTimezone(selectedLocation.timestamp))
         )
 
         movementTimeMarker?.showInfoWindow()

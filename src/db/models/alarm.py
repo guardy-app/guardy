@@ -85,7 +85,7 @@ class Alarm(Base):  # pylint: disable=R0903
         if self.is_triggered():
             print("Alarm already triggered. Skipping")
             return
-        
+
         self.execution_time = datetime.utcnow()
         print(f"Notifying to {self.routine.associated_friends(session=session)}")
         for friend in self.routine.associated_friends(session=session):

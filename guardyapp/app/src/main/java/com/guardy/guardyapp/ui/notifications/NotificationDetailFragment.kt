@@ -30,6 +30,7 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import com.guardy.guardyapp.utils.TimeFormatterUtil
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -99,7 +100,8 @@ class NotificationDetailFragment : Fragment() {
 
 
             textAlertName.text = alert.routineName
-            alertActivationTime.text = alert.executionTime
+            alertActivationTime.text = TimeFormatterUtil.convertTimestampToUserTimezone(alert.executionTime)
+
             alertActivationType.text = when (alert.alarmStatus) {
                 AlarmStatus.ACTIVE -> getString(R.string.alert_status_active)
                 AlarmStatus.CANCELED -> getString(R.string.alert_status_canceled)
