@@ -13,12 +13,13 @@ import java.util.Timer
 import java.util.TimerTask
 
 class MapRepository {
-    val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
-    val allLocations: MutableList<UserLiveData> = mutableListOf()
-    lateinit var timer : Timer
+    private val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
+    private val allLocations: MutableList<UserLiveData> = mutableListOf()
+    private lateinit var timer : Timer
     var routineSafeLocation : RoutineSafeLocation? = null
 
     fun triggerLocation(frequency: Long) {
+        Log.d("LocationTracking", "triggerLocation")
         timer = Timer()
         val scope = CoroutineScope(Dispatchers.Default)
         timer.scheduleAtFixedRate(object : TimerTask() {
@@ -30,6 +31,7 @@ class MapRepository {
         }, 5, frequency * 60 * 1000)
     }
     fun stopTrigger(){
+        Log.d("LocationTracking", "stopTrigger")
         timer.cancel()
     }
 
@@ -37,7 +39,8 @@ class MapRepository {
         allLocationsCurrent.add(location)
     }
 
-    fun isLastLocationInBound(): Boolean {
+    private fun isLastLocationInBound(): Boolean {
+        Log.d("LocationTracking", "isLastLocationInBound. routineSafeLocation: $routineSafeLocation")
         if (routineSafeLocation != null) {
             val lastLocation = allLocationsCurrent.last()
             return routineSafeLocation!!.isPointWithinRange(LatLng(lastLocation.latitude, lastLocation.longitude))
@@ -47,28 +50,34 @@ class MapRepository {
 
 
     private suspend fun sendLocationListToBackend() {
+        Log.d("LocationTracking", "sendLocationListToBackend")
         try {
             var sendOutOfBound = false
             if (routineSafeLocation != null) {
                 sendOutOfBound = !isLastLocationInBound()
             }
 
-
-
-            Log.d("LocationViewModelToBackend", "locationRequest")
-            val response =
+            Log.d("LocationTracking", "sendOutOfBound: $sendOutOfBound")
+            val response = if (sendOutOfBound) {
+                ServerApi.retrofitService.postLocationListOutOfBound(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }", allLocationsCurrent)
+            } else {
                 ServerApi.retrofitService.postLocationList(
                     "Bearer ${
                         TokenManager.getToken().toString()
                     }", allLocationsCurrent)
+            }
+
             if (response.isSuccessful) {
                 allLocations.addAll(allLocationsCurrent)
                 allLocationsCurrent.clear()
             } else {
-                Log.d("AllLocationsViewModel", "Error sending location list to backend: ${response.errorBody()}")
+                Log.d("LocationTracking", "Error sending location list to backend: ${response.errorBody()}")
             }
         } catch (e: Exception) {
-            Log.d("AllLocationsViewModel", "Exception send list location to backend: ${e.message}")
+            Log.d("LocationTracking", "Exception send list location to backend: ${e.message}")
             e.printStackTrace()
         }
     }

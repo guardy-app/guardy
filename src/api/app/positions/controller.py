@@ -37,7 +37,7 @@ def post_positions_out_of_bounds(
     position_response = persist_positions(auth_user, db_session, requests)
 
     alarm = Alarm.get_by_id(id=requests[0].alarm_id, session=db_session)
-    alarm.trigger(session=db_session, trigger_type=AlarmStatus.LOCATION_TRIGGERED)
+    alarm.trigger(session=db_session, ses_client=None, trigger_type=AlarmStatus.LOCATION_TRIGGERED)
 
     return position_response
 
@@ -71,14 +71,28 @@ def persist_positions(auth_user, db_session, requests):
             if alarm.routine.user_id != auth_user.id:
                 raise NotFound(message=f"Alarm with id {request.alarm_id} not found")
 
-            position = Position(
-                alarm_id=request.alarm_id,
-                timestamp=request.timestamp,
-                latitude=request.latitude,
-                longitude=request.longitude,
-            )
-            db_session.add(position)
-            positions.append(position)
+            # Check for an existing position with the same timestamp and alarm_id
+            # TODO: probably not best solution
+            existing_position = db_session.query(Position).filter(
+                Position.timestamp == request.timestamp,
+                Position.alarm_id == request.alarm_id
+            ).first()
+
+            if existing_position is None:
+                # No existing position with the same timestamp and alarm_id, so add a new position
+                position = Position(
+                    alarm_id=request.alarm_id,
+                    timestamp=request.timestamp,
+                    latitude=request.latitude,
+                    longitude=request.longitude,
+                )
+                db_session.add(position)
+                positions.append(position)
+            else:
+                # An existing position was found, so skip this record
+                print(
+                    f"Skipping position with timestamp {request.timestamp} for alarm_id {request.alarm_id} as it already exists.")
+
 
         except IntegrityError:
             db_session.rollback()
