@@ -18,6 +18,7 @@ import com.guardy.guardyapp.utils.KeystoreUtils
 import kotlinx.coroutines.launch
 import okhttp3.RequestBody
 import retrofit2.Response
+import java.security.KeyPair
 
 class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
@@ -88,23 +89,31 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
     }
 
     private suspend fun generatePublicKey(userId: String) {
-        // TODO: handle exceptions?
-            val keyStoreUtils = KeystoreUtils()
 
-            Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
+        val keyStoreUtils = KeystoreUtils()
+
+        Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
+
+        val keyPair : KeyPair? = try {
             if (!keyStoreUtils.keyPairExists(userId)) {
                 Log.d("LoginViewModel", "Generating key pair for user $userId")
                 keyStoreUtils.generateKeyPair(userId)
             }
-            val keyPair = keyStoreUtils.loadKeyPair(userId)
-            val publicKey = keyPair?.public ?: throw Exception("Failed to load public key")
-            Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
+            keyStoreUtils.loadKeyPair(userId)
+        } catch (e: Exception) {
+            Log.d("LoginViewModel", "Failed to load key pair: $e")
+            keyStoreUtils.generateKeyPair(userId)
+            keyStoreUtils.loadKeyPair(userId)
+        }
 
-            val s = CryptoUtils.publicKeyToBase64(publicKey)
-            val request = PublicKeyRequest(s)
-            val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
+        val publicKey = keyPair?.public ?: throw Exception("Failed to load public key")
+        Log.d("LoginViewModel", "Public key: $publicKey") // TODO: remove this, only for debugging
 
-            Log.d("LoginViewModel", "Response: $response")
+        val s = CryptoUtils.publicKeyToBase64(publicKey)
+        val request = PublicKeyRequest(s)
+        val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
+
+        Log.d("LoginViewModel", "Response: $response")
 
     }
 

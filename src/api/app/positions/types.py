@@ -1,4 +1,3 @@
-import datetime
 import uuid
 
 from pydantic import BaseModel
@@ -7,9 +6,9 @@ from pydantic import BaseModel
 class PositionPost(BaseModel):
     """Position create model"""
 
-    latitude: str
-    longitude: str
-    timestamp: datetime.datetime
+    latitude: float
+    longitude: float
+    timestamp: int
     alarm_id: uuid.UUID
 
     class Config:

@@ -1,10 +1,9 @@
 package com.guardy.guardyapp.ui.maps
 
 import android.util.Log
-import androidx.lifecycle.MutableLiveData
-import com.google.android.gms.location.LocationRequest
-import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.google.android.gms.maps.model.LatLng
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
 import kotlinx.coroutines.CoroutineScope
@@ -13,12 +12,13 @@ import kotlinx.coroutines.launch
 import java.util.Timer
 import java.util.TimerTask
 
-object MapRepository {
+class MapRepository {
     val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
     val allLocations: MutableList<UserLiveData> = mutableListOf()
     lateinit var timer : Timer
+    var routineSafeLocation : RoutineSafeLocation? = null
 
-    fun triggerLocation(frecuency: Long) {
+    fun triggerLocation(frequency: Long) {
         timer = Timer()
         val scope = CoroutineScope(Dispatchers.Default)
         timer.scheduleAtFixedRate(object : TimerTask() {
@@ -27,18 +27,34 @@ object MapRepository {
                     sendLocationListToBackend()
                 }
             }
-        }, 5, frecuency * 60 * 1000)
+        }, 5, frequency * 60 * 1000)
     }
     fun stopTrigger(){
         timer.cancel()
     }
 
-    fun addCurrentLocation(ubicacion : UserLiveData){
-        allLocationsCurrent.add(ubicacion)
+    fun addCurrentLocation(location : UserLiveData){
+        allLocationsCurrent.add(location)
     }
+
+    fun isLastLocationInBound(): Boolean {
+        if (routineSafeLocation != null) {
+            val lastLocation = allLocationsCurrent.last()
+            return routineSafeLocation!!.isPointWithinRange(LatLng(lastLocation.latitude, lastLocation.longitude))
+        }
+        return false
+    }
+
 
     private suspend fun sendLocationListToBackend() {
         try {
+            var sendOutOfBound = false
+            if (routineSafeLocation != null) {
+                sendOutOfBound = !isLastLocationInBound()
+            }
+
+
+
             Log.d("LocationViewModelToBackend", "locationRequest")
             val response =
                 ServerApi.retrofitService.postLocationList(
