@@ -28,6 +28,28 @@
         <item name="android:fontFamily">@font/work_sans_medium</item>
         <!-- ... other attributes ... -->
     </style>
+    <style name="RedStandardButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:backgroundTint">#C34A4A</item>
+        <item name="android:iconTint">#FFFFFF</item>
+        <item name="android:tint">#FFFFFF</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
+        <!-- ... other attributes ... -->
+    </style>
+    <style name="GreenStandardButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#FFFFFF</item>
+        <item name="android:backgroundTint">#348140</item>
+        <item name="android:iconTint">#FFFFFF</item>
+        <item name="android:tint">#FFFFFF</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
+        <!-- ... other attributes ... -->
+    </style>
 
     <style name="BigTitleStandardText">
         <item name="android:layout_width">wrap_content</item>
@@ -120,8 +142,17 @@
         <item name="android:tint">#FFFFFF</item>
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/work_sans_medium</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">22sp</item>
         <!-- ... other attributes ... -->
+    </style>
+
+    <style name="CorrectText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#155724</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
     </style>
 
 

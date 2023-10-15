@@ -21,15 +21,13 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
-
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.StateType
-import com.guardy.guardyapp.ui.maps.MapRepository
+
 
 class RoutineActivatedFragment : Fragment() {
 
     lateinit var routine: Routine
-    var needHistoryLocation: Boolean = false
     lateinit var alarm: Alarm
     private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
 
@@ -87,7 +85,7 @@ class RoutineActivatedFragment : Fragment() {
             startCountdownTimer(remainingTimeInSeconds)
 
             if(alarm.stateType == StateType.ALARMED) {
-                goToHome()
+                goToRoutinePostActivated()
             }
         }
 
@@ -179,8 +177,6 @@ class RoutineActivatedFragment : Fragment() {
                 else -> {}
             }
         }
-
-
     }
 
     fun showDetailRoutine(){
@@ -196,7 +192,9 @@ class RoutineActivatedFragment : Fragment() {
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineActivatedFragment", "Success")
-                    goToHome()
+                    goToRoutinePostActivated()
+                    Log.d("RoutineActivatedFragment", "Go to routine post activated")
+                    //goToHome()
                     guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} disparada.",requireContext())
 
                 }
@@ -224,6 +222,17 @@ class RoutineActivatedFragment : Fragment() {
         }
 
         val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationHome()
+        findNavController().navigate(action)
+    }
+    private fun goToRoutinePostActivated(){
+        val currentFragmentId = findNavController().currentDestination?.id
+        Log.d("CurrentDestination", "Current fragment ID: $currentFragmentId")
+        if (currentFragmentId == R.id.navigation_routine_activated) {
+            Log.d("CurrentDestination", "Current fragment is RoutineActivatedFragment")
+        } else {
+            Log.d("CurrentDestination", "Current fragment is NOT RoutineActivatedFragment")
+        }
+        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutinePostActivated(alarm.alarmId)
         findNavController().navigate(action)
     }
 
