@@ -233,7 +233,8 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
                 movementTimeMarker!!.position = getPosition(selectedLocation)
 
-                movementTimeMarker.title = selectedLocation.timestamp
+                // title is timestamp of selected location for now
+                movementTimeMarker.title = selectedLocation.timestamp.toString()
                 movementTimeMarker.showInfoWindow()
 
             }

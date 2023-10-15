@@ -260,6 +260,12 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Body locationListRequest: List<UserLiveData>) : Response<List<UserLiveData>>
 
+    @POST("positions/out-of-bounds/")
+    suspend fun postLocationListOutOfBound(
+        @Header("Authorization") authorization: String,
+        @Body locationListRequest: List<UserLiveData>) : Response<List<UserLiveData>>
+
+
     @GET("positions/{alarm_id}")
     suspend fun getLocationList(
         @Header("Authorization") authorization: String,
