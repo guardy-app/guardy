@@ -17,8 +17,10 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.LatLngBounds
+import com.google.android.gms.maps.model.Marker
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolygonOptions
+import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
@@ -36,6 +38,13 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
     private val navigationArgs: NotificationAlertMapFragmentArgs by navArgs()
+
+
+
+    private var polylineToIndex: Polyline? = null
+    private var polylineFromIndex: Polyline? = null
+    private var markerAtIndex: Marker? = null
+
 
 
     override fun onCreateView(
@@ -165,31 +174,13 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         // Add the polygon to the map
         googleMap.addPolygon(polygonOptions)
 
-
     }
 
     fun drawMapUntilIndex(index: Int, locationHistory: List<UserLiveData>) {
         val selectedLocation = locationHistory[index]
 
-        // Clear all polylines from the map
-        googleMap.clear()
-
-        googleMap.addMarker(
-            MarkerOptions()
-                .position(getPosition(locationHistory[0]))
-                .title("Comienzo")
-        )
-
-        googleMap.addMarker(
-            MarkerOptions()
-                .position(getPosition(locationHistory[locationHistory.size - 1]))
-                .title("Ultima ubicación")
-        )
-
-        // Draw the user's safe zone again since the above clear() method will also remove the safe zone
-        showUserSafeZone()
-
         // Draw the entire location history polyline up to the selected point
+        polylineToIndex?.remove()
         val entirePolylineOptions = PolylineOptions().apply {
             color(Color.BLUE)
             width(10f)
@@ -197,9 +188,11 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         for (i in 0..index) {
             entirePolylineOptions.add(getPosition(locationHistory[i]))
         }
-        googleMap.addPolyline(entirePolylineOptions)
+        polylineToIndex = googleMap.addPolyline(entirePolylineOptions)
+
 
         // Draw the rest polyline of the location history from the selected point to the end
+        polylineFromIndex?.remove()
         val restPolylineOptions = PolylineOptions().apply {
             color(Color.GRAY)
             width(4f)
@@ -207,17 +200,17 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         for (i in index until locationHistory.size) {
             restPolylineOptions.add(getPosition(locationHistory[i]))
         }
-        googleMap.addPolyline(restPolylineOptions)
+        polylineFromIndex = googleMap.addPolyline(restPolylineOptions)
+
 
         // Add a marker for the current point
-        val movementTimeMarker = googleMap.addMarker(
+        markerAtIndex?.remove()
+        markerAtIndex = googleMap.addMarker(
             MarkerOptions()
                 .position(getPosition(selectedLocation))
                 .title(TimeFormatterUtil.unixTimestampToUserTimezone(selectedLocation.timestamp))
         )
-
-        movementTimeMarker?.showInfoWindow()
-
+        markerAtIndex?.showInfoWindow()
 
     }
 
@@ -249,6 +242,24 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         // Move and zoom the camera to show the entire polyline
         googleMap.moveCamera(cameraUpdate)
+
+        // Draw the user's safe zone
+        showUserSafeZone()
+
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[0]))
+                .title("Comienzo")
+        )
+
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[locationHistory.size - 1]))
+                .title("Ultima ubicación")
+        )
+
+
+
         drawMapUntilIndex(locationHistory.size - 1, locationHistory)
 
 

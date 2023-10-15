@@ -41,11 +41,6 @@ object GeometryUtils {
                 q.longitude >= min(p.longitude, r.longitude)
     }
 
-    private fun isValidPermutationOld(points: List<LatLng>): Boolean {
-        return !isIntersecting(points[0], points[1], points[2], points[3]) &&
-                !isIntersecting(points[1], points[2], points[3], points[0])
-    }
-
     private fun isValidPermutation(points: List<LatLng>): Boolean {
         val n = points.size
         if (n < 4) return true  // If there are less than 4 points, no intersection can occur
