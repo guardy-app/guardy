@@ -8,26 +8,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.map
 import androidx.lifecycle.viewModelScope
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
-import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.StateType
-import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.routines.CreateRoutineRequest
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
-import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
+import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
@@ -284,7 +284,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
                 val id = sendRoutineActivationToBackend(routine, minutesUntilActivation)
                 if (id != null) {
-                    val alarm = Alarm(id, StateType.ACTIVE, routine.routineId, minutesUntilActivation)
+                    val alarm = Alarm(id, AlarmStatus.ACTIVE, routine.routineId, minutesUntilActivation)
                     insertAlarm(alarm)
                     sendSensibleDataToFriends(routine, alarm)
 
@@ -402,7 +402,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
     fun getAllActiveAlarms(): Flow<List<Alarm>> {
-        return routineDao.getAllActiveAlarmsForUser(TokenManager.getUserId())
+        return routineDao.getActiveOrTriggeredAlarms(TokenManager.getUserId())
     }
 
     fun hasActiveAlarms(): Flow<Boolean> {
@@ -418,7 +418,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             try {
                 // Cancel the alarm in the backend, if needed
                 sendAlarmDeactivationToBackend(alarm)
-                alarm.stateType = StateType.CANCELED
+                alarm.stateType = AlarmStatus.CANCELED
                 updateAlarm(alarm)
                 _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
             }
@@ -435,12 +435,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         viewModelScope.launch {
             try {
-                    // Deactivate the alarm in the backend, if needed
-                    sendAlarmDeactivationToBackend(alarm)
-                    alarm.stateType = StateType.DEACTIVATED
-                    updateAlarm(alarm)
-                    _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
-                }
+                // Deactivate the alarm in the backend, if needed
+                sendAlarmDeactivationToBackend(alarm)
+                alarm.stateType = AlarmStatus.SOLVED
+                updateAlarm(alarm)
+                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+            }
             catch (e: Exception) {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
                 e.printStackTrace()
@@ -455,7 +455,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             try {
                 // Deactivate the alarm in the backend, if needed
                 sendAlarmTriggerToBackend(alarm)
-                alarm.stateType = StateType.ALARMED
+                alarm.stateType = AlarmStatus.MANUALLY_TRIGGERED
                 updateAlarm(alarm)
                 _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
             }

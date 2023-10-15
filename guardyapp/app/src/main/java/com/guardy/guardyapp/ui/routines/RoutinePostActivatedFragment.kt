@@ -1,11 +1,10 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.os.Bundle
-import android.util.Log
-import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
@@ -13,7 +12,6 @@ import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutinePostActivatedBinding
 import com.guardy.guardyapp.model.Alarm
-import com.guardy.guardyapp.model.StateType
 
 class RoutinePostActivatedFragment : Fragment() {
     private var _binding: FragmentRoutinePostActivatedBinding? = null

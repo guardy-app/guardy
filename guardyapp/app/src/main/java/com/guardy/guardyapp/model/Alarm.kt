@@ -25,7 +25,7 @@ data class Alarm(
 
     @Json(name = "state_type")
     @ColumnInfo(name = "state_type")
-    var stateType : StateType,
+    var stateType : AlarmStatus,
 
     @Json(name = "routine_id")
     @ColumnInfo(name = "routine_id")
@@ -43,10 +43,22 @@ data class Alarm(
     @ColumnInfo(name = "update_time")
     var updateTime: Long = System.currentTimeMillis()
 
+){
+    fun isTriggered(): Boolean {
+        return stateType == AlarmStatus.MANUALLY_TRIGGERED || stateType == AlarmStatus.TIME_TRIGGERED || stateType == AlarmStatus.LOCATION_TRIGGERED
+    }
 
+    fun isActive(): Boolean {
+        return stateType == AlarmStatus.ACTIVE
+    }
 
-)
+}
 
-enum class StateType {
-    ACTIVE, ALARMED, DEACTIVATED, CANCELED
+enum class AlarmStatus {
+    ACTIVE,
+    CANCELED,
+    MANUALLY_TRIGGERED,
+    TIME_TRIGGERED,
+    LOCATION_TRIGGERED,
+    SOLVED,
 }

@@ -71,14 +71,28 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-
         routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
             if (alarms.isNotEmpty()) {
+                Log.d("HomeFragment", "GetAllActiveAlarms is not empty")
+
                 // Go to activated routine screen, pass alarm and routine as argument
                 val alarm = alarms[0]
-                Log.d("HomeFragment", "Alarm activated found: $alarm")
-                val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
-                this.findNavController().navigate(action)
+
+                if (alarm.isTriggered()){
+                    Log.d("HomeFragment", "Alarm is triggered")
+                    val action = HomeFragmentDirections.actionNavigationHomeToRoutinePostActivated(alarms[0].alarmId)
+                    this.findNavController().navigate(action)
+                    return@observe
+                }
+
+                if (alarm.isActive()){
+                    Log.d("HomeFragment", "Alarm is active")
+                    val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
+                    this.findNavController().navigate(action)
+                    return@observe
+                }
+
+                Log.d("HomeFragment", "ERROR? Alarm is not triggered or active")
 
             }
         }

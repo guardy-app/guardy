@@ -20,9 +20,9 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.StateType
 
 class RoutineActivatedFragment : Fragment() {
 
@@ -82,8 +82,9 @@ class RoutineActivatedFragment : Fragment() {
             val trascurredTimeInSeconds = trascurredTime / 1000
             val remainingTimeInSeconds = alarm.minutesUntilActivation * 60 - trascurredTimeInSeconds
             startCountdownTimer(remainingTimeInSeconds)
+            Log.d("RoutineActivatedFragment", "alarm.stateType: $alarm.stateType")
 
-            if(alarm.stateType == StateType.ALARMED) {
+            if(alarm.isTriggered()) {
                 goToRoutinePostActivated()
             }
         }
@@ -191,9 +192,7 @@ class RoutineActivatedFragment : Fragment() {
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineActivatedFragment", "Success")
-                    goToRoutinePostActivated()
                     Log.d("RoutineActivatedFragment", "Go to routine post activated")
-                    //goToHome()
                     guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} disparada.",requireContext())
 
                 }
