@@ -76,7 +76,7 @@ class RoutineCreateFragment2 : Fragment() {
             viewModel.setShareLocationHistory(isChecked)
         }
 
-// Crear la instancia del adaptador
+        // Crear la instancia del adaptador
         adapter = FileAdapter(
             fileList,
             FileTypeAdapter.CREACION_RUTINA,

@@ -12,6 +12,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
+import androidx.room.Index
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.OnMapReadyCallback
@@ -27,6 +28,10 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
 import com.guardy.guardyapp.utils.GeometryUtils
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import java.util.TimeZone
 
 class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
@@ -159,11 +164,70 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     }
 
+    fun drawMapUntilIndex(index: Int, locationHistory: List<UserLiveData>){
+        val selectedLocation = locationHistory[index]
+
+        // Clear all polylines from the map
+        googleMap.clear()
+
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[0]))
+                .title("Comienzo")
+        )
+
+        googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(locationHistory[locationHistory.size -1]))
+                .title("Fin")
+        )
+
+        // Draw the user's safe zone again since the above clear() method will also remove the safe zone
+        showUserSafeZone()
+
+        // Draw the entire location history polyline up to the selected point
+        val entirePolylineOptions = PolylineOptions().apply {
+            color(Color.BLUE)
+            width(4f)
+        }
+        for (i in 0..index) {
+            entirePolylineOptions.add(getPosition(locationHistory[i]))
+        }
+        googleMap.addPolyline(entirePolylineOptions)
+
+        // Draw the rest polyline of the location history from the selected point to the end
+        val restPolylineOptions = PolylineOptions().apply {
+            color(Color.GRAY)
+            width(4f)
+        }
+        for (i in index until locationHistory.size) {
+            restPolylineOptions.add(getPosition(locationHistory[i]))
+        }
+        googleMap.addPolyline(restPolylineOptions)
+
+        // Convert the Unix timestamp to milliseconds (since Unix timestamp is in seconds)
+        val timestampInMillis = selectedLocation.timestamp //* 1000L
+        val date = Date(timestampInMillis)
+
+        // Format the date and time
+        val formatter = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
+        formatter.timeZone = TimeZone.getDefault()  // Set the user's default time zone
+
+        // Add a marker for the current point
+        val movementTimeMarker = googleMap.addMarker(
+            MarkerOptions()
+                .position(getPosition(selectedLocation))
+                .title(formatter.format(date))
+        )
+
+        movementTimeMarker?.showInfoWindow()
+
+
+    }
+
     private fun updateMap(locationHistory: List<UserLiveData>) {
 
         val sk = view?.findViewById(R.id.timeSlider) as SeekBar
-
-        var currentPolyline: Polyline? = null
 
         // Create a LatLngBounds.Builder
         val builder = LatLngBounds.Builder()
@@ -190,53 +254,12 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         // Move and zoom the camera to show the entire polyline
         googleMap.moveCamera(cameraUpdate)
-
-
-        // Add markers for the start and end points
-        googleMap.addMarker(
-            MarkerOptions()
-                .position(getPosition(locationHistory[0]))
-                .title("Comienzo")
-        )
-
-        googleMap.addMarker(
-            MarkerOptions()
-                .position(getPosition(locationHistory[locationHistory.size -1]))
-                .title("Fin")
-        )
-
-
-        // Add a marker for the current point
-        val movementTimeMarker = googleMap.addMarker(
-            MarkerOptions()
-                .position(getPosition(locationHistory[0]))
-                .title("Comienzo")
-        )
-
+        drawMapUntilIndex(0, locationHistory)
 
         sk.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, b: Boolean) {
                 val index = (progress / 100.0 * (locationHistory.size - 1)).toInt()
-                val selectedLocation = locationHistory[index]
-
-                currentPolyline?.remove()
-
-                // Draw a new polyline up to the selected point
-                val currentPolylineOptions = PolylineOptions().apply {
-                    color(Color.RED)
-                    width(10f)
-                }
-                for (i in 0..index) {
-                    currentPolylineOptions.add(getPosition(locationHistory[i]))
-                }
-                currentPolyline = googleMap.addPolyline(currentPolylineOptions)
-
-                movementTimeMarker!!.position = getPosition(selectedLocation)
-
-                // title is timestamp of selected location for now
-                movementTimeMarker.title = selectedLocation.timestamp.toString()
-                movementTimeMarker.showInfoWindow()
-
+                drawMapUntilIndex(index, locationHistory)
             }
 
             override fun onStartTrackingTouch(p0: SeekBar?) {
@@ -249,10 +272,9 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         })
 
-
-
-
     }
+
+
 
 
 
