@@ -411,6 +411,24 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
+    fun cancelAlarm(alarm:Alarm){
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading
+
+        viewModelScope.launch {
+            try {
+                // Cancel the alarm in the backend, if needed
+                sendAlarmDeactivationToBackend(alarm)
+                alarm.stateType = StateType.CANCELED
+                updateAlarm(alarm)
+                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+            }
+            catch (e: Exception) {
+                _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
+                e.printStackTrace()
+            }
+        }
+    }
+
     fun deactivateAlarm(alarm: Alarm) {
         // Update the LiveData to indicate that the operation is in progress
         _saveAlarmStatus.value = GuardyTransactionResult.Loading

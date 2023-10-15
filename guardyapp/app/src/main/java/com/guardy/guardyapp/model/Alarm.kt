@@ -48,5 +48,5 @@ data class Alarm(
 )
 
 enum class StateType {
-    ACTIVE, ALARMED, DEACTIVATED
+    ACTIVE, ALARMED, DEACTIVATED, CANCELED
 }

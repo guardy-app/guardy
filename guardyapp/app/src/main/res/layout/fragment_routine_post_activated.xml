@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    tools:context=".ui.routines.RoutinePostActivatedFragment">
+
+    <data>
+        <variable
+            name="routinePostActivatedFragment"
+            type="com.guardy.guardyapp.ui.routines.RoutinePostActivatedFragment" />
+
+        <variable
+            name="routinePostActivatedViewModel"
+            type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
+    </data>
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/info_routine_post_activated"
+                style="@style/CorrectText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="15dp"
+                android:layout_marginTop="20dp"
+                android:layout_marginEnd="15dp"
+                android:background="#C3E6CB"
+                android:text="Se disparó correctamente la alarma, de requerir puede anular el envio de tu información"
+                android:textAlignment="center"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_active_routine"
+                android:layout_width="match_parent"
+                android:layout_height="84dp"
+                android:layout_marginStart="25dp"
+                android:layout_marginEnd="25dp"
+                android:layout_marginTop="50dp"
+                android:onClick="@{() -> routinePostActivatedFragment.showDetailRoutine()}"
+                android:text="@string/routine_activated_name"
+                android:textAlignment="center"
+                style="@style/BigButton"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/info_routine_post_activated" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_to_routines"
+                style="@style/GreenStandardButton"
+                android:layout_width="159dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="196dp"
+                android:layout_marginEnd="32dp"
+                android:onClick="@{() -> routinePostActivatedFragment.goToHome()}"
+                android:text="Finalizar"
+                android:textAlignment="center"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/button_disabled_alarm"
+                style="@style/RedStandardButton"
+                android:layout_width="159dp"
+                android:layout_height="64dp"
+                android:layout_marginTop="196dp"
+                android:layout_marginEnd="224dp"
+                android:onClick="@{() -> routinePostActivatedFragment.cancelRoutineActivated()}"
+                android:text="@string/button_cancel_alarm_activated"
+                android:textAlignment="center"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
+
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
+</layout>
