@@ -1,4 +1,4 @@
-package com.guardy.guardyapp
+package com.guardy.guardyapp.ui.maps
 
 import android.location.Location
 import kotlinx.coroutines.flow.Flow

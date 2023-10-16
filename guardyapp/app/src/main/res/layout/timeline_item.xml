@@ -30,11 +30,12 @@
             android:layout_gravity="center"
             android:background="@drawable/circle" />
     </FrameLayout>
+
     <LinearLayout
         android:id="@+id/event_details_layout"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="3"
+        android:layout_weight="4"
         android:orientation="vertical"
         android:padding="8dp">
 
@@ -57,7 +58,7 @@
                     android:id="@+id/actual_event_icon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:src="@drawable/ic_file_download" />  <!-- Replace with your battery icon -->
+                    android:src="@drawable/baseline_question_mark_24" />
 
                 <TextView
                     android:id="@+id/actual_event_text"
@@ -77,9 +78,10 @@
                 android:padding="4dp">
 
                 <ImageView
+                    android:id="@+id/battery_event_icon"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:src="@drawable/ic_route" />  <!-- Replace with your battery icon -->
+                    android:src="@drawable/baseline_battery_4_bar_24" />
 
                 <TextView
                     android:id="@+id/battery_event_text"
@@ -100,7 +102,7 @@
                 <ImageView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:src="@drawable/ic_undo" />  <!-- Replace with your location icon -->
+                    android:src="@drawable/baseline_location_on_24" />  <!-- Replace with your location icon -->
 
                 <TextView
                     android:id="@+id/location_event_text"

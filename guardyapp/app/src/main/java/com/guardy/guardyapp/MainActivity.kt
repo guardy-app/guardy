@@ -5,9 +5,7 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
@@ -27,6 +25,7 @@ import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.ui.maps.LocationService
 
 class MainActivity : AppCompatActivity() {
 
@@ -72,7 +71,7 @@ class MainActivity : AppCompatActivity() {
         val channel = NotificationChannel(
             "location",
             "Location",
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_HIGH
         )
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(channel)

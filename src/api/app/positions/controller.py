@@ -87,6 +87,7 @@ def persist_positions(auth_user, db_session, requests):
                     longitude=request.longitude,
                     battery_percentage=request.battery_percentage,
                     event_type=request.event_type,
+                    event_sub_type=request.event_sub_type,
                     event_data=request.event_data,
 
                 )

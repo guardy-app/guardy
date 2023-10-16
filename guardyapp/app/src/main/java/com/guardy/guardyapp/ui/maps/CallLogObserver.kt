@@ -6,7 +6,6 @@ import android.database.Cursor
 import android.os.Handler
 import android.provider.CallLog
 import android.util.Log
-import com.guardy.guardyapp.LocationService
 import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.UserLiveDataEvent
 
@@ -23,15 +22,13 @@ class CallLogObserver(
         // Query the call log database for new entries
         val cursor = context.contentResolver.query(CallLog.Calls.CONTENT_URI, projection, null, null, CallLog.Calls.DATE + " DESC")
         // Assume you have a method to process the cursor and get the call details
-        val callDetails = processCursor(cursor)
-        if (callDetails != null) {
-            val callEvent = UserLiveDataEvent(EVENT.CALL, callDetails.second)
-            locationService.newCall(callDetails.first, callEvent)
-        }
+
+        processCursor(cursor)
+
 
     }
 
-    private fun processCursor(cursor: Cursor?): Pair<Long, String>? {
+    private fun processCursor(cursor: Cursor?) {
         // Check if cursor is not null and has at least one entry
         if (cursor != null && cursor.moveToFirst()) {
             // Get the column indices
@@ -40,8 +37,6 @@ class CallLogObserver(
             val dateIndex = cursor.getColumnIndex(CallLog.Calls.DATE)
             val durationIndex = cursor.getColumnIndex(CallLog.Calls.DURATION)
             val cachedNameIndex = cursor.getColumnIndex(CallLog.Calls.CACHED_NAME)
-
-            Log.d("CallLogObserver", "indexes: $numberIndex, $typeIndex, $dateIndex, $durationIndex, $cachedNameIndex")
 
             // Retrieve the values from the cursor
             val number = cursor.getString(numberIndex)
@@ -73,11 +68,13 @@ class CallLogObserver(
                 }
             }
 
-            // Format the details into a string (or however you want to represent the call details)
-            return Pair(date, details)
+            val callEvent = UserLiveDataEvent(EVENT.CALL, type , details)
+            Log.d("EventTracking_CallLogObserver", "Call event: $callEvent")
 
+
+            locationService.newEvent(date, callEvent)
         } else {
-            return null
+            Log.d("EventTracking_CallLogObserver", "Cursor is null or empty")
         }
     }
 

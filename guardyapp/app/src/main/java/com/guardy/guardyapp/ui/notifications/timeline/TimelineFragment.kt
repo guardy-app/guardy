@@ -41,13 +41,40 @@ class TimelineFragment : Fragment() {
                     val data = result.data
                     Log.d("TimelineFragment", "Success: $data")
 
-                    val filteredTimelineData = filterInterestingEvents(data)
+                    var filteredTimelineData = filterInterestingEvents(data)
 
-                    val timeline_recycler_view = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.timeline_recycler_view)
+                    if (data.first().eventData == null) {
+                        filteredTimelineData = listOf(UserLiveData(
+                            latitude = data.first().latitude,
+                            longitude = data.first().longitude,
+                            timestamp = data.first().timestamp,
+                            alarmId = data.first().alarmId,
+                            batteryPercentage = data.first().batteryPercentage,
+                            eventType = EVENT.ROUTINE,
+                            eventSubType = "START",
+                            eventData = "Primer envio de datos disponible",
+                        )) + filteredTimelineData
+                    }
+
+                    if (data.last().eventData == null){
+                        filteredTimelineData = filteredTimelineData + listOf(UserLiveData(
+                            latitude = data.last().latitude,
+                            longitude = data.last().longitude,
+                            timestamp = data.last().timestamp,
+                            alarmId = data.last().alarmId,
+                            batteryPercentage = data.last().batteryPercentage,
+                            eventType = EVENT.ROUTINE,
+                            eventSubType = "END",
+                            eventData = "Ultimo envio de datos disponible",
+                        ))
+                    }
+
+
+                    val timelineRecyclerView = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.timeline_recycler_view)
 
                     // Set up the RecyclerView
-                    timeline_recycler_view.layoutManager = LinearLayoutManager(requireContext())
-                    timeline_recycler_view.adapter = TimelineAdapter(filteredTimelineData)
+                    timelineRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+                    timelineRecyclerView.adapter = TimelineAdapter(filteredTimelineData)
 
 
                 }

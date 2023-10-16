@@ -20,6 +20,7 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         val timeText: TextView = itemView.findViewById(R.id.time_text)
         val batteryEventLayout: LinearLayout = itemView.findViewById(R.id.battery_event_layout)
         val batteryEventText: TextView = itemView.findViewById(R.id.battery_event_text)
+        val batteryEventIcon: ImageView = itemView.findViewById(R.id.battery_event_icon)
 
         val locationEventLayout: LinearLayout = itemView.findViewById(R.id.location_event_layout)
         val locationEventText: TextView = itemView.findViewById(R.id.location_event_text)
@@ -41,31 +42,91 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         holder.timeText.text = formatTimestamp(currentItem.timestamp)
 
         //val event = currentItem.events
-        val event = UserLiveDataEvent(type = currentItem.eventType!!, data = currentItem.eventData!!)
+        val event = UserLiveDataEvent(type = currentItem.eventType!!, subType= currentItem.eventSubType, data = currentItem.eventData!!)
         when(event.type){
             EVENT.WIFI -> showWifiEvent(event, holder)
             EVENT.INTERNET_CONNECTION -> showInternetConnectionEvent(event, holder)
             EVENT.BATTERY_CHARGING -> showBatteryChargingEvent(event, holder)
             EVENT.CALL -> showCallEvent(event, holder)
+            EVENT.SCREEN -> showScreenEvent(event, holder)
+            EVENT.ROUTINE -> showRoutineEvent(event, holder)
         }
 
         holder.locationEventText.text = "Lat: ${currentItem.latitude} Long: ${currentItem.longitude}"
-        holder.batteryEventText.text = "Bateria: ${currentItem.batteryPercentage}%"
+        holder.batteryEventText.text = "Bateria restante: ${currentItem.batteryPercentage}%"
+
+        // Set battery icon based on battery percentage
+        val batteryIconResource = when {
+            currentItem.batteryPercentage >= 85 -> R.drawable.baseline_battery_6_bar_24
+            currentItem.batteryPercentage >= 70 -> R.drawable.baseline_battery_5_bar_24
+            currentItem.batteryPercentage >= 55 -> R.drawable.baseline_battery_4_bar_24
+            currentItem.batteryPercentage >= 40 -> R.drawable.baseline_battery_3_bar_24
+            currentItem.batteryPercentage >= 25 -> R.drawable.baseline_battery_2_bar_24
+            currentItem.batteryPercentage >= 10 -> R.drawable.baseline_battery_1_bar_24
+            else -> R.drawable.baseline_battery_0_bar_24
+        }
+        holder.batteryEventIcon.setImageResource(batteryIconResource)
 
     }
 
-    private fun showCallEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {
+    private fun showRoutineEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
         holder.actualEventLayout.visibility = View.VISIBLE
-        holder.actualEventText.text = "Llamada: ${event.data}"
+        holder.actualEventText.text = event.data
+
+        if (event.subType.equals("START")) {
+            holder.actualEventIcon.setImageResource(R.drawable.baseline_start_24)
+        } else{
+            if (event.subType.equals("END")){
+                holder.actualEventIcon.setImageResource(R.drawable.baseline_last_page_24)
+            }
+        }
     }
 
-    private fun showBatteryChargingEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {
+    private fun showScreenEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = event.data
+
+        if (event.subType.equals("ON") ) {
+            holder.actualEventIcon.setImageResource(R.drawable.baseline_toggle_on_24)
+        } else{
+            if (event.subType.equals("OFF")){
+                holder.actualEventIcon.setImageResource(R.drawable.baseline_toggle_off_24)
+            } else{
+                if (event.subType.equals("UNLOCKED")){
+                    holder.actualEventIcon.setImageResource(R.drawable.baseline_lock_open_24)
+                }
+            }
+        }
+
+
     }
 
-    private fun showInternetConnectionEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {
+    private fun showCallEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = event.data
+
+        if (event.subType.equals("Entrante")) {
+            holder.actualEventIcon.setImageResource(R.drawable.baseline_phone_callback_24)
+        } else{
+            if (event.subType.equals("Saliente")){
+                holder.actualEventIcon.setImageResource(R.drawable.baseline_phone_forwarded_24)
+            } else{
+                if (event.subType.equals("Perdida")){
+                    holder.actualEventIcon.setImageResource(R.drawable.baseline_phone_missed_24)
+                } else{
+                    holder.actualEventIcon.setImageResource(R.drawable.baseline_phone_24)
+                }
+            }
+        }
     }
 
-    private fun showWifiEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {
+    private fun showBatteryChargingEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+    }
+
+    private fun showInternetConnectionEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+    }
+
+    private fun showWifiEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
     }
 
     override fun getItemCount() = timelineData.size

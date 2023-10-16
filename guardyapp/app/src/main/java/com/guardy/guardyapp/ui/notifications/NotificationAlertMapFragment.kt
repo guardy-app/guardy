@@ -195,6 +195,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         for (i in index until locationHistory.size) {
             restPolylineOptions.add(getPosition(locationHistory[i]))
         }
+
         polylineFromIndex = googleMap.addPolyline(restPolylineOptions)
 
 

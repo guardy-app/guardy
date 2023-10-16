@@ -23,6 +23,7 @@ positions_table = Table(
     Column("longitude", Float, nullable=False),
     Column("battery_percentage", BigInteger, nullable=False),
     Column("event_type", String, nullable=True),
+    Column("event_sub_type", String, nullable=True),
     Column("event_data", String, nullable=True),
     Column(
         "alarm_id",
@@ -47,6 +48,7 @@ class Position(Base):  # pylint: disable=R0903
     longitude: float
     battery_percentage: int
     event_type: str
+    event_sub_type: str
     event_data: str
 
     alarm: "db.models.alarm.Alarm" = field(init=False)  # noqa: F811

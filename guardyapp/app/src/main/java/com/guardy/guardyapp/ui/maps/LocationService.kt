@@ -1,4 +1,4 @@
-package com.guardy.guardyapp
+package com.guardy.guardyapp.ui.maps
 
 import android.app.NotificationManager
 import android.app.Service
@@ -13,13 +13,11 @@ import android.provider.CallLog
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.dbs.GuardyRoomDatabase
-import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.model.UserLiveDataEvent
-import com.guardy.guardyapp.ui.maps.CallLogObserver
-import com.guardy.guardyapp.ui.maps.MapRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,13 +29,24 @@ import kotlinx.coroutines.launch
 
 
 class LocationService : Service() {
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private lateinit var locationClient: LocationClient
-    private lateinit var alarmId : String
-    private lateinit var mapRepository : MapRepository
-    private lateinit var routineDao: RoutineDao
 
+    // General
+    private lateinit var alarmId : String
+    private lateinit var routineDao: RoutineDao
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    // Location
+    private lateinit var locationClient: LocationClient
+    private lateinit var mapRepository : MapRepository
+
+    // Call log
     private lateinit var callLogObserver: CallLogObserver
+
+    // Screen on/off receiver
+    private lateinit var screenReceiver : ScreenReceiver
+
+
+
 
     override fun onBind(p0: Intent?): IBinder? {
         return null
@@ -45,16 +54,29 @@ class LocationService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+
+        // TODO: check if the user has selected each of the modes
+
+        // Create the LocationClient and MapRepository
         locationClient = DefaultLocationClient(
             applicationContext,
             LocationServices.getFusedLocationProviderClient(applicationContext)
         )
         mapRepository = MapRepository()
 
+
         // Create and register the CallLogObserver
         callLogObserver = CallLogObserver(Handler(Looper.getMainLooper()), applicationContext, this)
         contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, callLogObserver)
 
+        // Register the screen on/off receiver
+        screenReceiver = ScreenReceiver(this)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_USER_PRESENT)
+        }
+        registerReceiver(screenReceiver, filter)
 
     }
 
@@ -123,19 +145,19 @@ class LocationService : Service() {
     override fun onDestroy() {
         super.onDestroy()
 
-        // Unregister the CallLogObserver to prevent memory leaks
         contentResolver.unregisterContentObserver(callLogObserver)
+        unregisterReceiver(screenReceiver)
 
         serviceScope.cancel()
     }
 
-    // This method will be called from CallLogObserver when a new call is detected
-    fun newCall(epoch: Long, callData: UserLiveDataEvent) {
+    // This method will be called from CallLogObserver and screenReceiver
+    fun newEvent(epoch: Long, userLiveDataEvent: UserLiveDataEvent) {
 
         // TODO: check epoch is close enough to current time (5 minutes?)
         //   So location is valid
 
-        Log.d("LocationTracking", "newCall: $callData")
+        Log.d("LocationTracking", "newCall: $userLiveDataEvent")
         serviceScope.launch {
             // You might want to get the last known location
             val lastLocation = locationClient.getLastLocation()
@@ -146,8 +168,9 @@ class LocationService : Service() {
                     epoch,
                     alarmId,
                     batteryPercentage = getBattery(applicationContext),
-                    eventType = callData.type,
-                    eventData = callData.data
+                    eventType = userLiveDataEvent.type,
+                    eventSubType = userLiveDataEvent.subType,
+                    eventData = userLiveDataEvent.data
                     //events = callData
                 )
                 mapRepository.addCurrentLocation(userLiveData)
