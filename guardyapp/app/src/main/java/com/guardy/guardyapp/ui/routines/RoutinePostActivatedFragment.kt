@@ -52,6 +52,9 @@ class RoutinePostActivatedFragment : Fragment() {
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
+            if (!alarm.isTriggered()){
+                goToHome()
+            }
         }
         routinesViewModel.getRoutineById(routineId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             if (selectedItem != null) {
@@ -88,8 +91,6 @@ class RoutinePostActivatedFragment : Fragment() {
 
     fun cancelRoutineActivated(){
         routinesViewModel.cancelAlarm(alarm)
-        Log.d("RoutinePostActivatedFragment", "Entro al homeeeeeeeeeeeeeeeeeee?")
-        goToHome()
     }
 
     fun goToHome(){
