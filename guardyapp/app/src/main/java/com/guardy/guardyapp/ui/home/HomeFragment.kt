@@ -80,7 +80,7 @@ class HomeFragment : Fragment() {
 
                 if (alarm.isTriggered()){
                     Log.d("HomeFragment", "Alarm is triggered")
-                    val action = HomeFragmentDirections.actionNavigationHomeToRoutinePostActivated(alarms[0].alarmId)
+                    val action = HomeFragmentDirections.actionNavigationHomeToRoutinePostActivated(alarms[0].alarmId, alarms[0].routineId)
                     this.findNavController().navigate(action)
                     return@observe
                 }

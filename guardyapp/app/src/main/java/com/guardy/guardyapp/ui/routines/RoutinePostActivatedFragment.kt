@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,16 +13,25 @@ import androidx.navigation.fragment.navArgs
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutinePostActivatedBinding
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 
 class RoutinePostActivatedFragment : Fragment() {
     private var _binding: FragmentRoutinePostActivatedBinding? = null
     private val binding get() = _binding!!
     lateinit var alarm: Alarm
+    lateinit var routine: Routine
     private val navigationArgs: RoutinePostActivatedFragmentArgs by navArgs()
 
     private val routinesViewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
+        )
+    }
+    private val contactsViewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
 
@@ -38,19 +48,35 @@ class RoutinePostActivatedFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val alarmId = navigationArgs.alarmId
+        val routineId = navigationArgs.routineId
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
         }
-
+        routinesViewModel.getRoutineById(routineId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
+            if (selectedItem != null) {
+                routine = selectedItem
+                bind(routine)
+            }
+        }
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinePostActivatedFragment = this@RoutinePostActivatedFragment
         }
     }
+    private fun bind(routine: Routine) {
+        binding.apply {
+            routinePostActivated.text = routine.name
+            designatedContactsAnswer.text =
+                contactsViewModel.getContactsByIds(routine.designatedContacts)!!
+                    .joinToString(", ") { contact -> contact.mail }
+        }
+
+    }
 
     fun cancelRoutineActivated(){
         routinesViewModel.cancelAlarm(alarm)
+        Log.d("RoutinePostActivatedFragment", "Entro al homeeeeeeeeeeeeeeeeeee?")
         goToHome()
     }
 

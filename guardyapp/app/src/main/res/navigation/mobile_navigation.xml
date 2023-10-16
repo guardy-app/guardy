@@ -304,6 +304,9 @@
         <argument
             android:name="alarm_id"
             app:argType="string" />
+        <argument
+            android:name="routine_id"
+            app:argType="string" />
         <action
             android:id="@+id/action_routine_post_activated_to_navigation_home"
             app:destination="@id/navigation_home" />

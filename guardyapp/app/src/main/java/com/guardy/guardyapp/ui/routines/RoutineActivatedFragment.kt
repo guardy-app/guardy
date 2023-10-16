@@ -65,31 +65,8 @@ class RoutineActivatedFragment : Fragment() {
                     binding.isTimeBased.visibility = View.GONE
                     binding.countdownTimer.visibility = View.GONE
                 }
-                if(routine.isLocationBased){
-                    binding.apply {
-                        binding.typeAlarmAnswer.text = "Desvio ubicación"
-                    }
-                }
-                if(routine.isTimeBased){
-                    binding.apply {
-                        binding.typeAlarmAnswer.text = "Automática"
-                    }
-                }
-                if(routine.shareLocationHistory){
-                    binding.apply {
-                        shareCurrentLocationAnswer.text = "Activado"
-                    }
-                }
-                if(!routine.shareLocationHistory){
-                    binding.apply {
-                        shareCurrentLocationAnswer.text = "Desactivado"
-                    }
-                }
-                if(!routine.isTimeBased && !routine.isLocationBased){
-                    binding.apply {
-                        binding.typeAlarmAnswer.text = "Manual"
-                    }
-                }
+                bindTypeOfAlarm(routine)
+                bindShareLocationHistory(routine)
             } else {
                 goToViewAllRoutines()
             }
@@ -122,6 +99,34 @@ class RoutineActivatedFragment : Fragment() {
         if (activity is MainActivity) {
             Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
             ac.initializeLocation(alarmId)
+        }
+    }
+
+    private fun bindShareLocationHistory(routine : Routine) {
+        if(routine.shareLocationHistory){
+            binding.apply {
+                shareCurrentLocationAnswer.text = "Activado"
+            }
+        } else {
+            binding.apply {
+                shareCurrentLocationAnswer.text = "Desactivado"
+            }
+        }
+    }
+
+    private fun bindTypeOfAlarm(routine: Routine) {
+        if(routine.isLocationBased) {
+            binding.apply {
+                binding.typeAlarmAnswer.text = "Desvio ubicación"
+            }
+        } else if(routine.isTimeBased){
+            binding.apply {
+                binding.typeAlarmAnswer.text = "Automática"
+            }
+        } else {
+            binding.apply {
+                binding.typeAlarmAnswer.text = "Manual"
+            }
         }
     }
 
@@ -253,7 +258,7 @@ class RoutineActivatedFragment : Fragment() {
         } else {
             Log.d("CurrentDestination", "Current fragment is NOT RoutineActivatedFragment")
         }
-        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutinePostActivated(alarm.alarmId)
+        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutinePostActivated(alarm.alarmId, routine.routineId)
         findNavController().navigate(action)
     }
 
