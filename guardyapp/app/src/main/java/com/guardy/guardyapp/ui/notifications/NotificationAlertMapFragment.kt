@@ -33,19 +33,14 @@ import com.guardy.guardyapp.utils.TimeFormatterUtil
 class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     lateinit var googleMap: GoogleMap
-    private val viewModel: NotificationAlertMapViewModel by activityViewModels()
-    private val notificationsViewModel : NotificationsViewModel by activityViewModels()
+    private val viewModel: NotificationsViewModel by activityViewModels()
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
     private val navigationArgs: NotificationAlertMapFragmentArgs by navArgs()
 
-
-
     private var polylineToIndex: Polyline? = null
     private var polylineFromIndex: Polyline? = null
     private var markerAtIndex: Marker? = null
-
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -67,7 +62,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         val infoButton = view.findViewById<View>(R.id.moreInfo)
         infoButton.setOnClickListener {
-            val alert = notificationsViewModel.getAlertById(navigationArgs.alertId)
+            val alert = viewModel.getAlertById(navigationArgs.alertId)
             val safeLocation = alert?.routineSensibleData?.routineSafeLocation
 
             val message = when(safeLocation?.zoneMarkupMode){
@@ -115,7 +110,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
     }
 
     private fun showUserSafeZone() {
-        val alert = notificationsViewModel.getAlertById(navigationArgs.alertId)
+        val alert = viewModel.getAlertById(navigationArgs.alertId)
         val safeLocation = alert?.routineSensibleData?.routineSafeLocation
 
         if(safeLocation != null){
@@ -200,6 +195,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         for (i in index until locationHistory.size) {
             restPolylineOptions.add(getPosition(locationHistory[i]))
         }
+
         polylineFromIndex = googleMap.addPolyline(restPolylineOptions)
 
 
