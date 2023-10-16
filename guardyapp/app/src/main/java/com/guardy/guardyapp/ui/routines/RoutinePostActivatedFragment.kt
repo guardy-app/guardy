@@ -51,10 +51,7 @@ class RoutinePostActivatedFragment : Fragment() {
 
     fun cancelRoutineActivated(){
         routinesViewModel.cancelAlarm(alarm)
-    }
-
-    fun showDetailRoutine(){
-        //no se si mandarlo a ver el detalle de la rutina o no
+        goToHome()
     }
 
     fun goToHome(){

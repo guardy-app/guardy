@@ -20,7 +20,6 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
-import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 
@@ -69,6 +68,20 @@ class RoutineActivatedFragment : Fragment() {
                     binding.isTimeBased.visibility = View.GONE
                     binding.countdownTimer.visibility = View.GONE
                 }
+                if(!routine.isLocationBased){
+                    binding.isLocationBasedQuestion.visibility = View.GONE
+                    binding.isLocationBasedAnswer.visibility = View.GONE
+                }
+                if(routine.shareLocationHistory){
+                    binding.apply {
+                        shareCurrentLocationAnswer.text = "Activado"
+                    }
+                }
+                if(!routine.shareLocationHistory){
+                    binding.apply {
+                        shareCurrentLocationAnswer.text = "Desactivado"
+                    }
+                }
             } else {
                 goToViewAllRoutines()
             }
@@ -93,31 +106,7 @@ class RoutineActivatedFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
-        binding.myseek.setOnSeekBarChangeListener(object : android.widget.SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: android.widget.SeekBar?, progress: Int, fromUser: Boolean) {
-                if (progress > 95){
-                    Toast.makeText(context, "Desactivando alarma", Toast.LENGTH_SHORT).show()
-                    desactiveAlarm()
-                }
-            }
 
-            override fun onStartTrackingTouch(seekBar: android.widget.SeekBar?) {
-
-            }
-
-            override fun onStopTrackingTouch(seekBar: android.widget.SeekBar?) {
-                // return to initial position if not dragged enough, smooth animation
-                if (seekBar?.progress!! < 95) {
-                    val animation = ObjectAnimator.ofInt(seekBar, "progress", seekBar.progress, 0)
-                    animation.duration = 300 // 0.3 second
-                    animation.interpolator = DecelerateInterpolator()
-                    animation.start()
-                } else {
-                    Toast.makeText(context, "Desactivando alarma2", Toast.LENGTH_SHORT).show()
-                    desactiveAlarm()
-                }
-            }
-        })
         /*Log.d("RoutinActivatedFragmet", "FLAG ${needHistoryLocation}")
         if (needHistoryLocation) {
             Log.d("RoutinActivatedFragmet", "FLAG ${needHistoryLocation}")*/

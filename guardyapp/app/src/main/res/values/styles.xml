@@ -59,6 +59,14 @@
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/work_sans_medium</item>
     </style>
+    <style name="BigTitleStandardTextAnother">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#766694</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
+    </style>
 
     <style name="TitleStandardText">
         <item name="android:layout_width">wrap_content</item>
@@ -66,6 +74,22 @@
         <item name="android:textColor">#9D65C9</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
+    </style>
+
+    <style name="TitleStandardTextWithBackground">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#766694</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
+    </style>
+    <style name="TitleStandardTextWithBackgroundWithoutBold">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#766694</item>
+        <item name="android:textSize">18sp</item>
         <item name="android:fontFamily">@font/work_sans_medium</item>
     </style>
 

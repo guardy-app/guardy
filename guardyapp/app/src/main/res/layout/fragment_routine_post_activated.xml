@@ -48,25 +48,12 @@
                 app:layout_constraintTop_toBottomOf="@+id/info_routine_post_activated" />
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_to_routines"
-                style="@style/GreenStandardButton"
-                android:layout_width="159dp"
-                android:layout_height="64dp"
-                android:layout_marginTop="196dp"
-                android:layout_marginEnd="32dp"
-                android:onClick="@{() -> routinePostActivatedFragment.goToHome()}"
-                android:text="Finalizar"
-                android:textAlignment="center"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
-
-            <com.google.android.material.button.MaterialButton
                 android:id="@+id/button_disabled_alarm"
                 style="@style/RedStandardButton"
                 android:layout_width="159dp"
                 android:layout_height="64dp"
-                android:layout_marginTop="196dp"
-                android:layout_marginEnd="224dp"
+                android:layout_marginTop="350dp"
+                android:layout_marginEnd="125dp"
                 android:onClick="@{() -> routinePostActivatedFragment.cancelRoutineActivated()}"
                 android:text="@string/button_cancel_alarm_activated"
                 android:textAlignment="center"
