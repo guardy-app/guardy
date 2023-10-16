@@ -134,11 +134,8 @@ class HomeFragment : Fragment() {
     }
 
     fun dummyAction(){
-        val ac = activity as MainActivity
-        if (activity is MainActivity) {
-            Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
-            ac.initializeLocation("ac2a2f40-f99c-46d4-b7c6-526a4a3651f3")
-        }
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_home_to_timelineFragment)
     }
 
     fun goToCreateRoutines(){

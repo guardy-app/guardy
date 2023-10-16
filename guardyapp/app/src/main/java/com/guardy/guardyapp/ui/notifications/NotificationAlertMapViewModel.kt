@@ -13,7 +13,6 @@ import kotlinx.coroutines.launch
 class NotificationAlertMapViewModel: ViewModel()  {
 
     private val _userLiveData = MutableLiveData<List<UserLiveData>>()
-    val userLiveData: LiveData<List<UserLiveData>> = _userLiveData
 
 
     private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<List<UserLiveData>>>()

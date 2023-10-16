@@ -82,6 +82,9 @@
         <action
             android:id="@+id/action_navigation_home_to_navigation_settings"
             app:destination="@id/navigation_menu" />
+        <action
+            android:id="@+id/action_navigation_home_to_timelineFragment"
+            app:destination="@id/timelineFragment" />
     </fragment>
 
     <fragment
@@ -311,5 +314,10 @@
             android:id="@+id/action_navigation_routine_post_activated_to_navigation_routine_detail"
             app:destination="@id/navigation_routine_detail" />
     </fragment>
+    <fragment
+        android:id="@+id/timelineFragment"
+        android:name="com.guardy.guardyapp.ui.notifications.timeline.TimelineFragment"
+        android:label="fragment_timeline"
+        tools:layout="@layout/fragment_timeline" />
 
 </navigation>
