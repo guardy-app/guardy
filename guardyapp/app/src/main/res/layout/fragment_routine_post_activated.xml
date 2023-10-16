@@ -42,7 +42,7 @@
                 android:layout_marginTop="50dp"
                 android:text="@string/routine_activated_name"
                 android:textAlignment="center"
-                style="@style/BigButton"
+                style="@style/BigTitleStandardTextAnother"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/info_routine_post_activated" />
 
