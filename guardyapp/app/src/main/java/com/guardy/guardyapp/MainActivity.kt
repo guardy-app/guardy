@@ -42,8 +42,10 @@ class MainActivity : AppCompatActivity() {
         setupBottomNavigationBar()
         createNotificationChannel()
         createNotificationLocationChannel()
+        createNotificationChannelSelfAlarm()
         setupMenu()
 
+        /*
         ActivityCompat.requestPermissions(
             this,
             arrayOf(
@@ -52,17 +54,31 @@ class MainActivity : AppCompatActivity() {
             ),
             0
         )
+        */
+
     }
+
+    private fun createNotificationChannelSelfAlarm() {
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        Log.d("CREATED NOTIFICATION MANAGER: ", notificationManager.toString())
+        notificationManager?.createNotificationChannel(
+            NotificationChannel(
+                "self_guardy_alarms",
+                "Disparo de alarmas propias",
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
+        )
+
+    }
+
     private fun createNotificationLocationChannel(){
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                "location",
-                "Location",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(
+            "location",
+            "Location",
+            NotificationManager.IMPORTANCE_LOW
+        )
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
     fun initializeLocation(alarmId: String){
         Log.d("LocationViewModel", "initializeLocation")
