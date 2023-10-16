@@ -121,6 +121,16 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
     }
 
     private fun showBatteryChargingEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = event.data
+
+        if (event.subType.equals("CHARGING")) {
+            holder.actualEventIcon.setImageResource(R.drawable.baseline_battery_charging_full_24)
+        } else{
+            if (event.subType.equals("NOT_CHARGING")){
+                holder.actualEventIcon.setImageResource(R.drawable.baseline_battery_alert_24)
+            }
+        }
     }
 
     private fun showInternetConnectionEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {

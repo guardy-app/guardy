@@ -71,11 +71,12 @@ class MainActivity : AppCompatActivity() {
         val channel = NotificationChannel(
             "location",
             "Location",
-            NotificationManager.IMPORTANCE_HIGH
+            NotificationManager.IMPORTANCE_LOW
         )
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(channel)
     }
+
     fun initializeLocation(alarmId: String){
         Log.d("LocationViewModel", "initializeLocation")
         Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
@@ -83,6 +84,7 @@ class MainActivity : AppCompatActivity() {
             startService(this)
         }
     }
+
     fun stopLocationUpdates() {
         Intent(applicationContext, LocationService::class.java).apply {
             action = LocationService.ACTION_STOP

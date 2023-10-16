@@ -43,7 +43,7 @@ class LocationService : Service() {
     private lateinit var callLogObserver: CallLogObserver
 
     // Screen on/off receiver
-    private lateinit var screenReceiver : ScreenReceiver
+    private lateinit var eventReceiver : EventReceiver
 
 
 
@@ -70,18 +70,19 @@ class LocationService : Service() {
         contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, callLogObserver)
 
         // Register the screen on/off receiver
-        screenReceiver = ScreenReceiver(this)
+        eventReceiver = EventReceiver(this)
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_SCREEN_OFF)
             addAction(Intent.ACTION_USER_PRESENT)
+            addAction(Intent.ACTION_BATTERY_CHANGED)
         }
-        registerReceiver(screenReceiver, filter)
+        registerReceiver(eventReceiver, filter)
 
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.d("LocationTracking", "onStartCommand")
+        Log.d("EventTracking_LocationTracking", "onStartCommand")
         when(intent?.action) {
             ACTION_START -> start()
             ACTION_STOP -> stop()
@@ -96,7 +97,7 @@ class LocationService : Service() {
     }
 
     private fun fetchRoutineSensibleDataForAlarm(alarmId: String) {
-        Log.d("LocationTracking", "fetchRoutineSensibleDataForAlarm")
+        Log.d("EventTracking", "fetchRoutineSensibleDataForAlarm")
         serviceScope.launch {
             val dataFlow = routineDao.getRoutineSensibleDataForAlarm(alarmId)
             dataFlow.onEach { data ->
@@ -108,7 +109,7 @@ class LocationService : Service() {
     }
 
     private fun start() {
-        Log.d("LocationTracking", "start")
+        Log.d("EventTracking_LocationTracking", "start")
         val notification = NotificationCompat.Builder(this, "location")
             .setContentTitle("Tracking location...")
             .setContentText("Location: null")
@@ -125,8 +126,8 @@ class LocationService : Service() {
                 val updatedNotification = notification.setContentText(
                     "Location: ($lat, $long)"
                 )
-                Log.d("LocationTracking", "Last location: $lat, $long")
-                val userLiveData = UserLiveData(lat, long, location.time, alarmId, batteryPercentage = getBattery(applicationContext))
+                Log.d("EventTracking_LocationTracking", "Last location: $lat, $long")
+                val userLiveData = UserLiveData(lat, long, location.time, alarmId, batteryPercentage = batteryLevel ?: getBattery(applicationContext))
                 mapRepository.addCurrentLocation(userLiveData)
                 notificationManager.notify(1, updatedNotification.build())
             }
@@ -136,7 +137,7 @@ class LocationService : Service() {
     }
 
     private fun stop() {
-        Log.d("LocationTracking", "stop")
+        Log.d("EventTracking_LocationTracking", "stop")
         mapRepository.stopTrigger()
         stopForeground(true)
         stopSelf()
@@ -146,7 +147,7 @@ class LocationService : Service() {
         super.onDestroy()
 
         contentResolver.unregisterContentObserver(callLogObserver)
-        unregisterReceiver(screenReceiver)
+        unregisterReceiver(eventReceiver)
 
         serviceScope.cancel()
     }
@@ -157,7 +158,7 @@ class LocationService : Service() {
         // TODO: check epoch is close enough to current time (5 minutes?)
         //   So location is valid
 
-        Log.d("LocationTracking", "newCall: $userLiveDataEvent")
+        Log.d("EventTracking_newEvent", "userLiveDataEvent: $userLiveDataEvent")
         serviceScope.launch {
             // You might want to get the last known location
             val lastLocation = locationClient.getLastLocation()
@@ -167,7 +168,7 @@ class LocationService : Service() {
                     lastLocation.longitude,
                     epoch,
                     alarmId,
-                    batteryPercentage = getBattery(applicationContext),
+                    batteryPercentage = batteryLevel ?: getBattery(applicationContext),
                     eventType = userLiveDataEvent.type,
                     eventSubType = userLiveDataEvent.subType,
                     eventData = userLiveDataEvent.data
@@ -177,7 +178,7 @@ class LocationService : Service() {
             } else {
                 // Handle the case where the location is null
                 // Maybe log an error or try to handle it in some other way
-                Log.d("LocationTracking", "Last location is null")
+                Log.d("EventTracking_newEvent", "Last location is null")
             }
         }
     }
@@ -189,7 +190,7 @@ class LocationService : Service() {
         val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
 
-        Log.d("LocationTracking", "Battery: $level, $scale")
+        Log.d("EventTracking_getBattery", "Battery: $level, $scale")
         return if (level != -1 && scale != -1) {
             (level * 100 / scale.toFloat()).toInt()
         } else {
@@ -197,6 +198,11 @@ class LocationService : Service() {
         }
     }
 
+    private var batteryLevel : Int? = null
+
+    fun currentBatteryLevel(batteryPctInt: Int) {
+        batteryLevel = batteryPctInt
+    }
 
 
     companion object {
