@@ -12,15 +12,22 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
+import com.guardy.guardyapp.MyWorker
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
+import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import java.util.Calendar
+import java.util.concurrent.TimeUnit
+
 
 class RoutineDetailFragment : Fragment() {
 
@@ -150,13 +157,38 @@ class RoutineDetailFragment : Fragment() {
 
     }
 
-    fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
+    private fun scheduleWarningNotification(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
+        Log.d("RoutineDetailFragment", "scheduleJob, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+
+        val data = Data.Builder()
+        data.putString("alarmId", alarm.alarmId)
+        data.putString("routineId", alarm.routineId)
+        data.putString("routineName", routine.name)
+
+        val workRequest = OneTimeWorkRequestBuilder<MyWorker>()
+            .setInputData(data.build())
+            .setInitialDelay(minutesUntilActivation.toLong(), TimeUnit.MINUTES)
+            .build()
+
+        context?.let { WorkManager.getInstance(it).enqueue(workRequest) }
+
+    }
+
+    private fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
         viewModel.activateAlarm(routine, minutesUntilActivation)
         viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("RoutineDetailFragment", "Success")
                     guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
+
+                    val alarm = result.data
+
+                    if (minutesUntilActivation > 5) {
+                        scheduleWarningNotification(routine, alarm, minutesUntilActivation - 5)
+                    }
+
+
                     goToActivatedRoutine(result.data.alarmId)
                 }
                 is GuardyTransactionResult.Error -> {
