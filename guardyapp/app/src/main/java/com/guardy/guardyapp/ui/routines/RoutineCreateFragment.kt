@@ -1,13 +1,23 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineCreateBinding
@@ -21,6 +31,7 @@ import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapterDropdown
 class RoutineCreateFragment : Fragment() {
     private var _binding: FragmentRoutineCreateBinding? = null
     private val binding get() = _binding!!
+    private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
 
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
@@ -42,6 +53,19 @@ class RoutineCreateFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        requestPermissionLauncher =
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+                if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
+                    // Permission granted
+                    binding.alarmTypeUbication.isChecked = true
+                } else {
+                    // Permission denied, uncheck the switch
+                    binding.alarmTypeUbication.isChecked = false
+                    showPermissionDeniedDialog()
+                }
+            }
+
         // Inicializa la lista de contactos a seleccionar
         selectedStates.putAll(contactsViewModel.allContacts.value?.associate { it.mail to false } ?: emptyMap())
     }
@@ -130,6 +154,23 @@ class RoutineCreateFragment : Fragment() {
 
     }
 
+
+    private fun showPermissionDeniedDialog() {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Permisos Denegados")
+            .setMessage("No se otorgaron los permisos necesarios para adjuntar archivos.")
+            .setPositiveButton("Abrir Configuración") { _, _ ->
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                intent.data = Uri.parse("package:" + requireContext().packageName)
+                startActivity(intent)
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+
     fun saveRoutineButtonPressed(){
 
 
@@ -155,11 +196,23 @@ class RoutineCreateFragment : Fragment() {
     // Método para manejar el cambio de estado de los interruptores
     fun onSwitchCheckedChange(checked: Boolean) {
         if (checked) {
-            // El interruptor se activó
-            // Realiza la lógica correspondiente aquí
-        } else {
-            // El interruptor se desactivó
-            // Realiza la lógica correspondiente aquí
+            val permissionGranted =
+                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
+                        PackageManager.PERMISSION_GRANTED
+
+            if (!permissionGranted) {
+                // Show dialog and request permission
+                AlertDialog.Builder(requireContext())
+                    .setTitle("Permiso para acceder a tu ubicacion")
+                    .setMessage("Necesitamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
+                    .setPositiveButton("Entendido") { _, _ ->
+                        requestPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
+                    }
+                    .setNegativeButton("Cancelar") { _, _ ->
+                        binding.alarmTypeUbication.isChecked = false
+                    }
+                    .show()
+            }
         }
     }
 
