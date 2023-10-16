@@ -63,18 +63,31 @@
                 android:text="__________________________________" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/is_time_based"
+                android:id="@+id/type_alarm_question"
                 style="@style/TitleStandardTextWithBackground"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
                 android:layout_marginTop="10dp"
-                android:text="Disparacion automatica en:"
-                app:layout_constraintBottom_toBottomOf="@+id/countdownTimer"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
+                android:text="Tipo de alarma:" />
 
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/type_alarm_answer"
+                style="@style/TitleStandardTextWithBackgroundWithoutBold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="7dp"
+                android:text="algun tipo" />
 
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/is_time_based"
+                style="@style/TitleStandardTextWithBackground"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="7dp"
+                android:text="Disparacion automatica en:" />
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/countdownTimer"
                 style="@style/TitleStandardTextWithBackgroundWithoutBold"
@@ -82,28 +95,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="30dp"
                 android:layout_marginTop="7dp"
-                android:text="00:00"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/is_time_based"
-                app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/is_location_based_question"
-                style="@style/TitleStandardTextWithBackground"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:layout_marginTop="7dp"
-                android:text="Deteccion de desvio:" />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/is_location_based_answer"
-                style="@style/TitleStandardTextWithBackgroundWithoutBold"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:layout_marginTop="7dp"
-                android:text="Deshabilitado" />
+                android:text="00:00" />
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/share_current_location_question"
                 style="@style/TitleStandardTextWithBackground"

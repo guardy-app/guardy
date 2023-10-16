@@ -1,14 +1,11 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.animation.ObjectAnimator
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.animation.DecelerateInterpolator
-import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
@@ -68,9 +65,15 @@ class RoutineActivatedFragment : Fragment() {
                     binding.isTimeBased.visibility = View.GONE
                     binding.countdownTimer.visibility = View.GONE
                 }
-                if(!routine.isLocationBased){
-                    binding.isLocationBasedQuestion.visibility = View.GONE
-                    binding.isLocationBasedAnswer.visibility = View.GONE
+                if(routine.isLocationBased){
+                    binding.apply {
+                        binding.typeAlarmAnswer.text = "Desvio ubicación"
+                    }
+                }
+                if(routine.isTimeBased){
+                    binding.apply {
+                        binding.typeAlarmAnswer.text = "Automática"
+                    }
                 }
                 if(routine.shareLocationHistory){
                     binding.apply {
@@ -80,6 +83,11 @@ class RoutineActivatedFragment : Fragment() {
                 if(!routine.shareLocationHistory){
                     binding.apply {
                         shareCurrentLocationAnswer.text = "Desactivado"
+                    }
+                }
+                if(!routine.isTimeBased && !routine.isLocationBased){
+                    binding.apply {
+                        binding.typeAlarmAnswer.text = "Manual"
                     }
                 }
             } else {
@@ -124,8 +132,9 @@ class RoutineActivatedFragment : Fragment() {
         countdownTimer = object : CountDownTimer((secondsToActivation * 1000), 1000) {  // Update every second
             override fun onTick(millisUntilFinished: Long) {
                 val minutes = (millisUntilFinished / 1000) / 60
+                val hours = minutes*60
                 val seconds = (millisUntilFinished / 1000) % 60
-                binding.countdownTimer.text = String.format("%02d:%02d", minutes, seconds)
+                binding.countdownTimer.text = formatCountdownTime(hours,minutes,seconds)
             }
 
             override fun onFinish() {
@@ -133,6 +142,31 @@ class RoutineActivatedFragment : Fragment() {
                 // Do something when the timer finishes
             }
         }.start()
+    }
+    fun formatCountdownTime(hours: Long, minutes: Long, seconds: Long): String {
+        val formattedTime = StringBuilder()
+
+        if (hours > 0) {
+            formattedTime.append("$hours ${if (hours == 1L) "hora" else "horas"}")
+        }
+        if (minutes > 0) {
+            if (formattedTime.isNotEmpty()) {
+                if (seconds == 0L) {
+                    formattedTime.append(" y ")
+                } else {
+                    formattedTime.append(", ")
+                }
+            }
+            formattedTime.append("$minutes ${if (minutes == 1L) "minuto" else "minutos"}")
+        }
+        if (seconds > 0) {
+            if (formattedTime.isNotEmpty()) {
+                formattedTime.append(" y ")
+            }
+            formattedTime.append("$seconds ${if (seconds == 1L) "segundo" else "segundos"}")
+        }
+
+        return formattedTime.toString()
     }
 
     private fun bind(routine: Routine) {
