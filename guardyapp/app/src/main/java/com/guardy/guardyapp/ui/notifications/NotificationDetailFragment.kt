@@ -125,9 +125,14 @@ class NotificationDetailFragment : Fragment() {
             // navigate to map fragment, send alarm id as parameter
             val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(alert.alarmId)
             this.findNavController().navigate(action)
-
-
         }
+
+        binding.showTimeline.setOnClickListener {
+            // navigate to timeline fragment, send alarm id as parameter
+            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(alert.alarmId)
+            this.findNavController().navigate(action)
+        }
+
     }
 
     // Agrega esta función para expandir la imagen

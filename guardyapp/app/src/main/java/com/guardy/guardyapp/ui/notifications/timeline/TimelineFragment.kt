@@ -1,18 +1,25 @@
 package com.guardy.guardyapp.ui.notifications.timeline
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.UserLiveData
-import com.guardy.guardyapp.model.UserLiveDataEvent
+import com.guardy.guardyapp.ui.notifications.NotificationsViewModel
 
 
 class TimelineFragment : Fragment() {
+    private val navigationArgs: TimelineFragmentArgs by navArgs()
+    private val viewModel: NotificationsViewModel by activityViewModels()
+
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_timeline, container, false)
@@ -21,16 +28,36 @@ class TimelineFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        val id = navigationArgs.alertId
+
+        // Trigger the fetchLocation method from your ViewModel
+        viewModel.fetchLocation(id)
+
+        viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Error -> Log.d("TimelineFragment", "Error: ${result.exception}")
+                GuardyTransactionResult.Loading -> Log.d("TimelineFragment", "Loading")
+                is GuardyTransactionResult.Success -> {
+                    val data = result.data
+                    Log.d("TimelineFragment", "Success: $data")
+
+                    val filteredTimelineData = filterInterestingEvents(data)
+
+                    val timeline_recycler_view = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.timeline_recycler_view)
+
+                    // Set up the RecyclerView
+                    timeline_recycler_view.layoutManager = LinearLayoutManager(requireContext())
+                    timeline_recycler_view.adapter = TimelineAdapter(filteredTimelineData)
+
+
+                }
+                is GuardyTransactionResult.UserError -> Log.d("TimelineFragment", "UserError: ${result.reason}")
+            }
+        }
+
         // Assume this is your data
-        val timelineData = getMockedTimelineData()
+        //val timelineData = getMockedTimelineData()
 
-        val filteredTimelineData = filterInterestingEvents(timelineData)
-
-        val timeline_recycler_view = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.timeline_recycler_view)
-
-        // Set up the RecyclerView
-        timeline_recycler_view.layoutManager = LinearLayoutManager(requireContext())
-        timeline_recycler_view.adapter = TimelineAdapter(filteredTimelineData)
     }
 
     private fun getMockedTimelineData(): List<UserLiveData> {
@@ -40,40 +67,38 @@ class TimelineFragment : Fragment() {
                 latitude = -34.603722,
                 longitude = -58.381592,
                 timestamp = System.currentTimeMillis() - 7_200_000,  // 2 hours ago
-                alarm_id = "alarm1",
-                battery_percentage = 80,
-                events = listOf(
-                    UserLiveDataEvent(type = EVENT.WIFI, data = "Connected to WiFi 'Cafe Buenos Aires'")
-                )
+                alarmId = "alarm1",
+                batteryPercentage = 80,
+                eventType =EVENT.WIFI,
+                eventData = "Connected to WiFi 'Cafe Buenos Aires'",
+
             ),
             UserLiveData(
                 latitude = -34.609722,
                 longitude = -58.385592,
                 timestamp = System.currentTimeMillis() - 3_600_000,  // 1 hour ago
-                alarm_id = "alarm2",
-                battery_percentage = 75,
-                events = listOf(
-                    UserLiveDataEvent(type = EVENT.BATTERY_CHARGING, data = "Battery charging started"),
-                    UserLiveDataEvent(type = EVENT.INTERNET_CONNECTION, data = "Internet connection lost")
-                )
+                alarmId = "alarm2",
+                batteryPercentage = 75,
+                eventType =EVENT.INTERNET_CONNECTION,
+                eventData = "Internet connection lost",
             ),
             UserLiveData(
                 latitude = -34.616722,
                 longitude = -58.380592,
                 timestamp = System.currentTimeMillis(),  // Now
-                alarm_id = "alarm3",
-                battery_percentage = 90,
-                events = listOf(
-                    UserLiveDataEvent(type = EVENT.BATTERY_CHARGING, data = "Battery fully charged"),
-                    UserLiveDataEvent(type = EVENT.WIFI, data = "Disconnected from WiFi 'Cafe Buenos Aires'")
-                )
+                alarmId = "alarm3",
+                batteryPercentage = 90,
+                eventType =EVENT.BATTERY_CHARGING,
+                eventData = "Battery charging",
+
             )
         )
     }
 
 
     private fun filterInterestingEvents(userLiveDataList: List<UserLiveData>): List<UserLiveData> {
-        return userLiveDataList.filter { it.events?.isNotEmpty() == true }
+        return userLiveDataList.filter { it.eventType != null}
+
     }
 
 }

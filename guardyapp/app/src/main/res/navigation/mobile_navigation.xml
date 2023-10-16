@@ -156,6 +156,9 @@
         <action
             android:id="@+id/action_navigation_notification_detail_to_notificationAlertMapFragment"
             app:destination="@id/notificationAlertMapFragment" />
+        <action
+            android:id="@+id/action_navigation_notification_detail_to_timelineFragment"
+            app:destination="@id/timelineFragment" />
     </fragment>
     <fragment
         android:id="@+id/navigation_routine_create"
@@ -318,6 +321,10 @@
         android:id="@+id/timelineFragment"
         android:name="com.guardy.guardyapp.ui.notifications.timeline.TimelineFragment"
         android:label="fragment_timeline"
-        tools:layout="@layout/fragment_timeline" />
+        tools:layout="@layout/fragment_timeline" >
+        <argument
+            android:name="alert_id"
+            app:argType="string" />
+    </fragment>
 
 </navigation>

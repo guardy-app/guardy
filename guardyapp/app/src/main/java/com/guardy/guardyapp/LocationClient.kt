@@ -2,6 +2,7 @@ package com.guardy.guardyapp
 
 import android.location.Location
 import kotlinx.coroutines.flow.Flow
+import kotlin.coroutines.suspendCoroutine
 
 interface LocationClient {
 
@@ -9,4 +10,6 @@ interface LocationClient {
 
     class LocationException(message: String): Exception()
 
-}
+    suspend fun getLastLocation(): Location?
+
+    }

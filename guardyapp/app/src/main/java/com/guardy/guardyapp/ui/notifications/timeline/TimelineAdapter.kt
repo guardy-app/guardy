@@ -3,6 +3,7 @@ package com.guardy.guardyapp.ui.notifications.timeline
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -20,9 +21,12 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         val batteryEventLayout: LinearLayout = itemView.findViewById(R.id.battery_event_layout)
         val batteryEventText: TextView = itemView.findViewById(R.id.battery_event_text)
 
-
         val locationEventLayout: LinearLayout = itemView.findViewById(R.id.location_event_layout)
         val locationEventText: TextView = itemView.findViewById(R.id.location_event_text)
+
+        val actualEventLayout: LinearLayout = itemView.findViewById(R.id.actual_event_layout)
+        val actualEventText: TextView = itemView.findViewById(R.id.actual_event_text)
+        val actualEventIcon: ImageView = itemView.findViewById(R.id.actual_event_icon)
 
         // ... Other ViewHolder properties for your timeline details ...
     }
@@ -36,27 +40,26 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         val currentItem = timelineData[position]
         holder.timeText.text = formatTimestamp(currentItem.timestamp)
 
-        for (event in currentItem.events!!) {
-            when(event.type){
-                EVENT.WIFI -> showWifiEvent(event, holder)
-                EVENT.INTERNET_CONNECTION -> showInternetConnectionEvent(event, holder)
-                EVENT.BATTERY_CHARGING -> showBatteryChargingEvent(event, holder)
-                EVENT.CALL -> showCallEvent(event, holder)
-            }
+        //val event = currentItem.events
+        val event = UserLiveDataEvent(type = currentItem.eventType!!, data = currentItem.eventData!!)
+        when(event.type){
+            EVENT.WIFI -> showWifiEvent(event, holder)
+            EVENT.INTERNET_CONNECTION -> showInternetConnectionEvent(event, holder)
+            EVENT.BATTERY_CHARGING -> showBatteryChargingEvent(event, holder)
+            EVENT.CALL -> showCallEvent(event, holder)
         }
 
-        holder.locationEventLayout.visibility = View.VISIBLE
         holder.locationEventText.text = "Lat: ${currentItem.latitude} Long: ${currentItem.longitude}"
-
+        holder.batteryEventText.text = "Bateria: ${currentItem.batteryPercentage}%"
 
     }
 
     private fun showCallEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = "Llamada: ${event.data}"
     }
 
     private fun showBatteryChargingEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {
-        holder.batteryEventLayout.visibility = View.VISIBLE
-        holder.batteryEventText.text = "Bateria: ${event.data}"
     }
 
     private fun showInternetConnectionEvent(event: UserLiveDataEvent, holder: TimelineAdapter.TimelineViewHolder) {

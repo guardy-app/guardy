@@ -217,7 +217,7 @@
                 android:text="Hubo un error al obtener los detalles de la alerta."
                 style="@style/StandardText"
                 android:layout_marginTop="20dp"
-                android:visibility="invisible"
+                android:visibility="gone"
                 />
 
 
@@ -227,7 +227,16 @@
                 android:layout_height="wrap_content"
                 android:text="Mostrar Mapa"
                 style="@style/StandardButton"
-                android:layout_marginTop="16dp"
+
+                android:layout_gravity="center_horizontal"/>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/showTimeline"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Timeline"
+                style="@style/StandardButton"
+
                 android:layout_gravity="center_horizontal"/>
 
         </LinearLayout>

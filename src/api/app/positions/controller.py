@@ -72,7 +72,7 @@ def persist_positions(auth_user, db_session, requests):
                 raise NotFound(message=f"Alarm with id {request.alarm_id} not found")
 
             # Check for an existing position with the same timestamp and alarm_id
-            # TODO: probably not best solution
+            # TODO: probably not best solution, does not matter, will encrpyt
             existing_position = db_session.query(Position).filter(
                 Position.timestamp == request.timestamp,
                 Position.alarm_id == request.alarm_id
@@ -85,6 +85,10 @@ def persist_positions(auth_user, db_session, requests):
                     timestamp=request.timestamp,
                     latitude=request.latitude,
                     longitude=request.longitude,
+                    battery_percentage=request.battery_percentage,
+                    event_type=request.event_type,
+                    event_data=request.event_data,
+
                 )
                 db_session.add(position)
                 positions.append(position)

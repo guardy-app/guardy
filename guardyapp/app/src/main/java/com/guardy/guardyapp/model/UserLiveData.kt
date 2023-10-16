@@ -7,11 +7,14 @@ import com.squareup.moshi.JsonClass
 data class UserLiveData(@Json(name = "latitude") var latitude: Double,
                         @Json(name = "longitude") var longitude: Double,
                         @Json(name = "timestamp") var timestamp: Long,
-                        @Json(name = "alarm_id") var alarm_id: String,
-                        @Json(name = "battery_percentage") var battery_percentage: Int? = null,
-                        @Json(name = "events") var events: List<UserLiveDataEvent>? = null,
+                        @Json(name = "alarm_id") var alarmId: String,
+                        @Json(name = "battery_percentage") var batteryPercentage: Int,
+                        //@Json(name = "events") var events: UserLiveDataEvent? = null,
+                        // For now separated, i will put it back when i encrypt the data and i dont care about the server side
+                        @Json(name = "event_type") var eventType: EVENT? = null,
+                        @Json(name = "event_data") var eventData: String? = null,
 
-    )
+                        )
 
 
 enum class EVENT{

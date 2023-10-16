@@ -17,12 +17,30 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.launch
 import java.util.Timer
+import java.util.concurrent.CompletableFuture
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+import kotlin.coroutines.suspendCoroutine
 
 
 class DefaultLocationClient (
     private val context: Context,
     private val client: FusedLocationProviderClient
 ): LocationClient {
+
+    @SuppressLint("MissingPermission")
+    override suspend fun getLastLocation(): Location? = suspendCoroutine { continuation ->
+        if(!context.hasLocationPermission()) {
+            continuation.resumeWithException(LocationClient.LocationException("Missing location permission"))
+        } else {
+            client.lastLocation.addOnSuccessListener { location: Location? ->
+                continuation.resume(location)
+            }.addOnFailureListener { exception ->
+                continuation.resumeWithException(exception)
+            }
+        }
+    }
+
 
     @SuppressLint("MissingPermission")
     override fun getLocationUpdates(interval: Long): Flow<Location> {

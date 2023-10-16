@@ -1,11 +1,10 @@
 """General Models"""
-import datetime
 import uuid
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import db.models.user
-from sqlalchemy import Column, ForeignKey, Table, BigInteger, Float
+from sqlalchemy import Column, ForeignKey, Table, BigInteger, Float, String
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 
@@ -22,6 +21,9 @@ positions_table = Table(
     Column("timestamp", BigInteger, index=True, nullable=False, unique=True),
     Column("latitude", Float, nullable=False),
     Column("longitude", Float, nullable=False),
+    Column("battery_percentage", BigInteger, nullable=False),
+    Column("event_type", String, nullable=True),
+    Column("event_data", String, nullable=True),
     Column(
         "alarm_id",
         UUID(as_uuid=True),
@@ -43,6 +45,9 @@ class Position(Base):  # pylint: disable=R0903
     timestamp: int  # unix timestamp
     latitude: float
     longitude: float
+    battery_percentage: int
+    event_type: str
+    event_data: str
 
     alarm: "db.models.alarm.Alarm" = field(init=False)  # noqa: F811
 
