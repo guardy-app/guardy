@@ -82,23 +82,19 @@ class RoutineActivatedFragment : Fragment() {
             startCountdownTimer(remainingTimeInSeconds)
             Log.d("RoutineActivatedFragment", "alarm.stateType: $alarm.stateType")
 
-
             if(alarm.isTriggered()) {
                 goToRoutinePostActivated()
             }
         }
-
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
-
         val ac = activity as MainActivity
         if (activity is MainActivity) {
             Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
             ac.initializeLocation(alarmId)
         }
-
     }
 
     private fun bindShareLocationHistory(routine : Routine) {

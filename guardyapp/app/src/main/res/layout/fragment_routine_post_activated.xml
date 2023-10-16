@@ -83,7 +83,7 @@
                     android:layout_marginEnd="10dp"
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="10dp"
-                    android:text="Contactos:" />
+                    android:text="Enviada a:" />
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/designated_contacts_answer"
                     style="@style/TitleStandardTextWithBackgroundWithoutBold"
@@ -94,6 +94,36 @@
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="10dp"
                     android:text="Lista de contactos" />
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/see_routine_data_question"
+                    style="@style/TitleStandardTextWithBackground"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="Vista por:" />
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/see_routine_data_answer"
+                    style="@style/TitleStandardTextWithBackgroundWithoutBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="Lista de contactos" />
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/share_location_history"
+                    style="@style/TitleStandardTextWithBackgroundItalic"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginEnd="10dp"
+                    android:layout_marginTop="10dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="Estamos compartiendo tu ubicación actual" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -101,13 +131,13 @@
                 style="@style/RedStandardButton"
                 android:layout_width="159dp"
                 android:layout_height="64dp"
-                android:layout_marginTop="350dp"
-                android:layout_marginEnd="125dp"
+                android:layout_marginTop="452dp"
+                android:layout_marginEnd="124dp"
                 android:onClick="@{() -> routinePostActivatedFragment.cancelRoutineActivated()}"
                 android:text="@string/button_cancel_alarm_activated"
                 android:textAlignment="center"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"/>
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>

@@ -57,6 +57,9 @@ class RoutinePostActivatedFragment : Fragment() {
             if (selectedItem != null) {
                 routine = selectedItem
                 bind(routine)
+                if (!routine.shareLocationHistory){
+                    binding.shareLocationHistory.visibility = View.GONE
+                }
                 binding.apply {
                     binding.infoRoutinePostActivated.text = "Su alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
                 }
@@ -83,7 +86,6 @@ class RoutinePostActivatedFragment : Fragment() {
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
                     .joinToString(", ") { contact -> contact.mail }
         }
-
     }
 
     fun cancelRoutineActivated(){
