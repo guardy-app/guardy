@@ -57,11 +57,23 @@ class RoutinePostActivatedFragment : Fragment() {
             if (selectedItem != null) {
                 routine = selectedItem
                 bind(routine)
+                binding.apply {
+                    binding.infoRoutinePostActivated.text = "Su alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
+                }
             }
         }
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinePostActivatedFragment = this@RoutinePostActivatedFragment
+        }
+    }
+    private fun typeOfAlarm(routine: Routine): String {
+        return if (routine.isLocationBased) {
+            "desvio ubicación"
+        } else if(routine.isTimeBased){
+            "automática"
+        } else {
+            "manual"
         }
     }
     private fun bind(routine: Routine) {
