@@ -7,17 +7,30 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.work.Worker
 import androidx.work.WorkerParameters
+import com.guardy.guardyapp.data.daos.RoutineDao
+import com.guardy.guardyapp.data.dbs.GuardyRoomDatabase
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 
-class MyWorker(appContext: Context, workerParams: WorkerParameters) : Worker(appContext, workerParams) {
+class NotifyRoutineAboutToTriggerWorker(appContext: Context, workerParams: WorkerParameters) : Worker(appContext, workerParams) {
 
-    override fun doWork(): Result {
+    private val routineDao: RoutineDao by lazy {GuardyRoomDatabase.getDatabase(appContext).routineDao()
+    }
+
+    override fun doWork(): Result = runBlocking {
         Log.d(TAG, "Performing long running task in scheduled job")
         val routineName = inputData.getString("routineName")
         inputData.getString("routineId")
+        val alarmId = inputData.getString("alarmId")!!
+        // Check routine is active
 
-        sendNotification(routineName)
+        val alarm = routineDao.getAlarm(alarmId).first()
 
-        return Result.success()
+        if (alarm.isActive()) {
+            sendNotification(routineName)
+        }
+
+        Result.success()
     }
 
     private fun sendNotification(routineName: String?) {

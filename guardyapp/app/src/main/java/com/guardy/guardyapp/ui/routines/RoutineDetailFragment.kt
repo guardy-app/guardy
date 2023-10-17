@@ -15,7 +15,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.guardy.guardyapp.MyWorker
+import com.guardy.guardyapp.NotifyRoutineAboutToTriggerWorker
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
@@ -165,7 +165,7 @@ class RoutineDetailFragment : Fragment() {
         data.putString("routineId", alarm.routineId)
         data.putString("routineName", routine.name)
 
-        val workRequest = OneTimeWorkRequestBuilder<MyWorker>()
+        val workRequest = OneTimeWorkRequestBuilder<NotifyRoutineAboutToTriggerWorker>()
             .setInputData(data.build())
             .setInitialDelay(minutesUntilActivation.toLong(), TimeUnit.MINUTES)
             .build()
