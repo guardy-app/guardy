@@ -1,30 +1,46 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.Dialog
 import android.app.TimePickerDialog
+import android.graphics.BitmapFactory
 import android.os.Bundle
+import android.os.Environment
+import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.guardy.guardyapp.MyWorker
+import com.guardy.guardyapp.services.NotifyRoutineAboutToTriggerWorker
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.services.TriggerTimedAlarmWorker
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
+import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
@@ -73,6 +89,31 @@ class RoutineDetailFragment : Fragment() {
             }
         }
 
+        viewModel.getRoutineSensibleData(id).asLiveData().observe(viewLifecycleOwner) { routineSensibleData ->
+            if (routineSensibleData != null) {
+                // Crear la instancia del adaptador para mostrar los archivos de la rutina
+                val adapter = routineSensibleData.files?.let { FileAdapter(it.toMutableList(),
+                    FileTypeAdapter.ALARMA_RECIBIDA, null,
+                    onExpandClicked = { fileData ->
+                        // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                        // Realiza la lógica para expandir la imagen en pantalla completa
+                        expandImage(fileData) },
+                    onDownloadClicked = { fileData ->
+                        // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                        // Realiza la lógica para expandir la imagen en pantalla completa
+                        downloadFile(fileData) }) }
+
+                val recyclerView = binding.recyclerView
+                recyclerView.layoutManager = LinearLayoutManager(requireContext())
+                recyclerView.adapter = adapter // Usar la instancia del adaptador
+
+                // Bindeo la info textual
+                binding.textToShareDetail.text = routineSensibleData.description
+            } else {
+                binding.textToShareDetail.text = "Error: no se pudo obtener la información de la rutina."
+            }
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineDetailFragment = this@RoutineDetailFragment
@@ -83,7 +124,6 @@ class RoutineDetailFragment : Fragment() {
     private fun bind(routine: Routine) {
         binding.apply {
             routineNameDetail.text = routine.name
-            routineTitle.text = routine.name
 
             if(routine.isTimeBased && routine.isLocationBased){
                 alarmOptionsDetail.text = "Por hora y ubicación"
@@ -112,6 +152,62 @@ class RoutineDetailFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    // Agrega esta función para expandir la imagen
+    private fun expandImage(fileData: FileData) {
+        val imageBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Convierte los bytes de la imagen en un bitmap
+        val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+        // Crear una vista de diálogo personalizada
+        val dialogView = ActivityImageDetailBinding.inflate(LayoutInflater.from(requireContext()))
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(dialogView.root)
+
+        // Configura el tamaño de la ventana emergente
+        val layoutParams = WindowManager.LayoutParams()
+        layoutParams.copyFrom(dialog.window?.attributes)
+        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT  // Ajusta el ancho
+        layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT // Ajusta la altura
+        dialog.window?.attributes = layoutParams
+
+        // Configura el botón de cierre
+        dialogView.closeButton.setOnClickListener {
+            // Cierra el diálogo
+            dialog.dismiss()
+        }
+
+        // Establece la imagen en la vista de diálogo
+        dialogView.imageView.setImageBitmap(bitmap)
+
+        // Muestra el diálogo
+        dialog.show()
+    }
+    private fun downloadFile(fileData: FileData) {
+        val decodedBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+        val fileName = fileData.fileName
+
+        // Extraer la extensión del nombre del archivo
+        val fileExtension = fileName.substringAfterLast(".", "")
+        val validFileExtension = if (fileExtension.isNotEmpty()) ".$fileExtension" else ""
+
+        val directory = Environment.DIRECTORY_DOWNLOADS
+        val path = Environment.getExternalStoragePublicDirectory(directory)
+        val file = File(path, fileName)
+
+        try {
+            val fileWithExtension = File(path, fileName + validFileExtension)
+            FileOutputStream(fileWithExtension).use { fileOutputStream ->
+                fileOutputStream.write(decodedBytes)
+                fileOutputStream.close()
+                guardyAlertDialog.showErrorMessage("Aviso","Archivo descargado con éxito en la carpeta 'Descargas'.",requireContext())
+            }
+        } catch (e: IOException) {
+            guardyAlertDialog.showErrorMessage("Error","El archivo no se pudo descargar.",requireContext())
+            e.printStackTrace()
+        }
     }
 
     fun activateAlarmPressed() {
@@ -158,14 +254,14 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun scheduleWarningNotification(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
-        Log.d("RoutineDetailFragment", "scheduleJob, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+        Log.d("RoutineDetailFragment", "scheduleJob NotifyRoutineAboutToTriggerWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
 
         val data = Data.Builder()
         data.putString("alarmId", alarm.alarmId)
         data.putString("routineId", alarm.routineId)
         data.putString("routineName", routine.name)
 
-        val workRequest = OneTimeWorkRequestBuilder<MyWorker>()
+        val workRequest = OneTimeWorkRequestBuilder<NotifyRoutineAboutToTriggerWorker>()
             .setInputData(data.build())
             .setInitialDelay(minutesUntilActivation.toLong(), TimeUnit.MINUTES)
             .build()
@@ -173,6 +269,26 @@ class RoutineDetailFragment : Fragment() {
         context?.let { WorkManager.getInstance(it).enqueue(workRequest) }
 
     }
+
+    private fun scheduleTrigger(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
+        Log.d("RoutineDetailFragment", "scheduleJob TriggerTimedAlarmWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+
+        val data = Data.Builder()
+        data.putString("alarmId", alarm.alarmId)
+        data.putString("routineId", alarm.routineId)
+        data.putString("routineName", routine.name)
+
+        val workRequest = OneTimeWorkRequestBuilder<TriggerTimedAlarmWorker>()
+            .setInputData(data.build())
+            .setInitialDelay(minutesUntilActivation.toLong(), TimeUnit.MINUTES)
+            .build()
+
+        context?.let { WorkManager.getInstance(it).enqueue(workRequest) }
+
+    }
+
+
+
 
     private fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
         viewModel.activateAlarm(routine, minutesUntilActivation)
@@ -188,6 +304,7 @@ class RoutineDetailFragment : Fragment() {
                         scheduleWarningNotification(routine, alarm, minutesUntilActivation - 5)
                     }
 
+                    scheduleTrigger(routine, alarm, minutesUntilActivation)
 
                     goToActivatedRoutine(result.data.alarmId)
                 }
@@ -250,6 +367,17 @@ class RoutineDetailFragment : Fragment() {
             binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
             viewModel.removeFromFavorites(routine)
         }
+    }
+
+    fun showSharedInformation(){
+        binding.sharedInformationDetails.visibility = View.VISIBLE
+        binding.buttonShowData.visibility = View.GONE
+        binding.buttonNotShowData.visibility = View.VISIBLE
+    }
+    fun dontShowSharedInformation(){
+        binding.sharedInformationDetails.visibility = View.GONE
+        binding.buttonShowData.visibility = View.VISIBLE
+        binding.buttonNotShowData.visibility = View.GONE
     }
 
 }

@@ -1,4 +1,4 @@
-package com.guardy.guardyapp
+package com.guardy.guardyapp.services
 
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -8,11 +8,11 @@ import android.media.RingtoneManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.lifecycle.MutableLiveData
-import androidx.work.OneTimeWorkRequest
-import androidx.work.WorkManager
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.RemoteMessage
+import com.guardy.guardyapp.MainActivity
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.TokenManager
 
 
