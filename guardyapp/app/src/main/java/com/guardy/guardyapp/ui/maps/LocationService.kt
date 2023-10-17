@@ -129,7 +129,7 @@ class LocationService : Service() {
                 Log.d("EventTracking_LocationTracking", "Last location: $lat, $long")
                 val userLiveData = UserLiveData(lat, long, location.time, alarmId, batteryPercentage = batteryLevel ?: getBattery(applicationContext))
                 mapRepository.addCurrentLocation(userLiveData)
-                notificationManager.notify(1, updatedNotification.build())
+                notificationManager.notify(1984874, updatedNotification.build())
             }
             .launchIn(serviceScope)
         mapRepository.triggerLocation(1) // TODO: cada un minuto es muy poco, solo para testing

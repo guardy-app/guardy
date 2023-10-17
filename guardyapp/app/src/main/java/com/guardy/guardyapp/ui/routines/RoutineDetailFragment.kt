@@ -15,7 +15,7 @@ import androidx.navigation.fragment.navArgs
 import androidx.work.Data
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
-import com.guardy.guardyapp.NotifyRoutineAboutToTriggerWorker
+import com.guardy.guardyapp.services.NotifyRoutineAboutToTriggerWorker
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
@@ -23,6 +23,7 @@ import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.services.TriggerTimedAlarmWorker
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import java.util.Calendar
@@ -158,7 +159,7 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun scheduleWarningNotification(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
-        Log.d("RoutineDetailFragment", "scheduleJob, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+        Log.d("RoutineDetailFragment", "scheduleJob NotifyRoutineAboutToTriggerWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
 
         val data = Data.Builder()
         data.putString("alarmId", alarm.alarmId)
@@ -174,6 +175,26 @@ class RoutineDetailFragment : Fragment() {
 
     }
 
+    private fun scheduleTrigger(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
+        Log.d("RoutineDetailFragment", "scheduleJob TriggerTimedAlarmWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+
+        val data = Data.Builder()
+        data.putString("alarmId", alarm.alarmId)
+        data.putString("routineId", alarm.routineId)
+        data.putString("routineName", routine.name)
+
+        val workRequest = OneTimeWorkRequestBuilder<TriggerTimedAlarmWorker>()
+            .setInputData(data.build())
+            .setInitialDelay(minutesUntilActivation.toLong(), TimeUnit.MINUTES)
+            .build()
+
+        context?.let { WorkManager.getInstance(it).enqueue(workRequest) }
+
+    }
+
+
+
+
     private fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
         viewModel.activateAlarm(routine, minutesUntilActivation)
         viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
@@ -188,6 +209,7 @@ class RoutineDetailFragment : Fragment() {
                         scheduleWarningNotification(routine, alarm, minutesUntilActivation - 5)
                     }
 
+                    scheduleTrigger(routine, alarm, minutesUntilActivation)
 
                     goToActivatedRoutine(result.data.alarmId)
                 }

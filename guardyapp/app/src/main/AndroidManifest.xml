@@ -84,7 +84,7 @@
         -->
         <service android:name=".ui.maps.LocationService" android:foregroundServiceType="location" />
         <service
-            android:name=".MyFirebaseMessagingService"
+            android:name=".services.MyFirebaseMessagingService"
             android:exported="false">
             <intent-filter>
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
