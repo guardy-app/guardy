@@ -273,6 +273,11 @@ class RoutineDetailFragment : Fragment() {
     private fun scheduleTrigger(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
         Log.d("RoutineDetailFragment", "scheduleJob TriggerTimedAlarmWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
 
+        if (minutesUntilActivation == 0){
+            Log.d("RoutineDetailFragment", "No need to schedule")
+            return
+        }
+
         val data = Data.Builder()
         data.putString("alarmId", alarm.alarmId)
         data.putString("routineId", alarm.routineId)
