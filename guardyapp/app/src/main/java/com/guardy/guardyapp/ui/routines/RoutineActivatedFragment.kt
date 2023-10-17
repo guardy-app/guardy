@@ -1,9 +1,14 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.animation.Animator
+import android.animation.AnimatorInflater
 import android.os.Bundle
 import android.os.CountDownTimer
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
@@ -11,6 +16,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.google.android.material.button.MaterialButton
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
@@ -19,6 +25,7 @@ import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+
 
 class RoutineActivatedFragment : Fragment() {
 
@@ -98,6 +105,50 @@ class RoutineActivatedFragment : Fragment() {
             Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
             ac.initializeLocation(alarmId)
         }
+
+        val buttonTriggerAlarm: MaterialButton = view.findViewById(R.id.button_trigger_alarm)
+        Handler(Looper.getMainLooper())
+        AnimatorInflater.loadAnimator(context, R.animator.scale_up)
+        var countdownTimer: CountDownTimer? = null
+        var isButtonPressed: Boolean   // This flag checks if the button is currently being pressed
+
+        buttonTriggerAlarm.setOnTouchListener { v, event ->
+            when (event.action) {
+                MotionEvent.ACTION_DOWN -> {
+                    isButtonPressed = true
+
+                    countdownTimer = object : CountDownTimer(3000, 100) {
+                        override fun onTick(millisUntilFinished: Long) {
+                            val secondsLeft = millisUntilFinished / 1000
+                            val tenthsLeft = (millisUntilFinished % 1000) / 100
+                            buttonTriggerAlarm.text = "Manten $secondsLeft.$tenthsLeft segundos para disparar"
+                            buttonTriggerAlarm.animate().scaleX(2f).scaleY(2f).setDuration(3000).start()
+                        }
+
+                        override fun onFinish() {
+                            if (isButtonPressed) {  // Only trigger if the button is still being pressed after 3 seconds
+                                triggerAlarm()
+                            }
+                        }
+                    }.start()
+
+                    return@setOnTouchListener true
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                    isButtonPressed = false
+                    countdownTimer?.cancel()
+                    buttonTriggerAlarm.animate().scaleX(1f).scaleY(1f).setDuration(300).start()
+                    buttonTriggerAlarm.text = "Manten 3 segundos para disparar"  // Reset the text
+
+                    return@setOnTouchListener true
+                }
+            }
+            v.performClick()
+            false
+        }
+
+
+
 
     }
 
