@@ -84,7 +84,6 @@ class RoutineDetailFragment : Fragment() {
     private fun bind(routine: Routine) {
         binding.apply {
             routineNameDetail.text = routine.name
-            routineTitle.text = routine.name
 
             if(routine.isTimeBased && routine.isLocationBased){
                 alarmOptionsDetail.text = "Por hora y ubicación"

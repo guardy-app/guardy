@@ -26,12 +26,14 @@
     <string name="button_active_alarm">ACTIVAR</string>
     <string name="button_delete_routine">Eliminar</string>
     <string name="button_edit_routine">Editar</string>
-    <string name="routine_title">Nombre de la rutina</string>
+    <string name="routine_title1">Detalles de la rutina</string>
+    <string name="routine_title2">Información a compartir</string>
     <string name="routine_detail_name">Nombre</string>
     <string name="routine_detail_type_alarm">Tipo de alarma</string>
     <string name="time_to_alarm_title">Horario a disparar la alarma</string>
     <string name="routine_detail_designated_contact">Contactos designados</string>
-    <string name="routine_detail_shared_information">Informacion textual a compartir</string>
+    <string name="routine_detail_text_shared_information">Texto</string>
+    <string name="routine_detail_files_shared_information">Archivos</string>
 
     <!-- PARA EL FRAGMENT ROUTINE CREATE -->
     <string name="routine_create_title">Crear nueva rutina - Datos generales</string>
