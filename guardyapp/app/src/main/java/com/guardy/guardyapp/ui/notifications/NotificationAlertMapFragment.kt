@@ -212,7 +212,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     private fun updateMap(locationHistory: List<UserLiveData>) {
 
-
         // Create a LatLngBounds.Builder
         val builder = LatLngBounds.Builder()
 
@@ -228,6 +227,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         }
         googleMap.addPolyline(polylineOptions)
 
+        // Draw the user's safe zone
         showUserSafeZone()
 
         // Build the LatLngBounds
@@ -239,8 +239,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         // Move and zoom the camera to show the entire polyline
         googleMap.moveCamera(cameraUpdate)
 
-        // Draw the user's safe zone
-        showUserSafeZone()
 
         googleMap.addMarker(
             MarkerOptions()

@@ -82,11 +82,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun initializeLocation(alarmId: String){
-        Log.d("LocationViewModel", "initializeLocation")
-        Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
-            action = LocationService.ACTION_START
-            startService(this)
+
+        // TODO: temporal fix
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.d("LocationViewModel", "initializeLocation")
+            Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
+                action = LocationService.ACTION_START
+                startService(this)
+            }
         }
+
+
     }
 
     fun stopLocationUpdates() {
