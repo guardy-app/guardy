@@ -89,25 +89,29 @@ class RoutineDetailFragment : Fragment() {
             }
         }
 
+        viewModel.getRoutineSensibleData(id).asLiveData().observe(viewLifecycleOwner) { routineSensibleData ->
+            if (routineSensibleData != null) {
+                // Crear la instancia del adaptador para mostrar los archivos de la rutina
+                val adapter = routineSensibleData.files?.let { FileAdapter(it.toMutableList(),
+                    FileTypeAdapter.ALARMA_RECIBIDA, null,
+                    onExpandClicked = { fileData ->
+                        // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                        // Realiza la lógica para expandir la imagen en pantalla completa
+                        expandImage(fileData) },
+                    onDownloadClicked = { fileData ->
+                        // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                        // Realiza la lógica para expandir la imagen en pantalla completa
+                        downloadFile(fileData) }) }
 
-        val routineSensibleData : RoutineSensibleData? = viewModel.getRoutineSensibleData(id).asLiveData().value
+                val recyclerView = binding.recyclerView
+                recyclerView.layoutManager = LinearLayoutManager(requireContext())
+                recyclerView.adapter = adapter // Usar la instancia del adaptador
 
-        if(routineSensibleData!=null){
-            // Crear la instancia del adaptador
-            val adapter = routineSensibleData.files?.let { FileAdapter(it.toMutableList(),
-                FileTypeAdapter.ALARMA_RECIBIDA, null,
-                onExpandClicked = { fileData ->
-                    // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-                    // Realiza la lógica para expandir la imagen en pantalla completa
-                    expandImage(fileData) },
-                onDownloadClicked = { fileData ->
-                    // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-                    // Realiza la lógica para expandir la imagen en pantalla completa
-                    downloadFile(fileData) }) }
-
-            val recyclerView = binding.recyclerView
-            recyclerView.layoutManager = LinearLayoutManager(requireContext())
-            recyclerView.adapter = adapter // Usar la instancia del adaptador
+                // Bindeo la info textual
+                binding.textToShareDetail.text = routineSensibleData.description
+            } else {
+                binding.textToShareDetail.text = "Error: no se pudo obtener la información de la rutina."
+            }
         }
 
         binding.apply {
@@ -142,11 +146,6 @@ class RoutineDetailFragment : Fragment() {
                 val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
             }
-
-            val routineSensibleDataDetail = viewModel.getRoutineSensibleData(routine.routineId).asLiveData()
-            Log.d("RoutineDetailFragment", "routineSensibleDataDetail: ${routineSensibleDataDetail.value}")
-            Log.d("RoutineDetailFragment", "routineSensibleDataDetail: ${routine.routineId}")
-            textToShareDetail.text = routineSensibleDataDetail.value?.description ?: ""
         }
     }
 
