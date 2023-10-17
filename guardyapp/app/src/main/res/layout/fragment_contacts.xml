@@ -19,19 +19,27 @@
         android:layout_height="match_parent">
 
         <!-- Buscador -->
-        <androidx.appcompat.widget.SearchView
-            android:id="@+id/searchContacts"
+        <FrameLayout
+            android:id="@+id/searchContactsLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
             android:layout_marginTop="16dp"
             android:layout_marginEnd="16dp"
-            app:actionViewClass="androidx.appcompat.widget.SearchView"
-            app:showAsAction="ifRoom|collapseActionView"
-            style="@style/HintStandardText"
+            android:onClick="@{()-> contactsFragment.expandSearchView(searchContactsLayout)}"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+            app:layout_constraintTop_toTopOf="parent">
+
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/searchContacts"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:actionViewClass="androidx.appcompat.widget.SearchView"
+                app:showAsAction="ifRoom|collapseActionView"
+                style="@style/HintStandardText" />
+
+        </FrameLayout>
 
         <!-- Texto "Todos mis contactos" -->
         <com.google.android.material.textview.MaterialTextView
@@ -43,16 +51,13 @@
             style="@style/TitleStandardText"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/searchContacts" />
+            app:layout_constraintTop_toBottomOf="@+id/searchContactsLayout" />
 
         <!-- Lista de contactos añadidos -->
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/recyclerViewContacts"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:layout_marginBottom="358dp"
-            app:layout_constraintBottom_toTopOf="@+id/extended_fab"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/text_all_contacts" />
