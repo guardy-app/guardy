@@ -178,6 +178,12 @@ class NotificationDetailFragment : Fragment() {
         val path = Environment.getExternalStoragePublicDirectory(directory)
         val file = File(path, fileName)
 
+        if (file.exists()) {
+            // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
+            guardyAlertDialog.showErrorMessage("Aviso","Ya tienes el archivo descargado en tu celular.",requireContext())
+            return
+        }
+
         try {
             val fileWithExtension = File(path, fileName + validFileExtension)
             FileOutputStream(fileWithExtension).use { fileOutputStream ->
