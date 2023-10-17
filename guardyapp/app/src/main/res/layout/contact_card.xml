@@ -28,17 +28,20 @@
 
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/friend_request_main_text"
-            android:layout_width="wrap_content"
+            style="@style/CardTitleStandardText"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:gravity="start"
+            android:layout_weight="1"
             android:minLines="1"
             android:scrollbars="vertical"
+            android:gravity="start"
             android:text="Nombre del contacto"
             android:layout_marginStart="5dp"
-            style="@style/CardTitleStandardText"
+            android:layout_marginEnd="5dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/goToDetailImage"
             app:layout_constraintStart_toEndOf="@+id/contactImage"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
+            app:layout_constraintTop_toTopOf="parent" />
 
         <ImageView
             android:id="@+id/goToDetailImage"
