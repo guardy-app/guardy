@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     tools:context=".RoutineDetailFragment">
 
@@ -130,44 +131,85 @@
                     android:layout_marginTop="20dp"
                     android:text="@string/routine_title2" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/text_to_share_title"
-                    style="@style/SubtitleStandardText"
+                <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/routine_detail_text_shared_information" />
+                    android:layout_height="wrap_content">
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/text_to_share_detail"
-                    style="@style/StandardText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="4dp"
-                    android:gravity="top|start"
-                    android:minLines="1"
-                    android:scrollbars="vertical" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_show_data"
+                        style="@style/StandardButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:onClick="@{() -> routineDetailFragment.showSharedInformation()}"
+                        android:padding="6dp"
+                        android:text="@string/routine_show_data_title"
+                        android:textAlignment="center"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/files_to_share_title"
-                    style="@style/SubtitleStandardText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/routine_detail_files_shared_information" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/button_not_show_data"
+                        style="@style/StandardButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:onClick="@{() -> routineDetailFragment.dontShowSharedInformation()}"
+                        android:padding="6dp"
+                        android:text="@string/routine_not_show_data_title"
+                        android:textAlignment="center"
+                        android:visibility="gone"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" />
 
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerView"
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <LinearLayout
+                    android:id="@+id/sharedInformationDetails"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="16dp"/>
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/text_to_share_title"
+                        style="@style/SubtitleStandardText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/routine_detail_text_shared_information" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/text_to_share_detail"
+                        style="@style/StandardText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/files_to_share_title"
+                        style="@style/SubtitleStandardText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="10dp"
+                        android:text="@string/routine_detail_files_shared_information" />
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recyclerView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="16dp"/>
+
+                </LinearLayout>
             </LinearLayout>
         </ScrollView>
 

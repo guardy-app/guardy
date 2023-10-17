@@ -34,6 +34,8 @@
     <string name="routine_detail_designated_contact">Contactos designados</string>
     <string name="routine_detail_text_shared_information">Texto</string>
     <string name="routine_detail_files_shared_information">Archivos</string>
+    <string name="routine_show_data_title">Mostrar detalles</string>
+    <string name="routine_not_show_data_title">Ocultar detalles</string>
 
     <!-- PARA EL FRAGMENT ROUTINE CREATE -->
     <string name="routine_create_title">Crear nueva rutina - Datos generales</string>

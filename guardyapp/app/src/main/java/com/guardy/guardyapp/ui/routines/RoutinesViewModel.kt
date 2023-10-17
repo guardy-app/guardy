@@ -405,6 +405,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         return routineDao.getActiveOrTriggeredAlarms(TokenManager.getUserId())
     }
 
+    fun getRoutineSensibleData(idRoutine : String): Flow<RoutineSensibleData> {
+        return routineDao.getRoutineSensibleData(idRoutine)
+    }
+
     fun hasActiveAlarms(): Flow<Boolean> {
         return getAllActiveAlarms()
             .map { it.isNotEmpty() }
