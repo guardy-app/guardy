@@ -77,9 +77,6 @@ class SignupFragment : Fragment() {
             }
         }
 
-        val ac = activity as MainActivity
-        ac.showNavigationOptions(false)
-
         // Agregar un callback para interceptar el evento de retroceso
         val callback = object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
@@ -87,8 +84,6 @@ class SignupFragment : Fragment() {
             }
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
-
-
 
         /**
          * Start Datepicker
@@ -128,13 +123,6 @@ class SignupFragment : Fragment() {
 
     }
 
-    override fun onStart() {
-        super.onStart()
-        Log.d("SignUpFragment", "onStart")
-        // Desactivar barra de navegación y boton de atras
-        val ac = activity as MainActivity
-        ac.showNavigationOptions(false)
-    }
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
