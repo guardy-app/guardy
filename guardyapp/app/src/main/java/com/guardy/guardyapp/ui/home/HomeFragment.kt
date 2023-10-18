@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.home
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -61,6 +62,7 @@ class HomeFragment : Fragment() {
         return binding.root
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("HomeFragment", "onViewCreated")
@@ -100,6 +102,7 @@ class HomeFragment : Fragment() {
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
+
         val adapter = RoutineAdapter(true) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)

@@ -86,7 +86,7 @@
     <string name="text_alert_user_email">Mail del usuario</string>
     <string name="text_alert_status">Status de la alerta</string>
 
-    <!-- PARA EL FRAGMENT ADD CONTACT -->
+    <!-- PARA EL DIALOG FRAGMENT ADD CONTACT -->
     <string name="text_Add_Email">Ingrese el correo electrónico del contacto a agregar:</string>
     <string name="text_Send_Invitation">Enviar solicitud</string>
 
@@ -98,11 +98,13 @@
     <string name="button_trigger_alarm">DISPARAR MANUALMENTE</string>
     <string name="button_abort_alarm">ABORTAR</string>
 
-    <!-- PARA EL FRAGMENT CONTACT DETAIL -->
+    <!-- PARA EL DIALOG FRAGMENT CONTACT DETAIL -->
     <string name="title_contact_detail">Datos del contacto</string>
     <string name="contact_name">Nombre</string>
     <string name="contact_lastname">Apellido</string>
     <string name="contact_mail">Mail</string>
+    <string name="button_cancel">Cancelar</string>
+
 
     <!-- PARA EL FRAGMENT PROFILE -->
     <string name="button_edit_profile">Editar</string>
@@ -122,6 +124,7 @@
     <string name="forgot_password_instructions">Por favor, ingrese su dirección de correo electrónico para restablecer su contraseña.</string>
     <string name="email_label">Correo Electrónico</string>
     <string name="email_hint">Ejemplo: tu@email.com</string>
+    <string name="email_hint2">Ejemplo: contacto@email.com</string>
     <string name="submit_button_label">Enviar</string>
 
     <!-- PARA EL FRAGMENT DOUBLE FACTOR -->
