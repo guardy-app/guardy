@@ -3,13 +3,17 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <com.google.android.material.card.MaterialCardView
+        android:id="@+id/routineItemCard"
         android:layout_width="115dp"
         android:layout_height="115dp"
         android:layout_margin="3dp"
         app:cardBackgroundColor="#745F9A"
         app:cardCornerRadius="8dp"
         app:cardElevation="4dp"
-        android:foreground="?android:attr/selectableItemBackground">
+        android:clickable="true"
+        android:focusable="true"
+        android:foreground="?android:attr/selectableItemBackground"
+        android:foregroundTint="?attr/colorControlHighlight">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"

@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.ui.routines.recyclerview
 
+import android.annotation.SuppressLint
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
@@ -28,7 +29,9 @@ class RoutineAdapter(private val isGridLayout: Boolean,
         val current = getItem(position)
         when (holder) {
             is ListRoutineViewHolder -> holder.bind(current)
-            is GridRoutineViewHolder -> holder.bind(current)
+            is GridRoutineViewHolder -> {
+                holder.bind(current)
+            }
         }
     }
 
@@ -51,11 +54,12 @@ class RoutineAdapter(private val isGridLayout: Boolean,
         }
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     inner class GridRoutineViewHolder(private val binding: RoutineListItemGridBinding) :
         RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.routineItemName.setOnClickListener {
+            binding.routineItemCard.setOnClickListener {
                 val position = adapterPosition
                 if (position != RecyclerView.NO_POSITION) {
                     val routine = getItem(position)
@@ -63,6 +67,7 @@ class RoutineAdapter(private val isGridLayout: Boolean,
                 }
             }
         }
+
 
         fun bind(routine: Routine) {
             binding.routineItemName.text = routine.name
