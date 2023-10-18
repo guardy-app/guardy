@@ -43,10 +43,6 @@ class AddContactDialog : DialogFragment() {
             val dialog = builder.create()
             dialog.show()
 
-            binding.buttonSave.setOnClickListener {
-                saveAddContactButtonPressed()
-            }
-
             dialog.window?.setLayout(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT

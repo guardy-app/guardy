@@ -10,6 +10,7 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
+import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
@@ -41,8 +42,7 @@ class ContactsFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val adapter = ContactAdapter(0) {
-            val action = ContactsFragmentDirections.actionNavigationContactsToNavigationContactsDetail(it.id)
-            this.findNavController().navigate(action)
+            goToContactDetail(it.id)
         }
 
         binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
@@ -115,6 +115,12 @@ class ContactsFragment : Fragment() {
         val addContactDialog = AddContactDialog()
         addContactDialog.show(childFragmentManager, "addContactDialog")
     }
+
+    fun goToContactDetail(contactId: String) {
+        val contactDetailDialog = ContactDetailDialog.newInstance(contactId)
+        contactDetailDialog.show(childFragmentManager, "contactDetailDialog")
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()
