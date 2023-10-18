@@ -29,9 +29,7 @@
         tools:layout="@layout/fragment_login" >
         <action
             android:id="@+id/action_navigation_login_to_navigation_signup"
-            app:destination="@id/navigation_signup"
-            app:popUpTo="@+id/navigation_login"
-            app:popUpToInclusive="true"/>
+            app:destination="@id/navigation_signup"/>
         <action
             android:id="@+id/action_navigation_login_to_navigation_home"
             app:destination="@id/navigation_home"

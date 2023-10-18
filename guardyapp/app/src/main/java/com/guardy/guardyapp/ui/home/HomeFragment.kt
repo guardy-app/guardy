@@ -46,6 +46,14 @@ class HomeFragment : Fragment() {
         )
     }
 
+    override fun onStart() {
+        super.onStart()
+        Log.d("HomeFragment", "onStart")
+        // Desactivar barra de navegación y boton de atras
+        val ac = activity as MainActivity
+        ac.dontShowBackIcon(false)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)

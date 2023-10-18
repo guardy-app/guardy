@@ -12,6 +12,7 @@ import android.util.Log
 import android.view.Menu
 import android.view.MenuInflater
 import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -229,8 +230,18 @@ class MainActivity : AppCompatActivity() {
         )
 
         setupActionBarWithNavController(navController, appBarConfiguration)
-        navView.setupWithNavController(navController)
+
+        // Lógica para mostrar u ocultar la barra de navegación basada en el fragmento actual
+        navController.addOnDestinationChangedListener { controller, destination, arguments ->
+            val shouldShowNavBar = destination.id in setOf(R.id.navigation_home, R.id.navigation_notifications, R.id.navigation_contacts)
+            if (shouldShowNavBar) {
+                navView.visibility = View.VISIBLE
+            } else {
+                navView.visibility = View.GONE
+            }
+        }
     }
+
 
     private fun initializeBinding() {
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -304,12 +315,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    fun dontShowBackIcon(show: Boolean) {
+        Log.d("MainActivity", "dontShowBackIcon: $show")
+        if (show) {
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        } else {
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        }
+    }
+
+
     /**
      * Aparentemente esto soluciona el tema de que aprietes home desde cualquier lado, y efectivamente te mande a home,
      * temo igual porque puede pasar que las pantallas en donde hayas estado antes no las destruya y coma memoria
      */
     private fun setupBottomNavigationBar() {
-        binding.navView.setOnNavigationItemSelectedListener { item ->
+        binding.navView.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.navigation_home -> {
                     // Navega a la pantalla de inicio
@@ -330,6 +351,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
+
 
     companion object {
         private const val TAG = "MainActivity"
