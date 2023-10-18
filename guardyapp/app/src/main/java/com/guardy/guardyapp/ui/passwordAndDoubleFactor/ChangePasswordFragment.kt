@@ -36,7 +36,7 @@ class ChangePasswordFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        hideMenu()
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -57,23 +57,6 @@ class ChangePasswordFragment : Fragment() {
 
     private fun goToLogin(){
         findNavController().navigate(R.id.action_navigation_change_password_to_navigation_login)
-    }
-    private fun hideMenu() {
-        val menuHost: MenuHost = requireActivity()
-        menuHost.addMenuProvider(object : MenuProvider {
-            override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_menu)
-                logoutMenuItem.isVisible = false
-            }
-
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return true
-            }
-
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
 }

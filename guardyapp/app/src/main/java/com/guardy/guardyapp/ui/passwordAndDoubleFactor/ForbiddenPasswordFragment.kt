@@ -37,7 +37,7 @@ class ForbiddenPasswordFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        hideMenu()
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -62,23 +62,6 @@ class ForbiddenPasswordFragment : Fragment() {
          */
         ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT = true
         findNavController().navigate(R.id.action_navigation_forbidden_password_to_navigation_double_factor)
-    }
-    private fun hideMenu() {
-        val menuHost: MenuHost = requireActivity()
-        menuHost.addMenuProvider(object : MenuProvider {
-            override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_menu)
-                logoutMenuItem.isVisible = false
-            }
-
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return true
-            }
-
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
 }

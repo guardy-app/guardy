@@ -88,7 +88,7 @@ class SignupFragment : Fragment() {
         }
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, callback)
 
-        hideMenu()
+
 
         /**
          * Start Datepicker
@@ -155,24 +155,6 @@ class SignupFragment : Fragment() {
 
     fun showTermsAndConditions(){
         guardyAlertDialog.showErrorMessage("Aviso","Aqui se muestran los terminos y condiciones",requireContext())
-    }
-
-    private fun hideMenu() {
-        val menuHost: MenuHost = requireActivity()
-        menuHost.addMenuProvider(object : MenuProvider {
-            override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_menu)
-                logoutMenuItem.isVisible = false
-            }
-
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return true
-            }
-
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
     private fun validateFields(name: String, lastName: String, mail: String, password: String, bornDate: String, termsAndConditionsCheckbox : Boolean): Boolean {

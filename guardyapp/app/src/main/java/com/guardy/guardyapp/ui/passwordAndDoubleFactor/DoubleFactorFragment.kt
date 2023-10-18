@@ -39,7 +39,7 @@ class DoubleFactorFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        hideMenu()
+
 
         if (ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT) {
             view.findViewById<Button>(R.id.buttonSubmitVerificationFromForbiddenPassword).visibility = View.VISIBLE
@@ -77,24 +77,6 @@ class DoubleFactorFragment : Fragment() {
 
     private fun goToChangePassword(){
         findNavController().navigate(R.id.action_navigation_double_factor_to_navigation_change_password)
-    }
-
-    private fun hideMenu() {
-        val menuHost: MenuHost = requireActivity()
-        menuHost.addMenuProvider(object : MenuProvider {
-            override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_menu)
-                logoutMenuItem.isVisible = false
-            }
-
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return true
-            }
-
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
     }
 
 }

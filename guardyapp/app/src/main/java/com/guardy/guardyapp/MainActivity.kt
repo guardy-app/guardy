@@ -45,7 +45,6 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
-        setupMenu()
 
         ActivityCompat.requestPermissions(
             this,
@@ -102,27 +101,6 @@ class MainActivity : AppCompatActivity() {
             action = LocationService.ACTION_STOP
             startService(this)
         }
-    }
-
-    private fun setupMenu() {
-        // Add menu items without overriding methods in the Activity
-        addMenuProvider(object : MenuProvider {
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                // Add menu items here
-                menuInflater.inflate(R.menu.settings_menu, menu)
-            }
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return when (menuItem.itemId) {
-                    R.id.action_menu -> {
-                        // Maneja la selección del ícono de configuración aquí
-                        // Puedes abrir la pantalla de configuración u realizar otra acción
-                        navController.navigate(R.id.navigation_menu)
-                        true
-                    }
-                    else -> false
-                }
-            }
-        })
     }
 
     fun checkAndRequestNotificationPermission() {
