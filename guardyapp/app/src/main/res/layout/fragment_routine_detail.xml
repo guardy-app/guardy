@@ -131,38 +131,54 @@
                     android:layout_marginTop="20dp"
                     android:text="@string/routine_title2" />
 
-                <androidx.constraintlayout.widget.ConstraintLayout
+                <LinearLayout
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_show_data"
-                        style="@style/StandardButton"
+                    <androidx.constraintlayout.widget.ConstraintLayout
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:onClick="@{() -> routineDetailFragment.showSharedInformation()}"
-                        android:padding="6dp"
-                        android:text="@string/routine_show_data_title"
-                        android:textAlignment="center"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        android:layout_height="wrap_content">
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/button_not_show_data"
-                        style="@style/StandardButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:onClick="@{() -> routineDetailFragment.dontShowSharedInformation()}"
-                        android:padding="6dp"
-                        android:text="@string/routine_not_show_data_title"
-                        android:textAlignment="center"
-                        android:visibility="gone"
-                        app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent"
-                        app:layout_constraintTop_toTopOf="parent" />
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/button_show_data"
+                            style="@style/LinkStandardText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> routineDetailFragment.showSharedInformation()}"
+                            android:padding="6dp"
+                            android:text="@string/routine_show_data_title"
+                            android:textAlignment="center"
+                            android:textSize="14dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
 
-                </androidx.constraintlayout.widget.ConstraintLayout>
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/button_not_show_data"
+                            style="@style/LinkStandardText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:onClick="@{() -> routineDetailFragment.dontShowSharedInformation()}"
+                            android:padding="6dp"
+                            android:text="@string/routine_not_show_data_title"
+                            android:textAlignment="center"
+                            android:visibility="gone"
+                            android:textSize="14dp"
+                            app:layout_constraintEnd_toEndOf="parent"
+                            app:layout_constraintStart_toStartOf="parent"
+                            app:layout_constraintTop_toTopOf="parent" />
+
+                    </androidx.constraintlayout.widget.ConstraintLayout>
+
+                    <ImageView
+                        android:id="@+id/show_data_image"
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:layout_gravity="center_vertical"
+                        android:src="@drawable/ic_visible_off"
+                        android:contentDescription="Mostrar detalles"/>
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/sharedInformationDetails"
