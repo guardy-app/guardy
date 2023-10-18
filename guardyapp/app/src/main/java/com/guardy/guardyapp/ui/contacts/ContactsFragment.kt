@@ -112,13 +112,8 @@ class ContactsFragment : Fragment() {
     }
 
     fun goToAddContact(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_contacts_to_navigation_add_contact)
-    }
-
-    private fun goToAllContacts(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_add_contact_to_navigation_contacts)
+        val addContactDialog = AddContactDialog()
+        addContactDialog.show(childFragmentManager, "addContactDialog")
     }
 
     override fun onDestroyView() {

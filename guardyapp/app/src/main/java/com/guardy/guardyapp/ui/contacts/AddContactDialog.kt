@@ -1,41 +1,72 @@
 package com.guardy.guardyapp.ui.contacts
 
+import android.app.AlertDialog
+import android.app.Dialog
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import androidx.fragment.app.Fragment
+import android.view.WindowManager
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
-import com.guardy.guardyapp.databinding.FragmentAddContactBinding
+import com.guardy.guardyapp.databinding.DialogAddContactBinding
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import kotlin.random.Random
 
-class AddContactFragment  : Fragment(){
+class AddContactDialog : DialogFragment() {
 
     private val viewModel: ContactsViewModel by activityViewModels {
         ContactsViewModelFactory(
-            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
+            (requireActivity().application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
 
-    private var _binding: FragmentAddContactBinding? = null
+    private var _binding: DialogAddContactBinding? = null
     private val binding get() = _binding!!
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        return activity?.let {
+            val inflater = requireActivity().layoutInflater
+            _binding = DialogAddContactBinding.inflate(inflater)
+
+            val builder = AlertDialog.Builder(it)
+            builder.setView(binding.root)
+
+            val dialog = builder.create()
+            dialog.show()
+
+            binding.buttonSave.setOnClickListener {
+                saveAddContactButtonPressed()
+            }
+
+            dialog.window?.setLayout(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+
+            dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+
+            dialog.setCancelable(true)
+            dialog.setCanceledOnTouchOutside(true)
+
+            dialog
+        } ?: throw IllegalStateException("Activity cannot be null")
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentAddContactBinding.inflate(inflater, container, false)
+        _binding = DialogAddContactBinding.inflate(inflater, container, false)
         return binding.root
     }
 
@@ -44,10 +75,16 @@ class AddContactFragment  : Fragment(){
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
-            addContactFragment = this@AddContactFragment
+            addContactDialogFragment = this@AddContactDialog
             addContactViewModel = viewModel
         }
     }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
 
     private fun isValidEmail(email: String): Boolean {
         val emailRegex = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,4}")
@@ -75,7 +112,7 @@ class AddContactFragment  : Fragment(){
             val mail = binding.emailAdded.text
 
             val contact = Contact(mail.toString(),"${Random.nextInt(1001)}","Juan","Rodriguez")
-           Log.d("AddContactFragment", "New friend request sent: $mail")
+            Log.d("AddContactFragment", "New friend request sent: $mail")
 
             addContact(contact)
         }
@@ -113,12 +150,6 @@ class AddContactFragment  : Fragment(){
 
     private fun goToAllContacts(){
         val navController = findNavController()
-        navController.navigate(R.id.action_navigation_add_contact_to_navigation_contacts)
+        navController.navigate(R.id.navigation_contacts)
     }
-
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
-
 }

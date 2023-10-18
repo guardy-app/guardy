@@ -122,6 +122,7 @@
     <string name="forgot_password_instructions">Por favor, ingrese su dirección de correo electrónico para restablecer su contraseña.</string>
     <string name="email_label">Correo Electrónico</string>
     <string name="email_hint">Ejemplo: tu@email.com</string>
+    <string name="email_hint2">Ejemplo: contacto@email.com</string>
     <string name="submit_button_label">Enviar</string>
 
     <!-- PARA EL FRAGMENT DOUBLE FACTOR -->
