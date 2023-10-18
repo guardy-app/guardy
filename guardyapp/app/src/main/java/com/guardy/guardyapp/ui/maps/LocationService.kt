@@ -16,6 +16,7 @@ import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.dbs.GuardyRoomDatabase
+import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.model.UserLiveDataEvent
 import kotlinx.coroutines.CoroutineScope
@@ -23,6 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
@@ -62,7 +64,7 @@ class LocationService : Service() {
             applicationContext,
             LocationServices.getFusedLocationProviderClient(applicationContext)
         )
-        mapRepository = MapRepository()
+        mapRepository = MapRepository(this)
 
 
         // Create and register the CallLogObserver
@@ -105,6 +107,16 @@ class LocationService : Service() {
                     mapRepository.routineSafeLocation = it
                 }
             }.launchIn(serviceScope)
+        }
+    }
+
+    fun triggerAlarmOnDB(){
+        Log.d("EventTracking", "triggerAlarmOnDB")
+        serviceScope.launch {
+            val alarm = routineDao.getAlarm(alarmId).first()
+            alarm.stateType = AlarmStatus.LOCATION_TRIGGERED
+            routineDao.updateAlarm(alarm)
+            Log.d("EventTracking", "triggerAlarmOnDB. Alarm updated")
         }
     }
 
