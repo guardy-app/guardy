@@ -142,7 +142,25 @@ class SignupFragment : Fragment() {
     }
 
     fun showTermsAndConditions(){
-        guardyAlertDialog.showErrorMessage("Aviso","Aqui se muestran los terminos y condiciones",requireContext())
+        val terms = """
+1. Aceptación de los Términos
+Al descargar y utilizar la aplicación Guardy, el usuario acepta y se compromete a cumplir con los siguientes términos y condiciones. Si no está de acuerdo con estos términos, por favor absténgase de utilizar la aplicación.
+2. Registro y Datos del Usuario
+Para utilizar Guardy, es necesario que el usuario se registre proporcionando información como mail, fecha de nacimiento, nombre y apellido. Esta información se utiliza exclusivamente para la gestión de usuarios dentro de la aplicación.
+3. Compartición de Información
+El usuario tiene la opción de compartir su ubicación en tiempo real, historial de llamadas y cualquier texto o video que considere necesario para recibir asistencia. Esta información es compartida únicamente con los contactos de confianza seleccionados por el usuario en caso de una emergencia. Es importante destacar que toda esta información es encriptada de extremo a extremo, lo que significa que la información compartida no puede ser leída por nuestro backend ni por terceros.
+4. Privacidad
+Guardy pone especial énfasis en la protección de la privacidad del usuario. Aunque recopilamos ciertos datos para el funcionamiento de la aplicación, no vendemos, alquilamos ni compartimos estos datos con terceros para fines comerciales. Consulte nuestra Política de Privacidad para obtener más detalles.
+5. Servicios de Terceros
+Guardy utiliza el servicio de maps de Android Kotlin para obtener la ubicación en tiempo real del usuario. Por este motivo, solicitamos permisos de ubicación, notificaciones y acceso al historial de llamadas. No nos conectamos ni compartimos información con otras plataformas o servicios externos.
+6. Limitación de Responsabilidad
+Aunque hacemos todo lo posible por ofrecer un servicio seguro y fiable, Guardy no puede garantizar que el servicio funcionará en todas las situaciones de emergencia. El usuario es responsable de su propia seguridad y debe utilizar Guardy como una herramienta adicional y no como su única fuente de asistencia.
+7. Cambios en los Términos
+Nos reservamos el derecho de modificar estos términos y condiciones en cualquier momento. Los cambios entrarán en vigencia inmediatamente después de su publicación en la aplicación.
+8. Contacto
+Para cualquier consulta o inquietud relacionada con estos términos, por favor contáctenos a ayuda@guardyapp.com
+"""
+        guardyAlertDialog.showErrorMessage("Términos y condiciones",terms,requireContext())
     }
 
     private fun validateFields(name: String, lastName: String, mail: String, password: String, bornDate: String, termsAndConditionsCheckbox : Boolean): Boolean {
