@@ -190,6 +190,7 @@
         <argument
             android:name="alarm_id"
             app:argType="string" />
+
         <action
             android:id="@+id/action_navigation_routine_activated_to_navigation_routine_detail"
             app:destination="@id/navigation_routine_detail" />

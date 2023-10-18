@@ -95,8 +95,6 @@ class MainActivity : AppCompatActivity() {
                 startService(this)
             }
         }
-
-
     }
 
     fun stopLocationUpdates() {
@@ -108,14 +106,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun setupMenu() {
         // Add menu items without overriding methods in the Activity
-
         addMenuProvider(object : MenuProvider {
-
             override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                 // Add menu items here
                 menuInflater.inflate(R.menu.settings_menu, menu)
             }
-
             override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
                 return when (menuItem.itemId) {
                     R.id.action_menu -> {
@@ -124,7 +119,6 @@ class MainActivity : AppCompatActivity() {
                         navController.navigate(R.id.navigation_menu)
                         true
                     }
-
                     else -> false
                 }
             }

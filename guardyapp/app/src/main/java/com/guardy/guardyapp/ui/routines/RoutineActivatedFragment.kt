@@ -1,7 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
-import android.animation.Animator
 import android.animation.AnimatorInflater
+import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.Handler
@@ -25,7 +25,7 @@ import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import kotlinx.coroutines.flow.take
+import com.guardy.guardyapp.ui.maps.LocationService
 
 
 class RoutineActivatedFragment : Fragment() {
@@ -70,6 +70,7 @@ class RoutineActivatedFragment : Fragment() {
         routinesViewModel.getRoutineById(routineId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             if (selectedItem != null) {
                 routine = selectedItem
+                startShareLiveLocation(routine, alarmId)
                 bind(routine)
                 if (!routine.isTimeBased){
                     binding.isTimeBased.visibility = View.GONE
@@ -81,6 +82,7 @@ class RoutineActivatedFragment : Fragment() {
                 goToViewAllRoutines()
             }
         }
+
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
@@ -101,11 +103,7 @@ class RoutineActivatedFragment : Fragment() {
             routineActivatedFragment = this@RoutineActivatedFragment
         }
 
-        ac = activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
-        if (activity is MainActivity) {
-            Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
-            ac!!.initializeLocation(alarmId)
-        }
+
 
         val buttonTriggerAlarm: MaterialButton = view.findViewById(R.id.button_trigger_alarm)
         Handler(Looper.getMainLooper())
@@ -146,6 +144,15 @@ class RoutineActivatedFragment : Fragment() {
             }
             v.performClick()
             false
+        }
+    }
+    private fun startShareLiveLocation(routine: Routine, alarmId: String){
+        if (routine.isLocationBased or routine.shareLocationHistory){
+            ac = activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
+            if (activity is MainActivity) {
+                Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
+                ac!!.initializeLocation(alarmId)
+            }
         }
     }
 
@@ -238,7 +245,8 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun deactivedAlarm(){
-        ac?.stopLocationUpdates()
+        //ac?.stopLocationUpdates()
+        //LocationService.ACTION_STOP
         routinesViewModel.deactivateAlarm(alarm)
 
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
