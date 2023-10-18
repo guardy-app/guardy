@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.notifications
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -107,13 +108,13 @@ class NotificationsFragment : Fragment() {
         contactsViewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Toast.makeText(context, "DEBUG: Operation successful for ${result.data.fromFirstName}", Toast.LENGTH_SHORT).show()
+                    Log.d("NotificationsFragment", "DEBUG: Operation successful")
                 }
                 is GuardyTransactionResult.Error -> {
-                    Toast.makeText(context, "DEBUG: Operation failed: ${result.exception.message}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Operacion fallida: ${result.exception.message}", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
-                    Toast.makeText(context, "DEBUG: Operation failed: Unknown error", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Operacion fallida", Toast.LENGTH_SHORT).show()
                 }
             }
         }
