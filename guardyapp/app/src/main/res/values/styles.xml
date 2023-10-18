@@ -85,6 +85,14 @@
         <item name="android:textStyle">bold</item>
         <item name="android:fontFamily">@font/work_sans_medium</item>
     </style>
+    <style name="TitleStandardTextWithBackgroundBig">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">#766694</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">@font/work_sans_medium</item>
+    </style>
     <style name="TitleStandardTextWithBackgroundItalic">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>

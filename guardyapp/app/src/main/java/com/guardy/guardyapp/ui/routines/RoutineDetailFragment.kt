@@ -88,6 +88,7 @@ class RoutineDetailFragment : Fragment() {
             if (selectedItem != null) {
                 routine = selectedItem
                 bind(routine)
+
             } else {
                 goToAllRoutines()
             }

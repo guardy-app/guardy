@@ -25,6 +25,7 @@ import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import kotlinx.coroutines.flow.take
 
 
 class RoutineActivatedFragment : Fragment() {
@@ -32,6 +33,8 @@ class RoutineActivatedFragment : Fragment() {
     lateinit var routine: Routine
     lateinit var alarm: Alarm
     private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
+
+    private var ac: MainActivity? = null
 
     private var _binding: FragmentRoutineActivatedBinding? = null
     private val binding get() = _binding!!
@@ -97,10 +100,11 @@ class RoutineActivatedFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
-        val ac = activity as MainActivity
-        if (activity is MainActivity) { //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
+
+        ac = activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
+        if (activity is MainActivity) {
             Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
-            ac.initializeLocation(alarmId)
+            ac!!.initializeLocation(alarmId)
         }
 
         val buttonTriggerAlarm: MaterialButton = view.findViewById(R.id.button_trigger_alarm)
@@ -166,6 +170,10 @@ class RoutineActivatedFragment : Fragment() {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Automática"
             }
+        } else if(routine.isTimeBased && routine.isLocationBased) {
+            binding.apply {
+                binding.typeAlarmAnswer.text = "Automática - Desvio ubicación"
+            }
         } else {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Manual"
@@ -230,7 +238,7 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun deactivedAlarm(){
-
+        ac?.stopLocationUpdates()
         routinesViewModel.deactivateAlarm(alarm)
 
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
