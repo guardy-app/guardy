@@ -234,6 +234,9 @@ interface ServerApiService {
     ) : Response<FirebaseTokenUpdateResponse>
 
 
+    @PUT("users/pin/{newPin}")
+    fun updatePIN(s: String, newPin: String): Response<String>
+
     @PUT("users/public-key/")
     suspend fun putPublicKey(
         @Header("Authorization") authorization: String,
@@ -272,15 +275,7 @@ interface ServerApiService {
         @Path("alarm_id") alarmId: String) : Response<List<UserLiveData>>
 
 
-    /**
-     * TODO --> Ver como encarar esto
-     */
-    @Multipart
-    @POST("upload-file/") // Reemplaza "upload-file/" con la URL real en tu servidor para cargar archivos
-    suspend fun uploadFile(
-        @Header("Authorization") authorization: String,
-        @Part filePart: MultipartBody.Part
-    )// : Response<UploadResponse>
+
 
 
 }
