@@ -53,6 +53,17 @@ class MainActivity : AppCompatActivity() {
 
     }
 
+    override fun onBackPressed() {
+        when (navController.currentDestination?.id) {
+            navController.graph.startDestinationId,
+            R.id.navigation_routine_activated,
+            R.id.navigation_routine_post_activated,
+            R.id.navigation_login-> finish()
+            else -> super.onBackPressed()
+        }
+    }
+
+
     private fun createNotificationChannelSelfAlarm() {
         val notificationManager = getSystemService(NotificationManager::class.java)
         Log.d("CREATED NOTIFICATION MANAGER: ", notificationManager.toString())

@@ -433,8 +433,9 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun goToAllRoutines(){
-        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailsToNavigationRoutines()
-        findNavController().navigate(action)
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_routines)
     }
 
     private fun goToActivatedRoutine(alarm_id: String){

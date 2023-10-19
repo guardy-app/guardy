@@ -25,6 +25,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
@@ -384,8 +385,9 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     private fun goToAllRoutines(){
-        val action = RoutineCreateFragment2Directions.actionNavigationRoutineCreate2ToNavigationRoutines()
-        findNavController().navigate(action)
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_routines)
     }
 
     fun returnToRoutineCreateFragment1(){

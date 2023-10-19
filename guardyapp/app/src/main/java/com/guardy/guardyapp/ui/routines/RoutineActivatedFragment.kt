@@ -83,8 +83,6 @@ class RoutineActivatedFragment : Fragment() {
                 }
                 bindTypeOfAlarm(routine)
                 bindShareLocationHistory(routine)
-            } else {
-                goToViewAllRoutines()
             }
         }
 
@@ -271,11 +269,6 @@ class RoutineActivatedFragment : Fragment() {
         }
     }
 
-    fun showDetailRoutine(){
-        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationRoutineDetail(routine.routineId)
-        findNavController().navigate(action)
-    }
-
     fun triggerAlarm(){
 
         routinesViewModel.triggerAlarm(alarm)
@@ -295,11 +288,6 @@ class RoutineActivatedFragment : Fragment() {
                 else -> {}
             }
         }
-    }
-
-    fun goToViewAllRoutines(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_routine_activated_to_navigation_routines)
     }
 
     private fun goToHome(){
