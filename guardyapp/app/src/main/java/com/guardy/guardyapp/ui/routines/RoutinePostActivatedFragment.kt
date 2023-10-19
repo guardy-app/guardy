@@ -10,6 +10,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutinePostActivatedBinding
 import com.guardy.guardyapp.model.Alarm
@@ -33,6 +34,14 @@ class RoutinePostActivatedFragment : Fragment() {
         ContactsViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Log.d("RoutinePostActivatedFragment", "onStart")
+        // Desactivar barra de navegación y boton de atras
+        val ac = activity as MainActivity
+        ac.showNavigationOptions(false)
     }
 
     override fun onCreateView(

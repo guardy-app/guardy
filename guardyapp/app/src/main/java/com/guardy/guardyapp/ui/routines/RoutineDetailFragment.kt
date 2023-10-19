@@ -466,11 +466,15 @@ class RoutineDetailFragment : Fragment() {
         binding.sharedInformationDetails.visibility = View.VISIBLE
         binding.buttonShowData.visibility = View.GONE
         binding.buttonNotShowData.visibility = View.VISIBLE
+        binding.showDataImage.visibility = View.GONE
+        binding.dontShowDataImage.visibility = View.VISIBLE
     }
     fun dontShowSharedInformation(){
         binding.sharedInformationDetails.visibility = View.GONE
         binding.buttonShowData.visibility = View.VISIBLE
         binding.buttonNotShowData.visibility = View.GONE
+        binding.dontShowDataImage.visibility = View.GONE
+        binding.showDataImage.visibility = View.VISIBLE
     }
 
 }
