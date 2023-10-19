@@ -3,10 +3,11 @@ import uuid
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, List, Optional
 
-import db.models.routine_friends_association
-import db.models.user
 from sqlalchemy import Boolean, Column, String, Table
 from sqlalchemy.orm import Session, relationship
+
+import db.models.routine_friends_association
+import db.models.user
 
 from . import Base, UserIdColumn, guardy_models, metadata_obj
 
@@ -41,9 +42,7 @@ class Routine(Base):  # pylint: disable=R0903
     share_location_history: bool
 
     user: "db.models.user.User" = field(init=False)  # noqa: F811
-    alarms: List["db.models.alarm.Alarm"] = field(
-        default_factory=lambda: []
-    )  # noqa: F811
+    alarms: List["db.models.alarm.Alarm"] = field(init=False)  # noqa: F811
 
     __mapper_args__ = {  # type: ignore
         "properties": {
@@ -58,7 +57,7 @@ class Routine(Base):  # pylint: disable=R0903
 
     @classmethod
     def get_by_user_and_routine_id(
-            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> Optional["Routine"]:
         return (
             session.query(cls).filter_by(user_id=user_id, id=routine_id).one_or_none()

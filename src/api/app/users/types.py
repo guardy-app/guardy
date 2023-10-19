@@ -40,3 +40,13 @@ class PublicKeyData(BaseModel):
     """Input PublicKey model"""
 
     public_key: str
+
+
+class UpdatePasswordRequest(BaseModel):
+    code: int
+    new_password: str
+    email: EmailStr
+
+
+class PasswordResRequest(BaseModel):
+    email: EmailStr
