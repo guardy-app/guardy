@@ -1,7 +1,6 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.animation.AnimatorInflater
-import android.content.Intent
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.Handler
@@ -25,7 +24,6 @@ import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.ui.maps.LocationService
 
 
 class RoutineActivatedFragment : Fragment() {
@@ -189,17 +187,17 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun startCountdownTimer(secondsToActivation: Long) {
-
         countdownTimer?.cancel()  // Cancel any existing timers
 
         countdownTimer = object : CountDownTimer((secondsToActivation * 1000), 1000) {  // Update every second
             override fun onTick(millisUntilFinished: Long) {
-                val minutes = (millisUntilFinished / 1000) / 60
-                val hours = minutes*60
-                val seconds = (millisUntilFinished / 1000) % 60
-                binding.countdownTimer.text = formatCountdownTime(hours,minutes,seconds)
+                val seconds = (millisUntilFinished / 1000)
+                val hours = seconds / 3600
+                val minutes = (seconds % 3600) / 60
+                val remainingSeconds = seconds % 60
+                
+                binding.countdownTimer.text = formatCountdownTime(hours,minutes,remainingSeconds)
             }
-
             override fun onFinish() {
                 binding.countdownTimer.text = "00:00"
                 // Do something when the timer finishes
