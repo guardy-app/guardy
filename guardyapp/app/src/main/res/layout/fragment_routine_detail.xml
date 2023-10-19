@@ -176,7 +176,18 @@
                         android:layout_width="25dp"
                         android:layout_height="25dp"
                         android:layout_gravity="center_vertical"
+                        android:src="@drawable/ic_visible"
+                        android:onClick="@{() -> routineDetailFragment.showSharedInformation()}"
+                        android:contentDescription="Mostrar detalles"/>
+
+                    <ImageView
+                        android:id="@+id/dont_show_data_image"
+                        android:layout_width="25dp"
+                        android:layout_height="25dp"
+                        android:layout_gravity="center_vertical"
                         android:src="@drawable/ic_visible_off"
+                        android:visibility="gone"
+                        android:onClick="@{() -> routineDetailFragment.dontShowSharedInformation()}"
                         android:contentDescription="Mostrar detalles"/>
                 </LinearLayout>
 

@@ -48,6 +48,13 @@ class RoutineActivatedFragment : Fragment() {
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
+    override fun onStart() {
+        super.onStart()
+        Log.d("RoutineActivatedFragment", "onStart")
+        // Desactivar barra de navegación y boton de atras
+        val ac = activity as MainActivity
+        ac.showNavigationOptions(false)
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,

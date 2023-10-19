@@ -466,18 +466,15 @@ class RoutineDetailFragment : Fragment() {
         binding.sharedInformationDetails.visibility = View.VISIBLE
         binding.buttonShowData.visibility = View.GONE
         binding.buttonNotShowData.visibility = View.VISIBLE
-        val showDataDrawable =
-            ContextCompat.getDrawable(requireContext(), R.drawable.ic_visible)
-        binding.apply { showDataImage.setImageDrawable(showDataDrawable) }
-
+        binding.showDataImage.visibility = View.GONE
+        binding.dontShowDataImage.visibility = View.VISIBLE
     }
     fun dontShowSharedInformation(){
         binding.sharedInformationDetails.visibility = View.GONE
         binding.buttonShowData.visibility = View.VISIBLE
         binding.buttonNotShowData.visibility = View.GONE
-        val showDataDrawable =
-            ContextCompat.getDrawable(requireContext(), R.drawable.ic_visible_off)
-        binding.apply { showDataImage.setImageDrawable(showDataDrawable) }
+        binding.dontShowDataImage.visibility = View.GONE
+        binding.showDataImage.visibility = View.VISIBLE
     }
 
 }
