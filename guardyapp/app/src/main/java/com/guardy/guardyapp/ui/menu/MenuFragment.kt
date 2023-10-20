@@ -117,15 +117,19 @@ class MenuFragment : Fragment() {
         alertDialog.show()
     }
 
-
-
-
-
     private fun exitSession(){
         TokenManager.saveToken("")
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = MenuFragmentDirections.actionNavigationSettingsToNavigationLogin()
         findNavController().navigate(action)
+    }
+
+    private fun expiredSession(){
+        guardyAlertDialog.showErrorMessage("Error","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        TokenManager.saveToken("")
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
 }
