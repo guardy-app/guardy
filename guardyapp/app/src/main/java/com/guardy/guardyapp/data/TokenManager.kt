@@ -3,11 +3,18 @@ package com.guardy.guardyapp.data
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.navigation.NavController
+import androidx.navigation.fragment.findNavController
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
+import com.guardy.guardyapp.R
+import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
+import com.guardy.guardyapp.ui.menu.MenuFragmentDirections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,6 +23,10 @@ object TokenManager {
     private const val PREF_NAME = "MyAppPrefs"
     private const val TOKEN_KEY = "token"
     private const val USER = "user"
+
+    private val _tokenExpiredStatus = MutableLiveData<Boolean>()
+    val tokenExpiredStatus: LiveData<Boolean> get() = _tokenExpiredStatus
+
 
     // Lazily initialize the shared preferences instance
     private var sharedPreferences: SharedPreferences? = null
@@ -121,14 +132,16 @@ object TokenManager {
     suspend fun checkTokenValidity() {
         try {
             val response =
-                ServerApi.retrofitService.getUsers("Bearer ${TokenManager.getToken()}")
+                ServerApi.retrofitService.getUsers("Bearer ${getToken()}")
 
             if (response.isSuccessful) {
                 Log.d("TokenManager", "OK: ${response.message()}")
+                _tokenExpiredStatus.value = true
             }
         } catch (e: Exception) {
             Log.d("TokenManager", "Exception validating token in backend: ${e.message}")
             e.printStackTrace()
+            _tokenExpiredStatus.value = false
         }
     }
 

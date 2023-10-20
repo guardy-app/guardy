@@ -1,6 +1,5 @@
 package com.guardy.guardyapp.network
 
-import android.text.GetChars
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
@@ -21,7 +20,6 @@ import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.logging.HttpLoggingInterceptor
@@ -63,6 +61,7 @@ val logging = HttpLoggingInterceptor().apply {
 val client = OkHttpClient.Builder()
     .addInterceptor(logging)
     .build()
+
 
 // Modify your Retrofit builder to use the custom OkHttpClient
 private val retrofit = Retrofit.Builder()

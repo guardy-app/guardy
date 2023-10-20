@@ -21,7 +21,9 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
 
 class ContactsFragment : Fragment() {
@@ -34,6 +36,8 @@ class ContactsFragment : Fragment() {
 
     private var _binding: FragmentContactsBinding? = null
     private val binding get() = _binding!!
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onStart() {
         super.onStart()
@@ -86,6 +90,16 @@ class ContactsFragment : Fragment() {
         viewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
             contacts.let {
                 adapter.submitList(it)
+            }
+        }
+
+        TokenManager.tokenExpiredStatus.observe(viewLifecycleOwner) { tokenValid ->
+            if (!tokenValid) {
+                guardyAlertDialog.showTokenExpiredMessage(
+                    "Sesión expirada",
+                    "Su sesión ha expirado, por favor vuelva a iniciar sesión",
+                    requireContext(),
+                    findNavController())
             }
         }
 

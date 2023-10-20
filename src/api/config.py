@@ -8,7 +8,7 @@ class APIEnvironment(BaseSettings):
     db_endpoint: str
     SQLALCHEMY_WARN_20: bool = False
     SSL_ALGORITHM: str = "HS256"
-    ACCESS_TOKEN_EXPIRE_MINUTES: int = 3600
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 1
 
 
 def get_api_environment() -> APIEnvironment:

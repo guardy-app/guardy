@@ -11,6 +11,7 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.ContactDao
 import com.guardy.guardyapp.model.Contact
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
@@ -32,7 +33,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     private val _loadContactsStatus = MutableLiveData<GuardyTransactionResult<List<Contact>>>()
     val loadContactsStatus: LiveData<GuardyTransactionResult<List<Contact>>> get() = _loadContactsStatus
 
-
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     init {
         loadContacts()
@@ -49,6 +50,11 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
         Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
         _allContacts.value = emptyList()
         _loadContactsStatus.value = GuardyTransactionResult.Loading
+
+        viewModelScope.launch {
+            TokenManager.checkTokenValidity()
+        }
+
         viewModelScope.launch {
             try {
                 // TODO:
