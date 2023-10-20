@@ -7,6 +7,7 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
+import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -114,6 +115,20 @@ object TokenManager {
                     Log.e("TokenManager", "Exception while sending FCM token to server: ${e.message}")
                 }
             }
+        }
+    }
+
+    suspend fun checkTokenValidity() {
+        try {
+            val response =
+                ServerApi.retrofitService.getUsers("Bearer ${TokenManager.getToken()}")
+
+            if (response.isSuccessful) {
+                Log.d("TokenManager", "OK: ${response.message()}")
+            }
+        } catch (e: Exception) {
+            Log.d("TokenManager", "Exception validating token in backend: ${e.message}")
+            e.printStackTrace()
         }
     }
 

@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.network
 
+import android.text.GetChars
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
@@ -74,6 +75,10 @@ private val retrofit = Retrofit.Builder()
  * A public interface that exposes the [getRoutines] method
  */
 interface ServerApiService {
+
+    @GET("users/")
+    suspend fun getUsers(
+        @Header("Authorization") authorization: String): Response<GetUserResponse>
 
     /**
      ** SIGNUP
