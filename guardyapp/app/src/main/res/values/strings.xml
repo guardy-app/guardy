@@ -94,7 +94,7 @@
     <string name="go_to_all_routines">Ir a todas tus rutinas</string>
     <string name="routine_activated_name">Nombre de la rutina</string>
     <string name="button_desactive_alarm">DESACTIVAR</string>
-    <string name="button_cancel_alarm_activated">Anular</string>
+    <string name="button_cancel_alarm_activated">Anular información enviada</string>
     <string name="button_trigger_alarm">DISPARAR MANUALMENTE</string>
     <string name="button_abort_alarm">ABORTAR</string>
 
