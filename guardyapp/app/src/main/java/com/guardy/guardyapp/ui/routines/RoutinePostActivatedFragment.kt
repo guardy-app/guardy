@@ -61,7 +61,9 @@ class RoutinePostActivatedFragment : Fragment() {
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
-            if (!alarm.isTriggered()){
+            if (alarm.isDeactivated()) {
+                val mainActivity = activity as MainActivity
+                mainActivity.stopLocationUpdates()
                 goToHome()
             }
         }

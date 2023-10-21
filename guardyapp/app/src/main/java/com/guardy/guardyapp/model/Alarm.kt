@@ -52,6 +52,10 @@ data class Alarm(
         return stateType == AlarmStatus.ACTIVE
     }
 
+    fun isDeactivated(): Boolean {
+        return stateType == AlarmStatus.CANCELED || stateType == AlarmStatus.SOLVED
+    }
+
 }
 
 enum class AlarmStatus {

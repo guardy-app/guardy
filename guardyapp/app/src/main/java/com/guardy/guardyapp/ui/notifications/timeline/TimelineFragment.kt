@@ -21,7 +21,11 @@ class TimelineFragment : Fragment() {
     private val viewModel: NotificationsViewModel by activityViewModels()
 
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
         return inflater.inflate(R.layout.fragment_timeline, container, false)
     }
 
@@ -35,7 +39,11 @@ class TimelineFragment : Fragment() {
 
         viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
-                is GuardyTransactionResult.Error -> Log.d("TimelineFragment", "Error: ${result.exception}")
+                is GuardyTransactionResult.Error -> Log.d(
+                    "TimelineFragment",
+                    "Error: ${result.exception}"
+                )
+
                 GuardyTransactionResult.Loading -> Log.d("TimelineFragment", "Loading")
                 is GuardyTransactionResult.Success -> {
                     val data = result.data
@@ -43,34 +51,40 @@ class TimelineFragment : Fragment() {
 
                     var filteredTimelineData = filterInterestingEvents(data)
 
+                    // TODO: creo que este no hace falta porque ya es el primer evento que se manda anyways
                     if (data.first().eventData == null) {
-                        filteredTimelineData = listOf(UserLiveData(
-                            latitude = data.first().latitude,
-                            longitude = data.first().longitude,
-                            timestamp = data.first().timestamp,
-                            alarmId = data.first().alarmId,
-                            batteryPercentage = data.first().batteryPercentage,
-                            eventType = EVENT.ROUTINE,
-                            eventSubType = "START",
-                            eventData = "Primer envio de datos disponible",
-                        )) + filteredTimelineData
+                        filteredTimelineData = listOf(
+                            UserLiveData(
+                                latitude = data.first().latitude,
+                                longitude = data.first().longitude,
+                                timestamp = data.first().timestamp,
+                                alarmId = data.first().alarmId,
+                                batteryPercentage = data.first().batteryPercentage,
+                                eventType = EVENT.ROUTINE,
+                                eventSubType = "START",
+                                eventData = "Primer envio de datos disponible",
+                            )
+                        ) + filteredTimelineData
                     }
 
-                    if (data.last().eventData == null){
-                        filteredTimelineData = filteredTimelineData + listOf(UserLiveData(
-                            latitude = data.last().latitude,
-                            longitude = data.last().longitude,
-                            timestamp = data.last().timestamp,
-                            alarmId = data.last().alarmId,
-                            batteryPercentage = data.last().batteryPercentage,
-                            eventType = EVENT.ROUTINE,
-                            eventSubType = "END",
-                            eventData = "Ultimo envio de datos disponible",
-                        ))
+                    if (data.last().eventData == null) {
+                        filteredTimelineData = filteredTimelineData + listOf(
+                            UserLiveData(
+                                latitude = data.last().latitude,
+                                longitude = data.last().longitude,
+                                timestamp = data.last().timestamp,
+                                alarmId = data.last().alarmId,
+                                batteryPercentage = data.last().batteryPercentage,
+                                eventType = EVENT.ROUTINE,
+                                eventSubType = "END",
+                                eventData = "Ultimo envio de datos disponible",
+                            )
+                        )
                     }
 
 
-                    val timelineRecyclerView = view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.timeline_recycler_view)
+                    val timelineRecyclerView =
+                        view.findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.timeline_recycler_view)
 
                     // Set up the RecyclerView
                     timelineRecyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -78,7 +92,11 @@ class TimelineFragment : Fragment() {
 
 
                 }
-                is GuardyTransactionResult.UserError -> Log.d("TimelineFragment", "UserError: ${result.reason}")
+
+                is GuardyTransactionResult.UserError -> Log.d(
+                    "TimelineFragment",
+                    "UserError: ${result.reason}"
+                )
             }
         }
 
@@ -96,17 +114,17 @@ class TimelineFragment : Fragment() {
                 timestamp = System.currentTimeMillis() - 7_200_000,  // 2 hours ago
                 alarmId = "alarm1",
                 batteryPercentage = 80,
-                eventType =EVENT.WIFI,
+                eventType = EVENT.WIFI,
                 eventData = "Connected to WiFi 'Cafe Buenos Aires'",
 
-            ),
+                ),
             UserLiveData(
                 latitude = -34.609722,
                 longitude = -58.385592,
                 timestamp = System.currentTimeMillis() - 3_600_000,  // 1 hour ago
                 alarmId = "alarm2",
                 batteryPercentage = 75,
-                eventType =EVENT.INTERNET_CONNECTION,
+                eventType = EVENT.INTERNET_CONNECTION,
                 eventData = "Internet connection lost",
             ),
             UserLiveData(
@@ -115,16 +133,16 @@ class TimelineFragment : Fragment() {
                 timestamp = System.currentTimeMillis(),  // Now
                 alarmId = "alarm3",
                 batteryPercentage = 90,
-                eventType =EVENT.BATTERY_CHARGING,
+                eventType = EVENT.BATTERY_CHARGING,
                 eventData = "Battery charging",
 
-            )
+                )
         )
     }
 
 
     private fun filterInterestingEvents(userLiveDataList: List<UserLiveData>): List<UserLiveData> {
-        return userLiveDataList.filter { it.eventType != null}
+        return userLiveDataList.filter { it.eventType != null }
 
     }
 
