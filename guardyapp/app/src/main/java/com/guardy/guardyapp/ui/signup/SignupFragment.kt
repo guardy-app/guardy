@@ -63,8 +63,8 @@ class SignupFragment : Fragment() {
                 is SignUpResult.Success -> {
                     // El registro fue exitoso
                     // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
-                    //goToLogin()
-                    goToEnterCode()
+                    goToLogin()
+                    //goToEnterCode()
                     guardyAlertDialog.showErrorMessage("Aviso","Registro exitoso",requireContext())
                 }
 
