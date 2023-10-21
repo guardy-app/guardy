@@ -9,13 +9,16 @@
             type="com.guardy.guardyapp.ui.routines.RoutineCreateFragment2" />
     </data>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <ScrollView
+            android:id="@+id/scrollView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -197,6 +200,6 @@
             android:indeterminate="true"
             android:visibility="gone" />
 
-    </FrameLayout>
+    </LinearLayout>
 
 </layout>
