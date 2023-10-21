@@ -17,12 +17,14 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.dbs.GuardyRoomDatabase
 import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.model.UserLiveDataEvent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -145,6 +147,10 @@ class LocationService : Service() {
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+        serviceScope.launch {
+            newEvent(System.currentTimeMillis(), UserLiveDataEvent(EVENT.ROUTINE, "START", "Primer envio de datos disponible"))
+        }
+
         locationClient
             .getLocationUpdates(5000L) // TODO: cada 5 segundos es muy poco, solo para testing
             .catch { e -> e.printStackTrace() }
@@ -190,9 +196,6 @@ class LocationService : Service() {
 
     // This method will be called from CallLogObserver and screenReceiver
     fun newEvent(epoch: Long, userLiveDataEvent: UserLiveDataEvent) {
-
-        // TODO: check epoch is close enough to current time (5 minutes?)
-        //   So location is valid
 
         Log.d(TAG, "userLiveDataEvent: $userLiveDataEvent")
         serviceScope.launch {
