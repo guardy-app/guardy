@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.passwordAndDoubleFactor
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -14,8 +15,13 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentForbiddenPasswordBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
+import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.ui.menu.MenuFragmentDirections
 
 
 class ForbiddenPasswordFragment : Fragment() {
@@ -51,9 +57,45 @@ class ForbiddenPasswordFragment : Fragment() {
         _binding = null
     }
 
-    fun submitForgotPassword() {
-        viewModel.submitForgotPassword()
-        goToEnterCode()
+    fun saveForgotPasswordButtonPressed(){
+        val email = binding.inputEmailForgotPwd.text.toString()
+
+        if(isValidEmail(email))
+            submitForgotPassword(email)
+        else
+            binding.inputEmailForgotPwd.error = "Debes ingresar un mail válido para continuar"
+
+    }
+
+    private fun isValidEmail(email: String): Boolean {
+        val emailRegex = Regex("[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,4}")
+        return emailRegex.matches(email)
+    }
+
+    private fun submitForgotPassword(email: String) {
+        viewModel.submitForgotPassword(email)
+
+        viewModel.saveStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Success -> {
+                    goToEnterCode()
+                }
+                is GuardyTransactionResult.Error -> {
+                    goToLogin()
+                    guardyAlertDialog.showErrorMessage("Error", "No se ha podido realizar la operación.",requireContext())
+                }
+                is GuardyTransactionResult.UserError -> {
+                    goToLogin()
+                    guardyAlertDialog.showErrorMessage("Error", "No se ha podido realizar la operación.",requireContext())
+                }
+                else -> {}
+            }
+        }
+    }
+
+    private fun goToLogin(){
+        val navController = findNavController()
+        navController.navigate(R.id.navigation_login)
     }
 
     private fun goToEnterCode(){
