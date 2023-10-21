@@ -62,6 +62,12 @@ class MenuFragment : Fragment() {
             }
         }
 
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSessionExpired()
+            }
+        }
+
     }
 
     fun showLogoutDialog() {
@@ -122,6 +128,15 @@ class MenuFragment : Fragment() {
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = MenuFragmentDirections.actionNavigationSettingsToNavigationLogin()
         findNavController().navigate(action)
+    }
+
+    private fun exitSessionExpired(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
     private fun expiredSession(){

@@ -11,6 +11,7 @@ import android.widget.SeekBar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -24,6 +25,7 @@ import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
@@ -72,8 +74,22 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
             }
             guardyAlertDialog.showErrorMessage("Más información", message, requireContext())
         }
+
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSession()
+            }
+        }
     }
 
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
+    }
 
     private fun getPosition(userLiveData: UserLiveData): LatLng {
         return LatLng(userLiveData.latitude, userLiveData.longitude)

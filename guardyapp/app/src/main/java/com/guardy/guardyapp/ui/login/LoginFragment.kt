@@ -136,6 +136,7 @@ class LoginFragment:Fragment(){
                     }
 
                     is GuardyTransactionResult.UserError -> TODO()
+                    else -> {}
                 }
             })
         }

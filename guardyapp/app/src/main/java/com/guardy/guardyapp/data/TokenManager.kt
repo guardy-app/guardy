@@ -1,20 +1,15 @@
 package com.guardy.guardyapp.data
 
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.navigation.NavController
-import androidx.navigation.fragment.findNavController
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.guardy.guardyapp.R
-import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
-import com.guardy.guardyapp.ui.menu.MenuFragmentDirections
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,6 +25,9 @@ object TokenManager {
 
     // Lazily initialize the shared preferences instance
     private var sharedPreferences: SharedPreferences? = null
+
+    private val _isTokenValid = MutableLiveData<Boolean>()
+    val isTokenValid: LiveData<Boolean> get() = _isTokenValid
 
     // Initialize the shared preferences instance (should be called in Application class or MainActivity)
     fun initializeOld(context: Context) {
@@ -59,6 +57,8 @@ object TokenManager {
         Log.d("TokenManager", "saveToken: $token")
         sharedPreferences?.edit()?.putString(TOKEN_KEY, token)?.apply()
         putFirebaseTokenToServer()
+
+        _isTokenValid.value = true
     }
 
     // Function to retrieve the token
@@ -93,6 +93,24 @@ object TokenManager {
         }
         // TODO: should ping the server to check if the token is still valid
         return true
+    }
+
+    suspend fun tokenIsValid2() : Boolean{
+        return try {
+            val response =
+                ServerApi.retrofitService.getUsers("Bearer ${getToken().toString()}")
+            if (response.isSuccessful) {
+                _isTokenValid.value = true
+                true
+            } else {
+                _isTokenValid.value = false
+                false
+            }
+        } catch (e: Exception) {
+            _isTokenValid.value = false
+            e.printStackTrace()
+            false
+        }
     }
 
     fun saveFirebaseToken(token: String) {

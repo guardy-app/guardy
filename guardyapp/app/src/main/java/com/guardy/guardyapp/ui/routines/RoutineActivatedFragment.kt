@@ -20,6 +20,7 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
@@ -148,7 +149,23 @@ class RoutineActivatedFragment : Fragment() {
             v.performClick()
             false
         }
+
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSession()
+            }
+        }
     }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
+    }
+
     private fun startShareLiveLocation(routine: Routine, alarmId: String){
         if (routine.isLocationBased or routine.shareLocationHistory){
             ac = activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario

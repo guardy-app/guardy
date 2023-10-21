@@ -25,6 +25,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.AlarmStatus
@@ -90,6 +91,21 @@ class NotificationDetailFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             notificationDetailFragment = this@NotificationDetailFragment
         }
+
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSession()
+            }
+        }
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
     override fun onDestroyView() {

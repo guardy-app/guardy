@@ -16,6 +16,7 @@ class GuardyAlertDialog {
             alertDialog = AlertDialog.Builder(context)
                 .setTitle(title)
                 .setMessage(errorMessage)
+                .setCancelable(false) // Evita que el diálogo se cierre al tocar fuera del área del diálogo
                 .setPositiveButton("Aceptar") { dialog, _ ->
                     dialog.dismiss()
                     alertDialog = null // Destruye el diálogo después de aceptar

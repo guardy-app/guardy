@@ -7,11 +7,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.EVENT
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.ui.notifications.NotificationsViewModel
 
@@ -20,6 +23,7 @@ class TimelineFragment : Fragment() {
     private val navigationArgs: TimelineFragmentArgs by navArgs()
     private val viewModel: NotificationsViewModel by activityViewModels()
 
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         return inflater.inflate(R.layout.fragment_timeline, container, false)
@@ -84,7 +88,20 @@ class TimelineFragment : Fragment() {
 
         // Assume this is your data
         //val timelineData = getMockedTimelineData()
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSession()
+            }
+        }
+    }
 
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
     private fun getMockedTimelineData(): List<UserLiveData> {

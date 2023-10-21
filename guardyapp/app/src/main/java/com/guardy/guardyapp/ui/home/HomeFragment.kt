@@ -20,6 +20,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
@@ -45,6 +46,8 @@ class HomeFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onStart() {
         super.onStart()
@@ -83,10 +86,6 @@ class HomeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        /**
-         * TODO -> A REVISAR
-         */
-        contactsViewModel.loadContacts()
 
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
@@ -101,6 +100,18 @@ class HomeFragment : Fragment() {
         if (!TokenManager.tokenIsValid()) {
             Log.d("HomeFragment", "Token is not valid")
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
+        }
+
+        /**
+         * es necesario para que en el detalle de la rutina figure el contacto
+         * TODO -> A REVISAR
+         */
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (tokenIsValid) {
+                contactsViewModel.loadContacts()
+            } else{
+                exitSession()
+            }
         }
 
         routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
@@ -159,6 +170,15 @@ class HomeFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
     fun goToViewAllRoutines(){

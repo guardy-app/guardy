@@ -25,6 +25,7 @@ import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import com.guardy.guardyapp.ui.menu.MenuFragmentDirections
 
 class ContactsFragment : Fragment() {
 
@@ -73,6 +74,7 @@ class ContactsFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
+        viewModel.loadContacts()
         _binding = FragmentContactsBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -148,11 +150,26 @@ class ContactsFragment : Fragment() {
             }
         }
 
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSession()
+            }
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             contactsFragment = this@ContactsFragment
             contactsViewModel = viewModel
         }
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
     fun expandSearchView(view: View) {
@@ -174,7 +191,6 @@ class ContactsFragment : Fragment() {
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_contacts_to_navigation_menu)
     }
-
 
     override fun onDestroyView() {
         super.onDestroyView()

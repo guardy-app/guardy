@@ -57,101 +57,120 @@ class NotificationsViewModel : ViewModel() {
         Log.d("NotificationsViewModel", "Loading Notifications livedata for user: ${TokenManager.getUserId()}")
         _notificationStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
+            if(TokenManager.tokenIsValid2()) {
+                try {
+                    val alerts = if (TokenManager.getDebugMode()) {
+                        fetchAlertsDummy()
+                    } else {
+                        fetchAlerts()
+                    }
 
-            try {
-                val alerts = if (TokenManager.getDebugMode()) {
-                    fetchAlertsDummy()
-                } else {
-                    fetchAlerts()
+                    val friendRequests = if (TokenManager.getDebugMode()) {
+                        fetchFriendRequestsDummy()
+                    } else {
+                        fetchFriendRequests()
+                    }
+
+                    val items = mutableListOf<NotificationItem>()
+                    if (alerts.isNotEmpty()) {
+                        items.add(NotificationItem.Header("Alertas"))
+                        items.addAll(alerts)
+                    }
+                    if (friendRequests.isNotEmpty()) {
+                        items.add(NotificationItem.Header("Solicitudes de amistad"))
+                        items.addAll(friendRequests)
+                    }
+
+                    _notificationItems.value = items
+                    _notificationStatus.value = GuardyTransactionResult.Success(items)
+
+                } catch (e: Exception) {
+                    _notificationStatus.value = GuardyTransactionResult.Error(e)
+                    e.printStackTrace()
                 }
-
-                val friendRequests = if (TokenManager.getDebugMode()) {
-                    fetchFriendRequestsDummy()
-                } else {
-                    fetchFriendRequests()
-                }
-
-                val items = mutableListOf<NotificationItem>()
-                if (alerts.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Alertas"))
-                    items.addAll(alerts)
-                }
-                if (friendRequests.isNotEmpty()) {
-                    items.add(NotificationItem.Header("Solicitudes de amistad"))
-                    items.addAll(friendRequests)
-                }
-
-                _notificationItems.value = items
-                _notificationStatus.value = GuardyTransactionResult.Success(items)
-
-            } catch (e: Exception) {
-                _notificationStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
             }
         }
     }
 
     private suspend fun fetchAlerts(): List<NotificationItem.Alert> {
-        Log.d("NotificationsViewModel", "fetchAlerts")
-        val res =
-            ServerApi.retrofitService.getIncomingAlarms(
-                "Bearer ${
-                    TokenManager.getToken().toString()
-                }"
-            )
+        if(TokenManager.tokenIsValid2()) {
+            Log.d("NotificationsViewModel", "fetchAlerts")
+            val res =
+                ServerApi.retrofitService.getIncomingAlarms(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }"
+                )
 
-        if (!res.isSuccessful) {
-            Log.d("NotificationsViewModel", "Error fetching alerts: $res")
-            throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
-        }
-
-        val alerts = res.body()!!
-        Log.d("NotificationsViewModel", "alerts: $alerts")
-
-        // decrypt sensible data for each alert
-        // TODO: move to a separate function and exception handling
-
-        Log.d("NotificationsViewModel", "Decrypting sensible data for each alert")
-        val moshi = Moshi.Builder()
-            .add(KotlinJsonAdapterFactory())
-            .build()
-        val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
-        val keystoreUtils = KeystoreUtils()
-
-        alerts.forEach { alert ->
-
-            try {
-                val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
-                val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
-
-                val routineSensibleDataString = CryptoUtils.hybridDecrypt(privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
-                alert.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
-                Log.d("NotificationsViewModel", "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}")
-            } catch (e: Exception) {
-                Log.d("NotificationsViewModel", "Error decrypting sensible data for alert ${alert.alarmId}: $e")
-                e.printStackTrace()
+            if (!res.isSuccessful) {
+                Log.d("NotificationsViewModel", "Error fetching alerts: $res")
+                throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
             }
-        }
 
-        return alerts
+            val alerts = res.body()!!
+            Log.d("NotificationsViewModel", "alerts: $alerts")
+
+            // decrypt sensible data for each alert
+            // TODO: move to a separate function and exception handling
+
+            Log.d("NotificationsViewModel", "Decrypting sensible data for each alert")
+            val moshi = Moshi.Builder()
+                .add(KotlinJsonAdapterFactory())
+                .build()
+            val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
+            val keystoreUtils = KeystoreUtils()
+
+            alerts.forEach { alert ->
+
+                try {
+                    val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
+                    val privateKey =
+                        keyPair?.private ?: throw Exception("Failed to load private key")
+
+                    val routineSensibleDataString = CryptoUtils.hybridDecrypt(
+                        privateKey,
+                        alert.encryptedData,
+                        alert.encryptedSecretKey,
+                        alert.encryptedIv
+                    )
+                    alert.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
+                    Log.d(
+                        "NotificationsViewModel",
+                        "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}"
+                    )
+                } catch (e: Exception) {
+                    Log.d(
+                        "NotificationsViewModel",
+                        "Error decrypting sensible data for alert ${alert.alarmId}: $e"
+                    )
+                    e.printStackTrace()
+                }
+            }
+
+            return alerts
+        }
+        return listOf()
     }
 
 
     private suspend fun fetchFriendRequests(): List<NotificationItem.FriendRequest> {
-        Log.d("NotificationsViewModel", "fetchFriendRequests")
-        val res =
-            ServerApi.retrofitService.getFriendshipRequests(
-                "Bearer ${
-                    TokenManager.getToken().toString()
-                }"
-            )
+        if(TokenManager.tokenIsValid2()) {
+            Log.d("NotificationsViewModel", "fetchFriendRequests")
+            val res =
+                ServerApi.retrofitService.getFriendshipRequests(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }"
+                )
 
-        if (!res.isSuccessful) {
-            Log.d("NotificationsViewModel", "Error fetching Friend requests: $res")
-            throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
+            if (!res.isSuccessful) {
+                Log.d("NotificationsViewModel", "Error fetching Friend requests: $res")
+                throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
+            }
+
+            return res.body()!!
         }
-
-        return res.body()!!
+        return listOf()
     }
 
     private fun fetchAlertsDummy(): List<NotificationItem.Alert> {
@@ -230,18 +249,20 @@ class NotificationsViewModel : ViewModel() {
     fun fetchLocation(alertid : String){
         _retrieveStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
-            val res = ServerApi.retrofitService.getLocationList(
-                "Bearer ${
-                    TokenManager.getToken().toString()
-                }",
-                alertid
-            )
+            if(TokenManager.tokenIsValid2()) {
+                val res = ServerApi.retrofitService.getLocationList(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }",
+                    alertid
+                )
 
-            if (res.isSuccessful) {
-                _userLiveData.value = res.body()
-                _retrieveStatus.value = GuardyTransactionResult.Success(res.body()!!)
-            } else {
-                _retrieveStatus.value = GuardyTransactionResult.UserError(res.message())
+                if (res.isSuccessful) {
+                    _userLiveData.value = res.body()
+                    _retrieveStatus.value = GuardyTransactionResult.Success(res.body()!!)
+                } else {
+                    _retrieveStatus.value = GuardyTransactionResult.UserError(res.message())
+                }
             }
         }
     }

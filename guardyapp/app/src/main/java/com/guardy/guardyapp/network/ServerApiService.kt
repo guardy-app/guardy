@@ -179,7 +179,7 @@ interface ServerApiService {
      */
     @GET("friends/")
     suspend fun getContacts(
-        @Header("Authorization") authorization: String) : List<Contact> // TODO: wrap in response
+        @Header("Authorization") authorization: String) : Response<List<Contact>> // TODO: wrap in response
 
     /**
      * OBTENER CONTACTO

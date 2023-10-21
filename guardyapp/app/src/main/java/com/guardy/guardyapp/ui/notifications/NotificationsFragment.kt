@@ -21,7 +21,9 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
+import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import kotlinx.coroutines.launch
@@ -40,6 +42,9 @@ class NotificationsFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
         )
     }
+
+    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+
 
     override fun onStart() {
         super.onStart()
@@ -175,6 +180,21 @@ class NotificationsFragment : Fragment() {
         }
 
         notificationsViewModel.fetchNotifications()
+
+        TokenManager.isTokenValid.observe(viewLifecycleOwner) { tokenIsValid ->
+            if (!tokenIsValid) {
+                exitSession()
+            }
+        }
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        guardyAlertDialog.showErrorMessage("Sesión expirada","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        val navController = findNavController()
+        navController.popBackStack(navController.graph.startDestinationId, false)
+        navController.navigate(R.id.navigation_login)
     }
 
     fun goToMenu(){
