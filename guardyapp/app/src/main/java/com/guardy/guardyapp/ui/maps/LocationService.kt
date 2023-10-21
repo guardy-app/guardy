@@ -138,20 +138,23 @@ class LocationService : Service() {
         val notification = NotificationCompat.Builder(this, "location")
             .setContentTitle("Tracking location...")
             .setContentText("Location: null")
-            .setSmallIcon(R.drawable.ic_launcher_background)
+            .setSmallIcon(R.drawable.logo_guardy)
+            .setAutoCancel(false)
             .setOngoing(true)
 
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
         locationClient
-            .getLocationUpdates(5000L)
+            .getLocationUpdates(5000L) // TODO: cada 5 segundos es muy poco, solo para testing
             .catch { e -> e.printStackTrace() }
             .onEach { location ->
                 val lat = location.latitude
                 val long = location.longitude
-                val updatedNotification = notification.setContentText(
+                notification.setContentText(
                     "Location: ($lat, $long)"
                 )
+                notification.setOngoing(true)
                 Log.d(TAG, "Last location: $lat, $long")
                 val userLiveData = UserLiveData(
                     lat,
@@ -161,12 +164,13 @@ class LocationService : Service() {
                     batteryPercentage = batteryLevel ?: getBattery(applicationContext)
                 )
                 mapRepository.addCurrentLocation(userLiveData)
-                notificationManager.notify(1984874, updatedNotification.build())
+                notificationManager.notify(1984874, notification.build())
             }
             .launchIn(serviceScope)
         mapRepository.triggerLocation(1) // TODO: cada un minuto es muy poco, solo para testing
-        startForeground(1, notification.build())
+        startForeground(1984874, notification.build())
     }
+
 
     private fun stop() {
         Log.d(TAG, "stop")

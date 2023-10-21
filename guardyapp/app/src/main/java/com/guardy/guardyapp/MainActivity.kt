@@ -82,7 +82,9 @@ class MainActivity : AppCompatActivity() {
             "location",
             "Location",
             NotificationManager.IMPORTANCE_LOW
-        )
+        ).apply {
+            description = "Este canal es utilizado para obtener ubicacion en tiempo real con la rutina activa."
+        }
         val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(channel)
     }
