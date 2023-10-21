@@ -95,7 +95,7 @@
             android:layout_marginStart="32dp"
             android:layout_marginEnd="32dp"
             android:layout_marginBottom="32dp"
-            android:onClick="@{() -> doubleFactorFragment.submitVerificationForbiddenPassword()}"
+            android:onClick="@{() -> doubleFactorFragment.saveDoubleFactorButtonPressed()}"
             android:visibility="gone"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintEnd_toEndOf="parent"

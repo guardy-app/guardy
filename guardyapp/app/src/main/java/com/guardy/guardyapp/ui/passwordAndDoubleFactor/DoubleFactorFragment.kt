@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentDoubleFactorBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 
@@ -61,10 +62,20 @@ class DoubleFactorFragment : Fragment() {
         _binding = null
     }
 
-    fun submitVerificationForbiddenPassword() {
-        viewModel.submitVerificationForbiddenPassword()
-        goToChangePassword()
+    fun saveDoubleFactorButtonPressed() {
+        val codeText = binding.inputVerification.text.toString()
+        if (codeText.isNotEmpty()) {
+            val code = codeText.toInt()
+            if (code == viewModel.verificationCode.value) {
+                goToChangePassword()
+            } else {
+                binding.inputVerification.error = "El código ingresado es incorrecto."
+            }
+        } else {
+            binding.inputVerification.error = "Por favor ingrese un código."
+        }
     }
+
 
     fun submitVerificationSignUp() {
         viewModel.submitVerificationSignUp()

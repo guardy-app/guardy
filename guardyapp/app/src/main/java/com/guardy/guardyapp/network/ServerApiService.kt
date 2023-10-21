@@ -9,6 +9,8 @@ import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.firebase_token.FirebaseTokenUpdateResponse
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
+import com.guardy.guardyapp.network.forbiddenPassword.CreateResetPasswordRequest
+import com.guardy.guardyapp.network.forbiddenPassword.UpdatePasswordRequest
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
@@ -229,6 +231,20 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Path("id") id: String) : Response<FriendResponse>
 
+
+    /**
+     * CREATE RESET PASSWORD
+     */
+    @POST("users/password-reset")
+    suspend fun postCreateResetPassword(
+        @Body createResetPasswordRequest: CreateResetPasswordRequest) : Response<Int>
+
+    /**
+     * UPDATE RESET PASSWORD CONTACTOS
+     */
+    @PUT("users/password-reset")
+    suspend fun putUpdateResetPassword(
+        @Body updatePasswordRequest: UpdatePasswordRequest) : Response<String>
 
 
     @PUT("firebase_token/")
