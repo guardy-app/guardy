@@ -1,10 +1,12 @@
 package com.guardy.guardyapp.ui.passwordAndDoubleFactor
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
@@ -16,7 +18,9 @@ class ChangePasswordFragment : Fragment() {
     private var _binding: FragmentChangePasswordBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: DoubleFactorViewModel by viewModels()
+    private val viewModel: DoubleFactorViewModel by activityViewModels {
+        DoubleFactorViewModelFactory()
+    }
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
@@ -68,9 +72,10 @@ class ChangePasswordFragment : Fragment() {
 
 
     private fun submitResetPassword(confirmNewPassword: String) {
+        Log.d("ChangePasswordFragment", "submitResetPassword: $confirmNewPassword")
         viewModel.submitResetPassword(confirmNewPassword)
 
-        viewModel.saveStatus.observe(viewLifecycleOwner) { result ->
+        viewModel.saveStatusResetPassword.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     goToLogin()

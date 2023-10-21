@@ -11,16 +11,20 @@ import android.view.ViewGroup
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentForbiddenPasswordBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.menu.MenuFragmentDirections
 
 
@@ -28,7 +32,9 @@ class ForbiddenPasswordFragment : Fragment() {
     private var _binding: FragmentForbiddenPasswordBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: DoubleFactorViewModel by viewModels()
+    private val viewModel: DoubleFactorViewModel by activityViewModels {
+        DoubleFactorViewModelFactory()
+    }
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
     override fun onCreateView(
@@ -60,8 +66,10 @@ class ForbiddenPasswordFragment : Fragment() {
     fun saveForgotPasswordButtonPressed(){
         val email = binding.inputEmailForgotPwd.text.toString()
 
-        if(isValidEmail(email))
+        if(isValidEmail(email)) {
             submitForgotPassword(email)
+            Log.d("ForbiddenPasswordFragment", "saveForgotPasswordButtonPressed: $email")
+        }
         else
             binding.inputEmailForgotPwd.error = "Debes ingresar un mail válido para continuar"
 
@@ -75,7 +83,7 @@ class ForbiddenPasswordFragment : Fragment() {
     private fun submitForgotPassword(email: String) {
         viewModel.submitForgotPassword(email)
 
-        viewModel.saveStatus.observe(viewLifecycleOwner) { result ->
+        viewModel.saveStatusForgotPassword.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     goToEnterCode()

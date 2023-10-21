@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.passwordAndDoubleFactor
 
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.Menu
 import android.view.MenuInflater
@@ -11,6 +12,7 @@ import android.widget.Button
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.navigation.fragment.findNavController
@@ -25,7 +27,9 @@ class DoubleFactorFragment : Fragment() {
     private var _binding: FragmentDoubleFactorBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: DoubleFactorViewModel by viewModels()
+    private val viewModel: DoubleFactorViewModel by activityViewModels {
+        DoubleFactorViewModelFactory()
+    }
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
     override fun onCreateView(
@@ -66,11 +70,9 @@ class DoubleFactorFragment : Fragment() {
         val codeText = binding.inputVerification.text.toString()
         if (codeText.isNotEmpty()) {
             val code = codeText.toInt()
-            if (code == viewModel.verificationCode.value) {
-                goToChangePassword()
-            } else {
-                binding.inputVerification.error = "El código ingresado es incorrecto."
-            }
+            Log.d("DoubleFactorFragment", "saveDoubleFactorButtonPressed: $code")
+            viewModel.setUserCode(code)
+            goToChangePassword()
         } else {
             binding.inputVerification.error = "Por favor ingrese un código."
         }
