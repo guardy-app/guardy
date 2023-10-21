@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
@@ -26,13 +27,13 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 
 
+private const val TAG = "RoutineActivatedFragment"
+
 class RoutineActivatedFragment : Fragment() {
 
     lateinit var routine: Routine
     lateinit var alarm: Alarm
     private val navigationArgs: RoutineActivatedFragmentArgs by navArgs()
-
-    private var ac: MainActivity? = null
 
     private var _binding: FragmentRoutineActivatedBinding? = null
     private val binding get() = _binding!!
@@ -44,11 +45,11 @@ class RoutineActivatedFragment : Fragment() {
     }
     private var countdownTimer: CountDownTimer? = null
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onStart() {
         super.onStart()
-        Log.d("RoutineActivatedFragment", "onStart")
+        Log.d(TAG, "onStart")
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
         ac.showNavigationOptions(false)
@@ -69,43 +70,60 @@ class RoutineActivatedFragment : Fragment() {
         val routineId = navigationArgs.routineId
         val alarmId = navigationArgs.alarmId
 
-        Log.d("RoutineActivatedFragment", "routineId: $routineId")
-        Log.d("RoutineActivatedFragment", "alarmId: $alarmId")
+        Log.d(TAG, "routineId: $routineId")
+        Log.d(TAG, "alarmId: $alarmId")
 
-        routinesViewModel.getRoutineById(routineId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            if (selectedItem != null) {
+        routinesViewModel.getRoutineById(routineId).asLiveData()
+            .observe(this.viewLifecycleOwner) { selectedItem ->
+                if (selectedItem == null) {
+                    Log.d(TAG, "selectedItem routine is null")
+                    return@observe
+                }
                 routine = selectedItem
-                startShareLiveLocation(routine, alarmId)
                 bind(routine)
-                if (!routine.isTimeBased){
+                if (!routine.isTimeBased) {
                     binding.isTimeBased.visibility = View.GONE
                     binding.countdownTimer.visibility = View.GONE
                 }
                 bindTypeOfAlarm(routine)
                 bindShareLocationHistory(routine)
+
+                startShareLiveLocation(routine, alarmId)
             }
-        }
 
+        routinesViewModel.getAlarmById(alarmId).asLiveData()
+            .observe(this.viewLifecycleOwner) { selectedItem ->
+                if (selectedItem == null) {
+                    Log.d(TAG, "selectedItem alarm is null")
+                    return@observe
+                }
 
-        routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            alarm = selectedItem
+                alarm = selectedItem
 
-            val trascurredTime = System.currentTimeMillis() - alarm.creationTime
-            Log.d("RoutineActivatedFragment", "trascurredTime: $trascurredTime")
-            val trascurredTimeInSeconds = trascurredTime / 1000
-            val remainingTimeInSeconds = alarm.minutesUntilActivation * 60 - trascurredTimeInSeconds
-            startCountdownTimer(remainingTimeInSeconds)
-            Log.d("RoutineActivatedFragment", "alarm.stateType: $alarm.stateType")
+                val elapsedTime = System.currentTimeMillis() - alarm.creationTime
+                Log.d(TAG, "elapsedTime: $elapsedTime")
 
-            if(alarm.isTriggered()) {
-                goToRoutinePostActivated()
+                val elapsedTimeInSeconds = elapsedTime / 1000
+                val remainingTimeInSeconds =
+                    alarm.minutesUntilActivation * 60 - elapsedTimeInSeconds
+                startCountdownTimer(remainingTimeInSeconds)
+                Log.d(TAG, "alarm.stateType: ${alarm.stateType}")
+
+                if (alarm.isTriggered()) {
+                    goToRoutinePostActivated()
+                }
+
+                if (alarm.isDeactivated()) {
+                    val mainActivity = activity as MainActivity
+                    mainActivity.stopLocationUpdates()
+                    goToHome()
+                }
+
             }
-        }
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
-
 
 
         val buttonTriggerAlarm: MaterialButton = view.findViewById(R.id.button_trigger_alarm)
@@ -123,8 +141,10 @@ class RoutineActivatedFragment : Fragment() {
                         override fun onTick(millisUntilFinished: Long) {
                             val secondsLeft = millisUntilFinished / 1000
                             val tenthsLeft = (millisUntilFinished % 1000) / 100
-                            buttonTriggerAlarm.text = "Manten $secondsLeft.$tenthsLeft segundos para disparar"
-                            buttonTriggerAlarm.animate().scaleX(2f).scaleY(2f).setDuration(3000).start()
+                            buttonTriggerAlarm.text =
+                                "Manten $secondsLeft.$tenthsLeft segundos para disparar"
+                            buttonTriggerAlarm.animate().scaleX(2f).scaleY(2f).setDuration(3000)
+                                .start()
                         }
 
                         override fun onFinish() {
@@ -136,6 +156,7 @@ class RoutineActivatedFragment : Fragment() {
 
                     return@setOnTouchListener true
                 }
+
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     isButtonPressed = false
                     countdownTimer?.cancel()
@@ -149,18 +170,18 @@ class RoutineActivatedFragment : Fragment() {
             false
         }
     }
-    private fun startShareLiveLocation(routine: Routine, alarmId: String){
-        if (routine.isLocationBased or routine.shareLocationHistory){
-            ac = activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
-            if (activity is MainActivity) {
-                Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
-                ac!!.initializeLocation(alarmId)
-            }
+
+    private fun startShareLiveLocation(routine: Routine, alarmId: String) {
+        if (routine.isLocationBased or routine.shareLocationHistory) {
+            Log.d(TAG, "Init Location on ActiveAlarm")
+            val mainActivity =
+                activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
+            mainActivity.initializeLocation(alarmId)
         }
     }
 
-    private fun bindShareLocationHistory(routine : Routine) {
-        if(routine.shareLocationHistory){
+    private fun bindShareLocationHistory(routine: Routine) {
+        if (routine.shareLocationHistory) {
             binding.apply {
                 shareCurrentLocationAnswer.text = "Activado"
             }
@@ -172,15 +193,15 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun bindTypeOfAlarm(routine: Routine) {
-        if(routine.isLocationBased) {
+        if (routine.isLocationBased) {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Desvio ubicación"
             }
-        } else if(routine.isTimeBased){
+        } else if (routine.isTimeBased) {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Automática"
             }
-        } else if(routine.isTimeBased && routine.isLocationBased) {
+        } else if (routine.isTimeBased && routine.isLocationBased) {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Automática - Desvio ubicación"
             }
@@ -194,21 +215,25 @@ class RoutineActivatedFragment : Fragment() {
     private fun startCountdownTimer(secondsToActivation: Long) {
         countdownTimer?.cancel()  // Cancel any existing timers
 
-        countdownTimer = object : CountDownTimer((secondsToActivation * 1000), 1000) {  // Update every second
-            override fun onTick(millisUntilFinished: Long) {
-                val seconds = (millisUntilFinished / 1000)
-                val hours = seconds / 3600
-                val minutes = (seconds % 3600) / 60
-                val remainingSeconds = seconds % 60
-                
-                binding.countdownTimer.text = formatCountdownTime(hours,minutes,remainingSeconds)
-            }
-            override fun onFinish() {
-                binding.countdownTimer.text = "00:00"
-                // Do something when the timer finishes
-            }
-        }.start()
+        countdownTimer =
+            object : CountDownTimer((secondsToActivation * 1000), 1000) {  // Update every second
+                override fun onTick(millisUntilFinished: Long) {
+                    val seconds = (millisUntilFinished / 1000)
+                    val hours = seconds / 3600
+                    val minutes = (seconds % 3600) / 60
+                    val remainingSeconds = seconds % 60
+
+                    binding.countdownTimer.text =
+                        formatCountdownTime(hours, minutes, remainingSeconds)
+                }
+
+                override fun onFinish() {
+                    binding.countdownTimer.text = "00:00"
+                    // Do something when the timer finishes
+                }
+            }.start()
     }
+
     fun formatCountdownTime(hours: Long, minutes: Long, seconds: Long): String {
         val formattedTime = StringBuilder()
 
@@ -247,70 +272,83 @@ class RoutineActivatedFragment : Fragment() {
         _binding = null
     }
 
-    fun deactivedAlarm(){
+    fun deactivedAlarm() {
         //ac?.stopLocationUpdates()
         //LocationService.ACTION_STOP
-        routinesViewModel.deactivateAlarm(alarm)
+        routinesViewModel.cancelAlarm(alarm)
 
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d("RoutineActivatedFragment", "Success")
-                    goToHome()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} desactivada.",requireContext())
+                    Log.d(TAG, "Success")
+                    Toast.makeText(
+                        requireContext(),
+                        "Rutina ${routine.name} desactivada.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    // No need to do anything as the observer will take care of navigating to the next fragment
+                }
 
-                }
                 is GuardyTransactionResult.Error -> {
-                    Log.d("RoutineActivatedFragment", "Error")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo desactivar.",requireContext())
+                    Log.d(TAG, "Error")
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina ${routine.name} no se pudo desactivar.",
+                        requireContext()
+                    )
                 }
+
+
+
                 else -> {}
             }
         }
     }
 
-    fun triggerAlarm(){
+    fun triggerAlarm() {
 
         routinesViewModel.triggerAlarm(alarm)
 
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d("RoutineActivatedFragment", "Success")
-                    Log.d("RoutineActivatedFragment", "Go to routine post activated")
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} disparada.",requireContext())
+                    Log.d(TAG, "Success")
+                    Toast.makeText(
+                        requireContext(),
+                        "Rutina ${routine.name} disparada.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    // No need to do anything as the observer will take care of navigating to the next fragment
+                }
 
-                }
                 is GuardyTransactionResult.Error -> {
-                    Log.d("RoutineActivatedFragment", "Error")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo disparar.",requireContext())
+                    Log.d(TAG, "Error")
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina ${routine.name} no se pudo disparar.",
+                        requireContext()
+                    )
                 }
+
                 else -> {}
             }
         }
     }
 
-    private fun goToHome(){
-        val currentFragmentId = findNavController().currentDestination?.id
-        Log.d("CurrentDestination", "Current fragment ID: $currentFragmentId")
-        if (currentFragmentId == R.id.navigation_routine_activated) {
-            Log.d("CurrentDestination", "Current fragment is RoutineActivatedFragment")
-        } else {
-            Log.d("CurrentDestination", "Current fragment is NOT RoutineActivatedFragment")
-        }
-
-        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationHome()
+    private fun goToHome() {
+        Log.d(TAG, "Go to home")
+        val action =
+            RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToNavigationHome()
         findNavController().navigate(action)
     }
-    private fun goToRoutinePostActivated(){
-        val currentFragmentId = findNavController().currentDestination?.id
-        Log.d("CurrentDestination", "Current fragment ID: $currentFragmentId")
-        if (currentFragmentId == R.id.navigation_routine_activated) {
-            Log.d("CurrentDestination", "Current fragment is RoutineActivatedFragment")
-        } else {
-            Log.d("CurrentDestination", "Current fragment is NOT RoutineActivatedFragment")
-        }
-        val action = RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutinePostActivated(alarm.alarmId, routine.routineId)
+
+    private fun goToRoutinePostActivated() {
+        Log.d(TAG, "Go to routine post activated")
+        val action =
+            RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutinePostActivated(
+                alarm.alarmId,
+                routine.routineId
+            )
         findNavController().navigate(action)
     }
 

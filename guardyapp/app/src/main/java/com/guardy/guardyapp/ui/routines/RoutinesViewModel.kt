@@ -421,10 +421,19 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         viewModelScope.launch {
             try {
                 // Cancel the alarm in the backend, if needed
-                sendAlarmDeactivationToBackend(alarm)
-                alarm.stateType = AlarmStatus.CANCELED
-                updateAlarm(alarm)
-                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+                if (sendAlarmDeactivationToBackend(alarm)){
+                    //deleteAlarm(alarm)
+                    if (alarm.stateType == AlarmStatus.ACTIVE){
+                        alarm.stateType = AlarmStatus.CANCELED
+                    }
+                    else if (alarm.isTriggered()){
+                        alarm.stateType = AlarmStatus.SOLVED
+                    }
+                    updateAlarm(alarm)
+                    _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+                } else {
+                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("No se pudo cancelar la alarma en el servidor"))
+                }
             }
             catch (e: Exception) {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
@@ -433,24 +442,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun deactivateAlarm(alarm: Alarm) {
-        // Update the LiveData to indicate that the operation is in progress
-        _saveAlarmStatus.value = GuardyTransactionResult.Loading
-
-        viewModelScope.launch {
-            try {
-                // Deactivate the alarm in the backend, if needed
-                sendAlarmDeactivationToBackend(alarm)
-                alarm.stateType = AlarmStatus.SOLVED
-                updateAlarm(alarm)
-                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
-            }
-            catch (e: Exception) {
-                _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
-            }
-        }
-    }
 
     fun triggerAlarm(alarm : Alarm){
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
@@ -496,21 +487,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             return true
         }
 
-        return try {
-            val response = ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.alarmId)
+        val response = ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.alarmId)
 
-            if (response.isSuccessful) {
-                return true
-            } else {
-                Log.d("RoutinesViewModel", "Error deactivating alarm in backend: ${response.errorBody()}")
-                false
-            }
+        return response.isSuccessful
 
-        } catch (e: Exception) {
-            Log.d("RoutinesViewModel", "Exception deactivating alarm in backend: ${e.message}")
-            e.printStackTrace()
-            false
-        }
     }
 
     fun setShareLocationHistory(checked: Boolean) {

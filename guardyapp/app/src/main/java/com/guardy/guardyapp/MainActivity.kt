@@ -88,26 +88,48 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun initializeLocation(alarmId: String){
+        Log.d(LocationService.TAG, "MainActivity -> initializeLocation")
 
-        // TODO: temporal fix
+        if (isServiceRunning()){
+            Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> service is already running")
+            return
+        }
+
         if (ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) != PackageManager.PERMISSION_GRANTED
         ) {
-            Log.d("LocationViewModel", "initializeLocation")
-            Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
-                action = LocationService.ACTION_START
-                startService(this)
-            }
+            Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> Location permission not granted")
+            return
         }
+
+        Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> Starting service")
+        Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
+            action = LocationService.ACTION_START
+            startService(this)
+        }
+
     }
 
     fun stopLocationUpdates() {
+        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates")
+
+        if (!isServiceRunning()){
+            Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates -> service is not running")
+            return
+        }
+
+        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates -> Stopping service")
         Intent(applicationContext, LocationService::class.java).apply {
             action = LocationService.ACTION_STOP
             startService(this)
         }
+    }
+
+    private fun isServiceRunning(): Boolean {
+        val sharedPreferences = getSharedPreferences("ServicePrefs", Context.MODE_PRIVATE)
+        return sharedPreferences.getBoolean("isServiceRunning", false)
     }
 
     fun checkAndRequestNotificationPermission() {

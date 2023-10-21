@@ -75,7 +75,12 @@ class Alarm(Base):  # pylint: disable=R0903
                     data={"type": "new_notification"},
                 )
 
-        self.status = AlarmStatus.CANCELED
+            # Triggered goes to solved
+            self.status = AlarmStatus.SOLVED
+
+        # Active goes to canceled
+        if self.status == AlarmStatus.ACTIVE:
+            self.status = AlarmStatus.CANCELED
 
         session.commit()
 
