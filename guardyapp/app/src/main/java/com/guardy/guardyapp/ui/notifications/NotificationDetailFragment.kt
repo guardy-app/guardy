@@ -1,21 +1,24 @@
 package com.guardy.guardyapp.ui.notifications
 
+import android.Manifest
+import android.app.AlertDialog
 import android.app.Dialog
-import android.app.DownloadManager
-import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
+import android.provider.Settings
 import android.util.Base64
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
-import android.widget.Toast
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -30,10 +33,12 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import com.guardy.guardyapp.utils.TimeFormatterUtil
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
+private const val FILE_PICKER_REQUEST_CODE = 123
 class NotificationDetailFragment : Fragment() {
     private lateinit var alert: NotificationItem.Alert
     private val navigationArgs: NotificationDetailFragmentArgs by navArgs()
@@ -72,7 +77,7 @@ class NotificationDetailFragment : Fragment() {
             onDownloadClicked = { fileData ->
                 // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
                 // Realiza la lógica para expandir la imagen en pantalla completa
-                downloadFile(fileData) }) }
+                downloadButtonPressed(fileData) }) }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
@@ -99,7 +104,8 @@ class NotificationDetailFragment : Fragment() {
 
 
             textAlertName.text = alert.routineName
-            alertActivationTime.text = alert.executionTime
+            alertActivationTime.text = TimeFormatterUtil.convertTimestampToUserTimezone(alert.executionTime)
+
             alertActivationType.text = when (alert.alarmStatus) {
                 AlarmStatus.ACTIVE -> getString(R.string.alert_status_active)
                 AlarmStatus.CANCELED -> getString(R.string.alert_status_canceled)
@@ -123,9 +129,14 @@ class NotificationDetailFragment : Fragment() {
             // navigate to map fragment, send alarm id as parameter
             val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(alert.alarmId)
             this.findNavController().navigate(action)
-
-
         }
+
+        binding.showTimeline.setOnClickListener {
+            // navigate to timeline fragment, send alarm id as parameter
+            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(alert.alarmId)
+            this.findNavController().navigate(action)
+        }
+
     }
 
     // Agrega esta función para expandir la imagen
@@ -171,6 +182,12 @@ class NotificationDetailFragment : Fragment() {
         val path = Environment.getExternalStoragePublicDirectory(directory)
         val file = File(path, fileName)
 
+        if (file.exists()) {
+            // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
+            guardyAlertDialog.showErrorMessage("Aviso","Ya tienes el archivo descargado en tu celular.",requireContext())
+            return
+        }
+
         try {
             val fileWithExtension = File(path, fileName + validFileExtension)
             FileOutputStream(fileWithExtension).use { fileOutputStream ->
@@ -184,7 +201,79 @@ class NotificationDetailFragment : Fragment() {
         }
     }
 
+    fun downloadButtonPressed(fileData: FileData) {
+        val permissions = arrayOf(
+            Manifest.permission.READ_MEDIA_AUDIO,
+            Manifest.permission.READ_MEDIA_IMAGES,
+            Manifest.permission.READ_MEDIA_VIDEO
+        )
+        val granted = PackageManager.PERMISSION_GRANTED
 
+        val permissionNotGranted = permissions.any {
+            ContextCompat.checkSelfPermission(requireContext(), it) != granted
+        }
+
+        if (permissionNotGranted) {
+            if (shouldShowRequestPermissionRationale(permissions)) {
+                showPermissionExplanationDialog()
+            } else {
+                requestPermissions(permissions, FILE_PICKER_REQUEST_CODE)
+            }
+        } else {
+            downloadFile(fileData)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == FILE_PICKER_REQUEST_CODE) {
+            if (!(grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED })) {
+                showPermissionDeniedDialog()
+            }
+        }
+    }
+
+    private fun shouldShowRequestPermissionRationale(permissions: Array<String>): Boolean {
+        return permissions.any { shouldShowRequestPermissionRationale(it) }
+    }
+
+    private fun showPermissionExplanationDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Necesitamos permisos")
+            .setMessage("Para descargar archivos, necesitamos acceso a archivos multimedia.")
+            .setPositiveButton("Solicitar Permisos") { _, _ ->
+                requestPermissions(
+                    arrayOf(
+                        Manifest.permission.READ_MEDIA_AUDIO,
+                        Manifest.permission.READ_MEDIA_IMAGES,
+                        Manifest.permission.READ_MEDIA_VIDEO
+                    ),
+                    FILE_PICKER_REQUEST_CODE
+                )
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showPermissionDeniedDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Permisos Denegados")
+            .setMessage("No se otorgaron los permisos necesarios para descargar archivos.")
+            .setPositiveButton("Abrir Configuración") { _, _ ->
+                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                intent.data = Uri.parse("package:" + requireContext().packageName)
+                startActivity(intent)
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
 
 
 }

@@ -12,7 +12,7 @@ import kotlinx.coroutines.launch
 import java.util.Timer
 import java.util.TimerTask
 
-class MapRepository {
+class MapRepository(private val locationService: LocationService) {
     private val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
     private val allLocations: MutableList<UserLiveData> = mutableListOf()
     private lateinit var timer : Timer
@@ -71,6 +71,9 @@ class MapRepository {
             }
 
             if (response.isSuccessful) {
+                if (sendOutOfBound){
+                    locationService.triggerAlarmOnDB()
+                }
                 allLocations.addAll(allLocationsCurrent)
                 allLocationsCurrent.clear()
             } else {

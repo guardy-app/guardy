@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <data>
+        <variable
+            name="contactDetailDialogFragment"
+            type="com.guardy.guardyapp.ui.contacts.ContactDetailDialog" />
+        <variable
+            name="contactsViewModel"
+            type="com.guardy.guardyapp.ui.contacts.ContactsViewModel" />
+    </data>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/titleContactDetail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/title_contact_detail"
+                style="@style/TitleStandardText"
+                android:layout_marginTop="20dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/titleContactName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/contact_name"
+                style="@style/SubtitleStandardText"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="10dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/contactName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/StandardText"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/titleContactLastname"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/contact_lastname"
+                style="@style/SubtitleStandardText"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="10dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/contactLastname"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/StandardText"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/titleContactMail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/contact_mail"
+                style="@style/SubtitleStandardText"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="10dp"/>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/contactMail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                style="@style/StandardText"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="4dp"
+                android:gravity="top|start"
+                android:minLines="1"
+                android:scrollbars="vertical"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="8dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_cancel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/button_cancel"
+                    android:padding="12dp"
+                    android:onClick="@{() -> contactDetailDialogFragment.dismiss()}"
+                    style="@style/StandardButton"
+                    android:backgroundTint="@color/gray"
+
+                    android:textAlignment="center"/>
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="0dp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/button_delete_routine"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/button_delete_routine"
+                    android:padding="12dp"
+                    android:backgroundTint="@color/red_trigger"
+                    android:onClick="@{() -> contactDetailDialogFragment.showDeleteContactDialog()}"
+                    style="@style/StandardButton"
+                    android:textAlignment="center"/>
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </ScrollView>
+</layout>

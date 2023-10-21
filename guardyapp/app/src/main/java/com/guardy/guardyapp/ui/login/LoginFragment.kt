@@ -52,7 +52,7 @@ class LoginFragment:Fragment(){
     
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        hideMenu()
+        
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             loginViewModel = viewModel
@@ -60,25 +60,6 @@ class LoginFragment:Fragment(){
         }
 
     }
-
-    private fun hideMenu() {
-        val menuHost: MenuHost = requireActivity()
-        menuHost.addMenuProvider(object : MenuProvider {
-            override fun onPrepareMenu(menu: Menu) {
-                val logoutMenuItem = menu.findItem(R.id.action_menu)
-                logoutMenuItem.isVisible = false
-            }
-
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return true
-            }
-
-        }, viewLifecycleOwner, Lifecycle.State.RESUMED)
-    }
-
     override fun onStart() {
         super.onStart()
         Log.d("LoginFragment", "onStart")

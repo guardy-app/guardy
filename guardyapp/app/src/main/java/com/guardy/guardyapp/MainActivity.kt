@@ -5,115 +5,109 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.util.Log
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
+import android.view.View
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import androidx.core.view.MenuProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
-import androidx.navigation.ui.setupWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.ui.maps.LocationService
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
-    private val PERMISSION_REQUEST_CODE = 112
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        //Defaulteo como app theme único el blanco
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+
         initializeBinding()
         setupNavigation()
         initializeTokenManager()
         setupBottomNavigationBar()
         createNotificationChannel()
         createNotificationLocationChannel()
-        setupMenu()
+        createNotificationChannelSelfAlarm()
 
         ActivityCompat.requestPermissions(
             this,
             arrayOf(
-                Manifest.permission.ACCESS_COARSE_LOCATION,
-                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.READ_CALL_LOG,
             ),
-            0
+            REQUEST_CODE_READ_CALL_LOG
         )
+
+
     }
+
+    override fun onBackPressed() {
+        when (navController.currentDestination?.id) {
+            navController.graph.startDestinationId,
+            R.id.navigation_routine_activated,
+            R.id.navigation_routine_post_activated,
+            R.id.navigation_login-> finish()
+            else -> super.onBackPressed()
+        }
+    }
+
+
+    private fun createNotificationChannelSelfAlarm() {
+        val notificationManager = getSystemService(NotificationManager::class.java)
+        Log.d("CREATED NOTIFICATION MANAGER: ", notificationManager.toString())
+        notificationManager?.createNotificationChannel(
+            NotificationChannel(
+                "self_guardy_alarms",
+                "Disparo de alarmas propias",
+                NotificationManager.IMPORTANCE_HIGH,
+            ),
+        )
+
+    }
+
     private fun createNotificationLocationChannel(){
-        if(Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                "location",
-                "Location",
-                NotificationManager.IMPORTANCE_LOW
-            )
-            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            notificationManager.createNotificationChannel(channel)
-        }
+        val channel = NotificationChannel(
+            "location",
+            "Location",
+            NotificationManager.IMPORTANCE_LOW
+        )
+        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.createNotificationChannel(channel)
     }
+
     fun initializeLocation(alarmId: String){
-        Log.d("LocationViewModel", "initializeLocation")
-        Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
-            action = LocationService.ACTION_START
-            startService(this)
+
+        // TODO: temporal fix
+        if (ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.d("LocationViewModel", "initializeLocation")
+            Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
+                action = LocationService.ACTION_START
+                startService(this)
+            }
         }
     }
+
     fun stopLocationUpdates() {
         Intent(applicationContext, LocationService::class.java).apply {
             action = LocationService.ACTION_STOP
             startService(this)
         }
-    }
-    private fun obtenerPorcentajeDeBateria(context: Context): Int {
-        val batteryStatus: Intent? = IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { intentFilter ->
-            context.registerReceiver(null, intentFilter)
-        }
-        val level = batteryStatus?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
-        val scale = batteryStatus?.getIntExtra(BatteryManager.EXTRA_SCALE, -1) ?: -1
-
-        return if (level != -1 && scale != -1) {
-            (level * 100 / scale.toFloat()).toInt()
-        } else {
-            0
-        }
-    }
-
-    private fun setupMenu() {
-        // Add menu items without overriding methods in the Activity
-
-        addMenuProvider(object : MenuProvider {
-
-            override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
-                // Add menu items here
-                menuInflater.inflate(R.menu.settings_menu, menu)
-            }
-
-            override fun onMenuItemSelected(menuItem: MenuItem): Boolean {
-                return when (menuItem.itemId) {
-                    R.id.action_menu -> {
-                        // Maneja la selección del ícono de configuración aquí
-                        // Puedes abrir la pantalla de configuración u realizar otra acción
-                        navController.navigate(R.id.navigation_menu)
-                        true
-                    }
-
-                    else -> false
-                }
-            }
-        })
     }
 
     fun checkAndRequestNotificationPermission() {
@@ -195,12 +189,12 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        if (Build.VERSION.SDK_INT >= 32) {
             if (!shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
                 // Show a dialog explaining why the permission is needed
                 val builder = AlertDialog.Builder(this)
                 builder.setTitle("Permiso para acceder a tu ubicacion")
-                builder.setMessage("Necistamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
+                builder.setMessage("Necesitamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
                 builder.setPositiveButton("OK") { dialog, _ ->
                     dialog.dismiss()
                     Log.d(PERMISSION_TAG, "REQUESTING PERMISSION")
@@ -210,9 +204,6 @@ class MainActivity : AppCompatActivity() {
                     dialog.dismiss()
                 }
                 builder.show()
-            } else {
-                // Directly request for required permissions
-                requestLocationPermission()
             }
         }
     }
@@ -245,8 +236,18 @@ class MainActivity : AppCompatActivity() {
         )
 
         setupActionBarWithNavController(navController, appBarConfiguration)
-        navView.setupWithNavController(navController)
+
+        // Lógica para mostrar u ocultar la barra de navegación basada en el fragmento actual
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            val shouldShowNavBar = destination.id in setOf(R.id.navigation_home, R.id.navigation_notifications, R.id.navigation_contacts)
+            if (shouldShowNavBar) {
+                navView.visibility = View.VISIBLE
+            } else {
+                navView.visibility = View.GONE
+            }
+        }
     }
+
 
     private fun initializeBinding() {
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -320,12 +321,22 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    fun dontShowBackIcon(show: Boolean) {
+        Log.d("MainActivity", "dontShowBackIcon: $show")
+        if (show) {
+            supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        } else {
+            supportActionBar?.setDisplayHomeAsUpEnabled(false)
+        }
+    }
+
+
     /**
      * Aparentemente esto soluciona el tema de que aprietes home desde cualquier lado, y efectivamente te mande a home,
      * temo igual porque puede pasar que las pantallas en donde hayas estado antes no las destruya y coma memoria
      */
     private fun setupBottomNavigationBar() {
-        binding.navView.setOnNavigationItemSelectedListener { item ->
+        binding.navView.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.navigation_home -> {
                     // Navega a la pantalla de inicio
@@ -347,10 +358,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
     companion object {
         private const val TAG = "MainActivity"
         private const val PERMISSION_TAG = "MainActivity_Permission"
-        const val LOCATION_PERMISSION_REQUEST_CODE = 1
-
+        private const val LOCATION_PERMISSION_REQUEST_CODE = 1
+        private const val PERMISSION_REQUEST_CODE = 112
+        private const val REQUEST_CODE_READ_CALL_LOG = 113
     }
 }

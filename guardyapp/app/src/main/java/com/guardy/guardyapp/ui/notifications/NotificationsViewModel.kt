@@ -5,12 +5,13 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.NotificationEventHolder
+import com.guardy.guardyapp.services.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.guardy.guardyapp.utils.KeystoreUtils
@@ -22,6 +23,10 @@ class NotificationsViewModel : ViewModel() {
 
     private val _notificationItems = MutableLiveData<List<NotificationItem>>()
     val notificationItems: LiveData<List<NotificationItem>> get() = _notificationItems
+
+    private val _userLiveData = MutableLiveData<List<UserLiveData>>()
+    private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<List<UserLiveData>>>()
+    val retrieveStatus: LiveData<GuardyTransactionResult<List<UserLiveData>>> get() = _retrieveStatus
 
     val alerts get() = _notificationItems.value?.filterIsInstance<NotificationItem.Alert>()
     val friendRequests get() = _notificationItems.value?.filterIsInstance<NotificationItem.FriendRequest>()
@@ -220,6 +225,25 @@ class NotificationsViewModel : ViewModel() {
                 "ACTIVE"
             ),
         )
+    }
+
+    fun fetchLocation(alertid : String){
+        _retrieveStatus.value = GuardyTransactionResult.Loading
+        viewModelScope.launch {
+            val res = ServerApi.retrofitService.getLocationList(
+                "Bearer ${
+                    TokenManager.getToken().toString()
+                }",
+                alertid
+            )
+
+            if (res.isSuccessful) {
+                _userLiveData.value = res.body()
+                _retrieveStatus.value = GuardyTransactionResult.Success(res.body()!!)
+            } else {
+                _retrieveStatus.value = GuardyTransactionResult.UserError(res.message())
+            }
+        }
     }
 
 

@@ -3,15 +3,6 @@ package com.guardy.guardyapp.model
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
-enum class AlarmStatus {
-    ACTIVE,
-    CANCELED,
-    MANUALLY_TRIGGERED,
-    TIME_TRIGGERED,
-    LOCATION_TRIGGERED,
-    SOLVED,
-}
-
 sealed class NotificationItem {
     data class Header(val title: String) : NotificationItem()
 

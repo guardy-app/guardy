@@ -12,225 +12,257 @@
             type="com.guardy.guardyapp.ui.notifications.NotificationsViewModel" />
     </data>
 
-    <ScrollView
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <ScrollView
+            android:id="@+id/scrollView"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/titleAlertContactData"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/title_alert_contact_data"
+                        style="@style/TitleStandardText"
+                        android:layout_marginTop="20dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertUsername"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nombre"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="10dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/textAlertUsername"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/StandardText"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertUserEmail"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mail"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginStart="10dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/textAlertUserEmail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/StandardText"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="10dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"/>
+
+                    <View
+                        android:id="@+id/lineView"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#555555"
+                    />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/titleRoutineInformation"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Información de la rutina:"
+                        style="@style/TitleStandardText"
+                        android:layout_marginTop="20dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Nombre"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="10dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/textAlertName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/StandardText"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="10dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertActivationTimeTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Horario de activacion"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginStart="10dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertActivationTime"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/StandardText"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="10dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertActivationTypeTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Tipo de activación"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginStart="10dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertActivationType"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/StandardText"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="10dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"/>
+
+                    <View
+                        android:id="@+id/lineView2"
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="8dp"
+                        android:background="#555555"/>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/detailsGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="visible">  <!-- set to "gone" to hide, "visible" to show -->
+
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertSpecificDetailsTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Detalles compartidos"
+                        style="@style/TitleStandardText"
+                        android:layout_marginTop="20dp"/>
+
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertSpecificDetailsTextTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Texto"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginStart="10dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertSpecificDetailsText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        style="@style/StandardText"
+                        android:layout_marginTop="4dp"
+                        android:layout_marginStart="10dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertFilesTextTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Archivos"
+                        style="@style/SubtitleStandardText"
+                        android:layout_marginTop="10dp"
+                        android:layout_marginStart="10dp"/>
+
+                    <androidx.recyclerview.widget.RecyclerView
+                        android:id="@+id/recyclerView"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:layout_marginTop="16dp"
+                        android:layout_marginStart="16dp"
+                        android:layout_marginEnd="16dp"
+                        android:layout_marginBottom="16dp"/>
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/decryptingError"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Hubo un error al obtener los detalles de la alerta."
+                        style="@style/StandardText"
+                        android:layout_marginTop="20dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:orientation="horizontal"
+            android:padding="8dp">
 
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/titleAlertContactData"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/title_alert_contact_data"
-                style="@style/TitleStandardText"
-                android:layout_marginTop="20dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertUsername"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Nombre"
-                style="@style/SubtitleStandardText"
-                android:layout_marginStart="10dp"
-                android:layout_marginTop="10dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/textAlertUsername"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/StandardText"
-                android:layout_marginStart="10dp"
-                android:layout_marginTop="4dp"
-                android:gravity="top|start"
-                android:minLines="1"
-                android:scrollbars="vertical"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertUserEmail"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Mail"
-                style="@style/SubtitleStandardText"
-                android:layout_marginTop="10dp"
-                android:layout_marginStart="10dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/textAlertUserEmail"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/StandardText"
-                android:layout_marginTop="4dp"
-                android:layout_marginStart="10dp"
-                android:gravity="top|start"
-                android:minLines="1"
-                android:scrollbars="vertical"/>
-
-            <View
-                android:id="@+id/lineView"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="8dp"
-                android:background="#555555"
-            />
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/titleRoutineInformation"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Información de la rutina:"
-                style="@style/TitleStandardText"
-                android:layout_marginTop="20dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertName"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Nombre"
-                style="@style/SubtitleStandardText"
-                android:layout_marginStart="10dp"
-                android:layout_marginTop="10dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/textAlertName"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/StandardText"
-                android:layout_marginTop="4dp"
-                android:layout_marginStart="10dp"
-                android:gravity="top|start"
-                android:minLines="1"
-                android:scrollbars="vertical"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertActivationTimeTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Horario de activacion"
-                style="@style/SubtitleStandardText"
-                android:layout_marginTop="10dp"
-                android:layout_marginStart="10dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertActivationTime"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/StandardText"
-                android:layout_marginTop="4dp"
-                android:layout_marginStart="10dp"
-                android:gravity="top|start"
-                android:minLines="1"
-                android:scrollbars="vertical"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertActivationTypeTitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Tipo de activación"
-                style="@style/SubtitleStandardText"
-                android:layout_marginTop="10dp"
-                android:layout_marginStart="10dp"/>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/alertActivationType"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                style="@style/StandardText"
-                android:layout_marginTop="4dp"
-                android:layout_marginStart="10dp"
-                android:gravity="top|start"
-                android:minLines="1"
-                android:scrollbars="vertical"/>
-
-            <View
-                android:id="@+id/lineView2"
-                android:layout_width="match_parent"
-                android:layout_height="1dp"
-                android:layout_marginTop="8dp"
-                android:background="#555555"/>
-
-            <LinearLayout
-                android:id="@+id/detailsGroup"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="visible">  <!-- set to "gone" to hide, "visible" to show -->
-
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/alertSpecificDetailsTitle"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/showMapButton"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Detalles compartidos"
-                    style="@style/TitleStandardText"
-                    android:layout_marginTop="20dp"/>
+                    android:layout_weight="1"
+                    android:text="Mostrar Mapa"
+                    android:padding="12dp"
+                    style="@style/StandardButton"
+                    android:textAlignment="center"/>
+                <View
+                    android:layout_width="8dp"
+                    android:layout_height="0dp" />
 
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/alertSpecificDetailsTextTitle"
-                    android:layout_width="wrap_content"
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/showTimeline"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="Texto"
-                    style="@style/SubtitleStandardText"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginStart="10dp"/>
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/alertSpecificDetailsText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    style="@style/StandardText"
-                    android:layout_marginTop="4dp"
-                    android:layout_marginStart="10dp"
-                    android:gravity="top|start"
-                    android:minLines="1"
-                    android:scrollbars="vertical"/>
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/alertFilesTextTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Archivos"
-                    style="@style/SubtitleStandardText"
-                    android:layout_marginTop="10dp"
-                    android:layout_marginStart="10dp"/>
-
-                <androidx.recyclerview.widget.RecyclerView
-                    android:id="@+id/recyclerView"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:layout_marginTop="16dp"
-                    android:layout_marginStart="16dp"
-                    android:layout_marginEnd="16dp"
-                    android:layout_marginBottom="16dp"/>
-
-            </LinearLayout>
-
-            <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/decryptingError"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Hubo un error al obtener los detalles de la alerta."
-                style="@style/StandardText"
-                android:layout_marginTop="20dp"
-                android:visibility="invisible"
-                />
-
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/showMapButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Mostrar Mapa"
-                style="@style/StandardButton"
-                android:layout_marginTop="16dp"
-                android:layout_gravity="center_horizontal"/>
-
+                    android:layout_weight="1"
+                    android:text="Timeline"
+                    android:padding="12dp"
+                    style="@style/StandardButton"
+                    android:textAlignment="center"/>
         </LinearLayout>
 
-    </ScrollView>
+    </LinearLayout>
 </layout>

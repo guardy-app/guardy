@@ -82,10 +82,11 @@ class Alarm(Base):  # pylint: disable=R0903
     def trigger(self, session: Session, ses_client: SESClient, trigger_type=AlarmStatus.MANUALLY_TRIGGERED) -> None:
         # TODO: ojo con ses_client, no se para que se usa asi que lo estoy pasando como None en algunos casos
 
+        print(f"Triggering alarm {self.id}. Status: {self.status}, new status: {trigger_type}")
         if self.is_triggered():
             print("Alarm already triggered. Skipping")
             return
-        
+
         self.execution_time = datetime.utcnow()
         print(f"Notifying to {self.routine.associated_friends(session=session)}")
         for friend in self.routine.associated_friends(session=session):

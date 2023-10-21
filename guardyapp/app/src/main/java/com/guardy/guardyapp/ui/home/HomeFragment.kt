@@ -1,8 +1,12 @@
 package com.guardy.guardyapp.ui.home
 
+import android.annotation.SuppressLint
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
@@ -42,10 +46,37 @@ class HomeFragment : Fragment() {
         )
     }
 
+    override fun onStart() {
+        super.onStart()
+        Log.d("HomeFragment", "onStart")
+        // Desactivar barra de navegación y boton de atras
+        val ac = activity as MainActivity
+        ac.dontShowBackIcon(false)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
+        setHasOptionsMenu(true)
     }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        super.onCreateOptionsMenu(menu, inflater)
+        inflater.inflate(R.menu.settings_menu, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_menu -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToMenu()
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
+    }
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -61,6 +92,7 @@ class HomeFragment : Fragment() {
         return binding.root
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         Log.d("HomeFragment", "onViewCreated")
@@ -71,14 +103,28 @@ class HomeFragment : Fragment() {
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
         }
 
-
         routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
             if (alarms.isNotEmpty()) {
+                Log.d("HomeFragment", "GetAllActiveAlarms is not empty")
+
                 // Go to activated routine screen, pass alarm and routine as argument
                 val alarm = alarms[0]
-                Log.d("HomeFragment", "Alarm activated found: $alarm")
-                val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
-                this.findNavController().navigate(action)
+
+                if (alarm.isTriggered()){
+                    Log.d("HomeFragment", "Alarm is triggered")
+                    val action = HomeFragmentDirections.actionNavigationHomeToRoutinePostActivated(alarms[0].alarmId, alarms[0].routineId)
+                    this.findNavController().navigate(action)
+                    return@observe
+                }
+
+                if (alarm.isActive()){
+                    Log.d("HomeFragment", "Alarm is active")
+                    val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
+                    this.findNavController().navigate(action)
+                    return@observe
+                }
+
+                Log.d("HomeFragment", "ERROR? Alarm is not triggered or active")
 
             }
         }
@@ -86,6 +132,7 @@ class HomeFragment : Fragment() {
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
+
         val adapter = RoutineAdapter(true) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
@@ -120,16 +167,18 @@ class HomeFragment : Fragment() {
     }
 
     fun dummyAction(){
-        val ac = activity as MainActivity
-        if (activity is MainActivity) {
-            Log.d("RoutinActivatedFragmet", "Init Location on ActiveAlarm")
-            ac.initializeLocation("ac2a2f40-f99c-46d4-b7c6-526a4a3651f3")
-        }
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_home_to_timelineFragment)
     }
 
     fun goToCreateRoutines(){
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
+    }
+
+    fun goToMenu(){
+        val navController = findNavController()
+        navController.navigate(R.id.action_navigation_home_to_navigation_menu)
     }
     fun viewMap(){
         val navController = findNavController()

@@ -10,11 +10,11 @@ from sqlalchemy.orm import Session, relationship, validates
 
 import db.models.friendship
 import db.models.friendship_request
+import db.models.password_reset_request
 import db.models.position
 from db.types.password import Password, PasswordHash
 
 from . import Base, guardy_models, metadata_obj
-
 
 users_table = Table(
     "users",
@@ -48,11 +48,17 @@ class User(Base):  # pylint: disable=R0903
     friendship_requests: List["db.models.friendship_request.FriendshipRequest"] = field(
         init=False
     )
+    password_reset_requests: List[
+        "db.models.password_reset_request.PasswordResetRequest"
+    ] = field(init=False)
 
     __mapper_args__ = {  # type: ignore
         "properties": {
             "routines": relationship("Routine", uselist=True),
             "friendship_requests": relationship("FriendshipRequest", uselist=True),
+            "password_reset_requests": relationship(
+                "PasswordResetRequest", uselist=True
+            ),
         }
     }
 
@@ -67,7 +73,7 @@ class User(Base):  # pylint: disable=R0903
     def friends(self, session: Session) -> List["User"]:
         frs = []
         for friendship in db.models.friendship.Friendship.list_by_user_id(
-                self.id, session
+            self.id, session
         ):
             if friendship.user_id_2 == self.id:
                 frs.append(friendship.user_1)

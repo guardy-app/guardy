@@ -14,141 +14,134 @@
             type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
     </data>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/active_routine"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginEnd="15dp"
+            android:layout_marginTop="15dp"
+            android:text="Rutina Activada"
+            android:textAlignment="center"
+            style="@style/BigTitleStandardTextAnother"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginTop="15dp"
+            android:background="@drawable/rounded_gray_background"
+            android:orientation="vertical"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/active_routine">
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/text_Fav_Routines"
-                android:layout_width="0dp"
+                android:id="@+id/button_active_routine"
+                style="@style/TitleStandardTextWithBackgroundBig"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="30dp"
-                android:text="@string/go_to_all_routines"
-                style="@style/TitleStandardText"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_to_routines"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_marginStart="20dp"
                 android:layout_marginTop="15dp"
-                android:layout_marginStart="195dp"
-                android:onClick="@{() -> routineActivatedFragment.goToViewAllRoutines()}"
-                android:text="@string/button_to_routines"
-                android:textAlignment="center"
-                style="@style/StandardButton"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
-                app:layout_constraintTop_toTopOf="parent"  />
+                android:layout_marginEnd="20dp"
+                android:text="@string/routine_activated_name" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="?android:attr/dividerHorizontal"
+                android:layout_marginTop="8dp" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/info_routine_activated"
-                android:layout_width="0dp"
+                android:id="@+id/type_alarm_question"
+                style="@style/TitleStandardTextWithBackground"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
-                android:text="Informacion sobre activacion automatica:"
-                style="@style/TitleStandardText"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/button_active_routine" />
+                android:layout_marginTop="10dp"
+                android:text="Tipo de alarma:" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/type_alarm_answer"
+                style="@style/TitleStandardTextWithBackgroundWithoutBold"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="7dp"
+                android:text="algun tipo" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/is_time_based"
-                android:layout_width="0dp"
+                style="@style/TitleStandardTextWithBackground"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
-                android:text="Disparacion automatica en:"
-                style="@style/StandardText"
-                app:layout_constraintBottom_toBottomOf="@+id/countdownTimer"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
-
-
+                android:layout_marginTop="7dp"
+                android:text="Disparacion automatica en:" />
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/countdownTimer"
-                android:layout_width="wrap_content"
+                style="@style/TitleStandardTextWithBackgroundWithoutBold"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="00:00"
-                style="@style/StandardText"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toEndOf="@+id/is_time_based"
-                app:layout_constraintTop_toBottomOf="@+id/info_routine_activated" />
-
+                android:layout_marginStart="30dp"
+                android:layout_marginTop="7dp"
+                android:text="00:00" />
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/is_location_based"
-                android:layout_width="0dp"
+                android:id="@+id/share_current_location_question"
+                style="@style/TitleStandardTextWithBackground"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="28dp"
-                android:text="Deteccion de desvio: deshabilitado"
-                style="@style/StandardText"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/is_time_based" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_active_routine"
+                android:layout_marginTop="7dp"
+                android:text="Ubicación en tiempo real:" />
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/share_current_location_answer"
+                style="@style/TitleStandardTextWithBackgroundWithoutBold"
                 android:layout_width="match_parent"
-                android:layout_height="84dp"
-                android:layout_marginStart="15dp"
-                android:layout_marginEnd="15dp"
-                android:layout_marginTop="15dp"
-                android:onClick="@{() -> routineActivatedFragment.showDetailRoutine()}"
-                android:text="@string/routine_activated_name"
-                android:textAlignment="center"
-                style="@style/BigButton"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/button_to_routines" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_trigger_alarm"
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="360dp"
-                android:layout_marginEnd="15dp"
-                android:onClick="@{() -> routineActivatedFragment.triggerAlarm()}"
-                android:padding="40dp"
-                android:text="@string/button_trigger_alarm"
-                android:textAlignment="center"
-                android:backgroundTint="@color/green_trigger"
-                style="@style/BigButton"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+                android:layout_marginStart="28dp"
+                android:layout_marginTop="7dp"
+                android:layout_marginBottom="20dp"
+                android:text="Deshabilitado" />
+        </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_disabled_alarm"
-                android:layout_width="270dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="15dp"
-                android:layout_marginTop="540dp"
-                android:layout_marginEnd="15dp"
-                android:onClick="@{() -> routineActivatedFragment.desactiveAlarm()}"
-                android:padding="20dp"
-                android:text="@string/button_desactive_alarm"
-                android:textAlignment="center"
-                android:backgroundTint="@color/red_trigger"
-                style="@style/BigButton"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_trigger_alarm"
+            android:layout_width="280dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginTop="360dp"
+            android:layout_marginEnd="15dp"
+            android:padding="16dp"
+            android:text="Manten 3 segundos para disparar"
+            android:textAlignment="center"
+            android:backgroundTint="@color/red_trigger"
+            style="@style/BigButton"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
 
-
-
-            <SeekBar
-                android:id="@+id/myseek"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="48dp"
-                android:layout_marginEnd="48dp"
-                android:thumb="@drawable/custom_slider_thumb"
-                android:progressDrawable="@drawable/custom_seekbar_style"
-                android:max="100"
-                android:splitTrack="true"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/button_disabled_alarm" />
-
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_disabled_alarm"
+            android:layout_width="270dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="15dp"
+            android:layout_marginTop="540dp"
+            android:layout_marginEnd="15dp"
+            android:padding="20dp"
+            android:text="@string/button_desactive_alarm"
+            android:textAlignment="center"
+            android:backgroundTint="@color/gray"
+            android:onClick="@{() -> routineActivatedFragment.deactivedAlarm()}"
+            style="@style/BigButton"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>

@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.network
 
+import android.text.GetChars
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
@@ -9,6 +10,8 @@ import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
 import com.guardy.guardyapp.network.firebase_token.FirebaseTokenUpdateResponse
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
+import com.guardy.guardyapp.network.forbiddenPassword.CreateResetPasswordRequest
+import com.guardy.guardyapp.network.forbiddenPassword.UpdatePasswordRequest
 import com.guardy.guardyapp.network.login.LoginResponse
 import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
@@ -74,6 +77,10 @@ private val retrofit = Retrofit.Builder()
  * A public interface that exposes the [getRoutines] method
  */
 interface ServerApiService {
+
+    @GET("users/")
+    suspend fun getUsers(
+        @Header("Authorization") authorization: String): Response<GetUserResponse>
 
     /**
      ** SIGNUP
@@ -226,6 +233,20 @@ interface ServerApiService {
         @Path("id") id: String) : Response<FriendResponse>
 
 
+    /**
+     * CREATE RESET PASSWORD
+     */
+    @POST("users/password-reset")
+    suspend fun postCreateResetPassword(
+        @Body createResetPasswordRequest: CreateResetPasswordRequest) : Response<Int>
+
+    /**
+     * UPDATE RESET PASSWORD CONTACTOS
+     */
+    @PUT("users/password-reset")
+    suspend fun putUpdateResetPassword(
+        @Body updatePasswordRequest: UpdatePasswordRequest) : Response<String>
+
 
     @PUT("firebase_token/")
     suspend fun putFirebaseToken(
@@ -233,6 +254,9 @@ interface ServerApiService {
         @Body updateTokenRequest: UpdateTokenRequest
     ) : Response<FirebaseTokenUpdateResponse>
 
+
+    @PUT("users/pin/{newPin}")
+    fun updatePIN(s: String, newPin: String): Response<String>
 
     @PUT("users/public-key/")
     suspend fun putPublicKey(
@@ -272,15 +296,7 @@ interface ServerApiService {
         @Path("alarm_id") alarmId: String) : Response<List<UserLiveData>>
 
 
-    /**
-     * TODO --> Ver como encarar esto
-     */
-    @Multipart
-    @POST("upload-file/") // Reemplaza "upload-file/" con la URL real en tu servidor para cargar archivos
-    suspend fun uploadFile(
-        @Header("Authorization") authorization: String,
-        @Part filePart: MultipartBody.Part
-    )// : Response<UploadResponse>
+
 
 
 }

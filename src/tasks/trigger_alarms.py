@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 import db.models
 from common.aws import AWS
 from db.db_session_creator import db_session_decorator
-from db.models.alarm import Alarm
+from db.models.alarm import Alarm, AlarmStatus
 
 
 @db_session_decorator
@@ -20,6 +20,7 @@ def trigger_alarms(aws: AWS, db_session: Session) -> None:
             alarm.trigger(
                 session=db_session,
                 ses_client=ses_client,
+                trigger_type=AlarmStatus.TIME_TRIGGERED,
             )
             print(f"triggered alarm {alarm.id}")
 
