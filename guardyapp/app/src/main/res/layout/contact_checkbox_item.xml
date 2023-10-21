@@ -9,7 +9,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="50dp"
         android:orientation="horizontal"
         android:padding="10dp">
 
@@ -22,6 +22,7 @@
             android:layout_gravity="center_vertical"
             android:text="Mail del contacto"
             style="@style/CardTitleStandardText"
+            android:textSize="14sp"
             android:textColor="@color/black"
             android:gravity="top|start"
             android:minLines="1"
