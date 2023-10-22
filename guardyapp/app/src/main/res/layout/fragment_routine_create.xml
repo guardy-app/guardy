@@ -114,13 +114,13 @@
 
                     <com.google.android.material.switchmaterial.SwitchMaterial
                         android:id="@+id/alarm_type_ubication"
+                        style="@style/StandardText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
                         android:layout_weight="1"
                         android:onCheckedChanged="@{ (view, checked) -> routineCreateFragment.onSwitchCheckedChange(checked) }"
                         android:text="@string/alarm_type_ubication"
-                        style="@style/StandardText"
-                        android:layout_marginStart="10dp"
                         tools:ignore="UseSwitchCompatOrMaterialXml" />
 
                 </LinearLayout>
@@ -138,6 +138,7 @@
                     android:id="@+id/autoCompleteTextViewLayout"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
                     style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu">
 
                     <MultiAutoCompleteTextView

@@ -186,9 +186,11 @@ class RoutineCreateFragment : Fragment() {
             if (binding.alarmTypeUbication.isChecked){
                 val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToRoutineCreateSelectSafeLocations()
                 findNavController().navigate(action)
+                viewModel.toggleStateIsLocationBased.value = true
 
             }else{
                 goToRoutineCreate2()
+                viewModel.toggleStateIsLocationBased.value = false
             }
         }
     }
@@ -196,6 +198,7 @@ class RoutineCreateFragment : Fragment() {
     // Método para manejar el cambio de estado de los interruptores
     fun onSwitchCheckedChange(checked: Boolean) {
         if (checked) {
+            viewModel.toggleStateIsLocationBased.value = checked
             val permissionGranted =
                 ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
                         PackageManager.PERMISSION_GRANTED
@@ -210,6 +213,7 @@ class RoutineCreateFragment : Fragment() {
                     }
                     .setNegativeButton("Cancelar") { _, _ ->
                         binding.alarmTypeUbication.isChecked = false
+                        viewModel.toggleStateIsLocationBased.value = false
                     }
                     .show()
             }

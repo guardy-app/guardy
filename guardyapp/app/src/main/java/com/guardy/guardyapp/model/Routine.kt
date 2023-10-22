@@ -65,5 +65,7 @@ data class Routine(
     @ColumnInfo(name = "save_location_history")
     var shareLocationHistory: Boolean = false,
 
+    //var shareEvents: Boolean = false,
+
     )
 

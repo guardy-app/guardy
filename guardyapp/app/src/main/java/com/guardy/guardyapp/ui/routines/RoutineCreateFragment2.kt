@@ -22,6 +22,7 @@ import android.widget.ProgressBar
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -42,7 +43,7 @@ private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
 
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
-
+    private var isLocationBasedBool : Boolean = false
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -72,10 +73,30 @@ class RoutineCreateFragment2 : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.shareEvents.visibility = View.GONE
+
+        viewModel.toggleStateIsLocationBased.observe(viewLifecycleOwner) { isChecked ->
+            isLocationBasedBool = isChecked
+            if (isChecked) {
+                binding.shareLocationHistorySwitch.visibility = View.GONE
+                binding.shareEvents.visibility = View.VISIBLE
+            } else {
+                binding.shareEvents.visibility = View.GONE
+            }
+        }
 
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setShareLocationHistory(isChecked)
+            if (isChecked){
+                viewModel.setShareLocationHistory(isChecked)
+                binding.shareEvents.visibility = View.VISIBLE
+            } else {
+                binding.shareEvents.visibility = View.GONE
+            }
         }
+        binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
+           viewModel.setShareEvents(isChecked)
+        }
+
 
         // Crear la instancia del adaptador
         adapter = FileAdapter(
@@ -377,7 +398,10 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     fun onInfoConfigImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar más tu rutina.",requireContext())
+        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar parámetros extras.",requireContext())
+    }
+    fun onInfoEvents(){
+        guardyAlertDialog.showErrorMessage("Información", "Los eventos son todas las interacciones que tiene tu celular, como llamadas entrantes, porcentaje de bateria, conexiones wifi, etc",requireContext())
     }
 
     fun onInfoMultimImageClicked(){

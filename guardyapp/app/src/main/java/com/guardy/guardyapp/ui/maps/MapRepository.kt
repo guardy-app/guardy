@@ -15,12 +15,11 @@ import java.util.TimerTask
 class MapRepository(private val locationService: LocationService) {
     private val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
     private val allLocations: MutableList<UserLiveData> = mutableListOf()
-    private lateinit var timer : Timer
+    private val timer = Timer()
     var routineSafeLocation : RoutineSafeLocation? = null
 
     fun triggerLocation(frequency: Long) {
         Log.d("LocationTracking", "triggerLocation")
-        timer = Timer()
         val scope = CoroutineScope(Dispatchers.Default)
         timer.scheduleAtFixedRate(object : TimerTask() {
             override fun run() {

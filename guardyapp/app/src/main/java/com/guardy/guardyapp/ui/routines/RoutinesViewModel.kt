@@ -39,6 +39,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     val partialRoutineSafeLocation by lazy { MutableLiveData<RoutineSafeLocation>() }
 
+    val toggleStateIsLocationBased = MutableLiveData<Boolean>()
 
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
     val allRoutines: LiveData<List<Routine>> get() = _allRoutines
@@ -497,11 +498,13 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun setShareLocationHistory(checked: Boolean) {
         _partialRoutine.value!!.shareLocationHistory = checked
     }
+    fun setShareEvents(checked: Boolean) {
+        //_partialRoutine.value!!.shareEvents = checked
+    }
 
     fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
         partialRoutineSafeLocation.value = routineSafeLocation
     }
-
 
 }
 
