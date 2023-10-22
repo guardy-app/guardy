@@ -20,26 +20,28 @@ object TokenManager {
     // Lazily initialize the shared preferences instance
     private var sharedPreferences: SharedPreferences? = null
 
-    // Initialize the shared preferences instance (should be called in Application class or MainActivity)
-    fun initializeOld(context: Context) {
-        if (sharedPreferences == null) {
-            sharedPreferences = context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        }
-    }
-
     fun initialize(context: Context) {
         if (sharedPreferences == null) {
-            val masterKey = MasterKey.Builder(context)
-                .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-                .build()
+            try {
+                val masterKey = MasterKey.Builder(context)
+                    .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
+                    .build()
 
-            sharedPreferences = EncryptedSharedPreferences.create(
-                context,
-                PREF_NAME,
-                masterKey,
-                EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-                EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
-            )
+                sharedPreferences = EncryptedSharedPreferences.create(
+                    context,
+                    PREF_NAME,
+                    masterKey,
+                    EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+                    EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+                )
+            } catch (e: Exception) {
+                Log.e(
+                    "TokenManager",
+                    "Exception while initializing encrypted shared preferences: ${e.message}"
+                )
+                sharedPreferences =
+                    context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+            }
         }
     }
 
@@ -91,7 +93,10 @@ object TokenManager {
     }
 
     fun getFirebaseToken(): String? {
-        Log.d("TokenManager", "getFirebaseToken: ${sharedPreferences?.getString("firebaseToken", "")}")
+        Log.d(
+            "TokenManager",
+            "getFirebaseToken: ${sharedPreferences?.getString("firebaseToken", "")}"
+        )
         return sharedPreferences?.getString("firebaseToken", "")
     }
 
@@ -105,14 +110,21 @@ object TokenManager {
                     val response = ServerApi.retrofitService.putFirebaseToken(
                         "Bearer ${
                             getToken().toString()
-                        }", tokenRequest)
+                        }", tokenRequest
+                    )
                     if (response.isSuccessful) {
                         Log.d("TokenManager", "Successfully sent FCM token to server.")
                     } else {
-                        Log.e("TokenManager", "Failed to send FCM token to server: ${response.errorBody()}")
+                        Log.e(
+                            "TokenManager",
+                            "Failed to send FCM token to server: ${response.errorBody()}"
+                        )
                     }
                 } catch (e: Exception) {
-                    Log.e("TokenManager", "Exception while sending FCM token to server: ${e.message}")
+                    Log.e(
+                        "TokenManager",
+                        "Exception while sending FCM token to server: ${e.message}"
+                    )
                 }
             }
         }
