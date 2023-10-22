@@ -127,7 +127,7 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         if (event.subType.equals("CHARGING")) {
             holder.actualEventIcon.setImageResource(R.drawable.baseline_battery_charging_full_24)
         } else{
-            if (event.subType.equals("NOT_CHARGING")){
+            if (event.subType.equals("NOT_CHARGING") || event.subType.equals("PERC_CHANGE")){
                 holder.actualEventIcon.setImageResource(R.drawable.baseline_battery_alert_24)
             }
         }

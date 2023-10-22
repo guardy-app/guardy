@@ -88,22 +88,16 @@ class LocationService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "onStartCommand")
 
-        val sharedPreferences = getSharedPreferences("ServicePrefs", Context.MODE_PRIVATE)
+        getSharedPreferences("ServicePrefs", Context.MODE_PRIVATE)
 
         when (intent?.action) {
             ACTION_START -> {
-
                 alarmId = intent.getStringExtra("alarmId").toString()
-                sharedPreferences.edit().putBoolean("isServiceRunning", true).apply()
-                sharedPreferences.edit().putString("alarmId", intent.getStringExtra("alarmId"))
-                    .apply()
-
                 start()
             }
 
             ACTION_STOP -> {
                 stop()
-                sharedPreferences.edit().putBoolean("isServiceRunning", false).apply()
             }
         }
 
@@ -147,9 +141,12 @@ class LocationService : Service() {
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+        /*
         serviceScope.launch {
             newEvent(System.currentTimeMillis(), UserLiveDataEvent(EVENT.ROUTINE, "START", "Primer envio de datos disponible"))
         }
+
+         */
 
         locationClient
             .getLocationUpdates(5000L) // TODO: cada 5 segundos es muy poco, solo para testing
@@ -242,6 +239,15 @@ class LocationService : Service() {
 
     fun currentBatteryLevel(batteryPctInt: Int) {
         batteryLevel = batteryPctInt
+
+        // If battery level is multiple of 10, send an event
+        if (batteryPctInt % 10 == 0) {
+            val eventData = "Bateria al $batteryPctInt%"
+            val userLiveDataEvent = UserLiveDataEvent(EVENT.BATTERY_CHARGING, "PERC_CHANGE", eventData)
+            val epoch = System.currentTimeMillis()
+            newEvent(epoch, userLiveDataEvent)
+        }
+
     }
 
 

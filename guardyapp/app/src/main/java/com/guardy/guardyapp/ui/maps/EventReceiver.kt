@@ -44,7 +44,7 @@ class EventReceiver(private val locationService: LocationService) : BroadcastRec
         // if this is the first battery status update
         if (wasPreviouslyCharging == null || wasPreviouslyCharging != isCurrentlyCharging) {
             val chargingStatus = if (isCurrentlyCharging) "CHARGING" else "NOT_CHARGING"
-            val eventData = if (isCurrentlyCharging) "Carga de dispositivo iniciada." else "Carga de dispositivo interrumpida."
+            val eventData = if (isCurrentlyCharging) "Dispositivo cargando bateria." else "Dispositivo no cargando bateria."
             locationService.newEvent(epoch, UserLiveDataEvent(EVENT.BATTERY_CHARGING, chargingStatus, eventData))
         }
 
