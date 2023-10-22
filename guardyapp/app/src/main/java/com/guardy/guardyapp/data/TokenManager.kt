@@ -12,10 +12,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+
 object TokenManager {
     private const val PREF_NAME = "MyAppPrefs"
     private const val TOKEN_KEY = "token"
     private const val USER = "user"
+    private const val TAG = "TokenManager"
 
     // Lazily initialize the shared preferences instance
     private var sharedPreferences: SharedPreferences? = null
@@ -36,7 +38,7 @@ object TokenManager {
                 )
             } catch (e: Exception) {
                 Log.e(
-                    "TokenManager",
+                    TAG,
                     "Exception while initializing encrypted shared preferences: ${e.message}"
                 )
                 sharedPreferences =
@@ -47,34 +49,34 @@ object TokenManager {
 
     // Function to save the token
     fun saveToken(token: String) {
-        Log.d("TokenManager", "saveToken: $token")
+        Log.d(TAG, "saveToken: $token")
         sharedPreferences?.edit()?.putString(TOKEN_KEY, token)?.apply()
         putFirebaseTokenToServer()
     }
 
     // Function to retrieve the token
     fun getToken(): String? {
-        Log.d("TokenManager", "getToken: ${sharedPreferences?.getString(TOKEN_KEY, "")}")
+        Log.d(TAG, "getToken: ${sharedPreferences?.getString(TOKEN_KEY, "")}")
         return sharedPreferences?.getString(TOKEN_KEY, "")
     }
 
     fun saveUserId(token: String) {
-        Log.d("TokenManager", "saveUserId: $token")
+        Log.d(TAG, "saveUserId: $token")
         sharedPreferences?.edit()?.putString(USER, token)?.apply()
     }
 
     fun getUserId(): String {
-        Log.d("TokenManager", "getUserId: ${sharedPreferences!!.getString(USER, "")!!}")
+        Log.d(TAG, "getUserId: ${sharedPreferences!!.getString(USER, "")!!}")
         return sharedPreferences!!.getString(USER, "")!!
     }
 
     fun setDebugMode(debugMode: Boolean) {
-        Log.d("TokenManager", "setDebugMode: $debugMode")
+        Log.d(TAG, "setDebugMode: $debugMode")
         sharedPreferences?.edit()?.putBoolean("debugMode", debugMode)?.apply()
     }
 
     fun getDebugMode(): Boolean {
-        Log.d("TokenManager", "getDebugMode: ${sharedPreferences!!.getBoolean("debugMode", false)}")
+        Log.d(TAG, "getDebugMode: ${sharedPreferences!!.getBoolean("debugMode", false)}")
         return sharedPreferences!!.getBoolean("debugMode", false)
     }
 
@@ -87,14 +89,14 @@ object TokenManager {
     }
 
     fun saveFirebaseToken(token: String) {
-        Log.d("TokenManager", "saveFirebaseToken: $token")
+        Log.d(TAG, "saveFirebaseToken: $token")
         sharedPreferences?.edit()?.putString("firebaseToken", token)?.apply()
         putFirebaseTokenToServer()
     }
 
     fun getFirebaseToken(): String? {
         Log.d(
-            "TokenManager",
+            TAG,
             "getFirebaseToken: ${sharedPreferences?.getString("firebaseToken", "")}"
         )
         return sharedPreferences?.getString("firebaseToken", "")
@@ -113,16 +115,16 @@ object TokenManager {
                         }", tokenRequest
                     )
                     if (response.isSuccessful) {
-                        Log.d("TokenManager", "Successfully sent FCM token to server.")
+                        Log.d(TAG, "Successfully sent FCM token to server.")
                     } else {
                         Log.e(
-                            "TokenManager",
+                            TAG,
                             "Failed to send FCM token to server: ${response.errorBody()}"
                         )
                     }
                 } catch (e: Exception) {
                     Log.e(
-                        "TokenManager",
+                        TAG,
                         "Exception while sending FCM token to server: ${e.message}"
                     )
                 }
@@ -136,13 +138,16 @@ object TokenManager {
                 ServerApi.retrofitService.getUsers("Bearer ${TokenManager.getToken()}")
 
             if (response.isSuccessful) {
-                Log.d("TokenManager", "OK: ${response.message()}")
+                Log.d(TAG, "OK: ${response.message()}")
             }
         } catch (e: Exception) {
-            Log.d("TokenManager", "Exception validating token in backend: ${e.message}")
+            Log.d(TAG, "Exception validating token in backend: ${e.message}")
             e.printStackTrace()
         }
     }
+
+
+
 
 
 }
