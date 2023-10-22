@@ -62,16 +62,6 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
-
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(
-                Manifest.permission.READ_CALL_LOG,
-            ),
-            REQUEST_CODE_READ_CALL_LOG
-        )
-
-
     }
 
 
