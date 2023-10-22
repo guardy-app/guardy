@@ -272,6 +272,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
     fun activateAlarm(routine: Routine, minutesUntilActivation: Int) {
+        Log.d("RoutinesViewModel", "Activating alarm for routine: $routine, $minutesUntilActivation")
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {

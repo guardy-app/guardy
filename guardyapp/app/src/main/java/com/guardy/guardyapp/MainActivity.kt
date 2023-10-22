@@ -10,6 +10,7 @@ import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -103,6 +104,7 @@ class MainActivity : AppCompatActivity() {
             ) != PackageManager.PERMISSION_GRANTED
         ) {
             Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> Location permission not granted")
+            Toast.makeText(this, "No se puede activar el registro de ubicacion sin permiso de ubicacion", Toast.LENGTH_LONG).show()
             return
         }
 
