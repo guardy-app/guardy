@@ -15,7 +15,8 @@ import java.util.TimerTask
 class MapRepository(private val locationService: LocationService) {
     private val allLocationsCurrent: MutableList<UserLiveData> = mutableListOf()
     private val allLocations: MutableList<UserLiveData> = mutableListOf()
-    private val timer = Timer()
+    private var timer = Timer()
+
     var routineSafeLocation : RoutineSafeLocation? = null
 
     fun triggerLocation(frequency: Long) {

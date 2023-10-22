@@ -51,7 +51,6 @@ class TimelineFragment : Fragment() {
 
                     var filteredTimelineData = filterInterestingEvents(data)
 
-                    // TODO: creo que este no hace falta porque ya es el primer evento que se manda anyways
                     if (data.first().eventData == null) {
                         filteredTimelineData = listOf(
                             UserLiveData(
