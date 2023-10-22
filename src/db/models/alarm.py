@@ -106,19 +106,20 @@ class Alarm(Base):  # pylint: disable=R0903
         self.status = trigger_type
         session.commit()
 
-    def should_trigger(self) -> bool:
-        return (
-                self.status == AlarmStatus.ACTIVE
-                and self.routine.is_time_based
-                and self.minutes_until_activation is not None
-                and self.routine.created_time
-                + timedelta(minutes=self.minutes_until_activation)
-                <= datetime.utcnow()
-        )
-
     @classmethod
     def list_all_active(cls, session: Session) -> List["Alarm"]:
         return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()
+
+    def should_trigger(self) -> bool:
+        if self.status != AlarmStatus.ACTIVE or not self.routine.is_time_based:
+            return False
+
+        print(f"Checking if alarm {self.id} should trigger created_time: {self.created_time}, minutes_until_activation: {self.minutes_until_activation}, created_time + timedelta(minutes=self.minutes_until_activation): {self.routine.created_time + timedelta(minutes=self.minutes_until_activation)}, datetime.utcnow(): {datetime.utcnow()} = {self.routine.created_time + timedelta(minutes=self.minutes_until_activation) <= datetime.utcnow()}")
+        return (
+                self.created_time
+                + timedelta(minutes=self.minutes_until_activation)
+                <= datetime.utcnow()
+        )
 
     @classmethod
     def list_all_active_for_user(
