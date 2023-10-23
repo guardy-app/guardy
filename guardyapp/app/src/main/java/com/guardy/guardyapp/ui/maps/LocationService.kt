@@ -208,10 +208,7 @@ class LocationService : Service() {
                     epoch,
                     alarmId,
                     batteryPercentage = batteryLevel ?: getBattery(applicationContext),
-                    eventType = userLiveDataEvent.type,
-                    eventSubType = userLiveDataEvent.subType,
-                    eventData = userLiveDataEvent.data
-                    //events = callData
+                    event = userLiveDataEvent,
                 )
                 mapRepository.addCurrentLocation(userLiveData)
             } else {

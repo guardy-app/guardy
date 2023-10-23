@@ -41,8 +41,7 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         val currentItem = timelineData[position]
         holder.timeText.text = formatTimestamp(currentItem.timestamp)
 
-        //val event = currentItem.events
-        val event = UserLiveDataEvent(type = currentItem.eventType!!, subType= currentItem.eventSubType, data = currentItem.eventData!!)
+        val event = currentItem.event!! // I can assume there is an event because I'm filtering the list before
         when(event.type){
             EVENT.WIFI -> showWifiEvent(event, holder)
             EVENT.INTERNET_CONNECTION -> showInternetConnectionEvent(event, holder)

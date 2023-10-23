@@ -13,6 +13,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.UserLiveDataEvent
 import com.guardy.guardyapp.ui.notifications.NotificationsViewModel
 
 
@@ -51,7 +52,7 @@ class TimelineFragment : Fragment() {
 
                     var filteredTimelineData = filterInterestingEvents(data)
 
-                    if (data.first().eventData == null) {
+                    if (data.first().event == null) {
                         filteredTimelineData = listOf(
                             UserLiveData(
                                 latitude = data.first().latitude,
@@ -59,14 +60,16 @@ class TimelineFragment : Fragment() {
                                 timestamp = data.first().timestamp,
                                 alarmId = data.first().alarmId,
                                 batteryPercentage = data.first().batteryPercentage,
-                                eventType = EVENT.ROUTINE,
-                                eventSubType = "START",
-                                eventData = "Primer envio de datos disponible",
+                                event = UserLiveDataEvent(
+                                    type = EVENT.ROUTINE,
+                                    subType = "START",
+                                    data = "Primer envio de datos disponible",
+                                )
                             )
                         ) + filteredTimelineData
                     }
 
-                    if (data.last().eventData == null) {
+                    if (data.last().event == null) {
                         filteredTimelineData = filteredTimelineData + listOf(
                             UserLiveData(
                                 latitude = data.last().latitude,
@@ -74,9 +77,11 @@ class TimelineFragment : Fragment() {
                                 timestamp = data.last().timestamp,
                                 alarmId = data.last().alarmId,
                                 batteryPercentage = data.last().batteryPercentage,
-                                eventType = EVENT.ROUTINE,
-                                eventSubType = "END",
-                                eventData = "Ultimo envio de datos disponible",
+                                event = UserLiveDataEvent(
+                                    type = EVENT.ROUTINE,
+                                    subType = "END",
+                                    data = "Ultimo envio de datos disponible",
+                                )
                             )
                         )
                     }
@@ -104,44 +109,9 @@ class TimelineFragment : Fragment() {
 
     }
 
-    private fun getMockedTimelineData(): List<UserLiveData> {
-
-        return listOf(
-            UserLiveData(
-                latitude = -34.603722,
-                longitude = -58.381592,
-                timestamp = System.currentTimeMillis() - 7_200_000,  // 2 hours ago
-                alarmId = "alarm1",
-                batteryPercentage = 80,
-                eventType = EVENT.WIFI,
-                eventData = "Connected to WiFi 'Cafe Buenos Aires'",
-
-                ),
-            UserLiveData(
-                latitude = -34.609722,
-                longitude = -58.385592,
-                timestamp = System.currentTimeMillis() - 3_600_000,  // 1 hour ago
-                alarmId = "alarm2",
-                batteryPercentage = 75,
-                eventType = EVENT.INTERNET_CONNECTION,
-                eventData = "Internet connection lost",
-            ),
-            UserLiveData(
-                latitude = -34.616722,
-                longitude = -58.380592,
-                timestamp = System.currentTimeMillis(),  // Now
-                alarmId = "alarm3",
-                batteryPercentage = 90,
-                eventType = EVENT.BATTERY_CHARGING,
-                eventData = "Battery charging",
-
-                )
-        )
-    }
-
 
     private fun filterInterestingEvents(userLiveDataList: List<UserLiveData>): List<UserLiveData> {
-        return userLiveDataList.filter { it.eventType != null }
+        return userLiveDataList.filter { it.event != null }
 
     }
 
