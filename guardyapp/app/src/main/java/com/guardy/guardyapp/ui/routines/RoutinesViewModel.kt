@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -312,11 +313,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
 
         // retrieve sensible data
-        val flowSensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
+        val sensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
 
         // convert to json
-        val jsonData = jsonAdapter.toJson(flowSensitiveData)
-
+        val jsonData = jsonAdapter.toJson(sensitiveData)
+        var isSuccess = true
 
         Log.d("RoutinesViewModel", "Sending sensible data to friends: ${routine.designatedContacts}")
         for (friend in routine.designatedContacts) {
@@ -327,32 +328,46 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 friend
             )
 
-            val publicKey = CryptoUtils.base64ToPublicKey(responsePublickKey.body()!!.publicKey)
-            Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
+            if (responsePublickKey.isSuccessful) {
+                val base64PublicKey = responsePublickKey.body()!!.publicKey
+                val publicKey = CryptoUtils.base64ToPublicKey(base64PublicKey)
+                Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
 
-            val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)
+                // Update the map within the Alarm object
+                alarm.friendIdToPublicKey[friend] = base64PublicKey
 
-            // send data
-            val request = AlarmSensibleDataPost(
-                alarm.alarmId,
-                friend,
-                encryptedDataWithIv.first,
-                encryptedDataWithIv.second,
-                encryptedDataWithIv.third
-            )
+                Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
 
+                val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)
 
-            val response = ServerApi.retrofitService.postAlarmSensibleData(
-                "Bearer ${TokenManager.getToken().toString()}",
-                request
-            )
+                // send data
+                val request = AlarmSensibleDataPost(
+                    alarm.alarmId,
+                    friend,
+                    encryptedDataWithIv.first,
+                    encryptedDataWithIv.second,
+                    encryptedDataWithIv.third
+                )
 
-            Log.d("RoutinesViewModel", "Response postAlarmSensibleData: $response")
-            if (!response.isSuccessful) {
-                Log.d("RoutinesViewModel", "Error sending sensible data to backend: ${response.errorBody()}")
+                val response = ServerApi.retrofitService.postAlarmSensibleData(
+                    "Bearer ${TokenManager.getToken().toString()}",
+                    request
+                )
+
+                Log.d("RoutinesViewModel", "Response postAlarmSensibleData: $response")
+                if (!response.isSuccessful) {
+                    Log.d("RoutinesViewModel", "Error sending sensible data to backend: ${response.errorBody()}")
+                    isSuccess = false
+                }
+
+            } else {
+                Log.e("RoutinesViewModel", "Error retrieving public key for friend: $friend")
+                isSuccess = false
             }
 
         }
+
+        routineDao.updateAlarm(alarm)
     }
 
 

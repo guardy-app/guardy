@@ -15,7 +15,8 @@ from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from .types import AlarmCreate, AlarmResponse, IncomingAlarm, AlarmSensibleDataPost
+from db.models.user_live_data import UserLiveData
+from .types import AlarmCreate, AlarmResponse, IncomingAlarm, AlarmSensibleDataPost, EncryptedUserLiveDataPost
 
 router = get_api_router()
 
@@ -128,6 +129,66 @@ async def add_sensible_data(
 
     print("Sensible data added")
     return AlarmResponse.from_db(alarm=alarm)
+
+
+@router.post("/user-live-data", response_model=AlarmResponse)
+async def add_user_live_data(
+        encrypted_user_live_data: EncryptedUserLiveDataPost,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> AlarmResponse:
+    """Add userlivedata data to an alarm"""
+    alarm = Alarm.get_by_id(id=encrypted_user_live_data.alarm_id, session=db_session)
+    if not alarm:
+        print("ERROR Alarm not found")
+        raise NotFound()
+    if alarm.routine.user.id != auth_user.id:
+        print("ERROR alarm.routine.user.id != auth_user.id")
+        raise Forbidden()
+    if alarm.status != AlarmStatus.ACTIVE and not alarm.is_triggered():
+        print("ERROR alarm.status != AlarmStatus.ACTIVE and not alarm.is_triggered()")
+        raise InvalidRequest("Alarm is not active")
+
+    user_live_data = UserLiveData(
+        alarm_id=encrypted_user_live_data.alarm_id,
+        friend_id=encrypted_user_live_data.friend_id,
+        encrypted_data=encrypted_user_live_data.encrypted_data,
+        encrypted_secret_key=encrypted_user_live_data.encrypted_secret_key,
+        encrypted_iv=encrypted_user_live_data.encrypted_iv,
+        is_in_zone=encrypted_user_live_data.is_in_zone
+    )
+
+    print("Adding UserLiveData")
+
+    db_session.add(user_live_data)
+    db_session.commit()
+
+    if not user_live_data.is_in_zone:
+        print("UserLiveData is out of bounds, triggering alarm")
+        alarm.trigger(session=db_session, ses_client=None, trigger_type=AlarmStatus.LOCATION_TRIGGERED)
+
+    print("UserLiveData added")
+    return AlarmResponse.from_db(alarm=alarm)
+
+
+@router.get("/user-live-data/{alarm_id}", response_model=List[EncryptedUserLiveDataPost])
+def get_user_live_data(
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
+) -> List[EncryptedUserLiveDataPost]:
+    """Get UserLiveData for an alarm"""
+    alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
+    if not alarm:
+        raise NotFound(message=f"Alarm with id {alarm_id} not found")
+
+    if alarm.routine.user_id != auth_user.id and not alarm.routine.is_friend_associated(auth_user.id,
+                                                                                        session=db_session):
+        raise NotFound(message=f"Alarm with id {alarm_id} not found")
+
+    user_live_data_list = UserLiveData.get_by_alarm_and_target_user(alarm_id=alarm_id, target_user=auth_user.id, session=db_session)
+
+    return [EncryptedUserLiveDataPost.from_orm(user_live_data) for user_live_data in user_live_data_list]
 
 
 @router.delete("/{alarm_id}", response_model=AlarmResponse)

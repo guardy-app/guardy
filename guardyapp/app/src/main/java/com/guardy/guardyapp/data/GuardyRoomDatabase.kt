@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.data.dbs
+package com.guardy.guardyapp.data
 
 import android.content.Context
 import androidx.room.Database
@@ -19,7 +19,7 @@ import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.User
 
 
-@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class, RoutineSensibleData::class ], version = 3, exportSchema = false)
+@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class, RoutineSensibleData::class ], version = 4, exportSchema = false)
 @TypeConverters(Converters::class, FileConverter::class, PointsConverter::class)
 abstract class GuardyRoomDatabase: RoomDatabase() {
 

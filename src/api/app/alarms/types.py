@@ -69,3 +69,18 @@ class AlarmSensibleDataPost(BaseModel):
     encrypted_data: str
     encrypted_secret_key: str
     encrypted_iv: str
+
+
+class EncryptedUserLiveDataPost(BaseModel):
+    """Input Alarm model"""
+
+    friend_id: uuid.UUID
+    alarm_id: uuid.UUID
+
+    encrypted_data: str
+    encrypted_secret_key: str
+    encrypted_iv: str
+    is_in_zone: bool
+
+    class Config:
+        orm_mode = True

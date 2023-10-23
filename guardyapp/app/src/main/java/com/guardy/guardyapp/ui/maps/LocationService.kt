@@ -15,7 +15,7 @@ import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
-import com.guardy.guardyapp.data.dbs.GuardyRoomDatabase
+import com.guardy.guardyapp.data.GuardyRoomDatabase
 import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.UserLiveData
@@ -24,7 +24,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
@@ -43,7 +42,7 @@ class LocationService : Service() {
 
     // Location
     private lateinit var locationClient: LocationClient
-    private lateinit var mapRepository: MapRepository
+    private var mapRepository = MapRepository(this)
 
     // Call log
     private lateinit var callLogObserver: CallLogObserver
@@ -66,8 +65,6 @@ class LocationService : Service() {
             applicationContext,
             LocationServices.getFusedLocationProviderClient(applicationContext)
         )
-        mapRepository = MapRepository(this)
-
 
         // Create and register the CallLogObserver
         callLogObserver = CallLogObserver(Handler(Looper.getMainLooper()), applicationContext, this)
@@ -107,8 +104,14 @@ class LocationService : Service() {
     private fun fetchRoutineSensibleDataForAlarm(alarmId: String) {
         Log.d(TAG, "fetchRoutineSensibleDataForAlarm")
         serviceScope.launch {
-            val dataFlow = routineDao.getRoutineSensibleDataForAlarm(alarmId)
-            dataFlow.onEach { data ->
+
+            val alarm = routineDao.getAlarm(alarmId)
+            alarm.onEach { it ->
+                mapRepository.alarm = it
+            }.launchIn(serviceScope)
+
+            val sensibleDataFlow = routineDao.getRoutineSensibleDataForAlarm(alarmId)
+            sensibleDataFlow.onEach { data ->
                 data.routineSafeLocation?.let {
                     mapRepository.routineSafeLocation = it
                 }
