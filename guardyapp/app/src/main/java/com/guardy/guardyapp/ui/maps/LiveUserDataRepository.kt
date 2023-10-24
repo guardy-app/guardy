@@ -14,9 +14,10 @@ import kotlinx.coroutines.launch
 import java.util.Timer
 import java.util.TimerTask
 
-class MapRepository(private val locationService: LocationService) {
+class LiveUserDataRepository(private val locationService: LocationService) {
     private val userLiveDataCurrent: MutableList<UserLiveData> = mutableListOf()
-    private val userLiveDataAll: MutableList<UserLiveData> = mutableListOf()
+    private val alreadySentFiles: MutableList<String> = mutableListOf()
+
     private var timer = Timer()
 
     var routineSafeLocation: RoutineSafeLocation? = null
@@ -28,7 +29,7 @@ class MapRepository(private val locationService: LocationService) {
         timer.scheduleAtFixedRate(object : TimerTask() {
             override fun run() {
                 scope.launch {
-                    sendLocationListToBackend()
+                    sendUserLiveDataToBackend()
                 }
             }
         }, 5, frequency * 60 * 1000)
@@ -58,9 +59,8 @@ class MapRepository(private val locationService: LocationService) {
     }
 
 
-    private suspend fun sendLocationListToBackend() {
-        Log.d(TAG, "sendLocationListToBackend")
-        var wasSuccess = true
+    private suspend fun sendUserLiveDataToBackend() {
+        Log.d(TAG, "sendUserLiveDataToBackend")
 
         try {
 
@@ -71,37 +71,32 @@ class MapRepository(private val locationService: LocationService) {
 
             Log.d(TAG, "isInBound: $isInBound")
 
+            val filesToSend = locationService.extraUserLiveDataToSend(alreadySentFiles)
+
+
             val userLiveDataToSend = userLiveDataCurrent.toList()
-            Log.d(TAG, "Sending '${userLiveDataToSend.size}' UserLiveData instances. locationToSend: $userLiveDataToSend")
 
-            // Iterate over the list of alarm friends and send the location to each one
-            alarm?.friendIdToPublicKey?.forEach { (id, publicKey) ->
+            Log.d(TAG, "Sending '${userLiveDataToSend.size}' UserLiveData instances")
+            // TODO: Maybe bucket the list into smaller lists of 10 elements each?
 
-                val request = EncryptedUserLiveDataPost.create(
-                    alarm!!.alarmId,
-                    id,
-                    userLiveDataToSend,
-                    publicKey,
-                    isInBound
-                )
 
-                val response = ServerApi.retrofitService.postAlarmUserLiveData(
-                    "Bearer ${TokenManager.getToken().toString()}",
-                    request
-                )
+            val extraFileToSend = mutableListOf<UserLiveData>()
+            filesToSend.forEach { (_, userLiveData) ->
+                extraFileToSend.add(userLiveData)
+            }
 
-                if (!response.isSuccessful) {
-                    Log.d(TAG, "Error sending location list to backend: ${response.errorBody()}")
-                    wasSuccess = false
+            val fileSentSuccessfully = doSend(extraFileToSend, isInBound)
+            if (fileSentSuccessfully) {
+                filesToSend.forEach { (fileName, _) ->
+                    alreadySentFiles.add(fileName)
                 }
             }
 
-            if (wasSuccess) {
+            val userLiveDataSentSuccessfully = doSend(userLiveDataToSend, isInBound)
+            if (userLiveDataSentSuccessfully) {
                 if (!isInBound) {
                     locationService.triggerAlarmOnDB()
                 }
-                userLiveDataAll.addAll(userLiveDataToSend)
-
                 userLiveDataToSend.forEach { userLiveData ->
                     userLiveDataCurrent.remove(userLiveData)
                 }
@@ -112,6 +107,36 @@ class MapRepository(private val locationService: LocationService) {
             e.printStackTrace()
         }
     }
+
+    private suspend fun doSend(
+        userLiveDataToSend: List<UserLiveData>,
+        isInBound: Boolean,
+    ): Boolean {
+        // Iterate over the list of alarm friends and send the location to each one
+        // TODO: esto esta horrible, habria que moverse a tratar con excepciones y no con un booleano
+        var wasSuccess = true
+        alarm!!.friendIdToPublicKey.forEach { (id, publicKey) ->
+
+            val request = EncryptedUserLiveDataPost.create(
+                alarm!!.alarmId,
+                id,
+                userLiveDataToSend,
+                publicKey,
+                isInBound
+            )
+
+            val response = ServerApi.retrofitService.postAlarmUserLiveData(
+                "Bearer ${TokenManager.getToken().toString()}",
+                request
+            )
+
+            if (!response.isSuccessful) {
+                wasSuccess = false
+            }
+        }
+        return wasSuccess
+    }
+
 
     companion object {
         private const val TAG = LocationService.TAG + "_MapRepository"
