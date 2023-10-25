@@ -83,17 +83,18 @@ class PhotoUploader(context: Context) {
             Log.d(TAG, "handleNewImage, columnIndex: $columnIndex")
             if (columnIndex != -1 && cursor.moveToFirst()) {
                 val imagePath = cursor.getString(columnIndex)
-                Log.d(TAG, "handleNewImage, imagePath: $imagePath")
-                imagePathsQueue.add(imagePath)
+                Log.d(TAG, "handleNewImage, imagePath: '$imagePath'")
+
+                if (!imagePathsQueue.contains(imagePath)) {
+                    imagePathsQueue.add(imagePath)
+                }
             }
         }
     }
 
-    fun getAllImagePathsAndClear(): List<String> {
+    fun getAllImagePaths(): List<String> {
         Log.d(TAG, "getAllImagePathsAndClear")
-        val currentPaths = imagePathsQueue.toList()  // Create a copy of the current queue
-        imagePathsQueue.clear()  // Clear the original queue
-        return currentPaths
+        return imagePathsQueue
     }
 
 

@@ -70,6 +70,9 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
     }
 
     private fun showPhotoEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = "Nueva imagen capturada"
+        holder.actualEventIcon.setImageResource(R.drawable.baseline_photo_camera_24)
 
     }
 

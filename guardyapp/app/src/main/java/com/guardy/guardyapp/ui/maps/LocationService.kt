@@ -310,13 +310,12 @@ class LocationService : Service() {
     }
 
     fun extraUserLiveDataToSend(alreadySentFiles: List<String>): List<Pair<String, UserLiveData>> {
-        Log.d(TAG, "extraUserLiveDataToSend")
+        Log.d(TAG, "extraUserLiveDataToSend, alreadySentFiles: $alreadySentFiles")
         val extraUserLiveData = mutableListOf<Pair<String, UserLiveData>>()
-        val allImagePaths = photoUploader.getAllImagePathsAndClear()
+        val allImagePaths = photoUploader.getAllImagePaths()
         allImagePaths.forEach { imagePath ->
             if (!alreadySentFiles.contains(imagePath)) {
                 extraUserLiveData.add(Pair(imagePath, newImage(imagePath)))
-
             }
         }
         Log.d(TAG, "extraUserLiveDataToSend, extraUserLiveData: ${extraUserLiveData.size}")

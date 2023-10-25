@@ -5,6 +5,8 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ProgressBar
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.navArgs
@@ -36,17 +38,26 @@ class TimelineFragment : Fragment() {
         val id = navigationArgs.alertId
 
         // Trigger the fetchLocation method from your ViewModel
+
+        val progressBar: ProgressBar = view.findViewById(R.id.progress_bar)
+
         viewModel.fetchLocation(id)
 
         viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
-                is GuardyTransactionResult.Error -> Log.d(
-                    "TimelineFragment",
-                    "Error: ${result.exception}"
-                )
+                is GuardyTransactionResult.Error -> {
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(context, "Hubo un error al obtener la informacion", Toast.LENGTH_LONG).show()
+                }
 
-                GuardyTransactionResult.Loading -> Log.d("TimelineFragment", "Loading")
+                GuardyTransactionResult.Loading -> {
+                    progressBar.visibility = View.VISIBLE
+                }
+
+
                 is GuardyTransactionResult.Success -> {
+                    progressBar.visibility = View.GONE
+
                     val data = result.data
                     Log.d("TimelineFragment", "Success: $data")
 

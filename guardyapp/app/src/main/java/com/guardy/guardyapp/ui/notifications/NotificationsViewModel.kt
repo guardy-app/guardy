@@ -267,6 +267,7 @@ class NotificationsViewModel : ViewModel() {
 
                 // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
                 posts?.forEach { post ->
+                    Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
                     val userLiveDataList =
                         EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
                     mergedUserDataList.addAll(userLiveDataList)

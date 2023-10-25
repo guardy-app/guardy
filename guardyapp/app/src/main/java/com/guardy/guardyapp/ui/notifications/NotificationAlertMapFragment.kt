@@ -24,6 +24,7 @@ import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.model.EVENT
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
@@ -212,6 +213,10 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
     private fun updateMap(locationHistory: List<UserLiveData>) {
 
+        // filter out from location history instances that has events of type ROUTINE
+        val filteredLocationHistory = locationHistory.filter { it.event?.type != EVENT.PHOTO }
+
+
         // Create a LatLngBounds.Builder
         val builder = LatLngBounds.Builder()
 
@@ -220,7 +225,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
             color(Color.BLUE)
             width(4f)
         }
-        locationHistory.forEach { i ->
+        filteredLocationHistory.forEach { i ->
             val position = getPosition(i)
             polylineOptions.add(position)
             builder.include(position)
@@ -242,27 +247,27 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         googleMap.addMarker(
             MarkerOptions()
-                .position(getPosition(locationHistory[0]))
+                .position(getPosition(filteredLocationHistory[0]))
                 .title("Comienzo")
         )
 
         googleMap.addMarker(
             MarkerOptions()
-                .position(getPosition(locationHistory[locationHistory.size - 1]))
+                .position(getPosition(filteredLocationHistory[filteredLocationHistory.size - 1]))
                 .title("Ultima ubicación")
         )
 
 
 
-        drawMapUntilIndex(locationHistory.size - 1, locationHistory)
+        drawMapUntilIndex(filteredLocationHistory.size - 1, filteredLocationHistory)
 
 
         val sk = view?.findViewById(R.id.timeSlider) as SeekBar
 
         sk.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar, progress: Int, b: Boolean) {
-                val index = (progress / 100.0 * (locationHistory.size - 1)).toInt()
-                drawMapUntilIndex(index, locationHistory)
+                val index = (progress / 100.0 * (filteredLocationHistory.size - 1)).toInt()
+                drawMapUntilIndex(index, filteredLocationHistory)
             }
 
             override fun onStartTrackingTouch(p0: SeekBar?) {

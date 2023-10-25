@@ -186,7 +186,8 @@ def get_user_live_data(
                                                                                         session=db_session):
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
 
-    user_live_data_list = UserLiveData.get_by_alarm_and_target_user(alarm_id=alarm_id, target_user=auth_user.id, session=db_session)
+    user_live_data_list = UserLiveData.get_by_alarm_and_target_user(alarm_id=alarm_id, target_user=auth_user.id,
+                                                                    session=db_session)
 
     return [EncryptedUserLiveDataPost.from_orm(user_live_data) for user_live_data in user_live_data_list]
 

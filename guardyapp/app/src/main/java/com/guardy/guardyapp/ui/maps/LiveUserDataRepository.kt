@@ -71,14 +71,35 @@ class LiveUserDataRepository(private val locationService: LocationService) {
 
             Log.d(TAG, "isInBound: $isInBound")
 
-            val filesToSend = locationService.extraUserLiveDataToSend(alreadySentFiles)
-
-
+            // Send main user live data and trigger alarm if success
             val userLiveDataToSend = userLiveDataCurrent.toList()
 
             Log.d(TAG, "Sending '${userLiveDataToSend.size}' UserLiveData instances")
-            // TODO: Maybe bucket the list into smaller lists of 10 elements each?
+            // Bucket the list into smaller lists of 10 elements each
+            val userLiveDataToSendBuckets = userLiveDataToSend.chunked(10)
+            var wasSucessfull = true
+            userLiveDataToSendBuckets.forEach { bucket ->
+                val userLiveDataSentSuccessfully = doSend(bucket, isInBound)
+                wasSucessfull = wasSucessfull && userLiveDataSentSuccessfully
+                if (userLiveDataSentSuccessfully) {
+                    bucket.forEach { userLiveData ->
+                        userLiveDataCurrent.remove(userLiveData)
+                    }
+                }
+            }
 
+            if (wasSucessfull) {
+                if (!isInBound) {
+                    locationService.triggerAlarmOnDB()
+                }
+                userLiveDataToSend.forEach { userLiveData ->
+                    userLiveDataCurrent.remove(userLiveData)
+                }
+            }
+            // TODO: ver que hacer si esto falla
+
+            // Send special livedata with images
+            val filesToSend = locationService.extraUserLiveDataToSend(alreadySentFiles)
 
             val extraFileToSend = mutableListOf<UserLiveData>()
             filesToSend.forEach { (_, userLiveData) ->
@@ -89,16 +110,6 @@ class LiveUserDataRepository(private val locationService: LocationService) {
             if (fileSentSuccessfully) {
                 filesToSend.forEach { (fileName, _) ->
                     alreadySentFiles.add(fileName)
-                }
-            }
-
-            val userLiveDataSentSuccessfully = doSend(userLiveDataToSend, isInBound)
-            if (userLiveDataSentSuccessfully) {
-                if (!isInBound) {
-                    locationService.triggerAlarmOnDB()
-                }
-                userLiveDataToSend.forEach { userLiveData ->
-                    userLiveDataCurrent.remove(userLiveData)
                 }
             }
 
