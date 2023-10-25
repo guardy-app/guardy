@@ -112,6 +112,10 @@ class TimelineFragment : Fragment() {
                     "TimelineFragment",
                     "UserError: ${result.reason}"
                 )
+
+                else -> {
+                    progressBar.visibility = View.GONE
+                    Toast.makeText(context, "Hubo un error al obtener la informacion", Toast.LENGTH_LONG).show()}
             }
         }
 
