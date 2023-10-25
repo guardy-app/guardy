@@ -68,6 +68,8 @@ class NotificationAdapter(
     }
 
     inner class AlertViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        private val notificationAlertCard = itemView.findViewById<View>(R.id.notificationAlertCard)
+
         private val alertDetailsTextView: TextView = itemView.findViewById(R.id.text_notification_alert)
 
         private val alertTextTextView: TextView = itemView.findViewById(R.id.text_notification_name)
@@ -80,6 +82,16 @@ class NotificationAdapter(
             alertTextTextView.text = alert.routineName
 
             alertImageView.setOnClickListener {
+                val position = adapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    val item = items[position] as? NotificationItem.Alert
+                    item?.let {
+                        onAlertClicked(it)
+                    }
+                }
+            }
+
+            notificationAlertCard.setOnClickListener {
                 val position = adapterPosition
                 if (position != RecyclerView.NO_POSITION) {
                     val item = items[position] as? NotificationItem.Alert

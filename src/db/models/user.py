@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session, relationship, validates
 import db.models.friendship
 import db.models.friendship_request
 import db.models.password_reset_request
-import db.models.position
 from db.types.password import Password, PasswordHash
 
 from . import Base, guardy_models, metadata_obj

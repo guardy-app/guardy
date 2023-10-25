@@ -9,13 +9,14 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
-import com.guardy.guardyapp.data.dbs.GuardyRoomDatabase
+import com.guardy.guardyapp.data.GuardyRoomDatabase
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
 class NotifyRoutineAboutToTriggerWorker(appContext: Context, workerParams: WorkerParameters) : Worker(appContext, workerParams) {
 
-    private val routineDao: RoutineDao by lazy {GuardyRoomDatabase.getDatabase(appContext).routineDao()
+    private val routineDao: RoutineDao by lazy {
+        GuardyRoomDatabase.getDatabase(appContext).routineDao()
     }
 
     override fun doWork(): Result = runBlocking {

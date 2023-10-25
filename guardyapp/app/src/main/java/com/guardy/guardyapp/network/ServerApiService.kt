@@ -1,10 +1,8 @@
 package com.guardy.guardyapp.network
 
-import android.text.GetChars
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
-import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
@@ -17,13 +15,13 @@ import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
+import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest
 import com.guardy.guardyapp.network.signup.SignupResponse
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
 import okhttp3.RequestBody
 import okhttp3.logging.HttpLoggingInterceptor
@@ -42,7 +40,7 @@ import retrofit2.http.Path
 
 
 private const val BASE_URL = "http://10.0.2.2:3000/"
-//private const val BASE_URL = "http://192.168.0.12:80/"
+//private const val BASE_URL = "http://192.168.0.12:3000/"
 
 /**
  * Build the Moshi object that Retrofit will be using, making sure to add the Kotlin adapter for
@@ -80,13 +78,14 @@ interface ServerApiService {
 
     @GET("users/")
     suspend fun getUsers(
-        @Header("Authorization") authorization: String): Response<GetUserResponse>
+        @Header("Authorization") authorization: String
+    ): Response<GetUserResponse>
 
     /**
      ** SIGNUP
      */
     @POST("users/")
-    suspend fun postSignUp(@Body signupRequest: SignupRequest) : Response<SignupResponse>
+    suspend fun postSignUp(@Body signupRequest: SignupRequest): Response<SignupResponse>
 
     /**
      ** LOGIN
@@ -94,16 +93,17 @@ interface ServerApiService {
     @Multipart
     @POST("login/")
     suspend fun postLogin(
-        @Part("username") username : RequestBody,
-        @Part("password") password : RequestBody,
-    ) : Response<LoginResponse>
+        @Part("username") username: RequestBody,
+        @Part("password") password: RequestBody,
+    ): Response<LoginResponse>
 
     /**
      ** OBTENER RUTINAS
      */
     @GET("routines/")
     suspend fun getRoutines(
-        @Header("Authorization") authorization: String): Response<List<Routine>>
+        @Header("Authorization") authorization: String
+    ): Response<List<Routine>>
 
     /**
      ** OBTENER RUTINA
@@ -111,7 +111,8 @@ interface ServerApiService {
     @GET("routines/{id}")
     suspend fun getRoutine(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String): Response<Routine>
+        @Path("id") id: String
+    ): Response<Routine>
 
     /**
      ** CREAR RUTINA
@@ -120,7 +121,7 @@ interface ServerApiService {
     suspend fun postCreateRoutine(
         @Header("Authorization") authorization: String,
         @Body createRoutineRequest: CreateRoutineRequest
-    ) : Response<CreateRoutineResponse>
+    ): Response<CreateRoutineResponse>
 
     /**
      ** MODIFICAR RUTINA
@@ -128,7 +129,8 @@ interface ServerApiService {
     @PUT("routines/{id}")
     suspend fun putRoutine(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<String>
+        @Path("id") id: String
+    ): Response<String>
 
 
     /**
@@ -137,15 +139,17 @@ interface ServerApiService {
     @DELETE("routines/{id}")
     suspend fun deleteRoutine(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<Boolean>
+        @Path("id") id: String
+    ): Response<Boolean>
 
     /**
-    ** ACTIVACIÓN DE RUTINA
+     ** ACTIVACIÓN DE RUTINA
      */
     @POST("alarms/")
     suspend fun postActiveRoutine(
         @Header("Authorization") authorization: String,
-        @Body activeRoutineRequest: ActiveRoutineRequest) : Response<StateRoutineResponse>
+        @Body activeRoutineRequest: ActiveRoutineRequest
+    ): Response<StateRoutineResponse>
 
     /**
      * DESACTIVACION DE RUTINA
@@ -153,7 +157,8 @@ interface ServerApiService {
     @DELETE("alarms/{id}")
     suspend fun deleteAlarm(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<StateRoutineResponse>
+        @Path("id") id: String
+    ): Response<StateRoutineResponse>
 
 
     /*
@@ -161,7 +166,8 @@ interface ServerApiService {
      */
     @GET("alarms/incoming/")
     suspend fun getIncomingAlarms(
-        @Header("Authorization") authorization: String) : Response<List<NotificationItem.Alert>>
+        @Header("Authorization") authorization: String
+    ): Response<List<NotificationItem.Alert>>
 
 
     /**
@@ -170,7 +176,8 @@ interface ServerApiService {
     @PUT("alarms/{id}")
     suspend fun postTriggerAlarm(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<StateRoutineResponse>
+        @Path("id") id: String
+    ): Response<StateRoutineResponse>
 
     /**
      * AVISO DE FALSA ALARMA --> TODO
@@ -182,7 +189,8 @@ interface ServerApiService {
      */
     @GET("friends/")
     suspend fun getContacts(
-        @Header("Authorization") authorization: String) : List<Contact> // TODO: wrap in response
+        @Header("Authorization") authorization: String
+    ): List<Contact> // TODO: wrap in response
 
     /**
      * OBTENER CONTACTO
@@ -190,14 +198,16 @@ interface ServerApiService {
     @GET("friends/{id}")
     suspend fun getContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Contact
+        @Path("id") id: String
+    ): Contact
 
     /**
      * OBTENER SOLICITUDES DE AMISTAD
      */
     @GET("friendship-requests/to-accept/")
     suspend fun getFriendshipRequests(
-        @Header("Authorization") authorization: String) : Response<List<NotificationItem.FriendRequest>>
+        @Header("Authorization") authorization: String
+    ): Response<List<NotificationItem.FriendRequest>>
 
 
     /**
@@ -206,7 +216,8 @@ interface ServerApiService {
     @POST("friendship-requests/")
     suspend fun sendFriendRequest(
         @Header("Authorization") authorization: String,
-        @Body friendshipRequestRequest: FriendshipRequestRequest) : Response<FriendshipRequestResponse>
+        @Body friendshipRequestRequest: FriendshipRequestRequest
+    ): Response<FriendshipRequestResponse>
 
     /**
      * ACEPTAR SOLICITUD DE AMISTAD
@@ -214,7 +225,8 @@ interface ServerApiService {
     @PUT("friendship-requests/{id}")
     suspend fun acceptContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<FriendshipRequestResponse>
+        @Path("id") id: String
+    ): Response<FriendshipRequestResponse>
 
     /**
      * RECHAZAR SOLICITUD DE AMISTAD
@@ -222,7 +234,8 @@ interface ServerApiService {
     @DELETE("friendship-requests/{id}")
     suspend fun declineContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<List<FriendshipRequestResponse>>
+        @Path("id") id: String
+    ): Response<List<FriendshipRequestResponse>>
 
     /**
      * BORRAR CONTACTO
@@ -230,7 +243,8 @@ interface ServerApiService {
     @DELETE("friends/{id}")
     suspend fun deleteContact(
         @Header("Authorization") authorization: String,
-        @Path("id") id: String) : Response<FriendResponse>
+        @Path("id") id: String
+    ): Response<FriendResponse>
 
 
     /**
@@ -238,21 +252,23 @@ interface ServerApiService {
      */
     @POST("users/password-reset")
     suspend fun postCreateResetPassword(
-        @Body createResetPasswordRequest: CreateResetPasswordRequest) : Response<Int>
+        @Body createResetPasswordRequest: CreateResetPasswordRequest
+    ): Response<Int>
 
     /**
      * UPDATE RESET PASSWORD CONTACTOS
      */
     @PUT("users/password-reset")
     suspend fun putUpdateResetPassword(
-        @Body updatePasswordRequest: UpdatePasswordRequest) : Response<String>
+        @Body updatePasswordRequest: UpdatePasswordRequest
+    ): Response<String>
 
 
     @PUT("firebase_token/")
     suspend fun putFirebaseToken(
         @Header("Authorization") authorization: String,
         @Body updateTokenRequest: UpdateTokenRequest
-    ) : Response<FirebaseTokenUpdateResponse>
+    ): Response<FirebaseTokenUpdateResponse>
 
 
     @PUT("users/pin/{newPin}")
@@ -262,42 +278,31 @@ interface ServerApiService {
     suspend fun putPublicKey(
         @Header("Authorization") authorization: String,
         @Body publicKey: PublicKeyRequest
-    ) : Response<PublicKeyRequest>
+    ): Response<PublicKeyRequest>
 
     @GET("users/public-key/{user_id}")
     suspend fun getPublicKey(
         @Header("Authorization") authorization: String,
         @Path("user_id") userId: String
-    ) : Response<PublicKeyRequest>
+    ): Response<PublicKeyRequest>
 
     @POST("alarms/sensible-data/")
     suspend fun postAlarmSensibleData(
         @Header("Authorization") authorization: String,
         @Body alarmSensibleDataPost: AlarmSensibleDataPost
-    ) : Response<StateRoutineResponse>
+    ): Response<StateRoutineResponse>
 
-    /**
-     ** GUARDAR LISTA DE UBICACIONES
-     */
-    @POST("positions/")
-    suspend fun postLocationList(
+    @GET("alarms/user-live-data/{alert_id}")
+    suspend fun getAlarmUserLiveData(
         @Header("Authorization") authorization: String,
-        @Body locationListRequest: List<UserLiveData>) : Response<List<UserLiveData>>
+        @Path("alert_id") alertId: String
+    ): Response<List<EncryptedUserLiveDataPost>>
 
-    @POST("positions/out-of-bounds/")
-    suspend fun postLocationListOutOfBound(
+    @POST("alarms/user-live-data/")
+    suspend fun postAlarmUserLiveData(
         @Header("Authorization") authorization: String,
-        @Body locationListRequest: List<UserLiveData>) : Response<List<UserLiveData>>
-
-
-    @GET("positions/{alarm_id}")
-    suspend fun getLocationList(
-        @Header("Authorization") authorization: String,
-        @Path("alarm_id") alarmId: String) : Response<List<UserLiveData>>
-
-
-
-
+        @Body encryptedUserLiveDataPost: EncryptedUserLiveDataPost
+    ): Response<StateRoutineResponse>
 
 }
 
@@ -306,5 +311,4 @@ interface ServerApiService {
  */
 object ServerApi {
     val retrofitService: ServerApiService by lazy { retrofit.create(ServerApiService::class.java) }
-
 }

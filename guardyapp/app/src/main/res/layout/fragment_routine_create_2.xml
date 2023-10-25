@@ -9,13 +9,16 @@
             type="com.guardy.guardyapp.ui.routines.RoutineCreateFragment2" />
     </data>
 
-    <FrameLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:orientation="vertical">
 
         <ScrollView
+            android:id="@+id/scrollView"
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="0dp"
+            android:layout_weight="1">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -135,20 +138,28 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
+                android:orientation="vertical"
                 android:layout_marginTop="10dp"
                 android:gravity="start|center_vertical">
 
                 <com.google.android.material.switchmaterial.SwitchMaterial
                     android:id="@+id/share_location_history_switch"
-                    android:layout_width="wrap_content"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/share_historial"
                     style="@style/StandardText"
                     android:layout_marginStart="10dp"
                     tools:ignore="UseSwitchCompatOrMaterialXml" />
-
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/share_events"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/share_events"
+                    style="@style/StandardText"
+                    android:layout_marginStart="10dp"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
@@ -197,6 +208,6 @@
             android:indeterminate="true"
             android:visibility="gone" />
 
-    </FrameLayout>
+    </LinearLayout>
 
 </layout>

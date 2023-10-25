@@ -65,6 +65,14 @@ class ContactAdapter(private val contactAdapterType : Int, private val onImageCl
                     onImageClicked(contact)
                 }
             }
+
+            binding.contactCard.setOnClickListener {
+                val position = adapterPosition
+                if (position != RecyclerView.NO_POSITION) {
+                    val contact = getItem(position)
+                    onImageClicked(contact)
+                }
+            }
         }
         fun bind(contact: Contact) {
             binding.friendRequestMainText.text = contact.mail

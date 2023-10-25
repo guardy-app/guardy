@@ -50,8 +50,9 @@
     <string name="files_to_share_title">Contenido multimedia a compartir</string>
     <string name="designated_contact_title">Contactos designados</string>
     <string name="time_to_shoot">¿A que hora quieres que la alarma se dispare?</string>
-    <string name="more_configurations">Más configuraciones</string>
+    <string name="more_configurations">Otras configuraciones</string>
     <string name="share_historial">Compartir historial de ubicación</string>
+    <string name="share_events">Trazabilizar eventos</string>
 
 
     <!-- PARA EL FRAGMENT LOGIN -->
@@ -94,7 +95,7 @@
     <string name="go_to_all_routines">Ir a todas tus rutinas</string>
     <string name="routine_activated_name">Nombre de la rutina</string>
     <string name="button_desactive_alarm">DESACTIVAR</string>
-    <string name="button_cancel_alarm_activated">Anular</string>
+    <string name="button_cancel_alarm_activated">Anular información enviada</string>
     <string name="button_trigger_alarm">DISPARAR MANUALMENTE</string>
     <string name="button_abort_alarm">ABORTAR</string>
 

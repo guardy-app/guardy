@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
@@ -39,6 +40,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     val partialRoutineSafeLocation by lazy { MutableLiveData<RoutineSafeLocation>() }
 
+    val toggleStateIsLocationBased = MutableLiveData<Boolean>()
 
     private val _allRoutines by lazy { MutableLiveData<List<Routine>>() }
     val allRoutines: LiveData<List<Routine>> get() = _allRoutines
@@ -272,6 +274,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
     fun activateAlarm(routine: Routine, minutesUntilActivation: Int) {
+        Log.d("RoutinesViewModel", "Activating alarm for routine: $routine, $minutesUntilActivation")
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
@@ -310,11 +313,11 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
 
         // retrieve sensible data
-        val flowSensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
+        val sensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
 
         // convert to json
-        val jsonData = jsonAdapter.toJson(flowSensitiveData)
-
+        val jsonData = jsonAdapter.toJson(sensitiveData)
+        var isSuccess = true
 
         Log.d("RoutinesViewModel", "Sending sensible data to friends: ${routine.designatedContacts}")
         for (friend in routine.designatedContacts) {
@@ -325,32 +328,46 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 friend
             )
 
-            val publicKey = CryptoUtils.base64ToPublicKey(responsePublickKey.body()!!.publicKey)
-            Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
+            if (responsePublickKey.isSuccessful) {
+                val base64PublicKey = responsePublickKey.body()!!.publicKey
+                val publicKey = CryptoUtils.base64ToPublicKey(base64PublicKey)
+                Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
 
-            val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)
+                // Update the map within the Alarm object
+                alarm.friendIdToPublicKey[friend] = base64PublicKey
 
-            // send data
-            val request = AlarmSensibleDataPost(
-                alarm.alarmId,
-                friend,
-                encryptedDataWithIv.first,
-                encryptedDataWithIv.second,
-                encryptedDataWithIv.third
-            )
+                Log.d("RoutinesViewModel", "Got friend Public key: $publicKey")
 
+                val encryptedDataWithIv = CryptoUtils.hybridEncrypt(publicKey, jsonData)
 
-            val response = ServerApi.retrofitService.postAlarmSensibleData(
-                "Bearer ${TokenManager.getToken().toString()}",
-                request
-            )
+                // send data
+                val request = AlarmSensibleDataPost(
+                    alarm.alarmId,
+                    friend,
+                    encryptedDataWithIv.first,
+                    encryptedDataWithIv.second,
+                    encryptedDataWithIv.third
+                )
 
-            Log.d("RoutinesViewModel", "Response postAlarmSensibleData: $response")
-            if (!response.isSuccessful) {
-                Log.d("RoutinesViewModel", "Error sending sensible data to backend: ${response.errorBody()}")
+                val response = ServerApi.retrofitService.postAlarmSensibleData(
+                    "Bearer ${TokenManager.getToken().toString()}",
+                    request
+                )
+
+                Log.d("RoutinesViewModel", "Response postAlarmSensibleData: $response")
+                if (!response.isSuccessful) {
+                    Log.d("RoutinesViewModel", "Error sending sensible data to backend: ${response.errorBody()}")
+                    isSuccess = false
+                }
+
+            } else {
+                Log.e("RoutinesViewModel", "Error retrieving public key for friend: $friend")
+                isSuccess = false
             }
 
         }
+
+        routineDao.updateAlarm(alarm)
     }
 
 
@@ -421,10 +438,19 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         viewModelScope.launch {
             try {
                 // Cancel the alarm in the backend, if needed
-                sendAlarmDeactivationToBackend(alarm)
-                alarm.stateType = AlarmStatus.CANCELED
-                updateAlarm(alarm)
-                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+                if (sendAlarmDeactivationToBackend(alarm)){
+                    //deleteAlarm(alarm)
+                    if (alarm.stateType == AlarmStatus.ACTIVE){
+                        alarm.stateType = AlarmStatus.CANCELED
+                    }
+                    else if (alarm.isTriggered()){
+                        alarm.stateType = AlarmStatus.SOLVED
+                    }
+                    updateAlarm(alarm)
+                    _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
+                } else {
+                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("No se pudo cancelar la alarma en el servidor"))
+                }
             }
             catch (e: Exception) {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
@@ -433,24 +459,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         }
     }
 
-    fun deactivateAlarm(alarm: Alarm) {
-        // Update the LiveData to indicate that the operation is in progress
-        _saveAlarmStatus.value = GuardyTransactionResult.Loading
-
-        viewModelScope.launch {
-            try {
-                // Deactivate the alarm in the backend, if needed
-                sendAlarmDeactivationToBackend(alarm)
-                alarm.stateType = AlarmStatus.SOLVED
-                updateAlarm(alarm)
-                _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
-            }
-            catch (e: Exception) {
-                _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
-                e.printStackTrace()
-            }
-        }
-    }
 
     fun triggerAlarm(alarm : Alarm){
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
@@ -496,31 +504,22 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             return true
         }
 
-        return try {
-            val response = ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.alarmId)
+        val response = ServerApi.retrofitService.deleteAlarm("Bearer ${TokenManager.getToken().toString()}", alarm.alarmId)
 
-            if (response.isSuccessful) {
-                return true
-            } else {
-                Log.d("RoutinesViewModel", "Error deactivating alarm in backend: ${response.errorBody()}")
-                false
-            }
+        return response.isSuccessful
 
-        } catch (e: Exception) {
-            Log.d("RoutinesViewModel", "Exception deactivating alarm in backend: ${e.message}")
-            e.printStackTrace()
-            false
-        }
     }
 
     fun setShareLocationHistory(checked: Boolean) {
         _partialRoutine.value!!.shareLocationHistory = checked
     }
+    fun setShareEvents(checked: Boolean) {
+        //_partialRoutine.value!!.shareEvents = checked
+    }
 
     fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
         partialRoutineSafeLocation.value = routineSafeLocation
     }
-
 
 }
 

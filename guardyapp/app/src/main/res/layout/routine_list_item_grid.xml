@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/routineItemCard"
+        android:id="@+id/routineItemCardGrid"
         android:layout_width="115dp"
         android:layout_height="115dp"
         android:layout_margin="3dp"

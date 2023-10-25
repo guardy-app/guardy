@@ -39,8 +39,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/title_alert_contact_data"
-                        style="@style/TitleStandardText"
-                        android:layout_marginTop="20dp"/>
+                        style="@style/TitleStandardText"/>
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alertUsername"
@@ -180,8 +179,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Detalles compartidos"
-                        style="@style/TitleStandardText"
-                        android:layout_marginTop="20dp"/>
+                        style="@style/TitleStandardText"/>
 
 
                     <com.google.android.material.textview.MaterialTextView

@@ -4,6 +4,7 @@ import java.security.PrivateKey
 import java.security.PublicKey
 import javax.crypto.Cipher
 import android.util.Base64
+import com.guardy.guardyapp.model.UserLiveData
 
 object CryptoUtils {
 
@@ -103,4 +104,6 @@ object CryptoUtils {
         val keyBytes = Base64.decode(base64PublicKey, Base64.DEFAULT)
         return java.security.KeyFactory.getInstance("RSA").generatePublic(java.security.spec.X509EncodedKeySpec(keyBytes))
     }
+
+
 }

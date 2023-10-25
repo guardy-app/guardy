@@ -61,7 +61,9 @@ class RoutinePostActivatedFragment : Fragment() {
 
         routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
             alarm = selectedItem
-            if (!alarm.isTriggered()){
+            if (alarm.isDeactivated()) {
+                val mainActivity = activity as MainActivity
+                mainActivity.stopLocationUpdates()
                 goToHome()
             }
         }
@@ -75,6 +77,9 @@ class RoutinePostActivatedFragment : Fragment() {
                 binding.apply {
                     binding.infoRoutinePostActivated.text = "Su alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
                 }
+
+                // Esto lo hago tambien en este fragment por si se mato el servicio (apagando el celu) y cuando se prende de nuevo entra directamente aca
+                startShareLiveLocation(routine, alarmId)
             }
         }
         binding.apply {
@@ -100,6 +105,15 @@ class RoutinePostActivatedFragment : Fragment() {
         }
     }
 
+    private fun startShareLiveLocation(routine: Routine, alarmId: String) {
+        if (routine.isLocationBased or routine.shareLocationHistory) {
+            Log.d(TAG, "Init Location on ActiveAlarm")
+            val mainActivity =
+                activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
+            mainActivity.initializeLocation(alarmId)
+        }
+    }
+
     fun cancelRoutineActivated(){
         routinesViewModel.cancelAlarm(alarm)
     }
@@ -115,6 +129,6 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     companion object {
-
+        const val TAG = "RoutinePostActivatedFragment"
     }
 }

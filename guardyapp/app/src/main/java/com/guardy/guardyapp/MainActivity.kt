@@ -1,15 +1,20 @@
 package com.guardy.guardyapp
 
 import android.Manifest
+import android.app.ActivityManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
+import android.os.IBinder
 import android.util.Log
 import android.view.View
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
@@ -24,10 +29,26 @@ import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
 import com.guardy.guardyapp.ui.maps.LocationService
 
+
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var navController: NavController
+
+    private var isServiceBound = false
+    private val serviceConnection = object : ServiceConnection {
+        override fun onServiceConnected(className: ComponentName, service: IBinder) {
+            // The service is running
+            isServiceBound = true
+            Log.d(TAG, "Service is running")
+        }
+
+        override fun onServiceDisconnected(arg0: ComponentName) {
+            // The service is not running
+            isServiceBound = false
+            Log.d(TAG, "Service is not running")
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -41,24 +62,17 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
-
-        ActivityCompat.requestPermissions(
-            this,
-            arrayOf(
-                Manifest.permission.READ_CALL_LOG,
-            ),
-            REQUEST_CODE_READ_CALL_LOG
-        )
-
-
     }
+
+
 
     override fun onBackPressed() {
         when (navController.currentDestination?.id) {
             navController.graph.startDestinationId,
             R.id.navigation_routine_activated,
             R.id.navigation_routine_post_activated,
-            R.id.navigation_login-> finish()
+            R.id.navigation_login -> finish()
+
             else -> super.onBackPressed()
         }
     }
@@ -77,38 +91,85 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    private fun createNotificationLocationChannel(){
+    private fun createNotificationLocationChannel() {
         val channel = NotificationChannel(
             "location",
             "Location",
             NotificationManager.IMPORTANCE_LOW
-        )
-        val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        ).apply {
+            description =
+                "Este canal es utilizado para obtener ubicacion en tiempo real con la rutina activa."
+        }
+        val notificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(channel)
     }
 
-    fun initializeLocation(alarmId: String){
+    fun initializeLocation(alarmId: String) {
+        Log.d(LocationService.TAG, "MainActivity -> initializeLocation")
 
-        // TODO: temporal fix
+        if (isServiceRunning()) {
+            Log.d(
+                LocationService.TAG,
+                "MainActivity -> initializeLocation -> service is already running"
+            )
+            return
+        }
+
         if (ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.ACCESS_FINE_LOCATION
-            ) == PackageManager.PERMISSION_GRANTED
+            ) != PackageManager.PERMISSION_GRANTED
         ) {
-            Log.d("LocationViewModel", "initializeLocation")
-            Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
-                action = LocationService.ACTION_START
-                startService(this)
-            }
+            Log.d(
+                LocationService.TAG,
+                "MainActivity -> initializeLocation -> Location permission not granted"
+            )
+            Toast.makeText(
+                this,
+                "No se puede activar el registro de ubicacion sin permiso de ubicacion",
+                Toast.LENGTH_LONG
+            ).show()
+            return
         }
+
+        Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> Starting service")
+        Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
+            action = LocationService.ACTION_START
+            startService(this)
+        }
+
     }
 
     fun stopLocationUpdates() {
+        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates")
+
+        if (!isServiceRunning()) {
+            Log.d(
+                LocationService.TAG,
+                "MainActivity -> stopLocationUpdates -> service is not running"
+            )
+            return
+        }
+
+        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates -> Stopping service")
         Intent(applicationContext, LocationService::class.java).apply {
             action = LocationService.ACTION_STOP
             startService(this)
         }
     }
+
+    private fun isServiceRunning(): Boolean {
+        val manager = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        // Deprecated pero fue el mejor metodo que encontre para saber si el servicio esta corriendo
+        for (service in manager.getRunningServices(Int.MAX_VALUE)) {
+            if (LocationService::class.java.name == service.service.className) {
+                return true
+            }
+        }
+        return false
+    }
+
 
     fun checkAndRequestNotificationPermission() {
         // Check user has granted permission for push notifications.
@@ -239,7 +300,11 @@ class MainActivity : AppCompatActivity() {
 
         // Lógica para mostrar u ocultar la barra de navegación basada en el fragmento actual
         navController.addOnDestinationChangedListener { _, destination, _ ->
-            val shouldShowNavBar = destination.id in setOf(R.id.navigation_home, R.id.navigation_notifications, R.id.navigation_contacts)
+            val shouldShowNavBar = destination.id in setOf(
+                R.id.navigation_home,
+                R.id.navigation_notifications,
+                R.id.navigation_contacts
+            )
             if (shouldShowNavBar) {
                 navView.visibility = View.VISIBLE
             } else {
@@ -343,18 +408,30 @@ class MainActivity : AppCompatActivity() {
                     navController.navigate(R.id.navigation_home)
                     true
                 }
+
                 R.id.navigation_notifications -> {
                     // Navega a la pantalla de notificaciones
                     navController.navigate(R.id.navigation_notifications)
                     true
                 }
+
                 R.id.navigation_contacts -> {
                     // Navega a la pantalla de contactos
                     navController.navigate(R.id.navigation_contacts)
                     true
                 }
+
                 else -> false
             }
+        }
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // Unbind from the service if bound
+        if (isServiceBound) {
+            unbindService(serviceConnection)
+            isServiceBound = false
         }
     }
 

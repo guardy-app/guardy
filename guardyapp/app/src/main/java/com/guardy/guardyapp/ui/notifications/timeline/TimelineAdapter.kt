@@ -41,8 +41,7 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         val currentItem = timelineData[position]
         holder.timeText.text = formatTimestamp(currentItem.timestamp)
 
-        //val event = currentItem.events
-        val event = UserLiveDataEvent(type = currentItem.eventType!!, subType= currentItem.eventSubType, data = currentItem.eventData!!)
+        val event = currentItem.event!! // I can assume there is an event because I'm filtering the list before
         when(event.type){
             EVENT.WIFI -> showWifiEvent(event, holder)
             EVENT.INTERNET_CONNECTION -> showInternetConnectionEvent(event, holder)
@@ -127,7 +126,7 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         if (event.subType.equals("CHARGING")) {
             holder.actualEventIcon.setImageResource(R.drawable.baseline_battery_charging_full_24)
         } else{
-            if (event.subType.equals("NOT_CHARGING")){
+            if (event.subType.equals("NOT_CHARGING") || event.subType.equals("PERC_CHANGE")){
                 holder.actualEventIcon.setImageResource(R.drawable.baseline_battery_alert_24)
             }
         }

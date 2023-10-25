@@ -33,6 +33,7 @@ def handler(event, context):
         print("triggering alarms")
         trigger_alarms(aws=aws)
     except Exception:
+        print("Error while triggering alarms handler")
         print(traceback.format_exc())
         exit(1)
 
@@ -45,5 +46,6 @@ if __name__ == "__main__":
             time.sleep(20)
             trigger_alarms(aws=aws)
     except Exception:
+        print("Error while triggering alarms main")
         print(traceback.format_exc())
         exit(1)

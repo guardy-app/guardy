@@ -13,6 +13,7 @@ import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
+import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.guardy.guardyapp.utils.KeystoreUtils
 import com.squareup.moshi.Moshi
@@ -32,8 +33,12 @@ class NotificationsViewModel : ViewModel() {
     val friendRequests get() = _notificationItems.value?.filterIsInstance<NotificationItem.FriendRequest>()
 
     // This LiveData is updated to reflect the current status of the saveRoutine operation
-    private val _notificationStatus = MutableLiveData<GuardyTransactionResult<List<NotificationItem>>>()
+    private val _notificationStatus =
+        MutableLiveData<GuardyTransactionResult<List<NotificationItem>>>()
     val notificationStatus: LiveData<GuardyTransactionResult<List<NotificationItem>>> get() = _notificationStatus
+
+    private val keystoreUtils by lazy { KeystoreUtils() }
+
 
     init {
         fetchNotifications()
@@ -54,7 +59,10 @@ class NotificationsViewModel : ViewModel() {
     }
 
     fun fetchNotifications() {
-        Log.d("NotificationsViewModel", "Loading Notifications livedata for user: ${TokenManager.getUserId()}")
+        Log.d(
+            "NotificationsViewModel",
+            "Loading Notifications livedata for user: ${TokenManager.getUserId()}"
+        )
         _notificationStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
 
@@ -116,7 +124,6 @@ class NotificationsViewModel : ViewModel() {
             .add(KotlinJsonAdapterFactory())
             .build()
         val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
-        val keystoreUtils = KeystoreUtils()
 
         alerts.forEach { alert ->
 
@@ -124,11 +131,22 @@ class NotificationsViewModel : ViewModel() {
                 val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
                 val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
 
-                val routineSensibleDataString = CryptoUtils.hybridDecrypt(privateKey, alert.encryptedData, alert.encryptedSecretKey, alert.encryptedIv)
+                val routineSensibleDataString = CryptoUtils.hybridDecrypt(
+                    privateKey,
+                    alert.encryptedData,
+                    alert.encryptedSecretKey,
+                    alert.encryptedIv
+                )
                 alert.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
-                Log.d("NotificationsViewModel", "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}")
+                Log.d(
+                    "NotificationsViewModel",
+                    "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}"
+                )
             } catch (e: Exception) {
-                Log.d("NotificationsViewModel", "Error decrypting sensible data for alert ${alert.alarmId}: $e")
+                Log.d(
+                    "NotificationsViewModel",
+                    "Error decrypting sensible data for alert ${alert.alarmId}: $e"
+                )
                 e.printStackTrace()
             }
         }
@@ -227,28 +245,43 @@ class NotificationsViewModel : ViewModel() {
         )
     }
 
-    fun fetchLocation(alertid : String){
+    fun fetchLocation(alertId: String) {
         _retrieveStatus.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
-            val res = ServerApi.retrofitService.getLocationList(
+
+            val response = ServerApi.retrofitService.getAlarmUserLiveData(
                 "Bearer ${
                     TokenManager.getToken().toString()
                 }",
-                alertid
+                alertId
             )
 
-            if (res.isSuccessful) {
-                _userLiveData.value = res.body()
-                _retrieveStatus.value = GuardyTransactionResult.Success(res.body()!!)
+            if (response.isSuccessful) {
+                val posts = response.body()
+
+                val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
+                val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
+
+                // Step 1: Initialize an empty mutable list to hold the merged UserLiveData objects
+                val mergedUserDataList = mutableListOf<UserLiveData>()
+
+                // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
+                posts?.forEach { post ->
+                    val userLiveDataList =
+                        EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
+                    mergedUserDataList.addAll(userLiveDataList)
+                }
+
+                // Step 3: Sort the mergedUserDataList by timestamp
+                val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
+
+                _userLiveData.value = sortedUserDataList
+                _retrieveStatus.value = GuardyTransactionResult.Success(sortedUserDataList)
             } else {
-                _retrieveStatus.value = GuardyTransactionResult.UserError(res.message())
+                _retrieveStatus.value = GuardyTransactionResult.UserError(response.message())
             }
         }
     }
-
-
-
-
 
 
 }

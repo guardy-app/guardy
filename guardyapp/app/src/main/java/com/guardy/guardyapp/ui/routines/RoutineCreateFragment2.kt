@@ -19,12 +19,17 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ProgressBar
+import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
@@ -42,7 +47,8 @@ private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
 
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
-
+    private var isLocationBasedBool : Boolean = false
+    private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -59,7 +65,21 @@ class RoutineCreateFragment2 : Fragment() {
     private lateinit var updatedFilesList : List<FileData>
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
+        requestPermissionLauncher =
+            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
+                if (permissions[Manifest.permission.READ_CALL_LOG] == true) {
+                    // Permission granted
+                    binding.shareEvents.isChecked = true
+                } else {
+                    // Permission denied, uncheck the switch
+                    binding.shareEvents.isChecked = false
+                    showPermissionDeniedDialog()
+                }
+            }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -72,10 +92,67 @@ class RoutineCreateFragment2 : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        binding.shareEvents.visibility = View.GONE
+
+        viewModel.toggleStateIsLocationBased.observe(viewLifecycleOwner) { isChecked ->
+            isLocationBasedBool = isChecked
+            if (isChecked) {
+                binding.shareLocationHistorySwitch.visibility = View.GONE
+                binding.shareEvents.visibility = View.VISIBLE
+            } else {
+                binding.shareEvents.visibility = View.GONE
+            }
+        }
 
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
-            viewModel.setShareLocationHistory(isChecked)
+            if (isChecked){
+                val permissionGranted =
+                    ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
+                            PackageManager.PERMISSION_GRANTED
+                if (!permissionGranted) {
+                    androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Permiso para acceder a tu ubicacion")
+                        .setMessage("Necesitamos acceder a tu ubicacion para compartir tu ubicación en tiempo real")
+                        .setPositiveButton("Entendido") { _, _ ->
+                            requestPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
+                        }
+                        .setNegativeButton("Cancelar") { _, _ ->
+                            binding.shareLocationHistorySwitch.isChecked = false
+                        }
+                        .show()
+                }else{
+                    viewModel.setShareLocationHistory(isChecked)
+                    binding.shareEvents.visibility = View.VISIBLE
+                }
+            } else {
+                binding.shareEvents.visibility = View.GONE
+            }
         }
+        binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                val permissionGranted =
+                    ContextCompat.checkSelfPermission(
+                        requireContext(),
+                        Manifest.permission.READ_CALL_LOG
+                    ) ==
+                            PackageManager.PERMISSION_GRANTED
+                if (!permissionGranted) {
+                    androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                        .setTitle("Permiso para acceder tus llamadas")
+                        .setMessage("Necesitamos acceder a tus llamadas para poder compartirlas en caso de disparo")
+                        .setPositiveButton("Entendido") { _, _ ->
+                            requestPermissionLauncher.launch(arrayOf(Manifest.permission.READ_CALL_LOG))
+                        }
+                        .setNegativeButton("Cancelar") { _, _ ->
+                            binding.shareEvents.isChecked = false
+                        }
+                        .show()
+                } else {
+                    viewModel.setShareEvents(isChecked)
+                }
+            }
+        }
+
 
         // Crear la instancia del adaptador
         adapter = FileAdapter(
@@ -377,7 +454,10 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
     fun onInfoConfigImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar más tu rutina.",requireContext())
+        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar parámetros extras.",requireContext())
+    }
+    fun onInfoEvents(){
+        guardyAlertDialog.showErrorMessage("Información", "Los eventos son todas las interacciones que tiene tu celular, como llamadas entrantes, porcentaje de bateria, conexiones wifi, etc",requireContext())
     }
 
     fun onInfoMultimImageClicked(){
