@@ -11,11 +11,11 @@ import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.forbiddenPassword.CreateResetPasswordRequest
 import com.guardy.guardyapp.network.forbiddenPassword.UpdatePasswordRequest
 import com.guardy.guardyapp.network.login.LoginResponse
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
-import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
+import com.guardy.guardyapp.network.alarms.ActiveRoutineRequest
+import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
-import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest

@@ -7,7 +7,7 @@ import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

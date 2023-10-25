@@ -7,7 +7,6 @@ import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

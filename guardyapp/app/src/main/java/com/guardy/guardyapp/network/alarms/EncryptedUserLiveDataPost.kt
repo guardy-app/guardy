@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.network.routines
+package com.guardy.guardyapp.network.alarms
 
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.utils.CryptoUtils
