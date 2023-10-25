@@ -148,7 +148,7 @@ class RoutineCreateFragment2 : Fragment() {
                         }
                         .show()
                 } else {
-                    viewModel.setShareEvents(isChecked)
+                    viewModel.setShareEvents(isChecked) // TODO: esto esta raro. Creo que no iba en este if.
                 }
             }
         }
@@ -364,7 +364,7 @@ class RoutineCreateFragment2 : Fragment() {
 
         // Verifica si el archivo ya existe en la lista
         if (fileList.none { it.fileName == fileName }) {
-            val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+            val inputStream = requireContext().contentResolver.openInputStream(fileUri) // TODO: chequear este warning
             if (inputStream != null) {
                 Log.d("CreateRoutineFragment2", "input stream: $inputStream")
                 val byteArray = inputStream.readBytes()

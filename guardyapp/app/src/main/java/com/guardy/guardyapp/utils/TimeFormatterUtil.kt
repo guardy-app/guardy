@@ -13,7 +13,10 @@ object TimeFormatterUtil {
 
     fun convertTimestampToUserTimezone(timestamp: String): String {
         // Parse the timestamp string to a LocalDateTime object
-        val parsedDateTime = LocalDateTime.parse(timestamp, DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX"))
+        val parsedDateTime = LocalDateTime.parse(
+            timestamp,
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
+        )
 
         // Convert the LocalDateTime object to a ZonedDateTime object, using the UTC time zone
         val utcZonedDateTime = parsedDateTime.atZone(ZoneId.of("UTC"))
@@ -23,11 +26,8 @@ object TimeFormatterUtil {
         val userZonedDateTime = utcZonedDateTime.withZoneSameInstant(ZoneId.of(tz.id))
 
         // Format the ZonedDateTime object to the desired format
-        val formattedDate = userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
-
-        return formattedDate
+        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
     }
-
 
 
     fun unixTimestampToUserTimezone(timestamp: Long): String {
@@ -37,5 +37,12 @@ object TimeFormatterUtil {
         formatter.timeZone = TimeZone.getDefault()  // Set the user's default time zone
 
         return formatter.format(Date(timestamp))
+    }
+
+    fun convertExifDateToUnixTimestamp(exifDate: String?): Long? {
+        val exifDateFormat = SimpleDateFormat("yyyy:MM:dd HH:mm:ss", Locale.getDefault())
+        val date: Date? = exifDateFormat.parse(exifDate ?: return null)
+
+        return date?.time
     }
 }

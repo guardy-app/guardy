@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.network.routines
+package com.guardy.guardyapp.network.alarms
 
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.utils.CryptoUtils
@@ -8,10 +8,12 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.security.PrivateKey
+import java.util.UUID
 
 @JsonClass(generateAdapter = true)
 
 data class EncryptedUserLiveDataPost(
+    @Json(name = "id") val id: String,
     @Json(name = "alarm_id") val alarmId: String,
     @Json(name = "friend_id") val friendId: String,
     @Json(name = "encrypted_data") val encryptedData: String,
@@ -41,6 +43,7 @@ data class EncryptedUserLiveDataPost(
                 CryptoUtils.hybridEncrypt(CryptoUtils.base64ToPublicKey(base64PublicKey), jsonData)
 
             return EncryptedUserLiveDataPost(
+                UUID.randomUUID().toString(),
                 alarmId,
                 friendId,
                 encryptedDataWithIv.first,

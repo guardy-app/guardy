@@ -13,7 +13,7 @@ import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.guardy.guardyapp.utils.KeystoreUtils
 import com.squareup.moshi.Moshi
@@ -267,6 +267,7 @@ class NotificationsViewModel : ViewModel() {
 
                 // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
                 posts?.forEach { post ->
+                    Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
                     val userLiveDataList =
                         EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
                     mergedUserDataList.addAll(userLiveDataList)

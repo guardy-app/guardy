@@ -49,6 +49,7 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
             EVENT.CALL -> showCallEvent(event, holder)
             EVENT.SCREEN -> showScreenEvent(event, holder)
             EVENT.ROUTINE -> showRoutineEvent(event, holder)
+            EVENT.PHOTO -> showPhotoEvent(event, holder)
         }
 
         holder.locationEventText.text = "Lat: ${currentItem.latitude} Long: ${currentItem.longitude}"
@@ -65,6 +66,13 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
             else -> R.drawable.baseline_battery_0_bar_24
         }
         holder.batteryEventIcon.setImageResource(batteryIconResource)
+
+    }
+
+    private fun showPhotoEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = "Nueva imagen capturada"
+        holder.actualEventIcon.setImageResource(R.drawable.baseline_photo_camera_24)
 
     }
 

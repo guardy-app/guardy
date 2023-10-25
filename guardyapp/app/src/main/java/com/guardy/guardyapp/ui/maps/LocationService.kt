@@ -5,11 +5,13 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.media.ExifInterface
 import android.os.BatteryManager
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.CallLog
+import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
@@ -18,8 +20,10 @@ import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.GuardyRoomDatabase
 import com.guardy.guardyapp.model.AlarmStatus
 import com.guardy.guardyapp.model.EVENT
+import com.guardy.guardyapp.model.INVALID_LOCATION_VALUE
 import com.guardy.guardyapp.model.UserLiveData
 import com.guardy.guardyapp.model.UserLiveDataEvent
+import com.guardy.guardyapp.utils.TimeFormatterUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,6 +33,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.io.File
 
 
 class LocationService : Service() {
@@ -42,13 +47,16 @@ class LocationService : Service() {
 
     // Location
     private lateinit var locationClient: LocationClient
-    private var mapRepository = MapRepository(this)
+    private var liveUserDataRepository = LiveUserDataRepository(this)
 
     // Call log
     private lateinit var callLogObserver: CallLogObserver
 
     // Screen on/off receiver
     private lateinit var eventReceiver: EventReceiver
+
+
+    private lateinit var photoUploader: PhotoUploader
 
 
     override fun onBind(p0: Intent?): IBinder? {
@@ -62,8 +70,7 @@ class LocationService : Service() {
 
         // Create the LocationClient and MapRepository
         locationClient = DefaultLocationClient(
-            applicationContext,
-            LocationServices.getFusedLocationProviderClient(applicationContext)
+            applicationContext, LocationServices.getFusedLocationProviderClient(applicationContext)
         )
 
         // Create and register the CallLogObserver
@@ -79,6 +86,11 @@ class LocationService : Service() {
             addAction(Intent.ACTION_BATTERY_CHANGED)
         }
         registerReceiver(eventReceiver, filter)
+
+
+        // Create and register the PhotoUploader
+        photoUploader = PhotoUploader(applicationContext)
+        photoUploader.startMonitoring()
 
     }
 
@@ -107,13 +119,13 @@ class LocationService : Service() {
 
             val alarm = routineDao.getAlarm(alarmId)
             alarm.onEach { it ->
-                mapRepository.alarm = it
+                liveUserDataRepository.alarm = it
             }.launchIn(serviceScope)
 
             val sensibleDataFlow = routineDao.getRoutineSensibleDataForAlarm(alarmId)
             sensibleDataFlow.onEach { data ->
                 data.routineSafeLocation?.let {
-                    mapRepository.routineSafeLocation = it
+                    liveUserDataRepository.routineSafeLocation = it
                 }
             }.launchIn(serviceScope)
         }
@@ -134,12 +146,10 @@ class LocationService : Service() {
 
         fetchRoutineSensibleDataForAlarm(alarmId)
 
-        val notification = NotificationCompat.Builder(this, "location")
-            .setContentTitle("Tracking location...")
-            .setContentText("Location: null")
-            .setSmallIcon(R.drawable.logo_guardy)
-            .setAutoCancel(false)
-            .setOngoing(true)
+        val notification =
+            NotificationCompat.Builder(this, "location").setContentTitle("Tracking location...")
+                .setContentText("Location: null").setSmallIcon(R.drawable.logo_guardy)
+                .setAutoCancel(false).setOngoing(true)
 
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -151,10 +161,8 @@ class LocationService : Service() {
 
          */
 
-        locationClient
-            .getLocationUpdates(5000L) // TODO: cada 5 segundos es muy poco, solo para testing
-            .catch { e -> e.printStackTrace() }
-            .onEach { location ->
+        locationClient.getLocationUpdates(5000L) // TODO: cada 5 segundos es muy poco, solo para testing
+            .catch { e -> e.printStackTrace() }.onEach { location ->
                 val lat = location.latitude
                 val long = location.longitude
                 notification.setContentText(
@@ -169,18 +177,17 @@ class LocationService : Service() {
                     alarmId,
                     batteryPercentage = batteryLevel ?: getBattery(applicationContext)
                 )
-                mapRepository.addCurrentLocation(userLiveData)
+                liveUserDataRepository.addCurrentLocation(userLiveData)
                 notificationManager.notify(1984874, notification.build())
-            }
-            .launchIn(serviceScope)
-        mapRepository.triggerLocation(1) // TODO: cada un minuto es muy poco, solo para testing
+            }.launchIn(serviceScope)
+        liveUserDataRepository.triggerLocation(1) // TODO: cada un minuto es muy poco, solo para testing
         startForeground(1984874, notification.build())
     }
 
 
     private fun stop() {
         Log.d(TAG, "stop")
-        mapRepository.stopTrigger()
+        liveUserDataRepository.stopTrigger()
         stopForeground(STOP_FOREGROUND_REMOVE)  // Removes the notification
         stopSelf()
     }
@@ -188,6 +195,7 @@ class LocationService : Service() {
     override fun onDestroy() {
         super.onDestroy()
 
+        photoUploader.stopMonitoring()
         contentResolver.unregisterContentObserver(callLogObserver)
         unregisterReceiver(eventReceiver)
 
@@ -210,7 +218,7 @@ class LocationService : Service() {
                     batteryPercentage = batteryLevel ?: getBattery(applicationContext),
                     event = userLiveDataEvent,
                 )
-                mapRepository.addCurrentLocation(userLiveData)
+                liveUserDataRepository.addCurrentLocation(userLiveData)
             } else {
                 // Handle the case where the location is null
                 // Maybe log an error or try to handle it in some other way
@@ -218,6 +226,56 @@ class LocationService : Service() {
             }
         }
     }
+
+    private fun convertExifLatLonToDecimal(
+        degrees: String?, minutes: String?, seconds: String?
+    ): Double {
+        if (degrees == null || minutes == null || seconds == null) return INVALID_LOCATION_VALUE
+
+        return try {
+            val d = degrees.split("/").let { it[0].toDouble() / it[1].toDouble() }
+            val m = minutes.split("/").let { it[0].toDouble() / it[1].toDouble() }
+            val s = seconds.split("/").let { it[0].toDouble() / it[1].toDouble() }
+
+            d + m / 60.0 + s / 3600.0
+        } catch (e: Exception) {
+            Log.d(TAG, "Error converting exif lat/lon to decimal")
+            INVALID_LOCATION_VALUE
+        }
+    }
+
+    private fun newImage(imagePath: String): UserLiveData {
+        Log.d(TAG, "newImage: $imagePath")
+        val imageFile = File(imagePath)
+
+        val exif = ExifInterface(imagePath)
+        val dateTaken = exif.getAttribute(ExifInterface.TAG_DATETIME)
+
+        // Convert the image to Base64
+        val byteArray = imageFile.readBytes()
+        val base64String = Base64.encodeToString(byteArray, Base64.DEFAULT)
+
+        val latitudeParts =
+            exif.getAttribute(ExifInterface.TAG_GPS_LATITUDE)?.split(",")?.toTypedArray()
+        val longitudeParts =
+            exif.getAttribute(ExifInterface.TAG_GPS_LONGITUDE)?.split(",")?.toTypedArray()
+
+        return UserLiveData(
+            convertExifLatLonToDecimal(
+                latitudeParts?.get(0), latitudeParts?.get(1), latitudeParts?.get(2)
+            ),
+            convertExifLatLonToDecimal(
+                longitudeParts?.get(0), longitudeParts?.get(1), longitudeParts?.get(2)
+            ),
+            TimeFormatterUtil.convertExifDateToUnixTimestamp(dateTaken)
+                ?: System.currentTimeMillis(),
+            alarmId,
+            batteryPercentage = batteryLevel ?: getBattery(applicationContext),
+            event = UserLiveDataEvent(EVENT.PHOTO, "NEW_PHOTO", base64String),
+        )
+
+    }
+
 
     private fun getBattery(context: Context): Int {
         val batteryStatus: Intent? =
@@ -243,11 +301,25 @@ class LocationService : Service() {
         // If battery level is multiple of 10, send an event
         if (batteryPctInt % 10 == 0) {
             val eventData = "Bateria al $batteryPctInt%"
-            val userLiveDataEvent = UserLiveDataEvent(EVENT.BATTERY_CHARGING, "PERC_CHANGE", eventData)
+            val userLiveDataEvent =
+                UserLiveDataEvent(EVENT.BATTERY_CHARGING, "PERC_CHANGE", eventData)
             val epoch = System.currentTimeMillis()
             newEvent(epoch, userLiveDataEvent)
         }
 
+    }
+
+    fun extraUserLiveDataToSend(alreadySentFiles: List<String>): List<Pair<String, UserLiveData>> {
+        Log.d(TAG, "extraUserLiveDataToSend, alreadySentFiles: $alreadySentFiles")
+        val extraUserLiveData = mutableListOf<Pair<String, UserLiveData>>()
+        val allImagePaths = photoUploader.getAllImagePaths()
+        allImagePaths.forEach { imagePath ->
+            if (!alreadySentFiles.contains(imagePath)) {
+                extraUserLiveData.add(Pair(imagePath, newImage(imagePath)))
+            }
+        }
+        Log.d(TAG, "extraUserLiveDataToSend, extraUserLiveData: ${extraUserLiveData.size}")
+        return extraUserLiveData
     }
 
 

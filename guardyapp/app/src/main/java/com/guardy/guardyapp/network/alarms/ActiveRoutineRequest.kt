@@ -1,4 +1,4 @@
-package com.guardy.guardyapp.network.routines
+package com.guardy.guardyapp.network.alarms
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
