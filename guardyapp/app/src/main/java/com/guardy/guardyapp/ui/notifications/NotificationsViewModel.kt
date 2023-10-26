@@ -29,7 +29,7 @@ class NotificationsViewModel : ViewModel() {
     private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<List<UserLiveData>>>()
     val retrieveStatus: LiveData<GuardyTransactionResult<List<UserLiveData>>> get() = _retrieveStatus
 
-    val alerts get() = _notificationItems.value?.filterIsInstance<NotificationItem.Alert>()
+    val incomingAlarms get() = _notificationItems.value?.filterIsInstance<NotificationItem.IncomingAlarm>()
     val friendRequests get() = _notificationItems.value?.filterIsInstance<NotificationItem.FriendRequest>()
 
     // This LiveData is updated to reflect the current status of the saveRoutine operation
@@ -51,11 +51,11 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
-    fun getAlertById(id: String): NotificationItem.Alert? {
+    fun getAlertById(id: String): NotificationItem.IncomingAlarm? {
         Log.d("NotificationsViewModel", "getAlertById: $id")
-        Log.d("NotificationsViewModel", "alerts: $alerts")
+        Log.d("NotificationsViewModel", "alerts: $incomingAlarms")
         Log.d("NotificationsViewModel", "_notificationItems: ${_notificationItems.value}")
-        return alerts?.find { it.alarmId == id }
+        return incomingAlarms?.find { it.alarmId == id }
     }
 
     fun fetchNotifications() {
@@ -99,7 +99,7 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
-    private suspend fun fetchAlerts(): List<NotificationItem.Alert> {
+    private suspend fun fetchAlerts(): List<NotificationItem.IncomingAlarm> {
         Log.d("NotificationsViewModel", "fetchAlerts")
         val res =
             ServerApi.retrofitService.getIncomingAlarms(
@@ -172,40 +172,49 @@ class NotificationsViewModel : ViewModel() {
         return res.body()!!
     }
 
-    private fun fetchAlertsDummy(): List<NotificationItem.Alert> {
+    private fun fetchAlertsDummy(): List<NotificationItem.IncomingAlarm> {
         // Dummy hardcoded list of alerts
         return listOf(
-            NotificationItem.Alert(
+            NotificationItem.IncomingAlarm(
                 alarmId = "asd",
                 routineName = "Morning Routine",
                 routineUserName = "Jorge",
                 routineUserLastName = "Gutierres",
                 routineUserEmail = "jorge@mail.com",
-                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
+                routineIsTimeBased = false,
+                routineIsLocationBased = false,
+                routineShareLocationHistory = false,
+                alarmStatus = AlarmStatus.MANUALLY_TRIGGERED,
                 executionTime = "10:30 AM",
                 encryptedData = "encryptedData1",
                 encryptedSecretKey = "secretKey1",
                 encryptedIv = "iv1"
             ),
-            NotificationItem.Alert(
+            NotificationItem.IncomingAlarm(
                 alarmId = "asdd",
                 routineName = "Workout Routine",
                 routineUserName = "aaad",
                 routineUserLastName = "LastName",
                 routineUserEmail = "asdsadsa@mail.com",
-                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
+                routineIsTimeBased = false,
+                routineIsLocationBased = false,
+                routineShareLocationHistory = false,
+                alarmStatus = AlarmStatus.MANUALLY_TRIGGERED,
                 executionTime = "11:30 AM",
                 encryptedData = "encryptedData2",
                 encryptedSecretKey = "secretKey2",
                 encryptedIv = "iv2"
             ),
-            NotificationItem.Alert(
+            NotificationItem.IncomingAlarm(
                 alarmId = "asddd",
                 routineName = "Evening Routine",
                 routineUserName = "UserName",
                 routineUserLastName = "LastName",
                 routineUserEmail = "email@mail.com",
-                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
+                routineIsTimeBased = false,
+                routineIsLocationBased = false,
+                routineShareLocationHistory = false,
+                alarmStatus = AlarmStatus.TIME_TRIGGERED,
                 executionTime = "6:30 PM",
                 encryptedData = "encryptedData3",
                 encryptedSecretKey = "secretKey3",

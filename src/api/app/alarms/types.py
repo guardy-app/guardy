@@ -37,6 +37,9 @@ class IncomingAlarm(BaseModel):
     routine_user_name: str
     routine_user_last_name: str
     routine_user_email: str
+    routine_is_time_based: bool
+    routine_is_location_based: bool
+    routine_share_location_history: bool
     alarm_status: str
     execution_time: datetime.datetime
     encrypted_data: str
@@ -52,6 +55,9 @@ class IncomingAlarm(BaseModel):
             routine_user_name=alarm.routine.user.first_name,
             routine_user_last_name=alarm.routine.user.last_name,
             routine_user_email=alarm.routine.user.email,
+            routine_is_time_based=alarm.routine.is_time_based,
+            routine_is_location_based=alarm.routine.is_location_based,
+            routine_share_location_history=alarm.routine.share_location_history,
             alarm_status=alarm.status.value,
             execution_time=alarm.execution_time,
             encrypted_data=alarm_sensible_data.encrypted_data,

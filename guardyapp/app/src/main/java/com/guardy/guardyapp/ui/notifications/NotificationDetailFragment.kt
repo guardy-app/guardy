@@ -40,7 +40,7 @@ import java.io.IOException
 
 private const val FILE_PICKER_REQUEST_CODE = 123
 class NotificationDetailFragment : Fragment() {
-    private lateinit var alert: NotificationItem.Alert
+    private lateinit var incomingAlarm: NotificationItem.IncomingAlarm
     private val navigationArgs: NotificationDetailFragmentArgs by navArgs()
 
     private val notificationsViewModel: NotificationsViewModel by activityViewModels()
@@ -65,11 +65,11 @@ class NotificationDetailFragment : Fragment() {
         val id = navigationArgs.notificationId
 
         Log.d("NotificationDetailFragment", "onViewCreated, notificationId: $id")
-        alert = notificationsViewModel.getAlertById(id)!!
+        incomingAlarm = notificationsViewModel.getAlertById(id)!!
 
 
         // Crear la instancia del adaptador
-        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null,
+        val adapter = incomingAlarm.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null,
             onExpandClicked = { fileData ->
             // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
             // Realiza la lógica para expandir la imagen en pantalla completa
@@ -84,7 +84,7 @@ class NotificationDetailFragment : Fragment() {
         recyclerView.adapter = adapter // Usar la instancia del adaptador
 
 
-        bind(alert)
+        bind(incomingAlarm)
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -97,16 +97,16 @@ class NotificationDetailFragment : Fragment() {
         _binding = null
     }
 
-    private fun bind(alert: NotificationItem.Alert) {
+    private fun bind(incomingAlarm: NotificationItem.IncomingAlarm) {
         binding.apply {
-            textAlertUsername.text = getString(R.string.alert_username_format, alert.routineUserName, alert.routineUserLastName)
-            textAlertUserEmail.text = alert.routineUserEmail
+            textAlertUsername.text = getString(R.string.alert_username_format, incomingAlarm.routineUserName, incomingAlarm.routineUserLastName)
+            textAlertUserEmail.text = incomingAlarm.routineUserEmail
 
 
-            textAlertName.text = alert.routineName
-            alertActivationTime.text = TimeFormatterUtil.convertTimestampToUserTimezone(alert.executionTime)
+            textAlertName.text = incomingAlarm.routineName
+            alertActivationTime.text = TimeFormatterUtil.convertTimestampToUserTimezone(incomingAlarm.executionTime)
 
-            alertActivationType.text = when (alert.alarmStatus) {
+            alertActivationType.text = when (incomingAlarm.alarmStatus) {
                 AlarmStatus.ACTIVE -> getString(R.string.alert_status_active)
                 AlarmStatus.CANCELED -> getString(R.string.alert_status_canceled)
                 AlarmStatus.MANUALLY_TRIGGERED -> getString(R.string.alert_status_manually_triggered)
@@ -115,25 +115,25 @@ class NotificationDetailFragment : Fragment() {
                 AlarmStatus.SOLVED -> getString(R.string.alert_status_solved)
             }
 
-            if (alert.routineSensibleData == null) {
+            if (incomingAlarm.routineSensibleData == null) {
                 binding.detailsGroup.visibility = View.GONE
                 binding.decryptingError.visibility = View.VISIBLE
                 return
             }
 
-            alertSpecificDetailsText.text = alert.routineSensibleData?.description
+            alertSpecificDetailsText.text = incomingAlarm.routineSensibleData?.description
 
         }
 
         binding.showMapButton.setOnClickListener {
             // navigate to map fragment, send alarm id as parameter
-            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(alert.alarmId)
+            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(incomingAlarm.alarmId)
             this.findNavController().navigate(action)
         }
 
         binding.showTimeline.setOnClickListener {
             // navigate to timeline fragment, send alarm id as parameter
-            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(alert.alarmId)
+            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(incomingAlarm.alarmId)
             this.findNavController().navigate(action)
         }
 

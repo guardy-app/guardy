@@ -167,7 +167,7 @@ interface ServerApiService {
     @GET("alarms/incoming/")
     suspend fun getIncomingAlarms(
         @Header("Authorization") authorization: String
-    ): Response<List<NotificationItem.Alert>>
+    ): Response<List<NotificationItem.IncomingAlarm>>
 
 
     /**
