@@ -16,7 +16,8 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from db.models.user_live_data import UserLiveData
-from .types import AlarmCreate, AlarmResponse, IncomingAlarm, AlarmSensibleDataPost, EncryptedUserLiveDataPost
+from .types import AlarmCreate, AlarmResponse, IncomingAlarm, AlarmSensibleDataPost, EncryptedUserLiveDataPost, \
+    UserLiveDataRequest
 
 router = get_api_router()
 
@@ -171,13 +172,14 @@ async def add_user_live_data(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.get("/user-live-data/{alarm_id}", response_model=List[EncryptedUserLiveDataPost])
+@router.get("/user-live-data/", response_model=List[EncryptedUserLiveDataPost])
 def get_user_live_data(
-        alarm_id: uuid.UUID,
+        encrypted_user_live_data: UserLiveDataRequest,
         auth_user: User = Depends(get_current_user),
         db_session: Session = Depends(get_db),
 ) -> List[EncryptedUserLiveDataPost]:
     """Get UserLiveData for an alarm"""
+    alarm_id = encrypted_user_live_data.alarm_id
     alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
     if not alarm:
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
@@ -188,6 +190,11 @@ def get_user_live_data(
 
     user_live_data_list = UserLiveData.get_by_alarm_and_target_user(alarm_id=alarm_id, target_user=auth_user.id,
                                                                     session=db_session)
+
+    # Get user live data ignoring the ones that are in the ignore_uuids list
+    # This is used to avoid queries for data that we already have in the client
+    user_live_data_list = [user_live_data for user_live_data in user_live_data_list if
+                           user_live_data.id not in encrypted_user_live_data.ignore_uuids]
 
     return [EncryptedUserLiveDataPost.from_orm(user_live_data) for user_live_data in user_live_data_list]
 

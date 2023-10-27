@@ -41,7 +41,7 @@ class TimelineFragment : Fragment() {
 
         val progressBar: ProgressBar = view.findViewById(R.id.progress_bar)
 
-        viewModel.fetchLocation(id)
+        viewModel.fetchUserLiveData(id)
 
         viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
