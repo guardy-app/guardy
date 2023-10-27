@@ -16,6 +16,7 @@ import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
 import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.UserLiveDataRequest
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest
@@ -292,10 +293,10 @@ interface ServerApiService {
         @Body alarmSensibleDataPost: AlarmSensibleDataPost
     ): Response<StateRoutineResponse>
 
-    @GET("alarms/user-live-data/{alert_id}")
+    @POST("alarms/user-live-data/query/")
     suspend fun getAlarmUserLiveData(
         @Header("Authorization") authorization: String,
-        @Path("alert_id") alertId: String
+        @Body userLiveDataRequest: UserLiveDataRequest
     ): Response<List<EncryptedUserLiveDataPost>>
 
     @POST("alarms/user-live-data/")

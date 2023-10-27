@@ -1,6 +1,6 @@
 import datetime
 import uuid
-
+from typing import List
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.alarm_sensible_data import AlarmSensibleData
 from pydantic import BaseModel
@@ -91,3 +91,8 @@ class EncryptedUserLiveDataPost(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class UserLiveDataRequest(BaseModel):
+    alarm_id: uuid.UUID
+    ignore_uuids: List[uuid.UUID]
