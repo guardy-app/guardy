@@ -276,6 +276,8 @@ class NotificationsViewModel : ViewModel() {
             if (response.isSuccessful) {
                 val posts = response.body()
 
+                Log.d("NotificationsViewModel", "queried new posts amount '${posts?.size}': $posts")
+
                 val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
                 val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
 
@@ -289,7 +291,7 @@ class NotificationsViewModel : ViewModel() {
                         EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
                     mergedUserDataList.addAll(userLiveDataList)
                 }
-                Log.d("NotificationsViewModel", "'${mergedUserDataList.size}' new userLiveDataList: $mergedUserDataList")
+                Log.d("NotificationsViewModel", "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList")
 
                 // Step 3: Sort the mergedUserDataList by timestamp + the already fetched posts
                 val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
