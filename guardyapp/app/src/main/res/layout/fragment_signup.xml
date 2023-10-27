@@ -224,7 +224,7 @@
             android:layout_marginStart="70dp"
             android:layout_marginTop="10dp"
             android:layout_marginEnd="70dp"
-            android:onClick="@{() -> signUpFragment.register()}"
+            android:onClick="@{() -> signUpFragment.changePinDialog()}"
             android:text="@string/button_signup"
             android:textAlignment="center"
             style="@style/StandardButton"

@@ -28,18 +28,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintStart_toStartOf="parent" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/button_change_pin"
-            android:layout_width="wrap_content"
-            android:layout_height="55dp"
-            android:onClick="@{() -> menuFragment.changePinDialog()}"
-            android:text="PIN"
-            android:textAlignment="center"
-            style="@style/StandardButton"
-            android:layout_marginBottom="90dp"
-            android:layout_marginStart="20dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

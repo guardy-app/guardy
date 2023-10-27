@@ -1,6 +1,8 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.animation.AnimatorInflater
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.Handler
@@ -10,6 +12,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -273,37 +276,65 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     fun deactivedAlarm() {
-        //ac?.stopLocationUpdates()
-        //LocationService.ACTION_STOP
-        routinesViewModel.cancelAlarm(alarm)
+            routinesViewModel.cancelAlarm(alarm)
+            routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
+                when (result) {
+                    is GuardyTransactionResult.Success -> {
+                        Log.d(TAG, "Success")
+                        Toast.makeText(
+                            requireContext(),
+                            "Rutina ${routine.name} desactivada.",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        Log.d("RoutineActivatedFragment", "Routina desactivada")
+                        // No need to do anything as the observer will take care of navigating to the next fragment
+                    }
 
-        routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
-            when (result) {
-                is GuardyTransactionResult.Success -> {
-                    Log.d(TAG, "Success")
-                    Toast.makeText(
-                        requireContext(),
-                        "Rutina ${routine.name} desactivada.",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    // No need to do anything as the observer will take care of navigating to the next fragment
+                    is GuardyTransactionResult.Error -> {
+                        Log.d(TAG, "Error")
+                        guardyAlertDialog.showErrorMessage(
+                            "Error",
+                            "La rutina ${routine.name} no se pudo desactivar.",
+                            requireContext()
+                        )
+                    }
+
+
+                    else -> {}
                 }
-
-                is GuardyTransactionResult.Error -> {
-                    Log.d(TAG, "Error")
-                    guardyAlertDialog.showErrorMessage(
-                        "Error",
-                        "La rutina ${routine.name} no se pudo desactivar.",
-                        requireContext()
-                    )
-                }
-
-
-
-                else -> {}
             }
-        }
     }
+
+    fun requestPin() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_request_pin, null)
+        val pinRequest: EditText = view.findViewById(R.id.PinEditText)
+        Log.d("RoutineActivatedFragment", "Peticion de pin para desactivar rutina")
+        var alertDialog: AlertDialog?
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle("Ingresá tu PIN")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val enteredPin = pinRequest.text.toString().trim()
+                val sharedPreferences = requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val savedPIN = sharedPreferences.getString("pin", "")
+
+                if(enteredPin != savedPIN){
+                    Toast.makeText(requireContext(), "Pin incorrecto. Vuelva a intentarlo", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                else {
+                    dialog.dismiss()
+                    deactivedAlarm()
+                }
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+        alertDialog?.show()
+    }
+
 
     fun triggerAlarm() {
 

@@ -14,7 +14,8 @@ class MenuViewModel : ViewModel() {
     val result = MutableLiveData<GuardyTransactionResult<String>>()
 
     fun updatePin(newPin: String) {
-        result.value = GuardyTransactionResult.Loading
+
+        /*result.value = GuardyTransactionResult.Loading
         viewModelScope.launch {
             try {
                 val response = ServerApi.retrofitService.updatePIN(
@@ -30,6 +31,6 @@ class MenuViewModel : ViewModel() {
                 result.value = GuardyTransactionResult.Error(e)
                 Log.e("MenuViewModel", "Error al actualizar PIN", e)
             }
-        }
+        }*/
     }
 }
