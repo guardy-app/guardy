@@ -293,7 +293,7 @@ interface ServerApiService {
         @Body alarmSensibleDataPost: AlarmSensibleDataPost
     ): Response<StateRoutineResponse>
 
-    @GET("alarms/user-live-data/")
+    @POST("alarms/user-live-data/query/")
     suspend fun getAlarmUserLiveData(
         @Header("Authorization") authorization: String,
         @Body userLiveDataRequest: UserLiveDataRequest

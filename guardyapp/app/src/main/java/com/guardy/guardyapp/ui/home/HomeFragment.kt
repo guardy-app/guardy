@@ -83,11 +83,6 @@ class HomeFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        /**
-         * TODO -> A REVISAR
-         */
-        contactsViewModel.loadContacts()
-
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
         return binding.root
     }
@@ -101,7 +96,14 @@ class HomeFragment : Fragment() {
         if (!TokenManager.tokenIsValid()) {
             Log.d("HomeFragment", "Token is not valid")
             findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
+            return
         }
+
+        /**
+         * TODO -> A REVISAR
+         */
+        contactsViewModel.loadContacts()
+
 
         routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
             if (alarms.isNotEmpty()) {

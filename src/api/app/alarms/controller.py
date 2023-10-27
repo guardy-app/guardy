@@ -172,13 +172,18 @@ async def add_user_live_data(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.get("/user-live-data/", response_model=List[EncryptedUserLiveDataPost])
+@router.post("/user-live-data/query", response_model=List[EncryptedUserLiveDataPost])
 def get_user_live_data(
         encrypted_user_live_data: UserLiveDataRequest,
         auth_user: User = Depends(get_current_user),
         db_session: Session = Depends(get_db),
 ) -> List[EncryptedUserLiveDataPost]:
-    """Get UserLiveData for an alarm"""
+    """
+    Get UserLiveData for an alarm
+    This should be a GET but we are using post because we need to send a list of uuids we want to ignore, to avoid
+    sending and decrypting data that we already have in the client
+    we could use a query param but it would be too long
+    """
     alarm_id = encrypted_user_live_data.alarm_id
     alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
     if not alarm:
