@@ -16,6 +16,7 @@ sealed class NotificationItem {
         @Json(name = "routine_is_time_based") val routineIsTimeBased: Boolean,
         @Json(name = "routine_is_location_based") val routineIsLocationBased: Boolean,
         @Json(name = "routine_share_location_history") val routineShareLocationHistory: Boolean,
+        @Json(name = "routine_share_events") val routineShareEvents: Boolean,
         @Json(name = "alarm_status") val alarmStatus: AlarmStatus,
         @Json(name = "execution_time") val executionTime: String,
         @Json(name = "encrypted_data") val encryptedData: String,

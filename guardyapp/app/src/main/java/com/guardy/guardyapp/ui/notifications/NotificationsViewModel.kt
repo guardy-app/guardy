@@ -186,6 +186,7 @@ class NotificationsViewModel : ViewModel() {
                 routineIsTimeBased = false,
                 routineIsLocationBased = false,
                 routineShareLocationHistory = false,
+                routineShareEvents = false,
                 alarmStatus = AlarmStatus.MANUALLY_TRIGGERED,
                 executionTime = "10:30 AM",
                 encryptedData = "encryptedData1",
@@ -201,6 +202,7 @@ class NotificationsViewModel : ViewModel() {
                 routineIsTimeBased = false,
                 routineIsLocationBased = false,
                 routineShareLocationHistory = false,
+                routineShareEvents = false,
                 alarmStatus = AlarmStatus.MANUALLY_TRIGGERED,
                 executionTime = "11:30 AM",
                 encryptedData = "encryptedData2",
@@ -216,6 +218,7 @@ class NotificationsViewModel : ViewModel() {
                 routineIsTimeBased = false,
                 routineIsLocationBased = false,
                 routineShareLocationHistory = false,
+                routineShareEvents = false,
                 alarmStatus = AlarmStatus.TIME_TRIGGERED,
                 executionTime = "6:30 PM",
                 encryptedData = "encryptedData3",
@@ -282,7 +285,8 @@ class NotificationsViewModel : ViewModel() {
                 val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
 
                 // Step 1: Initialize a mutable list with the already fetched UserLiveData for this alarm
-                val mergedUserDataList = _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                val mergedUserDataList =
+                    _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
 
                 // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
                 posts?.forEach { post ->
@@ -291,7 +295,10 @@ class NotificationsViewModel : ViewModel() {
                         EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
                     mergedUserDataList.addAll(userLiveDataList)
                 }
-                Log.d("NotificationsViewModel", "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList")
+                Log.d(
+                    "NotificationsViewModel",
+                    "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList"
+                )
 
                 // Step 3: Sort the mergedUserDataList by timestamp + the already fetched posts
                 val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
@@ -300,7 +307,10 @@ class NotificationsViewModel : ViewModel() {
                 val newUUIDs = posts?.map { it.id } ?: emptyList()
                 alreadyFetchedUUIDsForAlarm.getOrPut(alertId) { mutableListOf() }.addAll(newUUIDs)
 
-                Log.d("NotificationsViewModel", "alreadyFetchedUUIDsForAlarm :'${alreadyFetchedUUIDsForAlarm.size}'")
+                Log.d(
+                    "NotificationsViewModel",
+                    "alreadyFetchedUUIDsForAlarm :'${alreadyFetchedUUIDsForAlarm.size}'"
+                )
 
                 // Step 5: Update _userLiveData with the sortedUserDataList
                 _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList

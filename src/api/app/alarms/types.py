@@ -40,6 +40,7 @@ class IncomingAlarm(BaseModel):
     routine_is_time_based: bool
     routine_is_location_based: bool
     routine_share_location_history: bool
+    routine_share_events: bool
     alarm_status: str
     execution_time: datetime.datetime
     encrypted_data: str
@@ -58,6 +59,7 @@ class IncomingAlarm(BaseModel):
             routine_is_time_based=alarm.routine.is_time_based,
             routine_is_location_based=alarm.routine.is_location_based,
             routine_share_location_history=alarm.routine.share_location_history,
+            routine_share_events=alarm.routine.share_events,
             alarm_status=alarm.status.value,
             execution_time=alarm.execution_time,
             encrypted_data=alarm_sensible_data.encrypted_data,
