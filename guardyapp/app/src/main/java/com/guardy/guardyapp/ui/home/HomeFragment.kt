@@ -168,11 +168,6 @@ class HomeFragment : Fragment() {
         navController.navigate(R.id.action_navigation_home_to_navigation_routines)
     }
 
-    fun dummyAction(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_home_to_timelineFragment)
-    }
-
     fun goToCreateRoutines(){
         val navController = findNavController()
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
