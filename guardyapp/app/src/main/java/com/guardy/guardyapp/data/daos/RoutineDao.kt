@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.RoutineWithContacts

@@ -18,7 +18,7 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.databinding.FragmentRoutinePostActivatedBinding
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory

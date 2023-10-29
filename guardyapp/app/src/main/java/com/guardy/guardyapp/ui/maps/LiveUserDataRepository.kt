@@ -3,9 +3,10 @@ package com.guardy.guardyapp.ui.maps
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.RoutineSafeLocation
-import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveDataPublication
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import kotlinx.coroutines.CoroutineScope
@@ -69,24 +70,26 @@ class LiveUserDataRepository(private val locationService: LocationService) {
                 isInBound = isLastLocationInBound()
             }
 
-            Log.d(TAG, "isInBound: $isInBound")
+            Log.d(TAG, "sendUserLiveDataToBackend: isInBound: $isInBound")
 
             // Send main user live data and trigger alarm if success
             val userLiveDataToSend = userLiveDataCurrent.toList()
+            val filesToSend = locationService.filesToSend(alreadySentFiles)
 
-            Log.d(TAG, "Sending '${userLiveDataToSend.size}' UserLiveData instances")
-            // Bucket the list into smaller lists of 10 elements each
-            val userLiveDataToSendBuckets = userLiveDataToSend.chunked(10)
-            var wasSucessfull = true
-            userLiveDataToSendBuckets.forEach { bucket ->
-                val userLiveDataSentSuccessfully = doSend(bucket, isInBound)
-                wasSucessfull = wasSucessfull && userLiveDataSentSuccessfully
-                if (userLiveDataSentSuccessfully) {
-                    bucket.forEach { userLiveData ->
-                        userLiveDataCurrent.remove(userLiveData)
-                    }
-                }
-            }
+
+            Log.d(
+                TAG,
+                "I have to send '${userLiveDataToSend.size}' UserLiveData instances, and '${filesToSend.size}' files"
+            )
+
+            val userLiveDataPublication = UserLiveDataPublication(
+                userLiveDataToSend,
+                filesToSend,
+                alarm!!.alarmId,
+                alarm!!.routineId,
+            )
+
+            val wasSucessfull = doSend(userLiveDataPublication, isInBound)
 
             if (wasSucessfull) {
                 if (!isInBound) {
@@ -95,23 +98,16 @@ class LiveUserDataRepository(private val locationService: LocationService) {
                 userLiveDataToSend.forEach { userLiveData ->
                     userLiveDataCurrent.remove(userLiveData)
                 }
-            }
-            // TODO: ver que hacer si esto falla
-
-            // Send special livedata with images
-            val filesToSend = locationService.extraUserLiveDataToSend(alreadySentFiles)
-
-            val extraFileToSend = mutableListOf<UserLiveData>()
-            filesToSend.forEach { (_, userLiveData) ->
-                extraFileToSend.add(userLiveData)
-            }
-
-            val fileSentSuccessfully = doSend(extraFileToSend, isInBound)
-            if (fileSentSuccessfully) {
-                filesToSend.forEach { (fileName, _) ->
-                    alreadySentFiles.add(fileName)
+                filesToSend.forEach{
+                    alreadySentFiles.add(it.fileName)
                 }
+
+
+            } else {
+                // TODO: ver que hacer si esto falla
+                Log.e(TAG, "sendUserLiveDataToBackend was not successfull")
             }
+
 
         } catch (e: Exception) {
             Log.d(TAG, "Exception send list location to backend: ${e.message}")
@@ -120,31 +116,48 @@ class LiveUserDataRepository(private val locationService: LocationService) {
     }
 
     private suspend fun doSend(
-        userLiveDataToSend: List<UserLiveData>,
-        isInBound: Boolean,
+        userLiveDataPublication: UserLiveDataPublication,
+        isInBound: Boolean
     ): Boolean {
-        // Iterate over the list of alarm friends and send the location to each one
-        // TODO: esto esta horrible, habria que moverse a tratar con excepciones y no con un booleano
+        Log.d(TAG, "doSend: Starting to send UserLiveDataPublication...")
+
+        // Bucket the userLiveDataPublication
+        val instancesToSend = userLiveDataPublication.bucketing()
+        Log.d(TAG, "doSend: Bucketed UserLiveDataPublication into ${instancesToSend.size} instances")
+
         var wasSuccess = true
-        alarm!!.friendIdToPublicKey.forEach { (id, publicKey) ->
+        alarm?.friendIdToPublicKey?.forEach { (id, publicKey) ->
+            for (instance in instancesToSend) {
+                try {
+                    Log.d(TAG, "doSend: Sending data to friend with ID: $id")
 
-            val request = EncryptedUserLiveDataPost.create(
-                alarm!!.alarmId,
-                id,
-                userLiveDataToSend,
-                publicKey,
-                isInBound
-            )
+                    val request = EncryptedUserLiveDataPost.create(
+                        alarm!!.alarmId,
+                        id,
+                        instance,
+                        publicKey,
+                        isInBound
+                    )
 
-            val response = ServerApi.retrofitService.postAlarmUserLiveData(
-                "Bearer ${TokenManager.getToken().toString()}",
-                request
-            )
+                    val response = ServerApi.retrofitService.postAlarmUserLiveData(
+                        "Bearer ${TokenManager.getToken().toString()}",
+                        request
+                    )
 
-            if (!response.isSuccessful) {
-                wasSuccess = false
+                    if (!response.isSuccessful) {
+                        Log.e(TAG, "doSend: Failed to send data to friend with ID: $id. Error code: ${response.code()}")
+                        wasSuccess = false
+                    } else {
+                        Log.d(TAG, "doSend: Successfully sent data to friend with ID: $id")
+                    }
+                } catch (e: Exception) {
+                    Log.e(TAG, "doSend: Error while sending data to friend with ID: $id. Message: ${e.message}", e)
+                    wasSuccess = false
+                }
             }
         }
+
+        Log.d("doSend", "Finished sending UserLiveDataPublication. Success: $wasSuccess")
         return wasSuccess
     }
 

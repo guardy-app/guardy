@@ -11,8 +11,8 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.data.daos.RoutineDao
-import com.guardy.guardyapp.model.Alarm
-import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.active_routine.Alarm
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.RoutineSensibleData
@@ -424,7 +424,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     }
 
 
-    fun cancelAlarm(alarm:Alarm){
+    fun cancelAlarm(alarm: Alarm){
         _saveAlarmStatus.value = GuardyTransactionResult.Loading
 
         viewModelScope.launch {

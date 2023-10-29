@@ -10,7 +10,7 @@ import androidx.work.WorkerParameters
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.GuardyRoomDatabase
-import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 

@@ -27,7 +27,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
-import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem

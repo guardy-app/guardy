@@ -24,9 +24,9 @@ import com.google.android.gms.maps.model.Polyline
 import com.google.android.gms.maps.model.PolylineOptions
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
-import com.guardy.guardyapp.model.EVENT
+import com.guardy.guardyapp.model.active_routine.EVENT
 import com.guardy.guardyapp.model.GuardyAlertDialog
-import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveData
 import com.guardy.guardyapp.ui.routines.ZoneMarkupMode
 import com.guardy.guardyapp.utils.GeometryUtils
 import com.guardy.guardyapp.utils.TimeFormatterUtil

@@ -8,10 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.services.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
-import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import com.guardy.guardyapp.network.alarms.UserLiveDataRequest
@@ -27,6 +28,8 @@ class NotificationsViewModel : ViewModel() {
     val notificationItems: LiveData<List<NotificationItem>> get() = _notificationItems
 
     private val _userLiveData = mutableMapOf<String, MutableLiveData<List<UserLiveData>>>()
+    private val _userFileData = mutableMapOf<String, MutableLiveData<List<FileData>>>()
+
     private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<List<UserLiveData>>>()
     val retrieveStatus: LiveData<GuardyTransactionResult<List<UserLiveData>>> get() = _retrieveStatus
 
@@ -51,6 +54,10 @@ class NotificationsViewModel : ViewModel() {
                 NotificationEventHolder.friendRequestAcceptedEvent.postValue(false)
             }
         }
+    }
+
+    fun getFilesForAlarm(alertId: String): List<FileData> {
+        return _userFileData[alertId]?.value ?: emptyList()
     }
 
     fun getAlertById(id: String): NotificationItem.IncomingAlarm? {
@@ -285,19 +292,30 @@ class NotificationsViewModel : ViewModel() {
                 val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
 
                 // Step 1: Initialize a mutable list with the already fetched UserLiveData for this alarm
-                val mergedUserDataList =
-                    _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                val mergedUserDataList = _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                val mergedFileDataList = _userFileData[alertId]?.value?.toMutableList() ?: mutableListOf()
+
 
                 // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
                 posts?.forEach { post ->
                     Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
-                    val userLiveDataList =
+                    val userLiveDataPublication =
                         EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
-                    mergedUserDataList.addAll(userLiveDataList)
+
+                    Log.d(
+                        "NotificationsViewModel",
+                        "DecryptedUserLiveDataPost: $userLiveDataPublication"
+                    )
+                    mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
+                    mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
                 }
                 Log.d(
                     "NotificationsViewModel",
                     "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList"
+                )
+                Log.d(
+                    "NotificationsViewModel",
+                    "'${mergedFileDataList.size}' new mergedFileDataList: $mergedFileDataList"
                 )
 
                 // Step 3: Sort the mergedUserDataList by timestamp + the already fetched posts
@@ -314,6 +332,7 @@ class NotificationsViewModel : ViewModel() {
 
                 // Step 5: Update _userLiveData with the sortedUserDataList
                 _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList
+                _userFileData.getOrPut(alertId) { MutableLiveData() }.value = mergedFileDataList
 
                 _retrieveStatus.value = GuardyTransactionResult.Success(sortedUserDataList)
             } else {

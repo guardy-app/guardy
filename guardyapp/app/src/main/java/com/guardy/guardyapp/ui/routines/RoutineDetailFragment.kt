@@ -33,7 +33,7 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine

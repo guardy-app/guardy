@@ -5,8 +5,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.BatteryManager
 import android.util.Log
-import com.guardy.guardyapp.model.EVENT
-import com.guardy.guardyapp.model.UserLiveDataEvent
+import com.guardy.guardyapp.model.active_routine.EVENT
+import com.guardy.guardyapp.model.active_routine.UserLiveDataEvent
 
 class EventReceiver(private val locationService: LocationService) : BroadcastReceiver() {
 

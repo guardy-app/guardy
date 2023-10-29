@@ -18,11 +18,13 @@ import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.GuardyRoomDatabase
-import com.guardy.guardyapp.model.AlarmStatus
-import com.guardy.guardyapp.model.EVENT
-import com.guardy.guardyapp.model.INVALID_LOCATION_VALUE
-import com.guardy.guardyapp.model.UserLiveData
-import com.guardy.guardyapp.model.UserLiveDataEvent
+import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.FileMetaData
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
+import com.guardy.guardyapp.model.active_routine.EVENT
+import com.guardy.guardyapp.model.active_routine.INVALID_LOCATION_VALUE
+import com.guardy.guardyapp.model.active_routine.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveDataEvent
 import com.guardy.guardyapp.utils.TimeFormatterUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -244,8 +246,9 @@ class LocationService : Service() {
         }
     }
 
-    private fun newImage(imagePath: String): UserLiveData {
-        Log.d(TAG, "newImage: $imagePath")
+
+    private fun newImage(imagePath: String): FileData {
+        Log.d(TAG, "newImageFile: $imagePath")
         val imageFile = File(imagePath)
 
         val exif = ExifInterface(imagePath)
@@ -260,20 +263,21 @@ class LocationService : Service() {
         val longitudeParts =
             exif.getAttribute(ExifInterface.TAG_GPS_LONGITUDE)?.split(",")?.toTypedArray()
 
-        return UserLiveData(
-            convertExifLatLonToDecimal(
-                latitudeParts?.get(0), latitudeParts?.get(1), latitudeParts?.get(2)
-            ),
-            convertExifLatLonToDecimal(
-                longitudeParts?.get(0), longitudeParts?.get(1), longitudeParts?.get(2)
-            ),
-            TimeFormatterUtil.convertExifDateToUnixTimestamp(dateTaken)
-                ?: System.currentTimeMillis(),
-            alarmId,
-            batteryPercentage = batteryLevel ?: getBattery(applicationContext),
-            event = UserLiveDataEvent(EVENT.PHOTO, "NEW_PHOTO", base64String),
+        return FileData(
+            imagePath,
+            base64String,
+            metadata = FileMetaData(
+                TimeFormatterUtil.convertExifDateToUnixTimestamp(dateTaken),
+                "image",
+                imageFile.length().toString(),
+                convertExifLatLonToDecimal(
+                    latitudeParts?.get(0), latitudeParts?.get(1), latitudeParts?.get(2)
+                ),
+                convertExifLatLonToDecimal(
+                    longitudeParts?.get(0), longitudeParts?.get(1), longitudeParts?.get(2)
+                )
+            )
         )
-
     }
 
 
@@ -309,19 +313,18 @@ class LocationService : Service() {
 
     }
 
-    fun extraUserLiveDataToSend(alreadySentFiles: List<String>): List<Pair<String, UserLiveData>> {
+    fun filesToSend(alreadySentFiles: List<String>): List<FileData> {
         Log.d(TAG, "extraUserLiveDataToSend, alreadySentFiles: $alreadySentFiles")
-        val extraUserLiveData = mutableListOf<Pair<String, UserLiveData>>()
+        val filesToSend = mutableListOf<FileData>()
         val allImagePaths = photoUploader.getAllImagePaths()
         allImagePaths.forEach { imagePath ->
             if (!alreadySentFiles.contains(imagePath)) {
-                extraUserLiveData.add(Pair(imagePath, newImage(imagePath)))
+                filesToSend.add(newImage(imagePath))
             }
         }
-        Log.d(TAG, "extraUserLiveDataToSend, extraUserLiveData: ${extraUserLiveData.size}")
-        return extraUserLiveData
+        Log.d(TAG, "filesToSend: ${filesToSend.size}")
+        return filesToSend
     }
-
 
     companion object {
         const val TAG = "LocationService"

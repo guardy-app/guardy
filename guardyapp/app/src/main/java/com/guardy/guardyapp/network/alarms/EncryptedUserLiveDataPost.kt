@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.network.alarms
 
-import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveDataPublication
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
@@ -11,7 +12,6 @@ import java.security.PrivateKey
 import java.util.UUID
 
 @JsonClass(generateAdapter = true)
-
 data class EncryptedUserLiveDataPost(
     @Json(name = "id") val id: String,
     @Json(name = "alarm_id") val alarmId: String,
@@ -25,7 +25,7 @@ data class EncryptedUserLiveDataPost(
         fun create(
             alarmId: String,
             friendId: String,
-            userLiveData: List<UserLiveData>,
+            userLiveDataPublication: UserLiveDataPublication,
             base64PublicKey: String,
             isInZone: Boolean
         ): EncryptedUserLiveDataPost {
@@ -33,11 +33,10 @@ data class EncryptedUserLiveDataPost(
                 .add(KotlinJsonAdapterFactory())
                 .build()
 
-            val listType = Types.newParameterizedType(List::class.java, UserLiveData::class.java)
-            val jsonAdapter = moshi.adapter<List<UserLiveData>>(listType)
+            val jsonAdapter = moshi.adapter(UserLiveDataPublication::class.java)
 
             // convert to json
-            val jsonData = jsonAdapter.toJson(userLiveData)
+            val jsonData = jsonAdapter.toJson(userLiveDataPublication)
 
             val encryptedDataWithIv =
                 CryptoUtils.hybridEncrypt(CryptoUtils.base64ToPublicKey(base64PublicKey), jsonData)
@@ -56,7 +55,7 @@ data class EncryptedUserLiveDataPost(
         fun decryptToUserLiveData(
             encryptedUserLiveDataPost: EncryptedUserLiveDataPost,
             privateKey: PrivateKey
-        ): List<UserLiveData> {
+        ): UserLiveDataPublication {
             // Step 1: Decrypt the encrypted data using CryptoUtils.hybridDecrypt
             val decryptedJsonData = CryptoUtils.hybridDecrypt(
                 privateKey,
@@ -70,11 +69,10 @@ data class EncryptedUserLiveDataPost(
                 .add(KotlinJsonAdapterFactory())
                 .build()
 
-            val listType = Types.newParameterizedType(List::class.java, UserLiveData::class.java)
-            val jsonAdapter = moshi.adapter<List<UserLiveData>>(listType)
+            val jsonAdapter = moshi.adapter(UserLiveDataPublication::class.java)
 
-            // Step 3: Parse the decrypted JSON data back into a List<UserLiveData>
-            return jsonAdapter.fromJson(decryptedJsonData) ?: emptyList()
+            // Step 3: Parse the decrypted JSON data back into a UserLiveDataPublication
+            return jsonAdapter.fromJson(decryptedJsonData)!!
         }
     }
 

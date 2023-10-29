@@ -6,8 +6,8 @@ import android.database.Cursor
 import android.os.Handler
 import android.provider.CallLog
 import android.util.Log
-import com.guardy.guardyapp.model.EVENT
-import com.guardy.guardyapp.model.UserLiveDataEvent
+import com.guardy.guardyapp.model.active_routine.EVENT
+import com.guardy.guardyapp.model.active_routine.UserLiveDataEvent
 
 class CallLogObserver(
     handler: Handler,

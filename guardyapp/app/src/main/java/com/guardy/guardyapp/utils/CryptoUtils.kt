@@ -4,7 +4,6 @@ import java.security.PrivateKey
 import java.security.PublicKey
 import javax.crypto.Cipher
 import android.util.Base64
-import com.guardy.guardyapp.model.UserLiveData
 
 object CryptoUtils {
 

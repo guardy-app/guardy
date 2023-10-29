@@ -1,5 +1,6 @@
 package com.guardy.guardyapp.model
 
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 

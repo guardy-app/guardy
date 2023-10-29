@@ -1,9 +1,9 @@
-package com.guardy.guardyapp.model
+package com.guardy.guardyapp.model.active_routine
 
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 
-const val INVALID_LOCATION_VALUE = -1.0
+const val INVALID_LOCATION_VALUE = 0.0
 
 @JsonClass(generateAdapter = true)
 data class UserLiveData(
@@ -13,7 +13,6 @@ data class UserLiveData(
     @Json(name = "alarm_id") var alarmId: String,
     @Json(name = "battery_percentage") var batteryPercentage: Int,
     @Json(name = "event") var event: UserLiveDataEvent? = null,
-
     )
 
 
