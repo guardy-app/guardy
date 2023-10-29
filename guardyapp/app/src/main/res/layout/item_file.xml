@@ -41,15 +41,34 @@
                     android:text="Nombre archivo"
                     style="@style/StandardText"/>
 
-                <!-- Muestra el tamaño del archivo -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/fileSizeTextView"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:minLines="1"
-                    android:text="Tamaño archivo"
-                    android:scrollbars="vertical"
-                    style="@style/StandardText"/>
+                    android:orientation="horizontal">
+
+                    <!-- Muestra el tamaño del archivo -->
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/fileSizeTextView"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:minLines="1"
+                        android:text="Tamaño archivo"
+                        android:scrollbars="vertical"
+                        style="@style/StandardText" />
+
+                    <!-- Muestra la fecha del archivo -->
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/fileDateTimeTextView"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minLines="1"
+                        android:text="Date Time"
+                        android:visibility="gone"
+                        android:scrollbars="vertical"
+                        style="@style/StandardText" />
+
+                </LinearLayout>
             </LinearLayout>
 
             <!-- Botón para expandir el archivo -->

@@ -39,16 +39,17 @@ import java.io.FileOutputStream
 import java.io.IOException
 
 private const val FILE_PICKER_REQUEST_CODE = 123
+
 class NotificationDetailFragment : Fragment() {
     private lateinit var incomingAlarm: NotificationItem.IncomingAlarm
     private val navigationArgs: NotificationDetailFragmentArgs by navArgs()
 
-    private val notificationsViewModel: NotificationsViewModel by activityViewModels()
+    private val viewModel: NotificationsViewModel by activityViewModels()
 
     private var _binding: FragmentNotificationAlertDetailBinding? = null
     private val binding get() = _binding!!
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -65,26 +66,70 @@ class NotificationDetailFragment : Fragment() {
         val id = navigationArgs.notificationId
 
         Log.d("NotificationDetailFragment", "onViewCreated, notificationId: $id")
-        incomingAlarm = notificationsViewModel.getAlertById(id)!!
+        incomingAlarm = viewModel.getAlertById(id)!!
 
 
         // Crear la instancia del adaptador
-        val adapter = incomingAlarm.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null,
-            onExpandClicked = { fileData ->
-            // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-            // Realiza la lógica para expandir la imagen en pantalla completa
-            expandImage(fileData) },
-            onDownloadClicked = { fileData ->
-                // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-                // Realiza la lógica para expandir la imagen en pantalla completa
-                downloadButtonPressed(fileData) }) }
+        val adapter = incomingAlarm.routineSensibleData?.files?.let {
+            FileAdapter(it.toMutableList(), FileTypeAdapter.ALARMA_RECIBIDA, null,
+                onExpandClicked = { fileData ->
+                    // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                    // Realiza la lógica para expandir la imagen en pantalla completa
+                    expandImage(fileData)
+                },
+                onDownloadClicked = { fileData ->
+                    // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                    // Realiza la lógica para expandir la imagen en pantalla completa
+                    downloadButtonPressed(fileData)
+                })
+        }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter // Usar la instancia del adaptador
 
-
         bind(incomingAlarm)
+
+        val newRecyclerView = binding.newRecyclerView
+        val newAdapter = FileAdapter(
+            mutableListOf(),
+            FileTypeAdapter.ALARMA_RECIBIDA,
+            null,
+            onExpandClicked = { fileData ->
+                expandImage(fileData)
+            },
+            onDownloadClicked = { fileData ->
+                downloadButtonPressed(fileData)
+            }
+        )
+
+        newRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        newRecyclerView.adapter = newAdapter
+
+        viewModel.fetchUserLiveData(id)
+        viewModel.getFileLiveDataForAlarm(id).observe(viewLifecycleOwner) { newFiles ->
+
+            if (newFiles.isEmpty()) {
+                binding.newRecyclerView.visibility = View.GONE
+                binding.newFilesTextTitle.visibility = View.GONE
+                return@observe
+            }
+
+            binding.newRecyclerView.visibility = View.VISIBLE
+            binding.newFilesTextTitle.visibility = View.VISIBLE
+
+
+            // Clear the previous list to avoid duplicates
+            newAdapter.fileList.clear()
+
+            // Add the new files
+            newAdapter.fileList.addAll(newFiles)
+
+            // Notify the adapter that the data set has changed
+            // Not ideal, but the list is small enough that it doesn't matter
+            newAdapter.notifyDataSetChanged()
+        }
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -99,12 +144,17 @@ class NotificationDetailFragment : Fragment() {
 
     private fun bind(incomingAlarm: NotificationItem.IncomingAlarm) {
         binding.apply {
-            textAlertUsername.text = getString(R.string.alert_username_format, incomingAlarm.routineUserName, incomingAlarm.routineUserLastName)
+            textAlertUsername.text = getString(
+                R.string.alert_username_format,
+                incomingAlarm.routineUserName,
+                incomingAlarm.routineUserLastName
+            )
             textAlertUserEmail.text = incomingAlarm.routineUserEmail
 
 
             textAlertName.text = incomingAlarm.routineName
-            alertActivationTime.text = TimeFormatterUtil.convertTimestampToUserTimezone(incomingAlarm.executionTime)
+            alertActivationTime.text =
+                TimeFormatterUtil.convertTimestampToUserTimezone(incomingAlarm.executionTime)
 
             alertActivationType.text = when (incomingAlarm.alarmStatus) {
                 AlarmStatus.ACTIVE -> getString(R.string.alert_status_active)
@@ -127,13 +177,19 @@ class NotificationDetailFragment : Fragment() {
 
         binding.showMapButton.setOnClickListener {
             // navigate to map fragment, send alarm id as parameter
-            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(incomingAlarm.alarmId)
+            val action =
+                NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(
+                    incomingAlarm.alarmId
+                )
             this.findNavController().navigate(action)
         }
 
         binding.showTimeline.setOnClickListener {
             // navigate to timeline fragment, send alarm id as parameter
-            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(incomingAlarm.alarmId)
+            val action =
+                NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(
+                    incomingAlarm.alarmId
+                )
             this.findNavController().navigate(action)
         }
 
@@ -170,9 +226,10 @@ class NotificationDetailFragment : Fragment() {
         // Muestra el diálogo
         dialog.show()
     }
+
     private fun downloadFile(fileData: FileData) {
         val decodedBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
-        val fileName = fileData.fileName
+        val fileName = fileData.fileName.split("/").last()
 
         // Extraer la extensión del nombre del archivo
         val fileExtension = fileName.substringAfterLast(".", "")
@@ -184,7 +241,11 @@ class NotificationDetailFragment : Fragment() {
 
         if (file.exists()) {
             // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
-            guardyAlertDialog.showErrorMessage("Aviso","Ya tienes el archivo descargado en tu celular.",requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Aviso",
+                "Ya tienes el archivo descargado en tu celular.",
+                requireContext()
+            )
             return
         }
 
@@ -193,10 +254,18 @@ class NotificationDetailFragment : Fragment() {
             FileOutputStream(fileWithExtension).use { fileOutputStream ->
                 fileOutputStream.write(decodedBytes)
                 fileOutputStream.close()
-                guardyAlertDialog.showErrorMessage("Aviso","Archivo descargado con éxito en la carpeta 'Descargas'.",requireContext())
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "Archivo descargado con éxito en la carpeta 'Descargas'.",
+                    requireContext()
+                )
             }
         } catch (e: IOException) {
-            guardyAlertDialog.showErrorMessage("Error","El archivo no se pudo descargar.",requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Error",
+                "El archivo no se pudo descargar.",
+                requireContext()
+            )
             e.printStackTrace()
         }
     }

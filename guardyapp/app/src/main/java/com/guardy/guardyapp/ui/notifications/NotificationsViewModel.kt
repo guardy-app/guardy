@@ -56,9 +56,14 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
-    fun getFilesForAlarm(alertId: String): List<FileData> {
-        return _userFileData[alertId]?.value ?: emptyList()
+    fun getFileLiveDataForAlarm(alertId: String): LiveData<List<FileData>> {
+        return _userFileData.getOrPut(alertId) { MutableLiveData() }
     }
+
+    fun getFilesForAlarm(alertId: String): List<FileData> {
+        return getFileLiveDataForAlarm(alertId).value ?: emptyList()
+    }
+
 
     fun getAlertById(id: String): NotificationItem.IncomingAlarm? {
         Log.d("NotificationsViewModel", "getAlertById: $id")
@@ -292,8 +297,10 @@ class NotificationsViewModel : ViewModel() {
                 val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
 
                 // Step 1: Initialize a mutable list with the already fetched UserLiveData for this alarm
-                val mergedUserDataList = _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
-                val mergedFileDataList = _userFileData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                val mergedUserDataList =
+                    _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                val mergedFileDataList =
+                    _userFileData[alertId]?.value?.toMutableSet() ?: linkedSetOf()
 
 
                 // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
@@ -332,7 +339,8 @@ class NotificationsViewModel : ViewModel() {
 
                 // Step 5: Update _userLiveData with the sortedUserDataList
                 _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList
-                _userFileData.getOrPut(alertId) { MutableLiveData() }.value = mergedFileDataList
+                _userFileData.getOrPut(alertId) { MutableLiveData() }.value =
+                    mergedFileDataList.toList()
 
                 _retrieveStatus.value = GuardyTransactionResult.Success(sortedUserDataList)
             } else {
@@ -340,6 +348,4 @@ class NotificationsViewModel : ViewModel() {
             }
         }
     }
-
-
 }
