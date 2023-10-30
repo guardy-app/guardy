@@ -69,5 +69,8 @@ data class Routine(
     @ColumnInfo(name = "share_events")
     var shareEvents: Boolean = false,
 
+    @ColumnInfo(name = "share_live_pictures")
+    var sharesLivePictures: Boolean = false,
+
     )
 
