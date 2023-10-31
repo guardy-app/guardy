@@ -56,7 +56,7 @@ class TimelineFragment : Fragment() {
                     ).show()
                 }
 
-                GuardyTransactionResult.Loading -> {
+                is GuardyTransactionResult.Loading -> {
                     progressBar.visibility = View.VISIBLE
                 }
 

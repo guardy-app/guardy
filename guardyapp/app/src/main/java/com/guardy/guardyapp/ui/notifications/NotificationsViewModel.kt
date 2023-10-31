@@ -77,7 +77,7 @@ class NotificationsViewModel : ViewModel() {
             "NotificationsViewModel",
             "Loading Notifications livedata for user: ${TokenManager.getUserId()}"
         )
-        _notificationStatus.value = GuardyTransactionResult.Loading
+        _notificationStatus.value = GuardyTransactionResult.Loading("consultando notificaciones")
         viewModelScope.launch {
 
             try {
@@ -273,9 +273,9 @@ class NotificationsViewModel : ViewModel() {
 
     fun fetchUserLiveData(alertId: String) {
         Log.d("NotificationsViewModel", "fetchLocation")
-        _retrieveStatus.value = GuardyTransactionResult.Loading
-        viewModelScope.launch {
+        _retrieveStatus.value = GuardyTransactionResult.Loading("Consultando datos compartidos...")
 
+        viewModelScope.launch {
             val userLiveDataRequest = UserLiveDataRequest(
                 alertId,
                 alreadyFetchedUUIDsForAlarm[alertId] ?: emptyList()
@@ -290,6 +290,8 @@ class NotificationsViewModel : ViewModel() {
 
             if (response.isSuccessful) {
                 val posts = response.body()
+                _retrieveStatus.value = GuardyTransactionResult.Loading("Desencriptando información...")
+                Thread.sleep(1000)
 
                 Log.d("NotificationsViewModel", "queried new posts amount '${posts?.size}': $posts")
 

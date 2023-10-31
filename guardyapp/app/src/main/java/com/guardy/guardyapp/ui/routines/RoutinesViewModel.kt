@@ -75,7 +75,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         Log.d("RoutinesViewModel", "Loading Routines livedata for user: ${TokenManager.getUserId()}")
 
         // Set the LiveData to loading status initially
-        _transactionStatus.value = GuardyTransactionResult.Loading
+        _transactionStatus.value = GuardyTransactionResult.Loading()
 
         viewModelScope.launch {
             try {
@@ -155,7 +155,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             routineSensibleData.routineSafeLocation = partialRoutineSafeLocation.value!!
         }
 
-        _saveRoutineStatus.value = GuardyTransactionResult.Loading
+        _saveRoutineStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 val id = sendRoutineToBackend(routine)
@@ -267,7 +267,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     fun activateAlarm(routine: Routine, minutesUntilActivation: Int) {
         Log.d("RoutinesViewModel", "Activating alarm for routine: $routine, $minutesUntilActivation")
-        _saveAlarmStatus.value = GuardyTransactionResult.Loading
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
 
@@ -425,7 +425,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
     fun cancelAlarm(alarm: Alarm){
-        _saveAlarmStatus.value = GuardyTransactionResult.Loading
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading()
 
         viewModelScope.launch {
             try {
@@ -453,7 +453,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
 
     fun triggerAlarm(alarm : Alarm){
-        _saveAlarmStatus.value = GuardyTransactionResult.Loading
+        _saveAlarmStatus.value = GuardyTransactionResult.Loading()
 
         viewModelScope.launch {
             try {

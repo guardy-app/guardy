@@ -25,6 +25,7 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
 import com.guardy.guardyapp.model.active_routine.AlarmStatus
@@ -107,6 +108,35 @@ class NotificationDetailFragment : Fragment() {
         newRecyclerView.adapter = newAdapter
 
         viewModel.fetchUserLiveData(id)
+
+
+        viewModel.retrieveStatus.observe(viewLifecycleOwner) {
+            if (it == null) {
+                return@observe
+            }
+            val spinner = binding.myLoadingSpinner
+            when (it) {
+                is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                }
+
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = it.description
+                }
+
+                is GuardyTransactionResult.Success -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+
+                }
+            }
+
+        }
+
         viewModel.getFileLiveDataForAlarm(id).observe(viewLifecycleOwner) { newFiles ->
 
             if (newFiles.isEmpty()) {

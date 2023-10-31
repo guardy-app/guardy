@@ -48,7 +48,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun loadContacts() {
         Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
         _allContacts.value = emptyList()
-        _loadContactsStatus.value = GuardyTransactionResult.Loading
+        _loadContactsStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 // TODO:
@@ -77,7 +77,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     }
 
     fun addContact(contact: Contact) {
-        _saveContactStatus.value = GuardyTransactionResult.Loading
+        _saveContactStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 val request = FriendshipRequestRequest(contact.mail)
@@ -96,7 +96,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     }
 
     fun removeContact(contact: Contact){
-        _saveContactStatus.value = GuardyTransactionResult.Loading
+        _saveContactStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 val response =
