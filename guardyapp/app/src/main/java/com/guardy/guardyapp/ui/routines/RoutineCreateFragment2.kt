@@ -96,6 +96,7 @@ class RoutineCreateFragment2 : Fragment() {
             if (isChecked) {
                 binding.shareLocationHistorySwitch.visibility = View.GONE
                 binding.shareEvents.visibility = View.VISIBLE
+                viewModel.setShareLocationHistory(isChecked)
             } else {
                 binding.shareEvents.visibility = View.GONE
             }

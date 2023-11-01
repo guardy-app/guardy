@@ -96,7 +96,7 @@ class RoutinePostActivatedFragment : Fragment() {
         return if (routine.isLocationBased) {
             "desvio ubicación"
         } else if(routine.isTimeBased){
-            "automática"
+            "por hora"
         } else {
             "manual"
         }

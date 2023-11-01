@@ -210,7 +210,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         return try {
             val createRoutineRequest = CreateRoutineRequest.fromRoutine(routine)
-
             Log.d("RoutinesViewModel", "$createRoutineRequest")
 
             val response =

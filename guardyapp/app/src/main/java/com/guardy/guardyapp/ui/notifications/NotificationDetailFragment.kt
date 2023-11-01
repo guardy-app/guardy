@@ -205,6 +205,12 @@ class NotificationDetailFragment : Fragment() {
 
         }
 
+        if(!incomingAlarm.routineIsLocationBased and !incomingAlarm.routineShareLocationHistory){
+            binding.showMapButton.visibility = View.GONE
+        }
+        if(!incomingAlarm.routineShareEvents){
+            binding.showTimeline.visibility = View.GONE
+        }
         binding.showMapButton.setOnClickListener {
             // navigate to map fragment, send alarm id as parameter
             val action =
@@ -222,7 +228,6 @@ class NotificationDetailFragment : Fragment() {
                 )
             this.findNavController().navigate(action)
         }
-
     }
 
     // Agrega esta función para expandir la imagen
