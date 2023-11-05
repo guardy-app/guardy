@@ -141,6 +141,10 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
+            <include
+                android:id="@+id/myLoadingSpinner"
+                layout="@layout/loading_spinner_layout" />
+
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
