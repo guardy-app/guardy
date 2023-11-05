@@ -385,10 +385,11 @@ class RoutineDetailFragment : Fragment() {
 
     private fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
         viewModel.activateAlarm(routine, minutesUntilActivation)
+        val spinner = binding.myLoadingSpinner
         viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d("RoutineDetailFragment", "Success")
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
 
                     val alarm = result.data
@@ -402,15 +403,18 @@ class RoutineDetailFragment : Fragment() {
                     goToActivatedRoutine(result.data.alarmId)
                 }
                 is GuardyTransactionResult.Error -> {
-                    Log.d("RoutineDetailFragment", "Error")
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.",requireContext())
                 }
                 is GuardyTransactionResult.UserError -> {
-                    Log.d("RoutineDetailFragment", "UserError")
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     guardyAlertDialog.showErrorMessage("Error", result.reason,requireContext())
 
                 }
-                else -> {}
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
             }
         }
 

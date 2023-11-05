@@ -143,7 +143,7 @@ class LoginFragment : Fragment() {
                         )
 
                     }
-                    
+
                     is GuardyTransactionResult.UserError -> {
                         spinner.loadingSpinnerLayout.visibility = View.GONE
                         guardyAlertDialog.showErrorMessage(

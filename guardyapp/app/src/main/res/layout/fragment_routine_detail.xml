@@ -275,5 +275,9 @@
                 android:textAlignment="center" />
 
         </LinearLayout>
+
+        <include
+            android:id="@+id/myLoadingSpinner"
+            layout="@layout/loading_spinner_layout" />
     </LinearLayout>
 </layout>
