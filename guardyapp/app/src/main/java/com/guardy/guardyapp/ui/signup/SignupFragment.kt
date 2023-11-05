@@ -24,6 +24,7 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.datepicker.MaterialDatePicker
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentSignupBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.ui.passwordAndDoubleFactor.ARG_IS_FROM_FORBBIDEN_PASSWORD_LAYOUT
@@ -36,13 +37,14 @@ import java.util.TimeZone
 class SignupFragment : Fragment() {
 
     private var _binding: FragmentSignupBinding? = null
+
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
 
     private val viewModel: SignUpViewModel by viewModels()
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,23 +63,34 @@ class SignupFragment : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        val spinner = binding.myLoadingSpinner
 
-        viewModel.signUpResult.observe(viewLifecycleOwner) { signUpResult ->
-            when (signUpResult) {
-                is SignUpResult.Success -> {
-                    // El registro fue exitoso
-                    // Realiza las acciones necesarias, como mostrar un mensaje de éxito o navegar a la siguiente pantalla
+        viewModel.signUpResult.observe(viewLifecycleOwner) {
+            when (it) {
+                is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        it.exception.message.toString(),
+                        requireContext()
+                    )
+                }
+
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = it.description
+                }
+
+                is GuardyTransactionResult.Success -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     goToLogin()
-                    //goToEnterCode()
-                    guardyAlertDialog.showErrorMessage("Aviso","Registro exitoso",requireContext())
+                    Toast.makeText(context, "Registro exitoso!", Toast.LENGTH_SHORT).show()
                 }
 
-                is SignUpResult.Error -> {
-                    // El registro falló
-                    guardyAlertDialog.showErrorMessage("Error",signUpResult.message,requireContext())
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage("Error", it.reason, requireContext())
                 }
-
-                else -> {}
             }
         }
 
@@ -102,15 +115,21 @@ class SignupFragment : Fragment() {
             .build()
 
         // Declara isoFormat con el formato deseado
-        val isoFormat = SimpleDateFormat("yyyy-MM-dd")
-
-        datePicker.addOnPositiveButtonClickListener { selectedDate ->
-            // Formatea la fecha seleccionada en el formato deseado (yyyy-MM-dd)
-            val formattedDate = isoFormat.format(Date(selectedDate))
-            // Actualiza el texto en el campo de entrada con la fecha formateada
-            datePickerEditText.setText(formattedDate)
+        val isoFormat = SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).apply {
+            timeZone = TimeZone.getTimeZone("UTC")
         }
 
+        datePicker.addOnPositiveButtonClickListener { selectedDate ->
+            // Use the Calendar to convert UTC milliseconds to local time zone
+            val calendar = Calendar.getInstance().apply {
+                timeInMillis = selectedDate
+                timeZone = TimeZone.getDefault()
+            }
+
+            // Format the calendar's time to the ISO format
+            val formattedDate = isoFormat.format(calendar.time)
+            datePickerEditText.setText(formattedDate)
+        }
         // Asigna un OnClickListener al TextInputLayout para mostrar el selector de fecha
         datePickerEditText.setOnClickListener {
             datePicker.show(parentFragmentManager, "DatePicker")
@@ -137,7 +156,7 @@ class SignupFragment : Fragment() {
         navController.navigate(R.id.action_navigation_signup_to_navigation_login)
     }
 
-    private fun goToEnterCode(){
+    private fun goToEnterCode() {
         /**
          * TODO no se si esta bien cambiar una variable global desde aca mmmm
          */
@@ -145,7 +164,7 @@ class SignupFragment : Fragment() {
         findNavController().navigate(R.id.action_navigation_signup_to_navigation_double_factor)
     }
 
-    fun showTermsAndConditions(){
+    fun showTermsAndConditions() {
         val terms = """
 1. Aceptación de los Términos
 Al descargar y utilizar la aplicación Guardy, el usuario acepta y se compromete a cumplir con los siguientes términos y condiciones. Si no está de acuerdo con estos términos, por favor absténgase de utilizar la aplicación.
@@ -164,15 +183,25 @@ Nos reservamos el derecho de modificar estos términos y condiciones en cualquie
 8. Contacto
 Para cualquier consulta o inquietud relacionada con estos términos, por favor contáctenos a ayuda@guardyapp.com
 """
-        guardyAlertDialog.showErrorMessage("Términos y condiciones",terms,requireContext())
+        guardyAlertDialog.showErrorMessage("Términos y condiciones", terms, requireContext())
     }
 
-    private fun validateFields(name: String, lastName: String, mail: String, password: String, bornDate: String, termsAndConditionsCheckbox : Boolean): Boolean {
+    private fun validateFields(
+        name: String,
+        lastName: String,
+        mail: String,
+        password: String,
+        bornDate: String,
+        termsAndConditionsCheckbox: Boolean
+    ): Boolean {
         val fieldsToValidate = listOf(
             Pair(name, binding.txtNameSignUp),
             Pair(lastName, binding.txtLastNameSignUp),
             Pair(password, binding.txtPasswordSignUp),
-            Pair(bornDate, binding.datePickerFechaNacimientoTitle) // Usamos el TextInputLayout en lugar del TextInputEditText
+            Pair(
+                bornDate,
+                binding.datePickerFechaNacimientoTitle
+            ) // Usamos el TextInputLayout en lugar del TextInputEditText
         )
 
         var valid = true
@@ -192,8 +221,9 @@ Para cualquier consulta o inquietud relacionada con estos términos, por favor c
             valid = false
         }
 
-        if(!termsAndConditionsCheckbox){
-            binding.termsAndConditionsTextView.error = "Debes aceptar los términos y condiciones para continuar"
+        if (!termsAndConditionsCheckbox) {
+            binding.termsAndConditionsTextView.error =
+                "Debes aceptar los términos y condiciones para continuar"
             valid = false
         } else {
             binding.termsAndConditionsTextView.error = null
@@ -207,7 +237,7 @@ Para cualquier consulta o inquietud relacionada con estos términos, por favor c
         return emailRegex.matches(email)
     }
 
-    fun register(){
+    fun register() {
         val bornDate = binding.datePickerFechaNacimiento.text.toString()
         val name = binding.inputNameSignUp.text.toString()
         val lastName = binding.inputLastNameSignUp.text.toString()
@@ -215,9 +245,18 @@ Para cualquier consulta o inquietud relacionada con estos términos, por favor c
         val password = binding.inputPasswordSignUp.text.toString()
         val termsAndConditionsCheckBox = binding.termsAndConditionsCheckBox
 
-        if(validateFields(name,lastName,mail,password,bornDate,termsAndConditionsCheckBox.isChecked))
+        if (validateFields(
+                name,
+                lastName,
+                mail,
+                password,
+                bornDate,
+                termsAndConditionsCheckBox.isChecked
+            )
+        )
             viewModel.signUp(name, lastName, bornDate, mail, password)
     }
+
     fun changePinDialog() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_change_pin, null)
@@ -232,16 +271,18 @@ Para cualquier consulta o inquietud relacionada con estos términos, por favor c
                 val pin1 = newPIN.text.toString().trim()
                 val pin2 = newPIN2.text.toString().trim()
 
-                if(!pin1.equals(pin2)){
+                if (!pin1.equals(pin2)) {
                     Toast.makeText(context, "Los PINs no coinciden!", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
 
-                if(pin1.length != 4){
-                    Toast.makeText(context, "El PIN debe tener 4 dígitos!", Toast.LENGTH_SHORT).show()
+                if (pin1.length != 4) {
+                    Toast.makeText(context, "El PIN debe tener 4 dígitos!", Toast.LENGTH_SHORT)
+                        .show()
                     return@setPositiveButton
                 }
-                val sharedPreferences = requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
                 val editor = sharedPreferences?.edit()
                 editor?.putString("pin", pin1)
                 editor?.apply()
