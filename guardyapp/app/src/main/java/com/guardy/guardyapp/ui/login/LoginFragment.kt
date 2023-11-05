@@ -23,17 +23,17 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 
-class LoginFragment:Fragment(){
+class LoginFragment : Fragment() {
     private var _binding: FragmentLoginBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: LoginViewModel by viewModels{
+    private val viewModel: LoginViewModel by viewModels {
         LoginViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.userDao()
         )
     }
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -49,10 +49,10 @@ class LoginFragment:Fragment(){
         return binding.root
     }
 
-    
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             loginViewModel = viewModel
@@ -60,6 +60,7 @@ class LoginFragment:Fragment(){
         }
 
     }
+
     override fun onStart() {
         super.onStart()
         Log.d("LoginFragment", "onStart")
@@ -82,15 +83,15 @@ class LoginFragment:Fragment(){
         ac.checkAndRequestNotificationPermission()
     }
 
-    fun goToCreateAccount(){
+    fun goToCreateAccount() {
         findNavController().navigate(R.id.action_navigation_login_to_navigation_signup)
     }
 
-    fun goToResetPassword(){
+    fun goToResetPassword() {
         findNavController().navigate(R.id.action_navigation_login_to_navigation_forbidden_password)
     }
 
-    private fun validateFields(mail : String, password : String): Boolean{
+    private fun validateFields(mail: String, password: String): Boolean {
         // Validate fields here, if fields are empty show error message to the user
         var valid = true
 
@@ -106,36 +107,51 @@ class LoginFragment:Fragment(){
         return valid
     }
 
-    fun login(){
+    fun login() {
         val mail = binding.inputMailLogin.text.toString()
         val password = binding.inputPasswordLogin.text.toString()
 
-        if(validateFields(mail,password)){
+        if (validateFields(mail, password)) {
             viewModel.login(mail, password)
+            val spinner = binding.myLoadingSpinner
 
             // Observa el resultado del login
             viewModel.loginResult.observe(viewLifecycleOwner, Observer { loginResult ->
                 // Realiza las acciones correspondientes según el resultado del inicio de sesión
                 when (loginResult) {
-                    /**
-                     * TODO -> Aca podemos poner una barra de loading
-                     */
                     is GuardyTransactionResult.Loading -> {
-                        Log.d("CreateRoutineFragment", "Loading...")
+                        spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                        spinner.loadingTextView.text = loginResult.description
+
                     }
+
                     is GuardyTransactionResult.Success -> {
                         // El inicio de sesión fue exitoso
                         // Realiza las acciones necesarias, como navegar a la siguiente pantalla
+                        spinner.loadingSpinnerLayout.visibility = View.GONE
                         goToHome()
                     }
+
                     is GuardyTransactionResult.Error -> {
                         // El inicio de sesión falló
                         // Muestra un mensaje de error o realiza las acciones necesarias
-                        guardyAlertDialog.showErrorMessage("Error","Ocurrió un error, intentá de nuevo",requireContext())
+                        spinner.loadingSpinnerLayout.visibility = View.GONE
+                        guardyAlertDialog.showErrorMessage(
+                            "Error",
+                            "Ocurrió un error, intentá de nuevo",
+                            requireContext()
+                        )
 
                     }
 
-                    is GuardyTransactionResult.UserError -> TODO()
+                    is GuardyTransactionResult.UserError -> {
+                        spinner.loadingSpinnerLayout.visibility = View.GONE
+                        guardyAlertDialog.showErrorMessage(
+                            "Error",
+                            loginResult.reason,
+                            requireContext()
+                        )
+                    }
                 }
             })
         }

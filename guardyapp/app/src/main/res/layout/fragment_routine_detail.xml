@@ -5,9 +5,11 @@
     tools:context=".RoutineDetailFragment">
 
     <data>
+
         <variable
             name="routineDetailFragment"
             type="com.guardy.guardyapp.ui.routines.RoutineDetailFragment" />
+
         <variable
             name="routinesViewModel"
             type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
@@ -100,8 +102,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:layout_marginTop="8dp"
-                    android:background="#555555"
-                    />
+                    android:background="#555555" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/routineTitle2"
@@ -143,8 +144,8 @@
                             android:padding="6dp"
                             android:text="@string/routine_not_show_data_title"
                             android:textAlignment="center"
-                            android:visibility="gone"
                             android:textSize="14dp"
+                            android:visibility="gone"
                             app:layout_constraintEnd_toEndOf="parent"
                             app:layout_constraintStart_toStartOf="parent"
                             app:layout_constraintTop_toTopOf="parent" />
@@ -156,19 +157,19 @@
                         android:layout_width="25dp"
                         android:layout_height="25dp"
                         android:layout_gravity="center_vertical"
-                        android:src="@drawable/ic_visible"
+                        android:contentDescription="Mostrar detalles"
                         android:onClick="@{() -> routineDetailFragment.showSharedInformation()}"
-                        android:contentDescription="Mostrar detalles"/>
+                        android:src="@drawable/ic_visible" />
 
                     <ImageView
                         android:id="@+id/dont_show_data_image"
                         android:layout_width="25dp"
                         android:layout_height="25dp"
                         android:layout_gravity="center_vertical"
-                        android:src="@drawable/ic_visible_off"
-                        android:visibility="gone"
+                        android:contentDescription="Mostrar detalles"
                         android:onClick="@{() -> routineDetailFragment.dontShowSharedInformation()}"
-                        android:contentDescription="Mostrar detalles"/>
+                        android:src="@drawable/ic_visible_off"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -211,14 +212,19 @@
                         android:id="@+id/recyclerView"
                         android:layout_width="match_parent"
                         android:layout_height="match_parent"
-                        android:layout_marginTop="16dp"
                         android:layout_marginStart="16dp"
+                        android:layout_marginTop="16dp"
                         android:layout_marginEnd="16dp"
-                        android:layout_marginBottom="16dp"/>
+                        android:layout_marginBottom="16dp" />
 
                 </LinearLayout>
             </LinearLayout>
         </ScrollView>
+
+        <include
+            android:id="@+id/myLoadingSpinner"
+            layout="@layout/loading_spinner_layout" />
+
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -255,5 +261,8 @@
                 android:textAlignment="center" />
 
         </LinearLayout>
+
+
     </LinearLayout>
+
 </layout>

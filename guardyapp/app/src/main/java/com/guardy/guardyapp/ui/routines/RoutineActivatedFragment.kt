@@ -304,34 +304,47 @@ class RoutineActivatedFragment : Fragment() {
         _binding = null
     }
 
-    fun deactivedAlarm() {
-            routinesViewModel.cancelAlarm(alarm)
-            routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
-                when (result) {
-                    is GuardyTransactionResult.Success -> {
-                        Log.d(TAG, "Success")
-                        Toast.makeText(
-                            requireContext(),
-                            "Rutina ${routine.name} desactivada.",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                        Log.d("RoutineActivatedFragment", "Routina desactivada")
-                        // No need to do anything as the observer will take care of navigating to the next fragment
-                    }
-
-                    is GuardyTransactionResult.Error -> {
-                        Log.d(TAG, "Error")
-                        guardyAlertDialog.showErrorMessage(
-                            "Error",
-                            "La rutina ${routine.name} no se pudo desactivar.",
-                            requireContext()
-                        )
-                    }
-
-
-                    else -> {}
+    private fun deactivateAlarm() {
+        routinesViewModel.cancelAlarm(alarm)
+        val spinner = binding.myLoadingSpinner
+        routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Success -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    Toast.makeText(
+                        requireContext(),
+                        "Rutina ${routine.name} desactivada.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    // No need to do anything as the observer will take care of navigating to the next fragment
                 }
+
+                is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    Log.d(TAG, "Error")
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina ${routine.name} no se pudo desactivar.",
+                        requireContext()
+                    )
+                }
+
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        result.reason,
+                        requireContext()
+                    )
+                }
+
             }
+        }
     }
 
     fun requestPin(number : Int) {
@@ -339,21 +352,27 @@ class RoutineActivatedFragment : Fragment() {
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
         Log.d("RoutineActivatedFragment", "Peticion de pin para desactivar rutina")
-        var alertDialog: AlertDialog? = AlertDialog.Builder(context)
+        val alertDialog: AlertDialog = AlertDialog.Builder(context)
             .setTitle("Ingresá tu PIN")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
                 val enteredPin = pinRequest.text.toString().trim()
-                val sharedPreferences = requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
                 val savedPIN = sharedPreferences.getString("pin", "")
 
-                if(enteredPin != savedPIN){
-                    Toast.makeText(requireContext(), "Pin incorrecto. Vuelva a intentarlo", Toast.LENGTH_SHORT).show()
+                if (enteredPin != savedPIN) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Pin incorrecto. Vuelva a intentarlo",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     return@setPositiveButton
+
                 }
                 else if(number==1) {
                     dialog.dismiss()
-                    deactivedAlarm()
+                    deactivateAlarm()
                 }
                 else if(number==2){
                     dialog.dismiss()
