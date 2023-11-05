@@ -541,6 +541,10 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         _partialRoutine.value!!.shareEvents = checked
     }
 
+    fun setShareLivePictures(checked: Boolean) {
+        _partialRoutine.value!!.sharesLivePictures = checked
+    }
+
     fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
         partialRoutineSafeLocation.value = routineSafeLocation
     }
