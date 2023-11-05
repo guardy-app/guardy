@@ -105,7 +105,7 @@ class ContactDetailDialog : DialogFragment() {
         var alertDialog: AlertDialog?
         alertDialog = AlertDialog.Builder(context)
             .setTitle("Borrar contacto")
-            .setMessage("¿Estás seguro de que deseas eliminar este contacto?")
+            .setMessage("¿Estás segura/o de que querés eliminar este contacto?")
             .setPositiveButton("eliminar") { dialog, _ ->
                 deleteContact()
                 dialog.dismiss()

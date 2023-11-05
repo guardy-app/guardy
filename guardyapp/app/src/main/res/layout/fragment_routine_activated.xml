@@ -138,7 +138,7 @@
             android:text="@string/button_desactive_alarm"
             android:textAlignment="center"
             android:backgroundTint="@color/gray"
-            android:onClick="@{() -> routineActivatedFragment.requestPin()}"
+            android:onClick="@{() -> routineActivatedFragment.requestPin(1)}"
             style="@style/BigButton"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"

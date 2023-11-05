@@ -62,10 +62,10 @@ class ChangePasswordFragment : Fragment() {
             }
         } else {
             if (newPassword.isEmpty()) {
-                binding.inputNewPassword.error = "Por favor ingrese una nueva contraseña."
+                binding.inputNewPassword.error = "Por favor ingresá una nueva contraseña."
             }
             if (confirmNewPassword.isEmpty()) {
-                binding.inputConfirmPassword.error = "Por favor confirme su nueva contraseña."
+                binding.inputConfirmPassword.error = "Por favor confirmá tu nueva contraseña."
             }
         }
     }
@@ -79,15 +79,15 @@ class ChangePasswordFragment : Fragment() {
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     goToLogin()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Tu contraseña ha sido restablecida con éxito.",requireContext())
+                    guardyAlertDialog.showErrorMessage("Aviso", "Tu contraseña se restableció con éxito.",requireContext())
                 }
                 is GuardyTransactionResult.Error -> {
                     goToLogin()
-                    guardyAlertDialog.showErrorMessage("Error", "No se ha podido realizar la operación.",requireContext())
+                    guardyAlertDialog.showErrorMessage("Error", "Ocurrió un error, intentá de nuevo.",requireContext())
                 }
                 is GuardyTransactionResult.UserError -> {
                     goToLogin()
-                    guardyAlertDialog.showErrorMessage("Error", "No se ha podido realizar la operación.",requireContext())
+                    guardyAlertDialog.showErrorMessage("Error", "Ocurrió un error, intentá de nuevo.",requireContext())
                 }
                 else -> {}
             }

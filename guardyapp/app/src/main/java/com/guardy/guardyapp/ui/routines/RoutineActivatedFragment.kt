@@ -9,6 +9,9 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
@@ -20,14 +23,17 @@ import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
 import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 
 
 private const val TAG = "RoutineActivatedFragment"
@@ -55,7 +61,30 @@ class RoutineActivatedFragment : Fragment() {
         Log.d(TAG, "onStart")
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
-        ac.showNavigationOptions(false)
+        ac.dontShowBackIcon(false)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
+        setHasOptionsMenu(true)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        super.onCreateOptionsMenu(menu, inflater)
+        inflater.inflate(R.menu.settings_menu, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_logout -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                requestPin(2)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     override fun onCreateView(
@@ -305,13 +334,12 @@ class RoutineActivatedFragment : Fragment() {
             }
     }
 
-    fun requestPin() {
+    fun requestPin(number : Int) {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
         Log.d("RoutineActivatedFragment", "Peticion de pin para desactivar rutina")
-        var alertDialog: AlertDialog?
-        alertDialog = AlertDialog.Builder(context)
+        var alertDialog: AlertDialog? = AlertDialog.Builder(context)
             .setTitle("Ingresá tu PIN")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
@@ -323,9 +351,13 @@ class RoutineActivatedFragment : Fragment() {
                     Toast.makeText(requireContext(), "Pin incorrecto. Vuelva a intentarlo", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                else {
+                else if(number==1) {
                     dialog.dismiss()
                     deactivedAlarm()
+                }
+                else if(number==2){
+                    dialog.dismiss()
+                    exitSession()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
@@ -380,6 +412,13 @@ class RoutineActivatedFragment : Fragment() {
                 alarm.alarmId,
                 routine.routineId
             )
+        findNavController().navigate(action)
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()
         findNavController().navigate(action)
     }
 

@@ -5,6 +5,9 @@ import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -14,14 +17,17 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutinePostActivatedBinding
 import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 
 class RoutinePostActivatedFragment : Fragment() {
     private var _binding: FragmentRoutinePostActivatedBinding? = null
@@ -46,7 +52,30 @@ class RoutinePostActivatedFragment : Fragment() {
         Log.d("RoutinePostActivatedFragment", "onStart")
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
-        ac.showNavigationOptions(false)
+        ac.dontShowBackIcon(false)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
+        setHasOptionsMenu(true)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
+        super.onCreateOptionsMenu(menu, inflater)
+        inflater.inflate(R.menu.settings_menu, menu)
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        return when (item.itemId) {
+            R.id.action_logout -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                requestPin(2)
+                true
+            }
+            else -> super.onOptionsItemSelected(item)
+        }
     }
 
     override fun onCreateView(
@@ -80,7 +109,7 @@ class RoutinePostActivatedFragment : Fragment() {
                     binding.shareLocationHistory.visibility = View.GONE
                 }
                 binding.apply {
-                    binding.infoRoutinePostActivated.text = "Su alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
+                    binding.infoRoutinePostActivated.text = "Tu alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, podés anular el envio de su información"
                 }
 
                 // Esto lo hago tambien en este fragment por si se mato el servicio (apagando el celu) y cuando se prende de nuevo entra directamente aca
@@ -118,13 +147,12 @@ class RoutinePostActivatedFragment : Fragment() {
             mainActivity.initializeLocation(alarmId)
         }
     }
-    fun requestPin() {
+    fun requestPin(number : Int) {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
         Log.d("RoutinePostActivatedFragment", "Peticion de pin para anual envio de informacion")
-        var alertDialog: AlertDialog?
-        alertDialog = AlertDialog.Builder(context)
+        var alertDialog: AlertDialog? = AlertDialog.Builder(context)
             .setTitle("Ingresá tu PIN")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
@@ -133,12 +161,16 @@ class RoutinePostActivatedFragment : Fragment() {
                 val savedPIN = sharedPreferences.getString("pin", "")
 
                 if(enteredPin != savedPIN){
-                    Toast.makeText(requireContext(), "Pin incorrecto. Vuelva a intentarlo", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(requireContext(), "Pin incorrecto. Volvé a intentarlo", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                else {
+                else if(number==1) {
                     dialog.dismiss()
                     cancelRoutineActivated()
+                }
+                else if(number==2){
+                    dialog.dismiss()
+                    exitSession()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
@@ -160,6 +192,13 @@ class RoutinePostActivatedFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()
+        findNavController().navigate(action)
     }
 
     companion object {

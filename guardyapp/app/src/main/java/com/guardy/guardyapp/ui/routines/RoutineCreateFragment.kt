@@ -143,7 +143,7 @@ class RoutineCreateFragment : Fragment() {
         }
 
         if (designatedContact.isEmpty()){
-            binding.autoCompleteTextView.error = "Debe elegir por lo menos un contacto de confianza"
+            binding.autoCompleteTextView.error = "Tenés que elegir por lo menos un contacto de confianza"
             valid = false
         } else {
             // Borra el error si se ha seleccionado al menos un contacto

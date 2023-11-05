@@ -170,7 +170,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     routineDao.insertRoutineSensibleData(routineSensibleData)
                     _saveRoutineStatus.value = GuardyTransactionResult.Success(routine)
                 } else {
-                    _saveRoutineStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
+                    _saveRoutineStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo crear la rutina, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
@@ -284,7 +284,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
-                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Failed to get ID from backend"))
+                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo activar la alarma, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
@@ -440,7 +440,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     updateAlarm(alarm)
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
-                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("No se pudo cancelar la alarma en el servidor"))
+                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo cancelar la alarma, intentá de nuevo"))
                 }
             }
             catch (e: Exception) {

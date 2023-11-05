@@ -93,11 +93,11 @@ class AddContactDialog : DialogFragment() {
         var valid = true
         if (contactMail != null) {
             if (contactMail.isEmpty() || !isValidEmail(contactMail.toString()) ){
-                binding.emailAdded.error = "El mail indicado es incorrecto"
+                binding.emailAdded.error = "El mail es incorrecto"
                 valid = false
             }
         } else {
-            binding.emailAdded.error = "El mail indicado es incorrecto"
+            binding.emailAdded.error = "El mail es incorrecto"
             valid = false
         }
         return valid

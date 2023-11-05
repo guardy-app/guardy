@@ -293,6 +293,8 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_home,
                 R.id.navigation_notifications,
                 R.id.navigation_contacts,
+                R.id.navigation_routine_activated,
+                R.id.navigation_routine_post_activated
             )
         )
 
@@ -303,7 +305,9 @@ class MainActivity : AppCompatActivity() {
             val shouldShowNavBar = destination.id in setOf(
                 R.id.navigation_home,
                 R.id.navigation_notifications,
-                R.id.navigation_contacts
+                R.id.navigation_contacts,
+                R.id.navigation_routine_activated,
+                R.id.navigation_routine_post_activated
             )
             if (shouldShowNavBar) {
                 navView.visibility = View.VISIBLE

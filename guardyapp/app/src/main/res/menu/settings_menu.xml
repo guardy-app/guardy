@@ -2,10 +2,28 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_menu"
-        android:title="Cerrar sesión"
-        android:icon="@drawable/ic_menu"
+        android:id="@+id/action_subtle_notification"
+        android:title="Configurar Notificación sutil"
         android:orderInCategory="200"
-        app:showAsAction="always"/>
+        app:showAsAction="never"/>
+
+    <item
+        android:id="@+id/action_change_pin"
+        android:title="Cambiar PIN"
+        android:orderInCategory="200"
+        app:showAsAction="never"/>
+
+    <item
+        android:id="@+id/action_send_suggestion"
+        android:title="Enviar sugerencias"
+        android:orderInCategory="200"
+        app:showAsAction="never"/>
+
+    <item
+        android:id="@+id/action_logout"
+        android:title="Cerrar sesión"
+        android:orderInCategory="200"
+        app:showAsAction="never"/>
 
 </menu>
+

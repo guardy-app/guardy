@@ -95,11 +95,11 @@ class LoginFragment:Fragment(){
         var valid = true
 
         if (mail.isEmpty()){
-            binding.txtMailLogin.error = "Indique su correo electronico"
+            binding.txtMailLogin.error = "Indicá tu correo electronico"
             valid = false
         }
         if (password.isEmpty()){
-            binding.txtPasswordLogin.error = "Indique su contraseña"
+            binding.txtPasswordLogin.error = "Indicá tu contraseña"
             valid = false
         }
 
@@ -131,7 +131,7 @@ class LoginFragment:Fragment(){
                     is GuardyTransactionResult.Error -> {
                         // El inicio de sesión falló
                         // Muestra un mensaje de error o realiza las acciones necesarias
-                        guardyAlertDialog.showErrorMessage("Error",loginResult.exception.message.toString(),requireContext())
+                        guardyAlertDialog.showErrorMessage("Error","Ocurrió un error, intentá de nuevo",requireContext())
 
                     }
 

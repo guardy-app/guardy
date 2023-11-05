@@ -134,7 +134,7 @@
                 android:layout_height="65dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="248dp"
-                android:onClick="@{() -> routinePostActivatedFragment.requestPin()}"
+                android:onClick="@{() -> routinePostActivatedFragment.requestPin(1)}"
                 android:text="@string/button_cancel_alarm_activated"
                 app:layout_constraintTop_toBottomOf="@id/secondLinearLayout"
                 app:layout_constraintBottom_toBottomOf="parent"

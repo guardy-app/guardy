@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="color_app">#845EC2</color>
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#745F9A</color>
     <color name="purple_700">#745F9A</color>
@@ -11,4 +12,6 @@
     <color name="green_trigger">#348140</color>
     <color name="custom_green">#008577</color>
     <color name="red_trigger">#C34A4A</color>
+    <color name="red_alert">#FF0000</color>
+    <color name="soft_transparent_red">#40FF0000</color>
 </resources>

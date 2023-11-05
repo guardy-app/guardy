@@ -1,5 +1,7 @@
 package com.guardy.guardyapp.ui.notifications
 
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -8,6 +10,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -21,9 +24,11 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
@@ -62,10 +67,10 @@ class NotificationsFragment : Fragment() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.action_menu -> {
+            R.id.action_logout -> {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
-                goToMenu()
+                requestPin()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -177,9 +182,39 @@ class NotificationsFragment : Fragment() {
         notificationsViewModel.fetchNotifications()
     }
 
-    fun goToMenu(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_notifications_to_navigation_menu)
+    fun requestPin() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_request_pin, null)
+        val pinRequest: EditText = view.findViewById(R.id.PinEditText)
+        var alertDialog: AlertDialog? = AlertDialog.Builder(context)
+            .setTitle("Ingresá tu PIN")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val enteredPin = pinRequest.text.toString().trim()
+                val sharedPreferences = requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val savedPIN = sharedPreferences.getString("pin", "")
+
+                if(enteredPin != savedPIN){
+                    Toast.makeText(requireContext(), "Pin incorrecto. Volvé a intentarlo", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                else {
+                    dialog.dismiss()
+                    exitSession()
+                }
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+        alertDialog?.show()
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        val action = NotificationsFragmentDirections.actionNavigationNotificationsToNavigationLogin()
+        findNavController().navigate(action)
     }
 
 }

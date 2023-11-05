@@ -44,7 +44,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="16dp"
                         android:layout_weight="1"
-                        android:text="@string/routine_title1" />
+                        android:text="@string/routine_title" />
 
                     <ImageView
                         android:id="@+id/favorite_button"
@@ -54,26 +54,6 @@
                         android:onClick="@{() -> routineDetailFragment.favouriteRoutine()}" />
 
                 </LinearLayout>
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/routine_name_title"
-                    style="@style/SubtitleStandardText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="10dp"
-                    android:text="@string/routine_detail_name" />
-
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/routine_name_detail"
-                    style="@style/StandardText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp"
-                    android:layout_marginTop="4dp"
-                    android:gravity="top|start"
-                    android:minLines="1"
-                    android:scrollbars="vertical" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/alarm_type_title"

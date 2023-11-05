@@ -77,7 +77,7 @@ class NotificationsViewModel : ViewModel() {
             "NotificationsViewModel",
             "Loading Notifications livedata for user: ${TokenManager.getUserId()}"
         )
-        _notificationStatus.value = GuardyTransactionResult.Loading("consultando notificaciones")
+        _notificationStatus.value = GuardyTransactionResult.Loading("Consultando notificaciones")
         viewModelScope.launch {
 
             try {

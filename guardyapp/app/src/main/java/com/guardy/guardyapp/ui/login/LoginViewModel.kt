@@ -78,7 +78,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
                 } else {
                     _loginResult.value =
-                        GuardyTransactionResult.Error(Exception("Failed to validate login from backend"))
+                        GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo iniciar sesión, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _loginResult.value = GuardyTransactionResult.Error(e)

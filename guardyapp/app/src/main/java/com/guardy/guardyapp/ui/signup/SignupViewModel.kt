@@ -33,7 +33,7 @@ class SignUpViewModel : ViewModel() {
                     // Log success
                 } else {
                     // Handle different types of errors and update _signUpResult accordingly
-                    _signUpResult.value = GuardyTransactionResult.Error(Exception("Server error: ${response.message()}"))
+                    _signUpResult.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo registrar tu cuenta, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _signUpResult.value = GuardyTransactionResult.Error(e)

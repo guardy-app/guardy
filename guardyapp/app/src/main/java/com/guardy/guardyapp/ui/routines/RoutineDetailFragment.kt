@@ -128,7 +128,7 @@ class RoutineDetailFragment : Fragment() {
 
     private fun bind(routine: Routine) {
         binding.apply {
-            routineNameDetail.text = routine.name
+            routineTitle.text = routine.name
 
             if(routine.isTimeBased && routine.isLocationBased){
                 alarmOptionsDetail.text = "Por hora y ubicación"
@@ -204,7 +204,7 @@ class RoutineDetailFragment : Fragment() {
 
         if (file.exists()) {
             // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
-            guardyAlertDialog.showErrorMessage("Aviso","Ya tienes el archivo descargado en tu celular.",requireContext())
+            guardyAlertDialog.showErrorMessage("Aviso","Ya tenés el archivo descargado en tu celular.",requireContext())
             return
         }
 
@@ -331,7 +331,7 @@ class RoutineDetailFragment : Fragment() {
                 true // 24-hour time
             )
 
-            timePickerDialog.setTitle("Selecciona la hora de disparo automatico")
+            timePickerDialog.setTitle("Seleccioná la hora de disparo automatico")
             timePickerDialog.show()
 
         }

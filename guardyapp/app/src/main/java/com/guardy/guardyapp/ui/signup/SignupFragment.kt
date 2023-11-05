@@ -223,7 +223,7 @@ Para cualquier consulta o inquietud relacionada con estos términos, por favor c
 
         if (!termsAndConditionsCheckbox) {
             binding.termsAndConditionsTextView.error =
-                "Debes aceptar los términos y condiciones para continuar"
+                "Tenés que aceptar los términos y condiciones para continuar"
             valid = false
         } else {
             binding.termsAndConditionsTextView.error = null

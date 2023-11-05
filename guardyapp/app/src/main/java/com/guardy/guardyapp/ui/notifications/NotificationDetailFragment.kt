@@ -6,6 +6,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,8 +17,10 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -58,6 +61,17 @@ class NotificationDetailFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentNotificationAlertDetailBinding.inflate(inflater, container, false)
+
+        // Dentro del método onCreate de tu actividad o fragmento
+        val window: Window = requireActivity().window // Si estás dentro de un fragmento, utiliza requireActivity() en lugar de this
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.red_alert) // Reemplaza R.color.your_red_color con el color rojo que desees
+
+        (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(
+            ColorDrawable(ContextCompat.getColor(requireContext(), R.color.red_alert))
+        )
+
+
         return binding.root
     }
 
@@ -170,6 +184,15 @@ class NotificationDetailFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+
+        // Restaura el color de la barra de estado
+        val window: Window = requireActivity().window
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.color_app) // Cambia por tu color original
+
+        // Restaura el color de la barra de acción
+        (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(ColorDrawable(ContextCompat.getColor(requireContext(), R.color.color_app))) // Cambia por tu color original
+
     }
 
     private fun bind(incomingAlarm: NotificationItem.IncomingAlarm) {
@@ -278,7 +301,7 @@ class NotificationDetailFragment : Fragment() {
             // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
             guardyAlertDialog.showErrorMessage(
                 "Aviso",
-                "Ya tienes el archivo descargado en tu celular.",
+                "Ya tenés el archivo descargado en tu celular.",
                 requireContext()
             )
             return

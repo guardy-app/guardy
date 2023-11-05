@@ -46,7 +46,7 @@ class MenuFragment : Fragment() {
         var alertDialog: AlertDialog?
         alertDialog = AlertDialog.Builder(context)
             .setTitle("Cerrar Sesión")
-            .setMessage("¿Estás seguro de que desea cerrar sesión?")
+            .setMessage("¿Estás segura/a de que desea cerrar sesión?")
             .setPositiveButton("Cerrar Sesión") { dialog, _ ->
                 exitSession()
                 dialog.dismiss()
@@ -69,7 +69,7 @@ class MenuFragment : Fragment() {
     }
 
     private fun expiredSession(){
-        guardyAlertDialog.showErrorMessage("Error","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        guardyAlertDialog.showErrorMessage("Error","Se te ha vencido la sesión, por favor iniciá sesión nuevamente", requireContext())
         TokenManager.saveToken("")
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)
