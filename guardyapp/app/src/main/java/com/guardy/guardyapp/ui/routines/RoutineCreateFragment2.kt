@@ -48,7 +48,6 @@ private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
     private var isLocationBasedBool : Boolean = false
-    private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -65,21 +64,6 @@ class RoutineCreateFragment2 : Fragment() {
     private lateinit var updatedFilesList : List<FileData>
 
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        requestPermissionLauncher =
-            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-                if (permissions[Manifest.permission.READ_CALL_LOG] == true) {
-                    // Permission granted
-                    binding.shareEvents.isChecked = true
-                } else {
-                    // Permission denied, uncheck the switch
-                    binding.shareEvents.isChecked = false
-                    showPermissionDeniedDialog()
-                }
-            }
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -93,25 +77,44 @@ class RoutineCreateFragment2 : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        isLocationBasedBool = viewModel.partialRoutine.value?.isLocationBased ?: false
+
         //Switch para compartir historial de ubicación
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 shareLocationHistory()
-            } else {
+            } else if(!isChecked && binding.shareEvents.isChecked && !isLocationBasedBool){
+                binding.shareEvents.isChecked = false
+                viewModel.setShareLocationHistory(false)
+            }
+            else {
                 viewModel.setShareLocationHistory(false)
             }
         }
         //Switch para trazabilizar eventos
         binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
+            if(isChecked && !isLocationBasedBool && !binding.shareLocationHistorySwitch.isChecked){
+                guardyAlertDialog.showErrorMessage("Aviso","Para poder activar esta configuración, tenés que tener activada por lo menos alguna de las siguientes opciones: \n" +
+                        "- Activación por horario definido \n" +
+                        "- Compartir historial de ubicación \n", requireContext())
+                binding.shareEvents.isChecked = false
+            } else if(isChecked){
                 shareEvents()
-            } else {
+            } else if(!isChecked && binding.shareImages.isChecked ){
+                binding.shareImages.isChecked = false
+                viewModel.setShareEvents(false)
+            }
+            else {
                 viewModel.setShareEvents(false)
             }
         }
         //Switch para compartir imagenes tomadas en vivo
         binding.shareImages.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked)
+            if(isChecked && !binding.shareEvents.isChecked){
+                guardyAlertDialog.showErrorMessage("Aviso","Para poder activar esta configuración, tenés que tener activada la siguiente opción: \n" +
+                        "- Trazabilizar eventos \n", requireContext())
+                binding.shareImages.isChecked = false
+            } else if (isChecked)
                 shareLivePictures()
             else
                 viewModel.setShareLivePictures(false)
@@ -531,6 +534,7 @@ class RoutineCreateFragment2 : Fragment() {
 
     fun returnToRoutineCreateFragment1(){
         viewModel.deletePartialRoutine()
+        _binding = null
         findNavController().navigateUp()
     }
 
