@@ -1,0 +1,80 @@
+package com.guardy.guardyapp.ui.routines
+
+import android.app.Application
+import androidx.lifecycle.ViewModel
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.ServiceConnection
+import android.os.IBinder
+import android.util.Log
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.ViewModelProvider
+import com.guardy.guardyapp.ui.maps.LocationService
+
+
+class ServiceViewModel(application: Application) : AndroidViewModel(application) {
+    private val _alreadySentFiles = MutableLiveData<List<String>>()
+    val alreadySentFiles: LiveData<List<String>> get() = _alreadySentFiles
+
+    private var serviceConnection: ServiceConnection? = null
+    private var isBound: Boolean = false
+    private var locationService: LocationService? = null
+
+    fun bindService(context: Context) {
+
+
+        val intent = Intent(context, LocationService::class.java)
+        Log.d("ServiceViewModel", "bindService")
+        serviceConnection = object : ServiceConnection {
+            override fun onServiceConnected(className: ComponentName, service: IBinder) {
+                val binder = service as LocationService.LocalBinder
+                locationService = binder.getService()
+                isBound = true
+                updateAlreadySentFiles()
+            }
+
+            override fun onServiceDisconnected(arg0: ComponentName) {
+                isBound = false
+                locationService = null
+            }
+        }
+        context.bindService(intent, serviceConnection!!, Context.BIND_AUTO_CREATE)
+    }
+
+    fun unbindService(context: Context) {
+        if (isBound) {
+            context.unbindService(serviceConnection!!)
+            isBound = false
+        }
+    }
+
+    private fun updateAlreadySentFiles() {
+        _alreadySentFiles.postValue(locationService?.getAlreadySentFiles())
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        serviceConnection?.let { connection ->
+            if (isBound) {
+                // Suponiendo que tienes un contexto o usas getApplication<Application>().applicationContext
+                val applicationContext = getApplication<Application>().applicationContext
+                applicationContext.unbindService(connection)
+                isBound = false
+            }
+        }
+    }
+
+}
+
+class ServiceViewModelFactory(private val application: Application) : ViewModelProvider.Factory {
+    override fun <T : ViewModel> create(modelClass: Class<T>): T {
+        if (modelClass.isAssignableFrom(ServiceViewModel::class.java)) {
+            @Suppress("UNCHECKED_CAST")
+            return ServiceViewModel(application) as T
+        }
+        throw IllegalArgumentException("Unknown ViewModel class")
+    }
+}

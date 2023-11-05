@@ -19,6 +19,7 @@ import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -30,9 +31,9 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
-import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 
 
@@ -52,9 +53,16 @@ class RoutineActivatedFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private val serviceViewModel: ServiceViewModel by viewModels {
+        ServiceViewModelFactory(requireActivity().application)
+    }
+
+
     private var countdownTimer: CountDownTimer? = null
 
     private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
+
 
     override fun onStart() {
         super.onStart()
@@ -62,6 +70,14 @@ class RoutineActivatedFragment : Fragment() {
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
         ac.dontShowBackIcon(false)
+
+
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop")
+        serviceViewModel.unbindService(requireContext())
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +99,7 @@ class RoutineActivatedFragment : Fragment() {
                 requestPin(2)
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -152,6 +169,17 @@ class RoutineActivatedFragment : Fragment() {
                 }
 
             }
+
+
+            serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
+                Log.d(TAG, "alreadySentFiles: $files")
+                if (files.isNotEmpty()) {
+                    binding.apply {
+                        sharePicturesAnswer.text = files.size.toString()
+                    }
+                }
+            }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
@@ -209,6 +237,7 @@ class RoutineActivatedFragment : Fragment() {
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeLocation(alarmId)
+            serviceViewModel.bindService(requireContext())
         }
     }
 
@@ -347,7 +376,7 @@ class RoutineActivatedFragment : Fragment() {
         }
     }
 
-    fun requestPin(number : Int) {
+    fun requestPin(number: Int) {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
@@ -369,12 +398,10 @@ class RoutineActivatedFragment : Fragment() {
                     ).show()
                     return@setPositiveButton
 
-                }
-                else if(number==1) {
+                } else if (number == 1) {
                     dialog.dismiss()
                     deactivateAlarm()
-                }
-                else if(number==2){
+                } else if (number == 2) {
                     dialog.dismiss()
                     exitSession()
                 }
@@ -434,7 +461,7 @@ class RoutineActivatedFragment : Fragment() {
         findNavController().navigate(action)
     }
 
-    private fun exitSession(){
+    private fun exitSession() {
         TokenManager.saveToken("")
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()

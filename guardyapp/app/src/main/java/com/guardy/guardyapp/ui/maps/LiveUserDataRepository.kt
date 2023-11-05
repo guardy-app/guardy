@@ -1,6 +1,7 @@
 package com.guardy.guardyapp.ui.maps
 
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.maps.model.LatLng
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.active_routine.Alarm
@@ -102,6 +103,8 @@ class LiveUserDataRepository(private val locationService: LocationService) {
                     alreadySentFiles.add(it.fileName)
                 }
 
+                Log.d(TAG, "alreadySentFiles: $alreadySentFiles")
+
 
             } else {
                 // TODO: ver que hacer si esto falla
@@ -159,6 +162,11 @@ class LiveUserDataRepository(private val locationService: LocationService) {
 
         Log.d("doSend", "Finished sending UserLiveDataPublication. Success: $wasSuccess")
         return wasSuccess
+    }
+
+    fun getAlreadySentFiles(): MutableList<String> {
+        return alreadySentFiles
+
     }
 
 

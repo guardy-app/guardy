@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.media.ExifInterface
 import android.os.BatteryManager
+import android.os.Binder
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -14,6 +15,7 @@ import android.provider.CallLog
 import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
@@ -42,6 +44,9 @@ class LocationService : Service() {
 
     // General
     private lateinit var alarmId: String
+
+
+
     private val routineDao: RoutineDao by lazy {
         GuardyRoomDatabase.getDatabase(applicationContext).routineDao()
     }
@@ -61,8 +66,20 @@ class LocationService : Service() {
     private lateinit var photoUploader: PhotoUploader
 
 
-    override fun onBind(p0: Intent?): IBinder? {
-        return null
+    // Binder given to clients
+    private val binder = LocalBinder()
+
+    inner class LocalBinder : Binder() {
+        fun getService(): LocationService = this@LocationService
+    }
+
+    override fun onBind(intent: Intent): IBinder {
+        return binder
+    }
+
+    // Método para exponer la lista de archivos ya enviados
+    fun getAlreadySentFiles(): MutableList<String> {
+        return liveUserDataRepository.getAlreadySentFiles()
     }
 
     override fun onCreate() {
@@ -206,6 +223,12 @@ class LocationService : Service() {
 
     // This method will be called from CallLogObserver and screenReceiver
     fun newEvent(epoch: Long, userLiveDataEvent: UserLiveDataEvent) {
+
+        // if alarmid has not been initialzed, return
+        if (!this::alarmId.isInitialized) {
+            Log.d(TAG, "newEvent: alarmId not initialized")
+            return
+        }
 
         Log.d(TAG, "userLiveDataEvent: $userLiveDataEvent")
         serviceScope.launch {
