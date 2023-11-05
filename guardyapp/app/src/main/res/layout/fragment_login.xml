@@ -158,5 +158,9 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/button_login" />
 
+        <include
+            android:id="@+id/myLoadingSpinner"
+            layout="@layout/loading_spinner_layout" />
+
     </androidx.constraintlayout.widget.ConstraintLayout>
 </layout>
