@@ -17,17 +17,12 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
-import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
-import com.guardy.guardyapp.ui.contacts.ContactsViewModel
-import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
-import com.guardy.guardyapp.ui.menu.MenuFragmentDirections
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter

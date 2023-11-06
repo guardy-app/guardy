@@ -28,5 +28,18 @@
             android:text="No hay ningún archivo que mostrar"
             android:visibility="gone" />
 
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/button_save_deleted"
+            style="@style/BigButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|end"
+            android:layout_marginBottom="16dp"
+            android:layout_marginEnd="16dp"
+            android:backgroundTint="@color/green_trigger"
+            android:padding="16dp"
+            android:text="CONFIRMAR" />
+
+
     </FrameLayout>
 </layout>

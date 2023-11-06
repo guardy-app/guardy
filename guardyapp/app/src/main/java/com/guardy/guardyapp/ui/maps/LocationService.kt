@@ -5,6 +5,8 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.media.ExifInterface
 import android.os.BatteryManager
 import android.os.Binder
@@ -36,15 +38,15 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FileOutputStream
 
 
 class LocationService : Service() {
 
     // General
     private lateinit var alarmId: String
-
-
 
     private val routineDao: RoutineDao by lazy {
         GuardyRoomDatabase.getDatabase(applicationContext).routineDao()
@@ -81,7 +83,7 @@ class LocationService : Service() {
     // Esto tiene un bug, si el servicio se meure (porque el usuario lo mata o porque se reinicia el teléfono)
     // la lista de archivos ya enviados se pierde
     // Se puede hacer algun fix storeando esta lista en shared preferences o en la base de datos, pero no es prioridad
-    fun getAlreadySentFiles(): MutableList<FileData> {
+    suspend fun getAlreadySentFiles(): MutableList<FileData> {
         val alreadySentFilePaths = liveUserDataRepository.getAlreadySentFiles()
         val alreadySentFiles = mutableListOf<FileData>()
         alreadySentFilePaths.forEach { filePath ->
@@ -277,9 +279,14 @@ class LocationService : Service() {
         }
     }
 
-
-    public fun newFileData(imagePath: String): FileData {
+    // TODO: should return ?FileData instead of FileData
+    //  because it can return null if the image is not found
+    //  handle appropriately
+    private fun newFileData(imagePath: String): FileData {
         Log.d(TAG, "newImageFile: $imagePath")
+
+
+        //val imageFile = compressImageToMaxSize(File(imagePath), 1024)
         val imageFile = File(imagePath)
 
         val exif = ExifInterface(imagePath)
@@ -346,15 +353,52 @@ class LocationService : Service() {
 
     fun filesToSend(alreadySentFiles: List<String>): List<FileData> {
         Log.d(TAG, "extraUserLiveDataToSend, alreadySentFiles: $alreadySentFiles")
-        val filesToSend = mutableListOf<FileData>()
+        val myFilesToSend = mutableListOf<FileData>()
         val allImagePaths = photoUploader.getAllImagePaths()
         allImagePaths.forEach { imagePath ->
             if (!alreadySentFiles.contains(imagePath)) {
-                filesToSend.add(newFileData(imagePath))
+                myFilesToSend.add(newFileData(imagePath))
             }
         }
-        Log.d(TAG, "filesToSend: ${filesToSend.size}")
-        return filesToSend
+        Log.d(TAG, "filesToSend: ${myFilesToSend.size}")
+        return myFilesToSend
+    }
+
+
+    fun compressImageToMaxSize(imageFile: File, maxSizeKB: Int): File {
+        Log.d(PhotoUploader.TAG, "compressImageToMaxSize, imageFile: $imageFile, maxSizeKB: $maxSizeKB")
+        val options = BitmapFactory.Options().apply {
+            inJustDecodeBounds = false
+            inSampleSize = 1
+        }
+
+        val bitmap = BitmapFactory.decodeFile(imageFile.absolutePath, options)
+        val baos = ByteArrayOutputStream()
+
+        var quality = 100
+        bitmap.compress(Bitmap.CompressFormat.JPEG, quality, baos)
+
+        while (baos.toByteArray().size / 1024 > maxSizeKB && quality > 0) {
+            baos.reset()
+            quality -= 5
+            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, baos)
+        }
+
+        val compressedFile = File(imageFile.parent, "compressed_${imageFile.name}")
+        FileOutputStream(compressedFile).use {
+            baos.writeTo(it)
+        }
+
+        bitmap.recycle()
+
+        Log.d(PhotoUploader.TAG, "compressImageToMaxSize, compressedFile: $compressedFile")
+        return compressedFile
+    }
+
+
+    suspend fun deleteSentFiles(filesToDelete: MutableList<FileData>): Boolean {
+        return liveUserDataRepository.deleteSentFiles(filesToDelete)
+
     }
 
     companion object {

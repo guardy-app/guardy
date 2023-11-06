@@ -17,10 +17,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
-import androidx.core.view.marginBottom
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
@@ -180,7 +178,7 @@ class RoutineActivatedFragment : Fragment() {
 
         serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
             Log.d(TAG, "alreadySentFiles: $files")
-            if (files.isEmpty()) {
+            if (files == null || files.isEmpty()) {
                 binding.apply {
                     sharePicturesAnswer.visibility = View.GONE
                     sharePictures.visibility = View.GONE
@@ -239,6 +237,9 @@ class RoutineActivatedFragment : Fragment() {
 
                         override fun onFinish() {
                             if (isButtonPressed) {  // Only trigger if the button is still being pressed after 3 seconds
+                                buttonTriggerAlarm.animate().cancel()
+                                buttonTriggerAlarm.text = "Manten 3 segundos para disparar"  // Reset the text
+
                                 triggerAlarm()
                             }
                         }

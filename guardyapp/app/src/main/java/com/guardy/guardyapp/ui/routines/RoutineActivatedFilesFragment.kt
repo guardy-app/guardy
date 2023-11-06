@@ -15,6 +15,7 @@ import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedFilesBinding
 import com.guardy.guardyapp.model.FileData
@@ -31,16 +32,9 @@ class RoutineActivatedFilesFragment : Fragment() {
     private var _binding: FragmentRoutineActivatedFilesBinding? = null
     private val binding get() = _binding!!
 
-    private val routinesViewModel: RoutinesViewModel by activityViewModels {
-        RoutinesViewModelFactory(
-            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
-        )
-    }
-
     private val serviceViewModel: ServiceViewModel by activityViewModels {
         ServiceViewModelFactory(requireActivity().application)
     }
-
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -127,7 +121,29 @@ class RoutineActivatedFilesFragment : Fragment() {
             newAdapter.notifyDataSetChanged()
         }
 
-
+        binding.buttonSaveDeleted.setOnClickListener {
+            serviceViewModel.confirmDeleteFiles()
+            serviceViewModel.transactionResult.observe(viewLifecycleOwner) { result ->
+                when (result) {
+                    is GuardyTransactionResult.Loading -> {
+                        binding.buttonSaveDeleted.isEnabled = false
+                        binding.buttonSaveDeleted.text = "Eliminando archivos..."
+                    }
+                    is GuardyTransactionResult.Success -> {
+                        binding.buttonSaveDeleted.isEnabled = true
+                        binding.buttonSaveDeleted.text = "Eliminar archivos"
+                    }
+                    is GuardyTransactionResult.Error -> {
+                        binding.buttonSaveDeleted.isEnabled = true
+                        binding.buttonSaveDeleted.text = "Eliminar archivos"
+                    }
+                    is GuardyTransactionResult.UserError -> {
+                        binding.buttonSaveDeleted.isEnabled = true
+                        binding.buttonSaveDeleted.text = "Eliminar archivos"
+                    }
+                }
+            }
+        }
     }
 
     override fun onResume() {
@@ -136,7 +152,8 @@ class RoutineActivatedFilesFragment : Fragment() {
     }
 
     private fun deleteFile(fileData: FileData) {
-
+        Log.d(TAG, "deleteFile: $fileData")
+        serviceViewModel.deleteFile(fileData)
     }
 
 

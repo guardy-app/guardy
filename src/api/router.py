@@ -20,9 +20,6 @@ class LoggingRouteClass(APIRoute):
 
         async def custom_route_handler(request: Request) -> Response:
 
-            import time
-            time.sleep(2)  # Sleep for 2 seconds to simulate API call delay
-
             if "PYTEST_CURRENT_TEST" in os.environ:
                 api_key_id = "test_api_key_id"
                 client_ip = "test_client_ip"
