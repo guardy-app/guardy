@@ -50,6 +50,11 @@ class RoutinePostActivatedFragment : Fragment() {
         )
     }
 
+    private val serviceViewModel: ServiceViewModel by activityViewModels {
+        ServiceViewModelFactory(requireActivity().application)
+    }
+
+
     override fun onStart() {
         super.onStart()
         Log.d("RoutinePostActivatedFragment", "onStart")
@@ -77,6 +82,7 @@ class RoutinePostActivatedFragment : Fragment() {
                 requestPin(2)
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -105,6 +111,31 @@ class RoutinePostActivatedFragment : Fragment() {
                     goToHome()
                 }
             }
+
+        binding.sharePicturesAnswer.setOnClickListener() {
+            val action =
+                RoutinePostActivatedFragmentDirections.actionNavigationRoutinePostActivatedToRoutineActivatedFilesFragment(
+                )
+            findNavController().navigate(action)
+        }
+
+
+        serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
+            Log.d(TAG, "alreadySentFiles: $files")
+            if (files == null || files.isEmpty()) {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.GONE
+                    sharePictures.visibility = View.GONE
+                }
+                return@observe
+            } else {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.VISIBLE
+                    sharePictures.visibility = View.VISIBLE
+                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
+                }
+            }
+        }
 
         routinesViewModel.getRoutineById(routineId).asLiveData()
             .observe(this.viewLifecycleOwner) { selectedItem ->
@@ -154,10 +185,11 @@ class RoutinePostActivatedFragment : Fragment() {
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeLocation(alarmId)
+            serviceViewModel.bindService(requireContext())
         }
     }
 
-    fun requestPin(number : Int) {
+    fun requestPin(number: Int) {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
@@ -172,15 +204,17 @@ class RoutinePostActivatedFragment : Fragment() {
                 val savedPIN = sharedPreferences.getString("pin", "")
 
 
-                if(enteredPin != savedPIN){
-                    Toast.makeText(requireContext(), "Pin incorrecto. Volvé a intentarlo", Toast.LENGTH_SHORT).show()
+                if (enteredPin != savedPIN) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Pin incorrecto. Volvé a intentarlo",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     return@setPositiveButton
-                }
-                else if(number==1) {
+                } else if (number == 1) {
                     dialog.dismiss()
                     cancelRoutineActivated()
-                }
-                else if(number==2){
+                } else if (number == 2) {
                     dialog.dismiss()
                     exitSession()
                 }
@@ -247,7 +281,13 @@ class RoutinePostActivatedFragment : Fragment() {
         _binding = null
     }
 
-    private fun exitSession(){
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop")
+        serviceViewModel.unbindService(requireContext())
+    }
+
+    private fun exitSession() {
         TokenManager.saveToken("")
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()

@@ -195,7 +195,7 @@ class RoutineActivatedFragment : Fragment() {
                 binding.apply {
                     sharePicturesAnswer.visibility = View.VISIBLE
                     sharePictures.visibility = View.VISIBLE
-                    sharePicturesAnswer.text = "${files.size} fotos almacenadas"
+                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
 
                     // set shareCurrentLocationAnswer to layout_marginBottom 0dp
                     // sharePicturesAnswer is visible, so we can use its layout_marginBottom
