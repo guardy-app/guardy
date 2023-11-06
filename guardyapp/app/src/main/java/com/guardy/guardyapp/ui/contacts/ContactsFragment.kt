@@ -48,7 +48,6 @@ class ContactsFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enterTransition = MaterialFadeThrough()
         setHasOptionsMenu(true)
     }
 
@@ -65,9 +64,11 @@ class ContactsFragment : Fragment() {
                 requestPin()
                 true
             }
+
             else -> super.onOptionsItemSelected(item)
         }
     }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -132,16 +133,24 @@ class ContactsFragment : Fragment() {
                 is GuardyTransactionResult.Loading -> {
                     progressBar.visibility = View.VISIBLE
                 }
+
                 is GuardyTransactionResult.Success -> {
                     progressBar.visibility = View.GONE
                 }
+
                 is GuardyTransactionResult.Error -> {
                     progressBar.visibility = View.GONE
-                    Toast.makeText(context, "An error occurred: ${status.exception.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        "An error occurred: ${status.exception.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
+
                 else -> {
                     progressBar.visibility = View.GONE
-                    Toast.makeText(context, "An error occurred: Unknown error", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, "An error occurred: Unknown error", Toast.LENGTH_LONG)
+                        .show()
                 }
             }
         }
@@ -158,7 +167,7 @@ class ContactsFragment : Fragment() {
         searchView.isIconified = false
     }
 
-    fun goToAddContact(){
+    fun goToAddContact() {
         val addContactDialog = AddContactDialog()
         addContactDialog.show(childFragmentManager, "addContactDialog")
     }
@@ -201,14 +210,18 @@ class ContactsFragment : Fragment() {
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
                 val enteredPin = pinRequest.text.toString().trim()
-                val sharedPreferences = requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
                 val savedPIN = sharedPreferences.getString("pin", "")
 
-                if(enteredPin != savedPIN){
-                    Toast.makeText(requireContext(), "Pin incorrecto. Volvé a intentarlo", Toast.LENGTH_SHORT).show()
+                if (enteredPin != savedPIN) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Pin incorrecto. Volvé a intentarlo",
+                        Toast.LENGTH_SHORT
+                    ).show()
                     return@setPositiveButton
-                }
-                else {
+                } else {
                     dialog.dismiss()
                     exitSession()
                 }
@@ -220,7 +233,7 @@ class ContactsFragment : Fragment() {
         alertDialog?.show()
     }
 
-    private fun exitSession(){
+    private fun exitSession() {
         TokenManager.saveToken("")
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = ContactsFragmentDirections.actionNavigationContactsToNavigationLogin()

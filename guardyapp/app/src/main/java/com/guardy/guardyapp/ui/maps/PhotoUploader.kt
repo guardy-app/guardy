@@ -20,35 +20,7 @@ class PhotoUploader(context: Context) {
     private val imagePathsQueue = LinkedList<String>()
 
 
-    fun compressImageToMaxSize(imageFile: File, maxSizeKB: Int): File {
-        Log.d(TAG, "compressImageToMaxSize, imageFile: $imageFile, maxSizeKB: $maxSizeKB")
-        val options = BitmapFactory.Options().apply {
-            inJustDecodeBounds = false
-            inSampleSize = 1
-        }
 
-        val bitmap = BitmapFactory.decodeFile(imageFile.absolutePath, options)
-        val baos = ByteArrayOutputStream()
-
-        var quality = 100
-        bitmap.compress(Bitmap.CompressFormat.JPEG, quality, baos)
-
-        while (baos.toByteArray().size / 1024 > maxSizeKB && quality > 0) {
-            baos.reset()
-            quality -= 5
-            bitmap.compress(Bitmap.CompressFormat.JPEG, quality, baos)
-        }
-
-        val compressedFile = File(imageFile.parent, "compressed_${imageFile.name}")
-        FileOutputStream(compressedFile).use {
-            baos.writeTo(it)
-        }
-
-        bitmap.recycle()
-
-        Log.d(TAG, "compressImageToMaxSize, compressedFile: $compressedFile")
-        return compressedFile
-    }
 
 
     fun startMonitoring() {

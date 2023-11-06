@@ -66,27 +66,24 @@ class FileAdapter(
             holder.downloadButton.visibility = View.VISIBLE
         }
 
-        // Agrega un clic para eliminar el archivo
         holder.deleteButton.setOnClickListener {
-            if (fileList.isNotEmpty()) {
-                val fileData =
-                    fileList[position] // Obtiene el FileData correspondiente a esta posición
-                // Elimina el archivo del almacenamiento (si es necesario)
-                // Si el archivo se almacena en el dispositivo, aquí puedes implementar la lógica para eliminarlo.
+            val filePosition = holder.adapterPosition // Use adapterPosition to get the correct item position
+            if (fileList.isNotEmpty() && filePosition != RecyclerView.NO_POSITION) {
+                val selectedFileData = fileList[filePosition] // Use the correct position
 
-                // Verifica si se trata del último elemento en la lista
-                if (fileList.size == 1) {
-                    // Maneja el caso del último elemento
-                    fileList.clear() // Borra la lista si es el último elemento
-                    onDeleteClicked?.let { it1 -> it1(fileData) } // Llama a la función onDeleteClicked con el FileData correspondiente
-                } else {
-                    // Elimina el archivo de la lista
-                    fileList.removeAt(position)
-                    onDeleteClicked?.let { it1 -> it1(fileData) } // Llama a la función onDeleteClicked con el FileData correspondiente
+                // Call the onDeleteClicked callback if it's provided
+                onDeleteClicked?.invoke(selectedFileData)
+
+                // Remove the file from the list
+                fileList.removeAt(filePosition)
+
+                // Notify the adapter of item removal
+                notifyItemRemoved(filePosition)
+
+                // If after deletion the list is empty, notify that the dataset has changed
+                if (fileList.isEmpty()) {
+                    notifyDataSetChanged()
                 }
-
-                // Notifica al adaptador que se ha eliminado un elemento
-                notifyItemRemoved(position)
             }
         }
 

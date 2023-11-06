@@ -208,6 +208,9 @@
             app:destination="@id/navigation_home"
             app:popUpTo="@+id/navigation_routine_activated"
             app:popUpToInclusive="true"/>
+        <action
+            android:id="@+id/action_navigation_routine_activated_to_routineActivatedFilesFragment"
+            app:destination="@id/routineActivatedFilesFragment" />
     </fragment>
     <fragment
         android:id="@+id/routineCreateSelectSafeLocations"
@@ -291,6 +294,9 @@
         <action
             android:id="@+id/action_routine_post_activated_to_navigation_home"
             app:destination="@id/navigation_home" />
+        <action
+            android:id="@+id/action_navigation_routine_post_activated_to_routineActivatedFilesFragment"
+            app:destination="@id/routineActivatedFilesFragment" />
     </fragment>
     <fragment
         android:id="@+id/timelineFragment"
@@ -301,5 +307,9 @@
             android:name="alert_id"
             app:argType="string" />
     </fragment>
+    <fragment
+        android:id="@+id/routineActivatedFilesFragment"
+        android:name="com.guardy.guardyapp.ui.routines.RoutineActivatedFilesFragment"
+        android:label="RoutineActivatedFilesFragment" />
 
 </navigation>

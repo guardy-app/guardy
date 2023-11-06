@@ -70,11 +70,13 @@
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
+
                 <View
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:background="?android:attr/dividerHorizontal"
                     android:layout_marginTop="8dp" />
+
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/designated_contacts_question"
                     style="@style/TitleStandardTextWithBackground"
@@ -85,6 +87,7 @@
                     android:layout_marginTop="10dp"
                     android:layout_marginBottom="10dp"
                     android:text="Enviada a:" />
+
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/designated_contacts_answer"
                     style="@style/TitleStandardTextWithBackgroundWithoutBold"
@@ -94,7 +97,8 @@
                     android:layout_marginEnd="10dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="10dp"
-                    android:text="Lista de contactos" />
+                    android:text="..." />
+
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/see_routine_data_question"
                     style="@style/TitleStandardTextWithBackground"
@@ -105,6 +109,7 @@
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="10dp"
                     android:text="Vista por:" />
+
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/see_routine_data_answer"
                     style="@style/TitleStandardTextWithBackgroundWithoutBold"
@@ -114,7 +119,27 @@
                     android:layout_marginEnd="10dp"
                     android:layout_marginTop="7dp"
                     android:layout_marginBottom="10dp"
-                    android:text="Lista de contactos" />
+                    android:text="..." />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/share_pictures"
+                    style="@style/TitleStandardTextWithBackground"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="7dp"
+                    android:text="Imagenes asociadas:" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/share_pictures_answer"
+                    style="@style/TitleStandardTextWithBackgroundWithoutBold"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_marginTop="7dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="0 imagenes - presionar para editar" />
+
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/share_location_history"
                     style="@style/TitleStandardTextWithBackgroundItalic"
@@ -133,10 +158,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="65dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="150dp"
+                android:layout_marginBottom="75dp"
                 android:onClick="@{() -> routinePostActivatedFragment.requestPin(1)}"
                 android:text="@string/button_cancel_alarm_activated"
-                app:layout_constraintTop_toBottomOf="@id/secondLinearLayout"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />

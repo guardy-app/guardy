@@ -9,6 +9,7 @@ import com.guardy.guardyapp.services.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.FileDataCRUD
 import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
@@ -316,7 +317,15 @@ class NotificationsViewModel : ViewModel() {
                         "DecryptedUserLiveDataPost: $userLiveDataPublication"
                     )
                     mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
+
+                    // Remove deleted files from the merged set
                     mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
+                    userLiveDataPublication.fileDataList
+                        .filter { it.fileDataCRUD == FileDataCRUD.DELETE }
+                        .forEach { fileToDelete ->
+                            mergedFileDataList.removeIf { it.fileName == fileToDelete.fileName }
+                        }
+
                 }
                 Log.d(
                     "NotificationsViewModel",

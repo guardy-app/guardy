@@ -4,6 +4,7 @@ data class FileData(
     val fileName: String,
     val fileBytesBase64: String,
     val metadata: FileMetaData? = null,
+    val fileDataCRUD: FileDataCRUD = FileDataCRUD.CREATE,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -28,7 +29,11 @@ data class FileData(
     }
 }
 
-
+enum class FileDataCRUD {
+    CREATE,
+    UPDATE,
+    DELETE
+}
 
 
 data class FileMetaData(

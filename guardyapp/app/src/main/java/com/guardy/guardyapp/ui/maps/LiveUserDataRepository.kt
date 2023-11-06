@@ -1,8 +1,11 @@
 package com.guardy.guardyapp.ui.maps
 
 import android.util.Log
+import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.maps.model.LatLng
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.FileDataCRUD
 import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.RoutineSafeLocation
 import com.guardy.guardyapp.model.active_routine.UserLiveData
@@ -12,12 +15,19 @@ import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.util.Collections
 import java.util.Timer
 import java.util.TimerTask
+import java.util.concurrent.CopyOnWriteArrayList
 
 class LiveUserDataRepository(private val locationService: LocationService) {
     private val userLiveDataCurrent: MutableList<UserLiveData> = mutableListOf()
-    private val alreadySentFiles: MutableList<String> = mutableListOf()
+    private val alreadySentFiles: MutableList<String> =
+        Collections.synchronizedList(mutableListOf())
+    private val filesDeleted = mutableListOf<FileData>()
+    val mutex = Mutex()
 
     private var timer = Timer()
 
@@ -74,8 +84,11 @@ class LiveUserDataRepository(private val locationService: LocationService) {
 
             // Send main user live data and trigger alarm if success
             val userLiveDataToSend = userLiveDataCurrent.toList()
-            val filesToSend = locationService.filesToSend(alreadySentFiles)
 
+            val filesToSend = mutex.withLock {
+                locationService.filesToSend(alreadySentFiles)
+
+            }
 
             Log.d(
                 TAG,
@@ -98,8 +111,9 @@ class LiveUserDataRepository(private val locationService: LocationService) {
                 userLiveDataToSend.forEach { userLiveData ->
                     userLiveDataCurrent.remove(userLiveData)
                 }
-                filesToSend.forEach{
-                    alreadySentFiles.add(it.fileName)
+
+                mutex.withLock {
+                    alreadySentFiles.addAll(filesToSend.map { it.fileName })
                 }
 
 
@@ -117,13 +131,22 @@ class LiveUserDataRepository(private val locationService: LocationService) {
 
     private suspend fun doSend(
         userLiveDataPublication: UserLiveDataPublication,
-        isInBound: Boolean
+        isInBound: Boolean,
+        doBucketing: Boolean = true
     ): Boolean {
         Log.d(TAG, "doSend: Starting to send UserLiveDataPublication...")
 
         // Bucket the userLiveDataPublication
-        val instancesToSend = userLiveDataPublication.bucketing()
-        Log.d(TAG, "doSend: Bucketed UserLiveDataPublication into ${instancesToSend.size} instances")
+        val instancesToSend = if (doBucketing) {
+            userLiveDataPublication.bucketing()
+        } else {
+            listOf(userLiveDataPublication)
+        }
+
+        Log.d(
+            TAG,
+            "doSend: Bucketed UserLiveDataPublication into ${instancesToSend.size} instances"
+        )
 
         var wasSuccess = true
         alarm?.friendIdToPublicKey?.forEach { (id, publicKey) ->
@@ -145,19 +168,58 @@ class LiveUserDataRepository(private val locationService: LocationService) {
                     )
 
                     if (!response.isSuccessful) {
-                        Log.e(TAG, "doSend: Failed to send data to friend with ID: $id. Error code: ${response.code()}")
+                        Log.e(
+                            TAG,
+                            "doSend: Failed to send data to friend with ID: $id. Error code: ${response.code()}"
+                        )
                         wasSuccess = false
                     } else {
                         Log.d(TAG, "doSend: Successfully sent data to friend with ID: $id")
                     }
                 } catch (e: Exception) {
-                    Log.e(TAG, "doSend: Error while sending data to friend with ID: $id. Message: ${e.message}", e)
+                    Log.e(
+                        TAG,
+                        "doSend: Error while sending data to friend with ID: $id. Message: ${e.message}",
+                        e
+                    )
                     wasSuccess = false
                 }
             }
         }
 
         Log.d("doSend", "Finished sending UserLiveDataPublication. Success: $wasSuccess")
+        return wasSuccess
+    }
+
+    suspend fun getAlreadySentFiles(): List<String> {
+
+        return mutex.withLock{
+            alreadySentFiles.filterNot { fileName ->
+                filesDeleted.any { fileData ->
+                    fileData.fileName == fileName
+                }
+            }
+        }
+    }
+
+    suspend fun deleteSentFiles(filesToDelete: MutableList<FileData>): Boolean {
+        // create a new list with filedataCRUD
+        val filesToDeleteWithCRUD = filesToDelete.map { fileData ->
+            fileData.copy(fileDataCRUD = FileDataCRUD.DELETE, metadata = null, fileBytesBase64 = "")
+        }
+
+        val userLiveDataPublication = UserLiveDataPublication(
+            listOf(),
+            filesToDeleteWithCRUD,
+            alarm!!.alarmId,
+            alarm!!.routineId,
+        )
+
+        val wasSuccess = doSend(userLiveDataPublication, isInBound = true, doBucketing = false)
+        if (wasSuccess) {
+            filesDeleted.addAll(filesToDelete)
+        }
+
         return wasSuccess
     }
 
