@@ -37,7 +37,7 @@ class RoutineActivatedFilesFragment : Fragment() {
         )
     }
 
-    private val serviceViewModel: ServiceViewModel by viewModels {
+    private val serviceViewModel: ServiceViewModel by activityViewModels {
         ServiceViewModelFactory(requireActivity().application)
     }
 

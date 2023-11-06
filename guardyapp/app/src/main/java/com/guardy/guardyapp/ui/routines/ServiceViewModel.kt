@@ -6,7 +6,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.ServiceConnection
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
@@ -23,6 +25,7 @@ class ServiceViewModel(application: Application) : AndroidViewModel(application)
     private var serviceConnection: ServiceConnection? = null
     private var isBound: Boolean = false
     private var locationService: LocationService? = null
+
 
     fun bindService(context: Context) {
 
@@ -45,12 +48,29 @@ class ServiceViewModel(application: Application) : AndroidViewModel(application)
         context.bindService(intent, serviceConnection!!, Context.BIND_AUTO_CREATE)
     }
 
+    private val handler = Handler(Looper.getMainLooper())
+    private val updateFilesRunnable = object : Runnable {
+        override fun run() {
+            if (isBound) {
+                updateAlreadySentFiles()
+                // Schedule the next update after 1/2 minutes
+                handler.postDelayed(this, 30000)
+            }
+        }
+    }
+
+    init {
+        // Start the periodic updates when the ViewModel is created
+        handler.post(updateFilesRunnable)
+    }
+
     fun unbindService(context: Context) {
         if (isBound) {
             context.unbindService(serviceConnection!!)
             isBound = false
         }
     }
+
 
     fun updateAlreadySentFiles() {
         _alreadySentFiles.postValue(locationService?.getAlreadySentFiles())
@@ -66,6 +86,10 @@ class ServiceViewModel(application: Application) : AndroidViewModel(application)
                 isBound = false
             }
         }
+
+        // Stop the periodic updates when the ViewModel is cleared
+        handler.removeCallbacks(updateFilesRunnable)
+
     }
 
 }
