@@ -12,12 +12,13 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModelProvider
+import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.ui.maps.LocationService
 
 
 class ServiceViewModel(application: Application) : AndroidViewModel(application) {
-    private val _alreadySentFiles = MutableLiveData<List<String>>()
-    val alreadySentFiles: LiveData<List<String>> get() = _alreadySentFiles
+    private val _alreadySentFiles = MutableLiveData<List<FileData>>()
+    val alreadySentFiles: LiveData<List<FileData>> get() = _alreadySentFiles
 
     private var serviceConnection: ServiceConnection? = null
     private var isBound: Boolean = false
@@ -51,7 +52,7 @@ class ServiceViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    private fun updateAlreadySentFiles() {
+    fun updateAlreadySentFiles() {
         _alreadySentFiles.postValue(locationService?.getAlreadySentFiles())
     }
 

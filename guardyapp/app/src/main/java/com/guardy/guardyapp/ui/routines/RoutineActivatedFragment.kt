@@ -17,6 +17,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
+import androidx.core.view.marginBottom
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
@@ -70,7 +71,6 @@ class RoutineActivatedFragment : Fragment() {
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
         ac.dontShowBackIcon(false)
-
 
     }
 
@@ -170,15 +170,45 @@ class RoutineActivatedFragment : Fragment() {
 
             }
 
+        binding.sharePicturesAnswer.setOnClickListener() {
+            val action =
+                RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutineActivatedFilesFragment(
+                )
+            findNavController().navigate(action)
+        }
 
-            serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
-                Log.d(TAG, "alreadySentFiles: $files")
-                if (files.isNotEmpty()) {
-                    binding.apply {
-                        sharePicturesAnswer.text = files.size.toString()
-                    }
+
+        serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
+            Log.d(TAG, "alreadySentFiles: $files")
+            if (files.isEmpty()) {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.GONE
+                    sharePictures.visibility = View.GONE
+
+                    // set shareCurrentLocationAnswer to layout_marginBottom 10dp
+                    // sharePicturesAnswer is gone, so we can use its layout_marginBottom
+                    val params =
+                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
+                    params.setMargins(0, 0, 0, 10)
+                    shareCurrentLocationAnswer.layoutParams = params
+                }
+                return@observe
+            } else {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.VISIBLE
+                    sharePictures.visibility = View.VISIBLE
+                    sharePicturesAnswer.text = "${files.size} fotos almacenadas"
+
+                    // set shareCurrentLocationAnswer to layout_marginBottom 0dp
+                    // sharePicturesAnswer is visible, so we can use its layout_marginBottom
+                    val params =
+                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
+                    params.setMargins(0, 0, 0, 0)
+                    shareCurrentLocationAnswer.layoutParams = params
+
                 }
             }
+        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -418,10 +448,11 @@ class RoutineActivatedFragment : Fragment() {
 
         routinesViewModel.triggerAlarm(alarm)
 
+        val spinner = binding.myLoadingSpinner
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d(TAG, "Success")
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Rutina ${routine.name} disparada.",
@@ -431,6 +462,7 @@ class RoutineActivatedFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     Log.d(TAG, "Error")
                     guardyAlertDialog.showErrorMessage(
                         "Error",
@@ -439,7 +471,20 @@ class RoutineActivatedFragment : Fragment() {
                     )
                 }
 
-                else -> {}
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        result.reason,
+                        requireContext()
+                    )
+                }
+
             }
         }
     }

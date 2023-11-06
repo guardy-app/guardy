@@ -15,7 +15,6 @@ import android.provider.CallLog
 import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
-import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
@@ -78,8 +77,17 @@ class LocationService : Service() {
     }
 
     // Método para exponer la lista de archivos ya enviados
-    fun getAlreadySentFiles(): MutableList<String> {
-        return liveUserDataRepository.getAlreadySentFiles()
+    // Esto es para que el usuario se pueda arrepentir de haber enviado un archivo y borrarlo
+    // Esto tiene un bug, si el servicio se meure (porque el usuario lo mata o porque se reinicia el teléfono)
+    // la lista de archivos ya enviados se pierde
+    // Se puede hacer algun fix storeando esta lista en shared preferences o en la base de datos, pero no es prioridad
+    fun getAlreadySentFiles(): MutableList<FileData> {
+        val alreadySentFilePaths = liveUserDataRepository.getAlreadySentFiles()
+        val alreadySentFiles = mutableListOf<FileData>()
+        alreadySentFilePaths.forEach { filePath ->
+            alreadySentFiles.add(newFileData(filePath))
+        }
+        return alreadySentFiles
     }
 
     override fun onCreate() {
@@ -270,7 +278,7 @@ class LocationService : Service() {
     }
 
 
-    private fun newImage(imagePath: String): FileData {
+    public fun newFileData(imagePath: String): FileData {
         Log.d(TAG, "newImageFile: $imagePath")
         val imageFile = File(imagePath)
 
@@ -342,7 +350,7 @@ class LocationService : Service() {
         val allImagePaths = photoUploader.getAllImagePaths()
         allImagePaths.forEach { imagePath ->
             if (!alreadySentFiles.contains(imagePath)) {
-                filesToSend.add(newImage(imagePath))
+                filesToSend.add(newFileData(imagePath))
             }
         }
         Log.d(TAG, "filesToSend: ${filesToSend.size}")
