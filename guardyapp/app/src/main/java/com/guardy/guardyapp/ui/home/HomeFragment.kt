@@ -18,6 +18,7 @@ import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
@@ -131,24 +132,27 @@ class HomeFragment : Fragment() {
             }
         }
 
-        // Esto esta aca, porque si voy a ver mis rutinas quiero poder ver la lista de amigos
-        contactsViewModel.loadContacts()
-
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
 
-        val adapter = RoutineAdapter(true) {
+        val adapter = RoutineAdapter(false) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
         }
 
-        binding.recyclerViewFavouritesRoutines.layoutManager = GridLayoutManager(this.context,3)
+        binding.recyclerViewFavouritesRoutines.layoutManager = LinearLayoutManager(this.context)
         binding.recyclerViewFavouritesRoutines.adapter = adapter
 
         routinesViewModel.allFavouritesRoutines.observe(this.viewLifecycleOwner) { routines ->
             routines.let {
                 adapter.submitList(it)
+            }
+
+            if (routines.isNotEmpty()) {
+                binding.emptyView.visibility = View.GONE
+            } else {
+                binding.emptyView.visibility = View.VISIBLE
             }
         }
         /**

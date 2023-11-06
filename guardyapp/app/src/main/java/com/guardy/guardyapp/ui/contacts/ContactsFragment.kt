@@ -50,6 +50,7 @@ class ContactsFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enterTransition = MaterialFadeThrough()
         setHasOptionsMenu(true)
     }
 
@@ -87,12 +88,20 @@ class ContactsFragment : Fragment() {
 
         binding.recyclerViewContacts.layoutManager = LinearLayoutManager(this.context)
         binding.recyclerViewContacts.adapter = adapter
+        binding.recyclerViewContacts.post { startPostponedEnterTransition() }
 
         viewModel.allContacts.observe(this.viewLifecycleOwner) { contacts ->
             contacts.let {
                 adapter.submitList(it)
             }
+
+            if (contacts.isNotEmpty()) {
+                binding.emptyTextView.visibility = View.GONE
+            } else {
+                binding.emptyTextView.visibility = View.VISIBLE
+            }
         }
+
 
         /**
          * Esto es para el filtrado de contactos

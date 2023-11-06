@@ -103,7 +103,6 @@ class NotificationsFragment : Fragment() {
                     contactsViewModel.acceptContact(friendRequest)
                     // Fetch notifications again to update the UI
                     notificationsViewModel.fetchNotifications()
-                    contactsViewModel.loadContacts()
                 }
             },
 
@@ -113,7 +112,6 @@ class NotificationsFragment : Fragment() {
                     contactsViewModel.declineContact(friendRequest)
                     // Fetch notifications again to update the UI
                     notificationsViewModel.fetchNotifications()
-                    contactsViewModel.loadContacts()
                 }
             }
         )

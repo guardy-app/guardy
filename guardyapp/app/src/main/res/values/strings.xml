@@ -22,6 +22,7 @@
     <string name="text_Fav_Routines">Tus rutinas favoritas</string>
     <string name="text_All_Routines">Todas tus rutinas</string>
     <string name="text_Add_New_Routines">Agregar nueva rutina</string>
+    <string name="text_alarms_history">Historial de alarmas</string>
 
     <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
     <string name="button_active_alarm">ACTIVAR</string>
@@ -55,6 +56,7 @@
     <string name="more_configurations">Otras configuraciones</string>
     <string name="share_historial">Compartir historial de ubicación</string>
     <string name="share_events">Trazabilizar eventos</string>
+    <string name="share_images">Compartir imágenes tomadas en vivo</string>
 
 
     <!-- PARA EL FRAGMENT LOGIN -->

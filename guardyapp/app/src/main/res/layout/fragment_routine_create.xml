@@ -119,7 +119,6 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:layout_weight="1"
-                        android:onCheckedChanged="@{ (view, checked) -> routineCreateFragment.onSwitchCheckedChange(checked) }"
                         android:text="@string/alarm_type_ubication"
                         tools:ignore="UseSwitchCompatOrMaterialXml" />
 

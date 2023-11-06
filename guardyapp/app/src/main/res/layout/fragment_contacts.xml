@@ -50,11 +50,11 @@
             <!-- Texto "Todos mis contactos" -->
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/text_all_contacts"
+                style="@style/TitleStandardText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:padding="10dp"
                 android:text="Todos mis contactos"
-                style="@style/TitleStandardText"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/searchContactsLayout" />
@@ -68,6 +68,31 @@
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/text_all_contacts" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/emptyTextView"
+                style="@style/HintStandardText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:padding="30dp"
+                android:visibility="gone"
+                android:text="Aún hay tenés contactos agregados"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/text_all_contacts" />
+
+            <ProgressBar
+                android:id="@+id/progress_bar"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:indeterminate="true"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/text_all_contacts"/>
+
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
@@ -83,11 +108,5 @@
             app:tint="#FFFFFF"
             android:onClick="@{()-> contactsFragment.goToAddContact()}" />
 
-        <ProgressBar
-            android:id="@+id/progress_bar"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:indeterminate="true"
-            android:visibility="gone" />
     </LinearLayout>
 </layout>

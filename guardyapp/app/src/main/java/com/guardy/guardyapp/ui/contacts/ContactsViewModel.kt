@@ -35,8 +35,6 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
 
 
     init {
-        loadContacts()
-
         // This observer is triggered when anther user accepts a friend request
         NotificationEventHolder.friendRequestAcceptedEvent.observeForever {
             if (it) {
@@ -102,6 +100,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 val response =
                     ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}",contact.id)
                 if (response.isSuccessful) {
+                    loadContacts()
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
                 } else {
                     _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo borrar el contacto, intentá de nuevo"))
@@ -118,6 +117,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
             val response =
                 ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
             if (response.isSuccessful) {
+                loadContacts()
                 _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
             } else {
                 _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo aceptar al contacto, intentá de nuevo"))
