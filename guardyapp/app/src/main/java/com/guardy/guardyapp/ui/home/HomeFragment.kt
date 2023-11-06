@@ -132,9 +132,6 @@ class HomeFragment : Fragment() {
             }
         }
 
-        // Esto esta aca, porque si voy a ver mis rutinas quiero poder ver la lista de amigos
-        contactsViewModel.loadContacts()
-
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */

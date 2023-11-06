@@ -110,9 +110,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     private suspend fun deleteRoutine(routine: Routine) {
         Log.d("RoutinesViewModel", "Deleting routine: $routine")
-        withContext(Dispatchers.IO) {
-            routineDao.delete(routine)
-        }
+        routineDao.delete(routine)
     }
 
     private suspend fun updateRoutine(r: Routine) {
@@ -402,7 +400,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                             TokenManager.getToken().toString()
                         }", routine.routineId
                     )
-
+                Log.d("RoutinesViewModel", "${response.message()}")
                 if (response.isSuccessful) {
                     deleteRoutine(routine)
                 } else

@@ -67,14 +67,8 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
-/*
-        val contactsViewModelFactory = ContactsViewModelFactory(
-            (this.application as DbApplication).guardyRoomDatabase.contactDao()
-        )
-        val contactsViewModel = ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
-        // Llamar a un método en el ViewModel
-        contactsViewModel.loadContacts()
-*/
+        loadContacts()
+
     }
 
 
@@ -90,6 +84,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+
+    fun loadContacts(){
+        val contactsViewModelFactory = ContactsViewModelFactory(
+            (this.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+        val contactsViewModel = ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
+        // Llamar a un método en el ViewModel
+        contactsViewModel.loadContacts()
+    }
 
     private fun createNotificationChannelSelfAlarm() {
         val notificationManager = getSystemService(NotificationManager::class.java)
