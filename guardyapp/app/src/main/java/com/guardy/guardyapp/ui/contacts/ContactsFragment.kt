@@ -17,7 +17,6 @@ import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
-import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.transition.MaterialFadeThrough
 import com.guardy.guardyapp.MainActivity
@@ -27,7 +26,6 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
-import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 
 class ContactsFragment : Fragment() {
 

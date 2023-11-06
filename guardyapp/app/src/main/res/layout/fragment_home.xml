@@ -34,16 +34,6 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent">
 
-                <com.google.android.material.textview.MaterialTextView
-                    android:id="@+id/text_Fav_Routines"
-                    style="@style/TitleStandardText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="16dp"
-                    android:text="@string/text_Fav_Routines"
-                    app:layout_constraintStart_toStartOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-
                 <View
                     android:layout_width="0dp"
                     android:layout_height="0dp"
@@ -55,13 +45,23 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:onClick="@{() -> homeFragment.goToViewAllRoutines()}"
-                    android:text="@string/button_to_routines"
+                    android:text="@string/text_All_Routines"
                     android:layout_gravity="end"
                     android:layout_marginEnd="16dp"
                     app:layout_constraintBottom_toTopOf="@+id/recyclerViewFavouritesRoutines"
                     app:layout_constraintEnd_toEndOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
             </LinearLayout>
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/text_Fav_Routines"
+                style="@style/TitleStandardText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/text_Fav_Routines"
+                android:layout_marginStart="16dp"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/emptyView"
@@ -85,7 +85,7 @@
                 android:nestedScrollingEnabled="false"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
+                app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/textAlarmsHistory"
@@ -116,6 +116,7 @@
                 android:layout_height="0dp"
                 android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false"
+                app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/textAlarmsHistory" />

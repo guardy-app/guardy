@@ -18,7 +18,6 @@
     <string name="title_forbidden_password">Recupera tu contraseña</string>
 
     <!-- PARA EL FRAGMENT HOME -->
-    <string name="button_to_routines">Ver rutinas</string>
     <string name="text_Fav_Routines">Tus rutinas favoritas</string>
     <string name="text_All_Routines">Todas tus rutinas</string>
     <string name="text_Add_New_Routines">Agregar nueva rutina</string>
