@@ -46,12 +46,6 @@ class HomeFragment : Fragment() {
         )
     }
 
-    private val contactsViewModel: ContactsViewModel by activityViewModels {
-        ContactsViewModelFactory(
-            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
-        )
-    }
-
     override fun onStart() {
         super.onStart()
         Log.d("HomeFragment", "onStart")
@@ -62,7 +56,6 @@ class HomeFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
         setHasOptionsMenu(true)
     }
 
