@@ -6,7 +6,6 @@
         android:id="@+id/routineItemCardGrid"
         android:layout_width="115dp"
         android:layout_height="115dp"
-        android:layout_margin="3dp"
         app:cardBackgroundColor="#745F9A"
         app:cardCornerRadius="8dp"
         app:cardElevation="4dp"

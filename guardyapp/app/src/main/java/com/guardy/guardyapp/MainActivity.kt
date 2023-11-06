@@ -20,14 +20,19 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.maps.LocationService
+import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 
 
 class MainActivity : AppCompatActivity() {
@@ -62,6 +67,14 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
+/*
+        val contactsViewModelFactory = ContactsViewModelFactory(
+            (this.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+        val contactsViewModel = ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
+        // Llamar a un método en el ViewModel
+        contactsViewModel.loadContacts()
+*/
     }
 
 
