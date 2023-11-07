@@ -17,17 +17,6 @@
         android:padding="16dp"
         android:background="@drawable/rojo_alerta">
 
-        <!-- Datos de la notificación, como el nombre de la rutina -->
-        <ImageButton
-            android:id="@+id/arrowImageButton2"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:backgroundTint="#FF0000"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:srcCompat="@drawable/baseline_arrow_forward_24" />
-
         <com.google.android.material.textview.MaterialTextView
             android:id="@+id/text_notification_alert"
             style="@style/CardTitleStandardText"
@@ -69,7 +58,7 @@
             android:layout_height="35dp"
             android:backgroundTint="#FF0000"
             android:background="@drawable/red_background"
-            android:src="@drawable/baseline_arrow_forward_24"
+            android:src="@drawable/ic_hand"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
