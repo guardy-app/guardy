@@ -13,10 +13,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
@@ -65,6 +67,12 @@ class HomeFragment : Fragment() {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
                 requestPin()
+                true
+            }
+            R.id.action_change_pin -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                changePinDialog()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -124,12 +132,12 @@ class HomeFragment : Fragment() {
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
 
-        val adapter = RoutineAdapter(false) {
+        val adapter = RoutineAdapter(true) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
         }
 
-        binding.recyclerViewFavouritesRoutines.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewFavouritesRoutines.layoutManager = GridLayoutManager(this.context,3)
         binding.recyclerViewFavouritesRoutines.adapter = adapter
 
         routinesViewModel.allFavouritesRoutines.observe(this.viewLifecycleOwner) { routines ->
@@ -146,6 +154,56 @@ class HomeFragment : Fragment() {
         /**
          */
 
+        /**
+         * CODIGO PARA RECYCLER VIEW DE TODAS LAS RUTINAS
+         */
+
+        val adapterAllRoutines = RoutineAdapter(false) {
+            val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
+            this.findNavController().navigate(action)
+        }
+
+        binding.recyclerViewAllRoutines.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewAllRoutines.adapter = adapterAllRoutines
+
+        routinesViewModel.allRoutines.observe(this.viewLifecycleOwner) { routines ->
+            routines.let {
+                adapterAllRoutines.submitList(it)
+            }
+
+            if (routines.isNotEmpty()) {
+                binding.emptyView2.visibility = View.GONE
+            } else {
+                binding.emptyView2.visibility = View.VISIBLE
+            }
+        }
+        /**
+         */
+
+        /**
+         * Esto es para el filtrado de rutinas
+         */
+        binding.searchRoutines.queryHint = "Buscar..."
+        binding.searchRoutines.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                if (newText.isNullOrEmpty()) {
+                    adapterAllRoutines.submitList(routinesViewModel.allRoutines.value)
+                } else {
+                    val filteredList = routinesViewModel.allRoutines.value?.filter { routine ->
+                        routine.name.contains(newText, ignoreCase = true)
+                    }
+                    adapterAllRoutines.submitList(filteredList)
+                }
+                return true
+            }
+        })
+
+
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             homeViewModel = viewModel
@@ -158,9 +216,9 @@ class HomeFragment : Fragment() {
         _binding = null
     }
 
-    fun goToViewAllRoutines(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_home_to_navigation_routines)
+    fun expandSearchView(view: View) {
+        val searchView = view.findViewById<SearchView>(R.id.searchRoutines)
+        searchView.isIconified = false
     }
 
     fun goToCreateRoutines(){
@@ -199,6 +257,45 @@ class HomeFragment : Fragment() {
             }
             .create()
         alertDialog?.show()
+    }
+
+    fun changePinDialog() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_change_pin, null)
+        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
+        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
+
+        val alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cambiar PIN")
+            .setMessage("Ingrese un pin de 4 dígitos")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val pin1 = newPIN.text.toString().trim()
+                val pin2 = newPIN2.text.toString().trim()
+
+                if (pin1 != pin2) {
+                    Toast.makeText(context, "Los PINs no coinciden, intente de nuevo.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                if (pin1.length != 4) {
+                    Toast.makeText(context, "El PIN debe tener 4 dígitos.", Toast.LENGTH_SHORT)
+                        .show()
+                    return@setPositiveButton
+                }
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val editor = sharedPreferences?.edit()
+                editor?.putString("pin", pin1)
+                editor?.apply()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+
+        alertDialog.show()
     }
 
     private fun exitSession(){

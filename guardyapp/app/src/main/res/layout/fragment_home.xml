@@ -23,64 +23,34 @@
             android:layout_height="0dp"
             android:layout_weight="1">
 
-            <LinearLayout
-                android:id="@+id/linearLayout"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:layout_marginTop="10dp"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
-
-                <View
-                    android:layout_width="0dp"
-                    android:layout_height="0dp"
-                    android:layout_weight="1" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/button_to_routines"
-                    style="@style/StandardButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:onClick="@{() -> homeFragment.goToViewAllRoutines()}"
-                    android:text="@string/text_All_Routines"
-                    android:layout_gravity="end"
-                    android:layout_marginEnd="16dp"
-                    app:layout_constraintBottom_toTopOf="@+id/recyclerViewFavouritesRoutines"
-                    app:layout_constraintEnd_toEndOf="parent"
-                    app:layout_constraintTop_toTopOf="parent" />
-            </LinearLayout>
-
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/text_Fav_Routines"
                 style="@style/TitleStandardText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/text_Fav_Routines"
                 android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/text_Fav_Routines"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
+                app:layout_constraintTop_toTopOf="parent" />
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/emptyView"
+                style="@style/HintStandardText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Aun no has marcado ninguna rutina como favorita, ¡podés hacerlo desde el detalle de cada una!"
-                style="@style/HintStandardText"
                 android:padding="30dp"
+                android:text="@string/text_no_fav_routines"
                 android:visibility="gone"
-                app:layout_constraintBottom_toTopOf="@+id/textAlarmsHistory"
+                app:layout_constraintBottom_toTopOf="@+id/textAllRoutines"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/linearLayout" />
+                app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewFavouritesRoutines"
                 android:layout_width="match_parent"
-                android:layout_height="270dp"
+                android:layout_height="150dp"
                 android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -88,13 +58,13 @@
                 app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
 
             <com.google.android.material.textview.MaterialTextView
-                android:id="@+id/textAlarmsHistory"
+                android:id="@+id/textAllRoutines"
                 style="@style/TitleStandardText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
-                android:layout_marginTop="15dp"
-                android:text="@string/text_alarms_history"
+                android:layout_marginTop="16dp"
+                android:text="@string/text_All_Routines"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/recyclerViewFavouritesRoutines" />
 
@@ -104,22 +74,45 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:padding="30dp"
-                android:text="No se encontraron alarmas registradas"
+                android:text="@string/text_no_routines"
+                android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textAlarmsHistory" />
+                app:layout_constraintTop_toBottomOf="@+id/textAllRoutines" />
+
+            <!-- Buscador -->
+            <FrameLayout
+                android:id="@+id/searchRoutinesLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="@{()-> homeFragment.expandSearchView(searchRoutinesLayout)}"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textAllRoutines">
+
+                <androidx.appcompat.widget.SearchView
+                    android:id="@+id/searchRoutines"
+                    style="@style/HintStandardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:actionViewClass="androidx.appcompat.widget.SearchView"
+                    app:showAsAction="ifRoom|collapseActionView" />
+
+            </FrameLayout>
 
             <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recyclerViewAlarmsHistory"
+                android:id="@+id/recyclerViewAllRoutines"
                 android:layout_width="match_parent"
                 android:layout_height="0dp"
-                android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/textAlarmsHistory" />
+                app:layout_constraintTop_toBottomOf="@+id/searchRoutinesLayout" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton

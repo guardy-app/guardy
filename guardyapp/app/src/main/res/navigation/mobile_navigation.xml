@@ -43,15 +43,8 @@
     <fragment
         android:id="@+id/navigation_home"
         android:name="com.guardy.guardyapp.ui.home.HomeFragment"
-        android:label="@string/app_name"
+        android:label="@string/title_routines"
         tools:layout="@layout/fragment_home" >
-        <action
-            android:id="@+id/action_navigation_home_to_navigation_routines"
-            app:destination="@id/navigation_routines"
-            app:enterAnim="@animator/slide_in_right"
-            app:exitAnim="@android:anim/slide_out_right"
-            app:popEnterAnim="@animator/slide_in_right"
-            app:popExitAnim="@android:anim/slide_out_right" />
         <action
             android:id="@+id/action_navigation_home_to_navigation_routine_create"
             app:destination="@id/navigation_routine_create" />
@@ -85,23 +78,6 @@
             app:destination="@id/timelineFragment" />
     </fragment>
 
-    <fragment
-        android:id="@+id/navigation_routines"
-        android:name="com.guardy.guardyapp.ui.routines.RoutinesFragment"
-        android:label="@string/title_routines"
-        tools:layout="@layout/fragment_routines" >
-        <action
-            android:id="@+id/action_navigation_routines_to_navigation_routine_create"
-            app:destination="@id/navigation_routine_create"/>
-        <action
-            android:id="@+id/action_navigation_routines_to_navigation_routine_detail"
-            app:destination="@id/navigation_routine_detail"/>
-        <action
-            android:id="@+id/action_navigation_routines_to_navigation_home"
-            app:destination="@id/navigation_home"
-            app:popUpTo="@+id/navigation_routines"
-            app:popUpToInclusive="true"/>
-    </fragment>
     <fragment
         android:id="@+id/navigation_contacts"
         android:name="com.guardy.guardyapp.ui.contacts.ContactsFragment"
@@ -145,8 +121,8 @@
         android:label="@string/title_create_routine"
         tools:layout="@layout/fragment_routine_create" >
         <action
-            android:id="@+id/action_navigation_routine_create_to_navigation_routines"
-            app:destination="@id/navigation_routines"
+            android:id="@+id/action_navigation_routine_create_to_navigation_home"
+            app:destination="@id/navigation_home"
             app:popUpTo="@+id/navigation_routine_create"
             app:popUpToInclusive="true"/>
         <action
@@ -165,8 +141,8 @@
             android:id="@+id/action_navigation_routine_create_2_to_navigation_routine_create"
             app:destination="@id/navigation_routine_create" />
         <action
-            android:id="@+id/action_navigation_routine_create_2_to_navigation_routines"
-            app:destination="@id/navigation_routines"
+            android:id="@+id/action_navigation_routine_create_2_to_navigation_home"
+            app:destination="@id/navigation_home"
             app:popUpTo="@+id/navigation_routine_create_2"
             app:popUpToInclusive="true"/>
     </fragment>
@@ -179,8 +155,8 @@
             android:name="routine_id"
             app:argType="string" />
         <action
-            android:id="@+id/action_navigation_routine_details_to_navigation_routines"
-            app:destination="@id/navigation_routines"
+            android:id="@+id/action_navigation_routine_details_to_navigation_home"
+            app:destination="@id/navigation_home"
             app:popUpTo="@+id/navigation_routine_detail"
             app:popUpToInclusive="true"/>
         <action
@@ -301,7 +277,7 @@
     <fragment
         android:id="@+id/timelineFragment"
         android:name="com.guardy.guardyapp.ui.notifications.timeline.TimelineFragment"
-        android:label="fragment_timeline"
+        android:label="Trazabilidad de eventos"
         tools:layout="@layout/fragment_timeline" >
         <argument
             android:name="alert_id"

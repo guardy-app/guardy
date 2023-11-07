@@ -19,8 +19,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ProgressBar
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -43,7 +41,7 @@ private const val FILE_PICKER_REQUEST_CODE = 123
 private const val SHARE_LIVE_PICTURES_REQUEST_CODE = 456
 private const val SHARE_EVENTS_REQUEST_CODE = 789
 private const val SHARE_LOCATION_HISTORY_REQUEST_CODE = 1234
-private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
+private const val MAX_FILE_SIZE_BYTES = 1024 * 1024 * 10 // 10 MB
 
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
@@ -100,7 +98,8 @@ class RoutineCreateFragment2 : Fragment() {
         // Switch for sharing events
         binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
             if (!isChecked && binding.shareImages.isChecked) {
-                binding.shareImages.isChecked = false // Turn off share images if share events is turned off
+                binding.shareImages.isChecked =
+                    false // Turn off share images if share events is turned off
             }
             viewModel.setShareEvents(isChecked)
         }
@@ -186,7 +185,7 @@ class RoutineCreateFragment2 : Fragment() {
 
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
-                    goToAllRoutines()
+                    goToHome()
                     guardyAlertDialog.showErrorMessage(
                         "Aviso",
                         "Rutina ${routine.name} creada.",
@@ -490,7 +489,7 @@ class RoutineCreateFragment2 : Fragment() {
                     // Notify user about successful file addition
                     guardyAlertDialog.showErrorMessage(
                         "Error",
-                        "El tamaño total permitido para adjuntar archivos es de 1MB.",
+                        "El tamaño total permitido para adjuntar archivos es de 10MB.",
                         requireContext()
                     )
                 }
@@ -586,6 +585,7 @@ class RoutineCreateFragment2 : Fragment() {
         )
     }
 
+
     fun onInfoEvents() {
         guardyAlertDialog.showErrorMessage(
             "Información",
@@ -594,18 +594,19 @@ class RoutineCreateFragment2 : Fragment() {
         )
     }
 
+
     fun onInfoMultimImageClicked() {
         guardyAlertDialog.showErrorMessage(
             "Información",
-            "Espacio máximo permitido para adjuntar archivos: 1MB",
+            "Espacio máximo permitido para adjuntar archivos: 10MB",
             requireContext()
         )
     }
 
-    private fun goToAllRoutines() {
+    private fun goToHome() {
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)
-        navController.navigate(R.id.navigation_routines)
+        navController.navigate(R.id.navigation_home)
     }
 
     fun returnToRoutineCreateFragment1() {

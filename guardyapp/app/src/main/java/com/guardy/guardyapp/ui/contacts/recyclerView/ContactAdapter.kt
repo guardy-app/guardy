@@ -58,13 +58,6 @@ class ContactAdapter(private val contactAdapterType : Int, private val onImageCl
         RecyclerView.ViewHolder(binding.root) {
 
         init {
-            binding.goToDetailImage.setOnClickListener {
-                val position = adapterPosition
-                if (position != RecyclerView.NO_POSITION) {
-                    val contact = getItem(position)
-                    onImageClicked(contact)
-                }
-            }
 
             binding.contactCard.setOnClickListener {
                 val position = adapterPosition
