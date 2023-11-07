@@ -182,25 +182,6 @@ class ContactsFragment : Fragment() {
         _binding = null
     }
 
-    fun showLogoutDialog() {
-        var alertDialog: AlertDialog?
-        alertDialog = AlertDialog.Builder(context)
-            .setTitle("Cerrar Sesión")
-            .setMessage("¿Estás segura/a de que desea cerrar sesión?")
-            .setPositiveButton("Cerrar Sesión") { dialog, _ ->
-                exitSession()
-                dialog.dismiss()
-                alertDialog = null // Destruye el diálogo después de aceptar
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-                alertDialog = null // Destruye el diálogo después de aceptar
-            }
-            .create()
-
-        alertDialog?.show()
-    }
-
     fun requestPin() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)

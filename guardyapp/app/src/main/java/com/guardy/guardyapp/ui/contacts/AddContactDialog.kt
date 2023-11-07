@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
@@ -30,7 +31,7 @@ class AddContactDialog : DialogFragment() {
     private var _binding: DialogAddContactBinding? = null
     private val binding get() = _binding!!
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         return activity?.let {
@@ -87,12 +88,12 @@ class AddContactDialog : DialogFragment() {
         return emailRegex.matches(email)
     }
 
-    private fun validateFields(): Boolean{
+    private fun validateFields(): Boolean {
         // Validate fields here, if fields are empty show error message to the user
         val contactMail = binding.emailAdded.text
         var valid = true
         if (contactMail != null) {
-            if (contactMail.isEmpty() || !isValidEmail(contactMail.toString()) ){
+            if (contactMail.isEmpty() || !isValidEmail(contactMail.toString())) {
                 binding.emailAdded.error = "El mail es incorrecto"
                 valid = false
             }
@@ -103,48 +104,64 @@ class AddContactDialog : DialogFragment() {
         return valid
     }
 
-    fun saveAddContactButtonPressed(){
+    fun saveAddContactButtonPressed() {
         if (validateFields()) {
             val mail = binding.emailAdded.text
 
-            val contact = Contact(mail.toString(),"${Random.nextInt(1001)}","Juan","Rodriguez")
+            val contact = Contact(mail.toString(), "${Random.nextInt(1001)}", "Juan", "Rodriguez")
             Log.d("AddContactFragment", "New friend request sent: $mail")
 
             addContact(contact)
         }
     }
 
-    fun addContact(contact: Contact) {
+    private fun addContact(contact: Contact) {
+
 
         viewModel.addContact(contact)
+
+        val button = binding.buttonSave
         viewModel.saveContactStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
                     Log.d("AddContactFragment", "Success")
                     goToAllContacts()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Solicitud de amistad enviada a ${binding.emailAdded.text}.",requireContext())
-
+                    Toast.makeText(
+                        context,
+                        "Solicitud de amistad enviada a ${binding.emailAdded.text}.",
+                        Toast.LENGTH_LONG
+                    ).show()
                 }
 
                 is GuardyTransactionResult.Error -> {
-                    Log.d("AddContactFragment", "Error")
-                    guardyAlertDialog.showErrorMessage(   "Error",
-                        "No se pudo enviar la solicitud de amistad a ${binding.emailAdded.text}.",requireContext())
+                    button.isEnabled = true
+                    button.text = "Enviar solicitud"
 
+                    Log.d("AddContactFragment", "Error")
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "No se pudo enviar la solicitud de amistad a ${binding.emailAdded.text}.",
+                        requireContext()
+                    )
                 }
 
                 is GuardyTransactionResult.UserError -> {
+                    button.isEnabled = true
+                    button.text = "Enviar solicitud"
                     Log.d("AddContactFragment", "UserError")
-                    guardyAlertDialog.showErrorMessage("Error", result.reason,requireContext())
+                    guardyAlertDialog.showErrorMessage("Error", result.reason, requireContext())
 
                 }
 
-                else -> {}
+                is GuardyTransactionResult.Loading -> {
+                    button.isEnabled = false
+                    button.text = "Enviando..."
+                }
             }
         }
     }
 
-    private fun goToAllContacts(){
+    private fun goToAllContacts() {
         val navController = findNavController()
         navController.navigate(R.id.navigation_contacts)
     }

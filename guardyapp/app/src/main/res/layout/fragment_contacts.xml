@@ -77,7 +77,7 @@
                 android:layout_marginTop="8dp"
                 android:padding="30dp"
                 android:visibility="gone"
-                android:text="Aún hay tenés contactos agregados"
+                android:text="Aún no tenés contactos agregados"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/text_all_contacts" />
