@@ -26,6 +26,8 @@ import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentContactsBinding
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapter
+import com.guardy.guardyapp.ui.menu.SendSuggestionDialog
+import com.guardy.guardyapp.ui.menu.SubtleNotificationDialog
 
 class ContactsFragment : Fragment() {
 
@@ -62,6 +64,24 @@ class ContactsFragment : Fragment() {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
                 requestPin()
+                true
+            }
+            R.id.action_change_pin -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+
+                true
+            }
+            R.id.action_send_suggestion -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSendSuggestion()
+                true
+            }
+            R.id.action_subtle_notification -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSubtleNotification()
                 true
             }
 
@@ -176,6 +196,17 @@ class ContactsFragment : Fragment() {
         val contactDetailDialog = ContactDetailDialog.newInstance(contactId)
         contactDetailDialog.show(childFragmentManager, "contactDetailDialog")
     }
+
+    fun goToSendSuggestion() {
+        val sendSuggestionDialog = SendSuggestionDialog()
+        sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
+    }
+
+    fun goToSubtleNotification() {
+        val subtleNotificationDialog = SubtleNotificationDialog()
+        subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
+    }
+
 
     override fun onDestroyView() {
         super.onDestroyView()

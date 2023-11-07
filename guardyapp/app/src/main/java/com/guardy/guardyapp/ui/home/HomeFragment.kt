@@ -25,6 +25,8 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentHomeBinding
+import com.guardy.guardyapp.ui.menu.SendSuggestionDialog
+import com.guardy.guardyapp.ui.menu.SubtleNotificationDialog
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 import com.guardy.guardyapp.ui.routines.recyclerview.RoutineAdapter
@@ -73,6 +75,18 @@ class HomeFragment : Fragment() {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
                 changePinDialog()
+                true
+            }
+            R.id.action_send_suggestion -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSendSuggestion()
+                true
+            }
+            R.id.action_subtle_notification -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSubtleNotification()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -296,6 +310,16 @@ class HomeFragment : Fragment() {
             .create()
 
         alertDialog.show()
+    }
+
+    fun goToSendSuggestion() {
+        val sendSuggestionDialog = SendSuggestionDialog()
+        sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
+    }
+
+    fun goToSubtleNotification() {
+        val subtleNotificationDialog = SubtleNotificationDialog()
+        subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
     }
 
     private fun exitSession(){

@@ -29,6 +29,8 @@ import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.home.HomeFragmentDirections
+import com.guardy.guardyapp.ui.menu.SendSuggestionDialog
+import com.guardy.guardyapp.ui.menu.SubtleNotificationDialog
 import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
@@ -71,6 +73,24 @@ class NotificationsFragment : Fragment() {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
                 requestPin()
+                true
+            }
+            R.id.action_change_pin -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+
+                true
+            }
+            R.id.action_send_suggestion -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSendSuggestion()
+                true
+            }
+            R.id.action_subtle_notification -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSubtleNotification()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -213,6 +233,16 @@ class NotificationsFragment : Fragment() {
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
         val action = NotificationsFragmentDirections.actionNavigationNotificationsToNavigationLogin()
         findNavController().navigate(action)
+    }
+
+    fun goToSendSuggestion() {
+        val sendSuggestionDialog = SendSuggestionDialog()
+        sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
+    }
+
+    fun goToSubtleNotification() {
+        val subtleNotificationDialog = SubtleNotificationDialog()
+        subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
     }
 
 }

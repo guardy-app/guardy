@@ -164,6 +164,16 @@
     <string name="zone_selection_zone_prompt">Seleccioná %d puntos para formar una zona segura</string>
     <string name="zone_selection_route_prompt">Seleccioná los puntos por los que querés que pase tu ruta</string>
 
+    <!-- PARA EL DIALOG SEND SUGGESTION -->
+    <string name="title_send_suggestion">Enviar comentario</string>
+    <string name="text_send_suggestion">¡Tu comentario nos sirve para mejorar!</string>
+
+    <!-- PARA EL DIALOG SUBTLE NOTIFICATION -->
+    <string name="title_subtle_notification">Notificación sutil</string>
+    <string name="subtitle_subtle_notification">Configura el título y la descripción que se mostrará en el desplegable de tu celular mientras registramos tu ubicación para no levantar sospecha.</string>
+
     <!-- Others -->
+
+
 
 </resources>
