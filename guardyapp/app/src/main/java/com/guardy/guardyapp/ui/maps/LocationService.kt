@@ -23,6 +23,7 @@ import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.GuardyRoomDatabase
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileMetaData
+import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.active_routine.EVENT
 import com.guardy.guardyapp.model.active_routine.INVALID_LOCATION_VALUE
@@ -92,10 +93,87 @@ class LocationService : Service() {
         return alreadySentFiles
     }
 
-    override fun onCreate() {
-        super.onCreate()
+    private fun initializeBasedOnAlarmID(alarmId: String) {
+        Log.d(TAG, "initializeBasedOnAlarmID")
 
-        // TODO: check if the user has selected each of the modes
+        serviceScope.launch {
+
+            // Fetch alarm as it is needed in the liveUserDataRepository
+            val alarmFlow = routineDao.getAlarm(alarmId)
+            alarmFlow.onEach { alarm ->
+                liveUserDataRepository.alarm = alarm
+            }.launchIn(serviceScope)
+
+            // Fetch routineSafeLocation as it is needed in the liveUserDataRepository
+            //  This might be null if the user has not set a safe location, no problem with that
+            val sensibleDataFlow = routineDao.getRoutineSensibleDataForAlarm(alarmId)
+            sensibleDataFlow.onEach { routineSensibleData ->
+                routineSensibleData.routineSafeLocation?.let {
+                    liveUserDataRepository.routineSafeLocation = it
+                }
+            }.launchIn(serviceScope)
+
+            // Fetch routine as it is needed to initialize this service
+            val routineFlow = routineDao.getRoutineFromAlarmId(alarmId)
+            routineFlow.onEach { routine ->
+                initializeBasedOnRoutine(routine)
+            }.launchIn(serviceScope)
+        }
+    }
+
+
+    private fun initializeBasedOnRoutine(routine: Routine) {
+
+        Log.d(TAG, "initializeBasedOnRoutine: $routine")
+
+        // Create the notification
+        val notification =
+            NotificationCompat.Builder(this, "location").setContentTitle("Rutina en curso")
+                .setContentText("Iniciando...").setSmallIcon(R.drawable.logo_guardy)
+                .setAutoCancel(false).setOngoing(true)
+
+        val notificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        if (routine.isLocationBased || routine.shareLocationHistory) {
+            locationClient.getLocationUpdates(15000L) // TODO: cada 15 segundos es muy poco?, solo para testing
+                .catch { e -> e.printStackTrace() }.onEach { location ->
+                    val lat = location.latitude
+                    val long = location.longitude
+
+                    val lastLocationTime =
+                        TimeFormatterUtil.unixTimestampToUserTimezone(System.currentTimeMillis())
+
+                    val lastSentLivedata =
+                        liveUserDataRepository.lastSuccessfullySentUserLiveData?.let {
+                            "Horario de ultimo paquete enviado ${
+                                TimeFormatterUtil.unixTimestampToUserTimezone(it)
+                            }\n"
+                        } ?: "" // If null, set to an empty string
+
+                    notification.setContentText(
+                        "Horario de ultima ubicación registrada $lastLocationTime\n" +
+                                lastSentLivedata +
+                                "Ubicación actual: $lat, $long"
+                    )
+
+                    notification.setOngoing(true)
+                    // Agregar ultima ubicacion registrada y ultimo envio de datos?
+                    Log.d(TAG, "getLocationUpdates - last location: $lat, $long")
+                    val userLiveData = UserLiveData(
+                        lat,
+                        long,
+                        location.time,
+                        alarmId,
+                        batteryPercentage = batteryLevel ?: getBattery(applicationContext)
+                    )
+                    liveUserDataRepository.addCurrentLocation(userLiveData)
+                    notificationManager.notify(1984874, notification.build())
+                }.launchIn(serviceScope)
+        }
+        liveUserDataRepository.triggerSendUserLiveDataToBackendScheduled(1) // TODO: cada un minuto es muy poco, solo para testing
+        startForeground(1984874, notification.build())
+
 
         // Create the LocationClient and MapRepository
         locationClient = DefaultLocationClient(
@@ -103,25 +181,39 @@ class LocationService : Service() {
         )
 
         // Create and register the CallLogObserver
-        callLogObserver = CallLogObserver(Handler(Looper.getMainLooper()), applicationContext, this)
-        contentResolver.registerContentObserver(CallLog.Calls.CONTENT_URI, true, callLogObserver)
 
-        // Register the screen on/off receiver
-        eventReceiver = EventReceiver(this)
-        val filter = IntentFilter().apply {
-            addAction(Intent.ACTION_SCREEN_ON)
-            addAction(Intent.ACTION_SCREEN_OFF)
-            addAction(Intent.ACTION_USER_PRESENT)
-            addAction(Intent.ACTION_BATTERY_CHANGED)
+        if (routine.shareEvents) {
+            Log.d(TAG, "initializeBasedOnRoutine: shareEvents")
+            callLogObserver =
+                CallLogObserver(Handler(Looper.getMainLooper()), applicationContext, this)
+            contentResolver.registerContentObserver(
+                CallLog.Calls.CONTENT_URI,
+                true,
+                callLogObserver
+            )
+
+            // Register the screen on/off receiver
+            eventReceiver = EventReceiver(this)
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_BATTERY_CHANGED)
+            }
+            registerReceiver(eventReceiver, filter)
         }
-        registerReceiver(eventReceiver, filter)
 
+        if (routine.sharesLivePictures) {
+            Log.d(TAG, "initializeBasedOnRoutine: sharesLivePictures")
+            // Create and register the PhotoUploader
+            photoUploader = PhotoUploader(applicationContext)
+            photoUploader.startMonitoring()
 
-        // Create and register the PhotoUploader
-        photoUploader = PhotoUploader(applicationContext)
-        photoUploader.startMonitoring()
+        }
+
 
     }
+
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "onStartCommand")
@@ -131,7 +223,7 @@ class LocationService : Service() {
         when (intent?.action) {
             ACTION_START -> {
                 alarmId = intent.getStringExtra("alarmId").toString()
-                start()
+                initializeBasedOnAlarmID(alarmId)
             }
 
             ACTION_STOP -> {
@@ -140,24 +232,6 @@ class LocationService : Service() {
         }
 
         return super.onStartCommand(intent, flags, startId)
-    }
-
-    private fun fetchRoutineSensibleDataForAlarm(alarmId: String) {
-        Log.d(TAG, "fetchRoutineSensibleDataForAlarm")
-        serviceScope.launch {
-
-            val alarm = routineDao.getAlarm(alarmId)
-            alarm.onEach { it ->
-                liveUserDataRepository.alarm = it
-            }.launchIn(serviceScope)
-
-            val sensibleDataFlow = routineDao.getRoutineSensibleDataForAlarm(alarmId)
-            sensibleDataFlow.onEach { data ->
-                data.routineSafeLocation?.let {
-                    liveUserDataRepository.routineSafeLocation = it
-                }
-            }.launchIn(serviceScope)
-        }
     }
 
     fun triggerAlarmOnDB() {
@@ -169,50 +243,6 @@ class LocationService : Service() {
             Log.d(TAG, "triggerAlarmOnDB. Alarm updated")
         }
     }
-
-    private fun start() {
-        Log.d("LocationService", "start")
-
-        fetchRoutineSensibleDataForAlarm(alarmId)
-
-        val notification =
-            NotificationCompat.Builder(this, "location").setContentTitle("Tracking location...")
-                .setContentText("Location: null").setSmallIcon(R.drawable.logo_guardy)
-                .setAutoCancel(false).setOngoing(true)
-
-        val notificationManager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-        /*
-        serviceScope.launch {
-            newEvent(System.currentTimeMillis(), UserLiveDataEvent(EVENT.ROUTINE, "START", "Primer envio de datos disponible"))
-        }
-
-         */
-
-        locationClient.getLocationUpdates(5000L) // TODO: cada 5 segundos es muy poco, solo para testing
-            .catch { e -> e.printStackTrace() }.onEach { location ->
-                val lat = location.latitude
-                val long = location.longitude
-                notification.setContentText(
-                    "Location: ($lat, $long)"
-                )
-                notification.setOngoing(true)
-                Log.d(TAG, "Last location: $lat, $long")
-                val userLiveData = UserLiveData(
-                    lat,
-                    long,
-                    location.time,
-                    alarmId,
-                    batteryPercentage = batteryLevel ?: getBattery(applicationContext)
-                )
-                liveUserDataRepository.addCurrentLocation(userLiveData)
-                notificationManager.notify(1984874, notification.build())
-            }.launchIn(serviceScope)
-        liveUserDataRepository.triggerLocation(1) // TODO: cada un minuto es muy poco, solo para testing
-        startForeground(1984874, notification.build())
-    }
-
 
     private fun stop() {
         Log.d(TAG, "stop")
@@ -366,7 +396,12 @@ class LocationService : Service() {
 
 
     fun compressImageToMaxSize(imageFile: File, maxSizeKB: Int): File {
-        Log.d(PhotoUploader.TAG, "compressImageToMaxSize, imageFile: $imageFile, maxSizeKB: $maxSizeKB")
+        // TODO: estaria bueno agreagr esto a la hora de abrir una imagen en newFileData
+        //  El tema es que cuando lo usa me dan error de concurrencia y no se porque
+        Log.d(
+            PhotoUploader.TAG,
+            "compressImageToMaxSize, imageFile: $imageFile, maxSizeKB: $maxSizeKB"
+        )
         val options = BitmapFactory.Options().apply {
             inJustDecodeBounds = false
             inSampleSize = 1

@@ -32,7 +32,6 @@ import com.guardy.guardyapp.databinding.ActivityMainBinding
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.maps.LocationService
-import com.guardy.guardyapp.ui.routines.RoutinesViewModel
 
 
 class MainActivity : AppCompatActivity() {
@@ -72,7 +71,6 @@ class MainActivity : AppCompatActivity() {
     }
 
 
-
     override fun onBackPressed() {
         when (navController.currentDestination?.id) {
             navController.graph.startDestinationId,
@@ -84,12 +82,19 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isLoggedIn(): Boolean {
+        return TokenManager.tokenIsValid()
+    }
 
-    fun loadContacts(){
+    private fun loadContacts() {
+        if (!isLoggedIn()) {
+            return
+        }
         val contactsViewModelFactory = ContactsViewModelFactory(
             (this.application as DbApplication).guardyRoomDatabase.contactDao()
         )
-        val contactsViewModel = ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
+        val contactsViewModel =
+            ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
         // Llamar a un método en el ViewModel
         contactsViewModel.loadContacts()
     }
@@ -121,13 +126,13 @@ class MainActivity : AppCompatActivity() {
         notificationManager.createNotificationChannel(channel)
     }
 
-    fun initializeLocation(alarmId: String) {
-        Log.d(LocationService.TAG, "MainActivity -> initializeLocation")
+    fun initializeFrontRunningService(alarmId: String) {
+        Log.d(LocationService.TAG, "MainActivity -> initializeFrontRunningService")
 
         if (isServiceRunning()) {
             Log.d(
                 LocationService.TAG,
-                "MainActivity -> initializeLocation -> service is already running"
+                "MainActivity -> initializeFrontRunningService -> service is already running"
             )
             return
         }
@@ -139,7 +144,7 @@ class MainActivity : AppCompatActivity() {
         ) {
             Log.d(
                 LocationService.TAG,
-                "MainActivity -> initializeLocation -> Location permission not granted"
+                "MainActivity -> initializeFrontRunningService -> Location permission not granted"
             )
             Toast.makeText(
                 this,
@@ -149,7 +154,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> Starting service")
+        Log.d(
+            LocationService.TAG,
+            "MainActivity -> initializeFrontRunningService -> Starting service"
+        )
         Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
             action = LocationService.ACTION_START
             startService(this)
@@ -157,18 +165,18 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    fun stopLocationUpdates() {
-        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates")
+    fun stopFrontRunningService() {
+        Log.d(LocationService.TAG, "MainActivity -> stopFrontRunningService")
 
         if (!isServiceRunning()) {
             Log.d(
                 LocationService.TAG,
-                "MainActivity -> stopLocationUpdates -> service is not running"
+                "MainActivity -> stopFrontRunningService -> service is not running"
             )
             return
         }
 
-        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates -> Stopping service")
+        Log.d(LocationService.TAG, "MainActivity -> stopFrontRunningService -> Stopping service")
         Intent(applicationContext, LocationService::class.java).apply {
             action = LocationService.ACTION_STOP
             startService(this)

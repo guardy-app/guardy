@@ -1,13 +1,12 @@
 package com.guardy.guardyapp.ui.maps
 
 import android.util.Log
-import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.maps.model.LatLng
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileDataCRUD
-import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.RoutineSafeLocation
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.active_routine.UserLiveData
 import com.guardy.guardyapp.model.active_routine.UserLiveDataPublication
 import com.guardy.guardyapp.network.ServerApi
@@ -20,21 +19,21 @@ import kotlinx.coroutines.sync.withLock
 import java.util.Collections
 import java.util.Timer
 import java.util.TimerTask
-import java.util.concurrent.CopyOnWriteArrayList
 
 class LiveUserDataRepository(private val locationService: LocationService) {
     private val userLiveDataCurrent: MutableList<UserLiveData> = mutableListOf()
     private val alreadySentFiles: MutableList<String> =
         Collections.synchronizedList(mutableListOf())
     private val filesDeleted = mutableListOf<FileData>()
-    val mutex = Mutex()
+    private val mutex = Mutex()
+    var lastSuccessfullySentUserLiveData: Long? = null
 
     private var timer = Timer()
 
     var routineSafeLocation: RoutineSafeLocation? = null
     var alarm: Alarm? = null
 
-    fun triggerLocation(frequency: Long) {
+    fun triggerSendUserLiveDataToBackendScheduled(frequency: Long) {
         Log.d(TAG, "triggerLocation")
         val scope = CoroutineScope(Dispatchers.Default)
         timer.scheduleAtFixedRate(object : TimerTask() {
@@ -87,7 +86,6 @@ class LiveUserDataRepository(private val locationService: LocationService) {
 
             val filesToSend = mutex.withLock {
                 locationService.filesToSend(alreadySentFiles)
-
             }
 
             Log.d(
@@ -105,6 +103,7 @@ class LiveUserDataRepository(private val locationService: LocationService) {
             val wasSucessfull = doSend(userLiveDataPublication, isInBound)
 
             if (wasSucessfull) {
+                lastSuccessfullySentUserLiveData = System.currentTimeMillis()
                 if (!isInBound) {
                     locationService.triggerAlarmOnDB()
                 }

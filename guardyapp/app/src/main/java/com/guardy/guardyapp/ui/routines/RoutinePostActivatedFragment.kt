@@ -107,7 +107,7 @@ class RoutinePostActivatedFragment : Fragment() {
                 alarm = selectedItem
                 if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
-                    mainActivity.stopLocationUpdates()
+                    mainActivity.stopFrontRunningService()
                     goToHome()
                 }
             }
@@ -180,11 +180,11 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
-        if (routine.isLocationBased or routine.shareLocationHistory) {
+        if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
             Log.d(TAG, "Init Location on ActiveAlarm")
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
-            mainActivity.initializeLocation(alarmId)
+            mainActivity.initializeFrontRunningService(alarmId)
             serviceViewModel.bindService(requireContext())
         }
     }

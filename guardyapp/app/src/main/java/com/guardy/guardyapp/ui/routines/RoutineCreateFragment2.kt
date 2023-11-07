@@ -47,7 +47,8 @@ private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
 
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
-    private var isLocationBasedBool : Boolean = false
+    private var isLocationBasedBool: Boolean = false
+
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -61,9 +62,9 @@ class RoutineCreateFragment2 : Fragment() {
     private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
 
     //Lista de archivos que vamos a querer compartir de la rutina
-    private lateinit var updatedFilesList : List<FileData>
+    private lateinit var updatedFilesList: List<FileData>
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -79,46 +80,45 @@ class RoutineCreateFragment2 : Fragment() {
 
         isLocationBasedBool = viewModel.partialRoutine.value?.isLocationBased ?: false
 
-        //Switch para compartir historial de ubicación
+        // If routine is location based, shareLocationHistorySwitch should be on
+        binding.shareLocationHistorySwitch.isChecked = isLocationBasedBool
+
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked) {
-                shareLocationHistory()
-            } else if(!isChecked && binding.shareEvents.isChecked && !isLocationBasedBool){
-                binding.shareEvents.isChecked = false
-                viewModel.setShareLocationHistory(false)
-            }
-            else {
-                viewModel.setShareLocationHistory(false)
+            if (isLocationBasedBool && !isChecked) {
+                // Show error message if user tries to turn off shareLocationHistorySwitch when isLocationBasedBool is true
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "La opción de compartir historial de ubicación no puede desactivarse mientras la opción de activación por ubicación esté activa.",
+                    requireContext()
+                )
+                binding.shareLocationHistorySwitch.isChecked = true // Keep the switch on
+            } else {
+                viewModel.setShareLocationHistory(isChecked)
             }
         }
-        //Switch para trazabilizar eventos
+
+        // Switch for sharing events
         binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
-            if(isChecked && !isLocationBasedBool && !binding.shareLocationHistorySwitch.isChecked){
-                guardyAlertDialog.showErrorMessage("Aviso","Para poder activar esta configuración, tenés que tener activada por lo menos alguna de las siguientes opciones: \n" +
-                        "- Activación por horario definido \n" +
-                        "- Compartir historial de ubicación \n", requireContext())
-                binding.shareEvents.isChecked = false
-            } else if(isChecked){
-                shareEvents()
-            } else if(!isChecked && binding.shareImages.isChecked ){
-                binding.shareImages.isChecked = false
-                viewModel.setShareEvents(false)
+            if (!isChecked && binding.shareImages.isChecked) {
+                binding.shareImages.isChecked = false // Turn off share images if share events is turned off
             }
-            else {
-                viewModel.setShareEvents(false)
+            viewModel.setShareEvents(isChecked)
+        }
+
+        // Switch for sharing images
+        binding.shareImages.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked && !binding.shareEvents.isChecked) {
+                // Show error message if share images is toggled on without share events being active
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "Para compartir imágenes, es necesario activar el trazado de eventos.",
+                    requireContext()
+                )
+                binding.shareImages.isChecked = false // Keep the switch off
+            } else {
+                viewModel.setShareLivePictures(isChecked)
             }
         }
-        //Switch para compartir imagenes tomadas en vivo
-        binding.shareImages.setOnCheckedChangeListener { _, isChecked ->
-            if(isChecked && !binding.shareEvents.isChecked){
-                guardyAlertDialog.showErrorMessage("Aviso","Para poder activar esta configuración, tenés que tener activada la siguiente opción: \n" +
-                        "- Trazabilizar eventos \n", requireContext())
-                binding.shareImages.isChecked = false
-            } else if (isChecked)
-                shareLivePictures()
-            else
-                viewModel.setShareLivePictures(false)
-            }
 
 
         // Crear la instancia del adaptador
@@ -134,7 +134,8 @@ class RoutineCreateFragment2 : Fragment() {
                 // Esta es la función que se ejecutará cuando se haga clic en el botón de eliminación
                 // Realiza la lógica para eliminar el archivo
                 expandImage(fileData)
-            }, null)
+            }, null
+        )
 
 
         val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
@@ -152,7 +153,7 @@ class RoutineCreateFragment2 : Fragment() {
         _binding = null
     }
 
-    fun saveRoutineButtonPressed(){
+    fun saveRoutineButtonPressed() {
         val textShared = binding.infoToShare.text
         val routine = viewModel.partialRoutine.value!!
 
@@ -170,7 +171,10 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
 
-    private fun createRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
+    private fun createRoutineAndSensibleData(
+        routine: Routine,
+        routineSensibleData: RoutineSensibleData
+    ) {
         viewModel.saveRoutineAndSensibleData(routine, routineSensibleData)
 
         viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
@@ -179,28 +183,47 @@ class RoutineCreateFragment2 : Fragment() {
                     binding.loadingSpinner.visibility = ProgressBar.VISIBLE
                     Log.d("CreateRoutineFragment2", "Loading...")
                 }
+
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     goToAllRoutines()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} creada.",requireContext())
+                    guardyAlertDialog.showErrorMessage(
+                        "Aviso",
+                        "Rutina ${routine.name} creada.",
+                        requireContext()
+                    )
 
                 }
+
                 is GuardyTransactionResult.Error -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
-                    Log.d("CreateRoutineFragment2", "Error creating routine: ${result.exception.message}")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())
+                    Log.d(
+                        "CreateRoutineFragment2",
+                        "Error creating routine: ${result.exception.message}"
+                    )
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina no se pudo crear.",
+                        requireContext()
+                    )
 
                 }
+
                 is GuardyTransactionResult.UserError -> TODO()
                 else -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     Log.d("CreateRoutineFragment2", "Unknown error creating routine")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())}
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina no se pudo crear.",
+                        requireContext()
+                    )
+                }
             }
         }
     }
 
-    fun shareLocationHistory(){
+    fun shareLocationHistory() {
         val permissions = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION
         )
@@ -213,7 +236,11 @@ class RoutineCreateFragment2 : Fragment() {
         if (permissionNotGranted) {
             if (shouldShowRequestPermissionRationale(permissions)) {
                 binding.shareLocationHistorySwitch.isChecked = false
-                showPermissionExplanationDialog(permissions, SHARE_LOCATION_HISTORY_REQUEST_CODE, "Necesitamos acceder a tu ubicacion para compartir tu ubicación en tiempo real.")
+                showPermissionExplanationDialog(
+                    permissions,
+                    SHARE_LOCATION_HISTORY_REQUEST_CODE,
+                    "Necesitamos acceder a tu ubicacion para compartir tu ubicación en tiempo real."
+                )
             } else {
                 binding.shareLocationHistorySwitch.isChecked = false
                 requestPermissions(permissions, SHARE_LOCATION_HISTORY_REQUEST_CODE)
@@ -222,7 +249,8 @@ class RoutineCreateFragment2 : Fragment() {
             viewModel.setShareLocationHistory(true)
         }
     }
-    fun shareEvents(){
+
+    private fun shareEvents() {
         val permissions = arrayOf(
             Manifest.permission.READ_CALL_LOG
         )
@@ -235,7 +263,11 @@ class RoutineCreateFragment2 : Fragment() {
         if (permissionNotGranted) {
             if (shouldShowRequestPermissionRationale(permissions)) {
                 binding.shareEvents.isChecked = false
-                showPermissionExplanationDialog(permissions, SHARE_EVENTS_REQUEST_CODE, "Necesitamos acceder a tus llamadas para poder compartirlas en caso de disparo.")
+                showPermissionExplanationDialog(
+                    permissions,
+                    SHARE_EVENTS_REQUEST_CODE,
+                    "Necesitamos acceder a tus llamadas para poder compartirlas en caso de disparo."
+                )
             } else {
                 binding.shareEvents.isChecked = false
                 requestPermissions(permissions, SHARE_EVENTS_REQUEST_CODE)
@@ -244,7 +276,8 @@ class RoutineCreateFragment2 : Fragment() {
             viewModel.setShareEvents(true)
         }
     }
-    private fun shareLivePictures(){
+
+    private fun shareLivePictures() {
         val permissions = arrayOf(
             Manifest.permission.READ_MEDIA_AUDIO,
             Manifest.permission.READ_MEDIA_IMAGES,
@@ -259,7 +292,11 @@ class RoutineCreateFragment2 : Fragment() {
         if (permissionNotGranted) {
             if (shouldShowRequestPermissionRationale(permissions)) {
                 binding.shareImages.isChecked = false
-                showPermissionExplanationDialog(permissions, SHARE_LIVE_PICTURES_REQUEST_CODE, "Para realizar la operación necesitamos acceso a los archivos multimedia.")
+                showPermissionExplanationDialog(
+                    permissions,
+                    SHARE_LIVE_PICTURES_REQUEST_CODE,
+                    "Para realizar la operación necesitamos acceso a los archivos multimedia."
+                )
             } else {
                 binding.shareImages.isChecked = false
                 requestPermissions(permissions, SHARE_LIVE_PICTURES_REQUEST_CODE)
@@ -282,8 +319,10 @@ class RoutineCreateFragment2 : Fragment() {
                     showPermissionDeniedDialog()
                 }
             }
+
             SHARE_LIVE_PICTURES_REQUEST_CODE -> {
-                val allPermissionsGranted = grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+                val allPermissionsGranted =
+                    grantResults.all { it == PackageManager.PERMISSION_GRANTED }
                 if (allPermissionsGranted) {
                     viewModel.setShareLivePictures(true)
                 } else {
@@ -291,8 +330,10 @@ class RoutineCreateFragment2 : Fragment() {
                     showPermissionDeniedDialog()
                 }
             }
+
             SHARE_EVENTS_REQUEST_CODE -> {
-                val allPermissionsGranted = grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+                val allPermissionsGranted =
+                    grantResults.all { it == PackageManager.PERMISSION_GRANTED }
                 if (allPermissionsGranted) {
                     viewModel.setShareEvents(true)
                 } else {
@@ -300,8 +341,10 @@ class RoutineCreateFragment2 : Fragment() {
                     showPermissionDeniedDialog()
                 }
             }
+
             SHARE_LOCATION_HISTORY_REQUEST_CODE -> {
-                val allPermissionsGranted = grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+                val allPermissionsGranted =
+                    grantResults.all { it == PackageManager.PERMISSION_GRANTED }
                 if (allPermissionsGranted) {
                     viewModel.setShareLocationHistory(true)
                 } else {
@@ -317,7 +360,11 @@ class RoutineCreateFragment2 : Fragment() {
         return permissions.any { shouldShowRequestPermissionRationale(it) }
     }
 
-    private fun showPermissionExplanationDialog(permissions: Array<String>, requestCode: Int, message : String) {
+    private fun showPermissionExplanationDialog(
+        permissions: Array<String>,
+        requestCode: Int,
+        message: String
+    ) {
         AlertDialog.Builder(requireContext())
             .setTitle("Necesitamos permisos")
             .setMessage(message)
@@ -362,7 +409,11 @@ class RoutineCreateFragment2 : Fragment() {
 
         if (permissionNotGranted) {
             if (shouldShowRequestPermissionRationale(permissions)) {
-                showPermissionExplanationDialog(permissions, FILE_PICKER_REQUEST_CODE,"Para realizar la operación necesitamos acceso a los archivos multimedia.")
+                showPermissionExplanationDialog(
+                    permissions,
+                    FILE_PICKER_REQUEST_CODE,
+                    "Para realizar la operación necesitamos acceso a los archivos multimedia."
+                )
             } else {
                 requestPermissions(permissions, FILE_PICKER_REQUEST_CODE)
             }
@@ -394,13 +445,17 @@ class RoutineCreateFragment2 : Fragment() {
 
         // Verifica si el archivo ya existe en la lista
         if (fileList.none { it.fileName == fileName }) {
-            val inputStream = requireContext().contentResolver.openInputStream(fileUri) // TODO: chequear este warning
+            val inputStream =
+                requireContext().contentResolver.openInputStream(fileUri) // TODO: chequear este warning
             if (inputStream != null) {
                 Log.d("CreateRoutineFragment2", "input stream: $inputStream")
                 val byteArray = inputStream.readBytes()
-                val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
+                val fileData = FileData(
+                    fileName,
+                    Base64.encodeToString(byteArray, Base64.DEFAULT)
+                )  // Create FileData instance
 
-                if(byteArray.size<MAX_FILE_SIZE_BYTES) {
+                if (byteArray.size < MAX_FILE_SIZE_BYTES) {
                     val currentData =
                         viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
                             description = "",
@@ -441,11 +496,19 @@ class RoutineCreateFragment2 : Fragment() {
                 }
             } else {
                 // Handle case where InputStream could not be obtained
-                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "El archivo no se pudo guardar",
+                    requireContext()
+                )
             }
         } else {
             // Muestra un diálogo al usuario si el archivo ya existe
-            guardyAlertDialog.showErrorMessage("Aviso", "Ya has agregado este archivo.", requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Aviso",
+                "Ya has agregado este archivo.",
+                requireContext()
+            )
         }
     }
 
@@ -515,24 +578,37 @@ class RoutineCreateFragment2 : Fragment() {
         return result ?: "unknown"
     }
 
-    fun onInfoConfigImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar parámetros extras.",requireContext())
-    }
-    fun onInfoEvents(){
-        guardyAlertDialog.showErrorMessage("Información", "Los eventos son todas las interacciones que tiene tu celular, como llamadas entrantes, porcentaje de bateria, conexiones wifi, etc",requireContext())
-    }
-
-    fun onInfoMultimImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 1MB",requireContext())
+    fun onInfoConfigImageClicked() {
+        guardyAlertDialog.showErrorMessage(
+            "Información",
+            "En este apartado te damos la posibilidad de configurar parámetros extras.",
+            requireContext()
+        )
     }
 
-    private fun goToAllRoutines(){
+    fun onInfoEvents() {
+        guardyAlertDialog.showErrorMessage(
+            "Información",
+            "Los eventos son todas las interacciones que tiene tu celular, como llamadas entrantes, porcentaje de bateria, conexiones wifi, etc",
+            requireContext()
+        )
+    }
+
+    fun onInfoMultimImageClicked() {
+        guardyAlertDialog.showErrorMessage(
+            "Información",
+            "Espacio máximo permitido para adjuntar archivos: 1MB",
+            requireContext()
+        )
+    }
+
+    private fun goToAllRoutines() {
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)
         navController.navigate(R.id.navigation_routines)
     }
 
-    fun returnToRoutineCreateFragment1(){
+    fun returnToRoutineCreateFragment1() {
         viewModel.deletePartialRoutine()
         _binding = null
         findNavController().navigateUp()
