@@ -22,6 +22,8 @@
     <string name="text_All_Routines">Todas tus rutinas</string>
     <string name="text_Add_New_Routines">Agregar nueva rutina</string>
     <string name="text_alarms_history">Historial de alarmas</string>
+    <string name="text_no_fav_routines">Aun no has marcado ninguna rutina como favorita, ¡podés hacerlo desde el detalle de cada una!</string>
+    <string name="text_no_routines">Aún no tienes ninguna rutina creada</string>
 
     <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
     <string name="button_active_alarm">ACTIVAR</string>
@@ -74,10 +76,12 @@
     <string name="password_signup">Password <font color='#FF0000'>*</font></string>
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
-    <string name="text_All_Notifications">Tus notificaciones</string>
     <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
     <string name="income_alert_message">%1$s te envió una alerta</string>
     <string name="friend_request_extra_message">Mail: %1$s</string>
+    <string name="title_notifications2">Tus alarmas</string>
+    <string name="alert_username_format">%1$s %2$s</string>
+    <string name="text_no_alarms">No tenés alarmas recibidas</string>
 
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
@@ -118,10 +122,6 @@
     <string name="user_lastname">Apellido</string>
     <string name="user_age">Edad</string>
     <string name="user_mail">Mail</string>
-
-    <!-- PARA EL FRAGMENT NOTIFICATIONS -->
-    <string name="title_notifications2">Tus notificaciones</string>
-    <string name="alert_username_format">%1$s %2$s</string>
 
     <!-- PARA EL FRAGMENT FORBIDDEN PASSWORD -->
     <string name="forgot_password_title">Recuperar Contraseña</string>

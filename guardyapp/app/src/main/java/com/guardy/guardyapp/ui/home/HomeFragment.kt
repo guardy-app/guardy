@@ -13,10 +13,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.Toast
+import androidx.appcompat.widget.SearchView
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
@@ -124,12 +126,12 @@ class HomeFragment : Fragment() {
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
 
-        val adapter = RoutineAdapter(false) {
+        val adapter = RoutineAdapter(true) {
             val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
             this.findNavController().navigate(action)
         }
 
-        binding.recyclerViewFavouritesRoutines.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewFavouritesRoutines.layoutManager = GridLayoutManager(this.context,3)
         binding.recyclerViewFavouritesRoutines.adapter = adapter
 
         routinesViewModel.allFavouritesRoutines.observe(this.viewLifecycleOwner) { routines ->
@@ -146,6 +148,56 @@ class HomeFragment : Fragment() {
         /**
          */
 
+        /**
+         * CODIGO PARA RECYCLER VIEW DE TODAS LAS RUTINAS
+         */
+
+        val adapterAllRoutines = RoutineAdapter(false) {
+            val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineDetail(it.routineId)
+            this.findNavController().navigate(action)
+        }
+
+        binding.recyclerViewAllRoutines.layoutManager = LinearLayoutManager(this.context)
+        binding.recyclerViewAllRoutines.adapter = adapterAllRoutines
+
+        routinesViewModel.allRoutines.observe(this.viewLifecycleOwner) { routines ->
+            routines.let {
+                adapterAllRoutines.submitList(it)
+            }
+
+            if (routines.isNotEmpty()) {
+                binding.emptyView2.visibility = View.GONE
+            } else {
+                binding.emptyView2.visibility = View.VISIBLE
+            }
+        }
+        /**
+         */
+
+        /**
+         * Esto es para el filtrado de rutinas
+         */
+        binding.searchRoutines.queryHint = "Buscar..."
+        binding.searchRoutines.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+            override fun onQueryTextSubmit(query: String?): Boolean {
+                return false
+            }
+
+            override fun onQueryTextChange(newText: String?): Boolean {
+                if (newText.isNullOrEmpty()) {
+                    adapterAllRoutines.submitList(routinesViewModel.allRoutines.value)
+                } else {
+                    val filteredList = routinesViewModel.allRoutines.value?.filter { routine ->
+                        routine.name.contains(newText, ignoreCase = true)
+                    }
+                    adapterAllRoutines.submitList(filteredList)
+                }
+                return true
+            }
+        })
+
+
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             homeViewModel = viewModel
@@ -158,9 +210,9 @@ class HomeFragment : Fragment() {
         _binding = null
     }
 
-    fun goToViewAllRoutines(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_home_to_navigation_routines)
+    fun expandSearchView(view: View) {
+        val searchView = view.findViewById<SearchView>(R.id.searchRoutines)
+        searchView.isIconified = false
     }
 
     fun goToCreateRoutines(){

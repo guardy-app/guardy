@@ -33,6 +33,7 @@ import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.maps.LocationService
 import com.guardy.guardyapp.ui.routines.RoutinesViewModel
+import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 
 
 class MainActivity : AppCompatActivity() {
@@ -68,6 +69,7 @@ class MainActivity : AppCompatActivity() {
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
         loadContacts()
+        loadRoutines()
 
     }
 
@@ -92,6 +94,15 @@ class MainActivity : AppCompatActivity() {
         val contactsViewModel = ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
         // Llamar a un método en el ViewModel
         contactsViewModel.loadContacts()
+    }
+
+    fun loadRoutines(){
+        val routinesViewModelFactory = RoutinesViewModelFactory(
+            (this.application as DbApplication).guardyRoomDatabase.routineDao()
+        )
+        val routinesViewModel = ViewModelProvider(this, routinesViewModelFactory)[RoutinesViewModel::class.java]
+        // Llamar a un método en el ViewModel
+        routinesViewModel.loadRoutines()
     }
 
     private fun createNotificationChannelSelfAlarm() {

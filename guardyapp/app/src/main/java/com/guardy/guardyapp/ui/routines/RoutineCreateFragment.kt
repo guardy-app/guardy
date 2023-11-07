@@ -246,11 +246,6 @@ class RoutineCreateFragment : Fragment() {
                 "- La alarma por ubicación se activará te desvias del recorrido o zona que podrás marcar mas tarde.",requireContext())
     }
 
-    private fun goToAllRoutines(){
-        val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
-        findNavController().navigate(action)
-    }
-
     fun goToRoutineCreate2(){
         val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutineCreate2()
         findNavController().navigate(action)
@@ -259,7 +254,7 @@ class RoutineCreateFragment : Fragment() {
     fun cancelButtonPressed(){
         // navigate to routines fragment
         val action =
-            RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
+            RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationHome()
         findNavController().navigate(action)
     }
 

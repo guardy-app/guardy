@@ -91,7 +91,7 @@ class RoutineDetailFragment : Fragment() {
                 bind(routine)
 
             } else {
-                goToAllRoutines()
+                goToHome()
             }
         }
 
@@ -464,7 +464,7 @@ class RoutineDetailFragment : Fragment() {
         val routineDeleted = viewModel.dropRoutine(routine)
 
         if (routineDeleted) {
-            goToAllRoutines()
+            goToHome()
             guardyAlertDialog.showErrorMessage(
                 "Aviso",
                 "La rutina fue eliminada.",
@@ -481,10 +481,10 @@ class RoutineDetailFragment : Fragment() {
 
     }
 
-    private fun goToAllRoutines() {
+    private fun goToHome() {
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)
-        navController.navigate(R.id.navigation_routines)
+        navController.navigate(R.id.navigation_home)
     }
 
     private fun goToActivatedRoutine(alarm_id: String) {
@@ -499,7 +499,7 @@ class RoutineDetailFragment : Fragment() {
     fun favouriteRoutine() {
 
         if (!routine.isFavourite) {
-            if (viewModel.allFavouritesRoutines.value?.size!! < 6) {
+            if (viewModel.allFavouritesRoutines.value?.size!! < 3) {
                 val emptyHeartDrawable =
                     ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
@@ -507,7 +507,7 @@ class RoutineDetailFragment : Fragment() {
             } else {
                 guardyAlertDialog.showErrorMessage(
                     "Aviso",
-                    "Puedes tener solo 6 rutinas favoritas como máximo.",
+                    "Puedes tener solo 3 rutinas favoritas como máximo.",
                     requireContext()
                 )
 
