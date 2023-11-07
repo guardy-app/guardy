@@ -238,7 +238,7 @@ class RoutineActivatedFragment : Fragment() {
                         override fun onFinish() {
                             if (isButtonPressed) {  // Only trigger if the button is still being pressed after 3 seconds
                                 buttonTriggerAlarm.animate().cancel()
-                                buttonTriggerAlarm.text = "Manten 3 segundos para disparar"  // Reset the text
+                                buttonTriggerAlarm.text = "Activando"
 
                                 triggerAlarm()
                             }

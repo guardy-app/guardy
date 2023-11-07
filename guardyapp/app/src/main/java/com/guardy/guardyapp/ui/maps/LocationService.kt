@@ -49,6 +49,10 @@ class LocationService : Service() {
     // General
     private lateinit var alarmId: String
 
+    // Flags to track receiver registration
+    private var isEventReceiverRegistered = false
+    private var isPhotoUploaderInitialized = false
+
     private val routineDao: RoutineDao by lazy {
         GuardyRoomDatabase.getDatabase(applicationContext).routineDao()
     }
@@ -136,6 +140,7 @@ class LocationService : Service() {
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (routine.isLocationBased || routine.shareLocationHistory) {
+
             locationClient.getLocationUpdates(15000L) // TODO: cada 15 segundos es muy poco?, solo para testing
                 .catch { e -> e.printStackTrace() }.onEach { location ->
                     val lat = location.latitude
@@ -182,7 +187,8 @@ class LocationService : Service() {
 
         // Create and register the CallLogObserver
 
-        if (routine.shareEvents) {
+
+        if (routine.shareEvents && !isEventReceiverRegistered) {
             Log.d(TAG, "initializeBasedOnRoutine: shareEvents")
             callLogObserver =
                 CallLogObserver(Handler(Looper.getMainLooper()), applicationContext, this)
@@ -201,13 +207,15 @@ class LocationService : Service() {
                 addAction(Intent.ACTION_BATTERY_CHANGED)
             }
             registerReceiver(eventReceiver, filter)
+            isEventReceiverRegistered = true
         }
 
-        if (routine.sharesLivePictures) {
+        if (routine.sharesLivePictures && !isPhotoUploaderInitialized) {
             Log.d(TAG, "initializeBasedOnRoutine: sharesLivePictures")
             // Create and register the PhotoUploader
             photoUploader = PhotoUploader(applicationContext)
             photoUploader.startMonitoring()
+            isPhotoUploaderInitialized = true
 
         }
 
@@ -254,9 +262,16 @@ class LocationService : Service() {
     override fun onDestroy() {
         super.onDestroy()
 
-        photoUploader.stopMonitoring()
-        contentResolver.unregisterContentObserver(callLogObserver)
-        unregisterReceiver(eventReceiver)
+        if (isPhotoUploaderInitialized){
+            photoUploader.stopMonitoring()
+            isPhotoUploaderInitialized = false
+        }
+
+        if (isEventReceiverRegistered) {
+            contentResolver.unregisterContentObserver(callLogObserver)
+            unregisterReceiver(eventReceiver)
+            isEventReceiverRegistered = false
+        }
 
         serviceScope.cancel()
     }
@@ -382,7 +397,14 @@ class LocationService : Service() {
     }
 
     fun filesToSend(alreadySentFiles: List<String>): List<FileData> {
+
+        if (!this::photoUploader.isInitialized) {
+            Log.d(TAG, "extraUserLiveDataToSend, photoUploader not initialized")
+            return listOf()
+        }
+
         Log.d(TAG, "extraUserLiveDataToSend, alreadySentFiles: $alreadySentFiles")
+
         val myFilesToSend = mutableListOf<FileData>()
         val allImagePaths = photoUploader.getAllImagePaths()
         allImagePaths.forEach { imagePath ->
