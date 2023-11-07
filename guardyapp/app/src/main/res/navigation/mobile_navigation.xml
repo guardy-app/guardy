@@ -277,7 +277,7 @@
     <fragment
         android:id="@+id/timelineFragment"
         android:name="com.guardy.guardyapp.ui.notifications.timeline.TimelineFragment"
-        android:label="fragment_timeline"
+        android:label="Trazabilidad de eventos"
         tools:layout="@layout/fragment_timeline" >
         <argument
             android:name="alert_id"

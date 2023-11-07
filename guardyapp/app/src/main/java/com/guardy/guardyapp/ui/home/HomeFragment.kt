@@ -69,6 +69,12 @@ class HomeFragment : Fragment() {
                 requestPin()
                 true
             }
+            R.id.action_change_pin -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                changePinDialog()
+                true
+            }
             else -> super.onOptionsItemSelected(item)
         }
     }
@@ -251,6 +257,45 @@ class HomeFragment : Fragment() {
             }
             .create()
         alertDialog?.show()
+    }
+
+    fun changePinDialog() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_change_pin, null)
+        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
+        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
+
+        val alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cambiar PIN")
+            .setMessage("Ingrese un pin de 4 dígitos")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val pin1 = newPIN.text.toString().trim()
+                val pin2 = newPIN2.text.toString().trim()
+
+                if (pin1 != pin2) {
+                    Toast.makeText(context, "Los PINs no coinciden, intente de nuevo.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                if (pin1.length != 4) {
+                    Toast.makeText(context, "El PIN debe tener 4 dígitos.", Toast.LENGTH_SHORT)
+                        .show()
+                    return@setPositiveButton
+                }
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val editor = sharedPreferences?.edit()
+                editor?.putString("pin", pin1)
+                editor?.apply()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+
+        alertDialog.show()
     }
 
     private fun exitSession(){
