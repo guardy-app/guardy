@@ -170,7 +170,7 @@
 
     <!-- PARA EL DIALOG SUBTLE NOTIFICATION -->
     <string name="title_subtle_notification">Notificación sutil</string>
-    <string name="subtitle_subtle_notification">Configura el título y la descripción que se mostrará en el desplegable de tu celular mientras registramos tu ubicación para no levantar sospecha.</string>
+    <string name="subtitle_subtle_notification">Configura el título y la descripción que se mostrará en el desplegable de tu celular en el caso de que una alarma activada registre tu ubicación para no levantar sospecha.</string>
 
     <!-- Others -->
 

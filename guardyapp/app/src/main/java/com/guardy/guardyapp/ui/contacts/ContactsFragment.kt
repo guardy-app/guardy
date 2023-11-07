@@ -63,13 +63,13 @@ class ContactsFragment : Fragment() {
             R.id.action_logout -> {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
-                requestPin()
+                showLogoutDialog()
                 true
             }
             R.id.action_change_pin -> {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
-
+                changePinDialog()
                 true
             }
             R.id.action_send_suggestion -> {
@@ -213,35 +213,63 @@ class ContactsFragment : Fragment() {
         _binding = null
     }
 
-    fun requestPin() {
+
+    fun changePinDialog() {
         val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(R.layout.dialog_request_pin, null)
-        val pinRequest: EditText = view.findViewById(R.id.PinEditText)
-        var alertDialog: AlertDialog? = AlertDialog.Builder(context)
-            .setTitle("Ingresá tu PIN")
+        val view = inflater.inflate(R.layout.dialog_change_pin, null)
+        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
+        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
+
+        val alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cambiar PIN")
+            .setMessage("Ingrese un pin de 4 dígitos")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
-                val enteredPin = pinRequest.text.toString().trim()
+                val pin1 = newPIN.text.toString().trim()
+                val pin2 = newPIN2.text.toString().trim()
+
+                if (pin1 != pin2) {
+                    Toast.makeText(context, "Los PINs no coinciden, intente de nuevo.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                if (pin1.length != 4) {
+                    Toast.makeText(context, "El PIN debe tener 4 dígitos.", Toast.LENGTH_SHORT)
+                        .show()
+                    return@setPositiveButton
+                }
                 val sharedPreferences =
                     requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val savedPIN = sharedPreferences.getString("pin", "")
-
-                if (enteredPin != savedPIN) {
-                    Toast.makeText(
-                        requireContext(),
-                        "Pin incorrecto. Volvé a intentarlo",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    return@setPositiveButton
-                } else {
-                    dialog.dismiss()
-                    exitSession()
-                }
+                val editor = sharedPreferences?.edit()
+                editor?.putString("pin", pin1)
+                editor?.apply()
+                dialog.dismiss()
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
                 dialog.dismiss()
             }
             .create()
+
+        alertDialog.show()
+    }
+
+
+    fun showLogoutDialog() {
+        var alertDialog: AlertDialog?
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cerrar Sesión")
+            .setMessage("¿Estás seguro de que deseas cerrar sesión?")
+            .setPositiveButton("Cerrar Sesión") { dialog, _ ->
+                exitSession()
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .create()
+
         alertDialog?.show()
     }
 

@@ -66,25 +66,6 @@ class RoutinePostActivatedFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
-        setHasOptionsMenu(true)
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.settings_menu, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.action_logout -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                requestPin(2)
-                true
-            }
-
-            else -> super.onOptionsItemSelected(item)
-        }
     }
 
     override fun onCreateView(
@@ -189,7 +170,7 @@ class RoutinePostActivatedFragment : Fragment() {
         }
     }
 
-    fun requestPin(number: Int) {
+    fun requestPin() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
@@ -211,12 +192,9 @@ class RoutinePostActivatedFragment : Fragment() {
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setPositiveButton
-                } else if (number == 1) {
+                } else{
                     dialog.dismiss()
                     cancelRoutineActivated()
-                } else if (number == 2) {
-                    dialog.dismiss()
-                    exitSession()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->

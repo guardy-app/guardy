@@ -68,7 +68,7 @@ class HomeFragment : Fragment() {
             R.id.action_logout -> {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
-                requestPin()
+                showLogoutDialog()
                 true
             }
             R.id.action_change_pin -> {
@@ -245,34 +245,6 @@ class HomeFragment : Fragment() {
         navController.navigate(R.id.action_navigation_home_to_notificationAlertMapFragment)
     }
 
-    fun requestPin() {
-        val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(R.layout.dialog_request_pin, null)
-        val pinRequest: EditText = view.findViewById(R.id.PinEditText)
-        var alertDialog: AlertDialog? = AlertDialog.Builder(context)
-            .setTitle("Ingresá tu PIN")
-            .setView(view)
-            .setPositiveButton("Aceptar") { dialog, _ ->
-                val enteredPin = pinRequest.text.toString().trim()
-                val sharedPreferences = requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val savedPIN = sharedPreferences.getString("pin", "")
-
-                if(enteredPin != savedPIN){
-                    Toast.makeText(requireContext(), "Pin incorrecto. Volvé a intentarlo", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                else {
-                    dialog.dismiss()
-                    exitSession()
-                }
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .create()
-        alertDialog?.show()
-    }
-
     fun changePinDialog() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_change_pin, null)
@@ -320,6 +292,25 @@ class HomeFragment : Fragment() {
     fun goToSubtleNotification() {
         val subtleNotificationDialog = SubtleNotificationDialog()
         subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
+    }
+
+    fun showLogoutDialog() {
+        var alertDialog: AlertDialog?
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cerrar Sesión")
+            .setMessage("¿Estás seguro de que deseas cerrar sesión?")
+            .setPositiveButton("Cerrar Sesión") { dialog, _ ->
+                exitSession()
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .create()
+
+        alertDialog?.show()
     }
 
     private fun exitSession(){
