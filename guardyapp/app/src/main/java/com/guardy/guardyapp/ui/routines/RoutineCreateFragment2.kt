@@ -82,7 +82,9 @@ class RoutineCreateFragment2 : Fragment() {
         binding.shareLocationHistorySwitch.isChecked = isLocationBasedBool
 
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isLocationBasedBool && !isChecked) {
+            if (isChecked) {
+                shareLocationHistory()
+            } else if (isLocationBasedBool) {
                 // Show error message if user tries to turn off shareLocationHistorySwitch when isLocationBasedBool is true
                 guardyAlertDialog.showErrorMessage(
                     "Aviso",
@@ -91,31 +93,39 @@ class RoutineCreateFragment2 : Fragment() {
                 )
                 binding.shareLocationHistorySwitch.isChecked = true // Keep the switch on
             } else {
-                viewModel.setShareLocationHistory(isChecked)
+                // unchecked and isLocationBasedBool is false
+                viewModel.setShareLocationHistory(false)
             }
         }
 
         // Switch for sharing events
         binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
-            if (!isChecked && binding.shareImages.isChecked) {
+            if (!isChecked) {
+                viewModel.setShareEvents(false)
                 binding.shareImages.isChecked =
                     false // Turn off share images if share events is turned off
+
+            } else {
+                shareEvents()
             }
-            viewModel.setShareEvents(isChecked)
         }
 
         // Switch for sharing images
         binding.shareImages.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked && !binding.shareEvents.isChecked) {
-                // Show error message if share images is toggled on without share events being active
-                guardyAlertDialog.showErrorMessage(
-                    "Aviso",
-                    "Para compartir imágenes, es necesario activar el trazado de eventos.",
-                    requireContext()
-                )
-                binding.shareImages.isChecked = false // Keep the switch off
+            if (isChecked) {
+                if (binding.shareEvents.isChecked) {
+                    shareLivePictures()
+                } else {
+                    // Show error message if share images is toggled on without share events being active
+                    guardyAlertDialog.showErrorMessage(
+                        "Aviso",
+                        "Para compartir imágenes, es necesario activar el trazado de eventos.",
+                        requireContext()
+                    )
+                    binding.shareImages.isChecked = false // Keep the switch off
+                }
             } else {
-                viewModel.setShareLivePictures(isChecked)
+                viewModel.setShareLivePictures(false)
             }
         }
 
