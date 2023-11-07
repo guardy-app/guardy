@@ -141,6 +141,11 @@ class LocationService : Service() {
 
         if (routine.isLocationBased || routine.shareLocationHistory) {
 
+            // Create the LocationClient and MapRepository
+            locationClient = DefaultLocationClient(
+                applicationContext, LocationServices.getFusedLocationProviderClient(applicationContext)
+            )
+
             locationClient.getLocationUpdates(15000L) // TODO: cada 15 segundos es muy poco?, solo para testing
                 .catch { e -> e.printStackTrace() }.onEach { location ->
                     val lat = location.latitude
@@ -180,14 +185,9 @@ class LocationService : Service() {
         startForeground(1984874, notification.build())
 
 
-        // Create the LocationClient and MapRepository
-        locationClient = DefaultLocationClient(
-            applicationContext, LocationServices.getFusedLocationProviderClient(applicationContext)
-        )
+
 
         // Create and register the CallLogObserver
-
-
         if (routine.shareEvents && !isEventReceiverRegistered) {
             Log.d(TAG, "initializeBasedOnRoutine: shareEvents")
             callLogObserver =
