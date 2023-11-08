@@ -35,8 +35,6 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
 
 
     init {
-        loadContacts()
-
         // This observer is triggered when anther user accepts a friend request
         NotificationEventHolder.friendRequestAcceptedEvent.observeForever {
             if (it) {
@@ -48,7 +46,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     fun loadContacts() {
         Log.d("ContactsViewModel", "Loading Contacts livedata for user: ${TokenManager.getUserId()}")
         _allContacts.value = emptyList()
-        _loadContactsStatus.value = GuardyTransactionResult.Loading
+        _loadContactsStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 // TODO:
@@ -77,7 +75,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     }
 
     fun addContact(contact: Contact) {
-        _saveContactStatus.value = GuardyTransactionResult.Loading
+        _saveContactStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 val request = FriendshipRequestRequest(contact.mail)
@@ -86,7 +84,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 if (response.isSuccessful) {
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
                 } else {
-                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Failed to send friend request from backend"))
+                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo agregar al contacto, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveContactStatus.value = GuardyTransactionResult.Error(e)
@@ -96,15 +94,16 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
     }
 
     fun removeContact(contact: Contact){
-        _saveContactStatus.value = GuardyTransactionResult.Loading
+        _saveContactStatus.value = GuardyTransactionResult.Loading()
         viewModelScope.launch {
             try {
                 val response =
                     ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}",contact.id)
                 if (response.isSuccessful) {
+                    loadContacts()
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
                 } else {
-                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Failed to remove friend from backend"))
+                    _saveContactStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo borrar el contacto, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveContactStatus.value = GuardyTransactionResult.Error(e)
@@ -118,9 +117,10 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
             val response =
                 ServerApi.retrofitService.acceptContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
             if (response.isSuccessful) {
+                loadContacts()
                 _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
             } else {
-                _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to accept friend from backend"))
+                _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo aceptar al contacto, intentá de nuevo"))
             }
         } catch (e: Exception) {
             _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)
@@ -136,7 +136,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 if (response.isSuccessful) {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
                 } else {
-                    _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Failed to decline friend from backend"))
+                    _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo rechazar el contacto, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveFriendshipStatus.value = GuardyTransactionResult.Error(e)

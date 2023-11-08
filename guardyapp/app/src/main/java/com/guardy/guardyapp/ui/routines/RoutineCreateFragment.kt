@@ -27,11 +27,11 @@ import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.contacts.recyclerView.ContactAdapterDropdown
 
+private const val SHARE_UBICATION_REQUEST_CODE = 12345
 
 class RoutineCreateFragment : Fragment() {
     private var _binding: FragmentRoutineCreateBinding? = null
     private val binding get() = _binding!!
-    private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
 
     private val viewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
@@ -53,18 +53,6 @@ class RoutineCreateFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        requestPermissionLauncher =
-            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-                if (permissions[Manifest.permission.ACCESS_FINE_LOCATION] == true) {
-                    // Permission granted
-                    binding.alarmTypeUbication.isChecked = true
-                } else {
-                    // Permission denied, uncheck the switch
-                    binding.alarmTypeUbication.isChecked = false
-                    showPermissionDeniedDialog()
-                }
-            }
 
         // Inicializa la lista de contactos a seleccionar
         selectedStates.putAll(contactsViewModel.allContacts.value?.associate { it.mail to false } ?: emptyMap())
@@ -119,6 +107,11 @@ class RoutineCreateFragment : Fragment() {
         Log.d("RoutineCreateFrag","${selectedStates.keys}")
         Log.d("RoutineCreateFrag","$selectedStates")
 
+        binding.alarmTypeUbication.setOnCheckedChangeListener { _, isChecked ->
+            if (isChecked) {
+                shareUbication()
+            }
+        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -143,7 +136,7 @@ class RoutineCreateFragment : Fragment() {
         }
 
         if (designatedContact.isEmpty()){
-            binding.autoCompleteTextView.error = "Debe elegir por lo menos un contacto de confianza"
+            binding.autoCompleteTextView.error = "Tenés que elegir por lo menos un contacto de confianza"
             valid = false
         } else {
             // Borra el error si se ha seleccionado al menos un contacto
@@ -154,26 +147,7 @@ class RoutineCreateFragment : Fragment() {
 
     }
 
-
-    private fun showPermissionDeniedDialog() {
-        android.app.AlertDialog.Builder(requireContext())
-            .setTitle("Permisos Denegados")
-            .setMessage("No se otorgaron los permisos necesarios para adjuntar archivos.")
-            .setPositiveButton("Abrir Configuración") { _, _ ->
-                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.data = Uri.parse("package:" + requireContext().packageName)
-                startActivity(intent)
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
-    }
-
-
     fun saveRoutineButtonPressed(){
-
-
         if (validateFields() or TokenManager.getDebugMode()) {
             val routineName = binding.routineName.text
             val designatedContacts = designatedContactsIds
@@ -187,7 +161,6 @@ class RoutineCreateFragment : Fragment() {
                 val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToRoutineCreateSelectSafeLocations()
                 findNavController().navigate(action)
                 viewModel.toggleStateIsLocationBased.value = true
-
             }else{
                 goToRoutineCreate2()
                 viewModel.toggleStateIsLocationBased.value = false
@@ -195,29 +168,75 @@ class RoutineCreateFragment : Fragment() {
         }
     }
 
-    // Método para manejar el cambio de estado de los interruptores
-    fun onSwitchCheckedChange(checked: Boolean) {
-        if (checked) {
-            viewModel.toggleStateIsLocationBased.value = checked
-            val permissionGranted =
-                ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
-                        PackageManager.PERMISSION_GRANTED
+    fun shareUbication(){
+        val permissions = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+        val granted = PackageManager.PERMISSION_GRANTED
 
-            if (!permissionGranted) {
-                // Show dialog and request permission
-                AlertDialog.Builder(requireContext())
-                    .setTitle("Permiso para acceder a tu ubicacion")
-                    .setMessage("Necesitamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
-                    .setPositiveButton("Entendido") { _, _ ->
-                        requestPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
-                    }
-                    .setNegativeButton("Cancelar") { _, _ ->
-                        binding.alarmTypeUbication.isChecked = false
-                        viewModel.toggleStateIsLocationBased.value = false
-                    }
-                    .show()
+        val permissionNotGranted = permissions.any {
+            ContextCompat.checkSelfPermission(requireContext(), it) != granted
+        }
+
+        if (permissionNotGranted) {
+            if (shouldShowRequestPermissionRationale(permissions)) {
+                binding.alarmTypeUbication.isChecked = false
+                showPermissionExplanationDialog(permissions, SHARE_UBICATION_REQUEST_CODE, "Necesitamos acceder a tu ubicacion para poder activar tus alarmas si te desvias del recorrido marcado.")
+            } else {
+                binding.alarmTypeUbication.isChecked = false
+                requestPermissions(permissions, SHARE_UBICATION_REQUEST_CODE)
             }
         }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        when (requestCode) {
+            SHARE_UBICATION_REQUEST_CODE -> {
+                if (!(grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED })) {
+                    binding.alarmTypeUbication.isChecked = false
+                    showPermissionDeniedDialog()
+                }
+            }
+        }
+    }
+
+    private fun shouldShowRequestPermissionRationale(permissions: Array<String>): Boolean {
+        return permissions.any { shouldShowRequestPermissionRationale(it) }
+    }
+
+    private fun showPermissionExplanationDialog(permissions: Array<String>, requestCode: Int, message : String) {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Necesitamos permisos")
+            .setMessage(message)
+            .setPositiveButton("Solicitar Permisos") { _, _ ->
+                requestPermissions(
+                    permissions,
+                    requestCode
+                )
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showPermissionDeniedDialog() {
+        android.app.AlertDialog.Builder(requireContext())
+            .setTitle("Permisos Denegados")
+            .setMessage("No se otorgaron los permisos necesarios.")
+            .setPositiveButton("Abrir Configuración") { _, _ ->
+                val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                intent.data = Uri.parse("package:" + requireContext().packageName)
+                startActivity(intent)
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     fun onInfoImageClicked(){
@@ -225,11 +244,6 @@ class RoutineCreateFragment : Fragment() {
                 "La alarma puede ser activada por horario definido o por ubicación: \n\n" +
                 "- La alarma por horario definido se activará a la hora que elijas que se dispare. \n\n" +
                 "- La alarma por ubicación se activará te desvias del recorrido o zona que podrás marcar mas tarde.",requireContext())
-    }
-
-    private fun goToAllRoutines(){
-        val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
-        findNavController().navigate(action)
     }
 
     fun goToRoutineCreate2(){
@@ -240,7 +254,7 @@ class RoutineCreateFragment : Fragment() {
     fun cancelButtonPressed(){
         // navigate to routines fragment
         val action =
-            RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutines()
+            RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationHome()
         findNavController().navigate(action)
     }
 

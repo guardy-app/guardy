@@ -37,6 +37,7 @@ async def create_routine(
             is_location_based=request.is_location_based,
             share_location_history=request.share_location_history,
             is_favourite=request.is_favourite,
+            share_events=request.share_events,
         )
         db_session.add(routine)
 

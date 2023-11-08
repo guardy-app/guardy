@@ -6,6 +6,7 @@ import android.app.Dialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.BitmapFactory
+import android.graphics.drawable.ColorDrawable
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -16,8 +17,10 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.Window
 import android.view.WindowManager
 import androidx.annotation.RequiresApi
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -25,9 +28,10 @@ import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.guardy.guardyapp.R
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
-import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
@@ -39,16 +43,17 @@ import java.io.FileOutputStream
 import java.io.IOException
 
 private const val FILE_PICKER_REQUEST_CODE = 123
+
 class NotificationDetailFragment : Fragment() {
-    private lateinit var alert: NotificationItem.Alert
+    private lateinit var incomingAlarm: NotificationItem.IncomingAlarm
     private val navigationArgs: NotificationDetailFragmentArgs by navArgs()
 
-    private val notificationsViewModel: NotificationsViewModel by activityViewModels()
+    private val viewModel: NotificationsViewModel by activityViewModels()
 
     private var _binding: FragmentNotificationAlertDetailBinding? = null
     private val binding get() = _binding!!
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -56,6 +61,17 @@ class NotificationDetailFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentNotificationAlertDetailBinding.inflate(inflater, container, false)
+
+        // Dentro del método onCreate de tu actividad o fragmento
+        val window: Window = requireActivity().window // Si estás dentro de un fragmento, utiliza requireActivity() en lugar de this
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.red_alert) // Reemplaza R.color.your_red_color con el color rojo que desees
+
+        (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(
+            ColorDrawable(ContextCompat.getColor(requireContext(), R.color.red_alert))
+        )
+
+
         return binding.root
     }
 
@@ -65,26 +81,99 @@ class NotificationDetailFragment : Fragment() {
         val id = navigationArgs.notificationId
 
         Log.d("NotificationDetailFragment", "onViewCreated, notificationId: $id")
-        alert = notificationsViewModel.getAlertById(id)!!
+        incomingAlarm = viewModel.getAlertById(id)!!
 
 
         // Crear la instancia del adaptador
-        val adapter = alert.routineSensibleData?.files?.let { FileAdapter(it.toMutableList(),FileTypeAdapter.ALARMA_RECIBIDA, null,
-            onExpandClicked = { fileData ->
-            // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-            // Realiza la lógica para expandir la imagen en pantalla completa
-            expandImage(fileData) },
-            onDownloadClicked = { fileData ->
-                // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-                // Realiza la lógica para expandir la imagen en pantalla completa
-                downloadButtonPressed(fileData) }) }
+        val adapter = incomingAlarm.routineSensibleData?.files?.let {
+            FileAdapter(it.toMutableList(), FileTypeAdapter.ALARMA_RECIBIDA, null,
+                onExpandClicked = { fileData ->
+                    // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                    // Realiza la lógica para expandir la imagen en pantalla completa
+                    expandImage(fileData)
+                },
+                onDownloadClicked = { fileData ->
+                    // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                    // Realiza la lógica para expandir la imagen en pantalla completa
+                    downloadButtonPressed(fileData)
+                })
+        }
 
         val recyclerView = binding.recyclerView
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter // Usar la instancia del adaptador
 
+        bind(incomingAlarm)
 
-        bind(alert)
+        val newRecyclerView = binding.newRecyclerView
+        val newAdapter = FileAdapter(
+            mutableListOf(),
+            FileTypeAdapter.ALARMA_RECIBIDA,
+            null,
+            onExpandClicked = { fileData ->
+                expandImage(fileData)
+            },
+            onDownloadClicked = { fileData ->
+                downloadButtonPressed(fileData)
+            }
+        )
+
+        newRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+        newRecyclerView.adapter = newAdapter
+
+        viewModel.fetchUserLiveData(id)
+
+
+        viewModel.retrieveStatus.observe(viewLifecycleOwner) {
+            if (it == null) {
+                return@observe
+            }
+            val spinner = binding.myLoadingSpinner
+            when (it) {
+                is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                }
+
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = it.description
+                }
+
+                is GuardyTransactionResult.Success -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+
+                }
+            }
+
+        }
+
+        viewModel.getFileLiveDataForAlarm(id).observe(viewLifecycleOwner) { newFiles ->
+
+            if (newFiles.isEmpty()) {
+                binding.newRecyclerView.visibility = View.GONE
+                binding.newFilesTextTitle.visibility = View.GONE
+                return@observe
+            }
+
+            binding.newRecyclerView.visibility = View.VISIBLE
+            binding.newFilesTextTitle.visibility = View.VISIBLE
+
+
+            // Clear the previous list to avoid duplicates
+            newAdapter.fileList.clear()
+
+            // Add the new files
+            newAdapter.fileList.addAll(newFiles)
+
+            // Notify the adapter that the data set has changed
+            // Not ideal, but the list is small enough that it doesn't matter
+            newAdapter.notifyDataSetChanged()
+        }
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -95,18 +184,32 @@ class NotificationDetailFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+
+        // Restaura el color de la barra de estado
+        val window: Window = requireActivity().window
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.color_app) // Cambia por tu color original
+
+        // Restaura el color de la barra de acción
+        (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(ColorDrawable(ContextCompat.getColor(requireContext(), R.color.color_app))) // Cambia por tu color original
+
     }
 
-    private fun bind(alert: NotificationItem.Alert) {
+    private fun bind(incomingAlarm: NotificationItem.IncomingAlarm) {
         binding.apply {
-            textAlertUsername.text = getString(R.string.alert_username_format, alert.routineUserName, alert.routineUserLastName)
-            textAlertUserEmail.text = alert.routineUserEmail
+            textAlertUsername.text = getString(
+                R.string.alert_username_format,
+                incomingAlarm.routineUserName,
+                incomingAlarm.routineUserLastName
+            )
+            textAlertUserEmail.text = incomingAlarm.routineUserEmail
 
 
-            textAlertName.text = alert.routineName
-            alertActivationTime.text = TimeFormatterUtil.convertTimestampToUserTimezone(alert.executionTime)
+            textAlertName.text = incomingAlarm.routineName
+            alertActivationTime.text =
+                TimeFormatterUtil.convertTimestampToUserTimezone(incomingAlarm.executionTime)
 
-            alertActivationType.text = when (alert.alarmStatus) {
+            alertActivationType.text = when (incomingAlarm.alarmStatus) {
                 AlarmStatus.ACTIVE -> getString(R.string.alert_status_active)
                 AlarmStatus.CANCELED -> getString(R.string.alert_status_canceled)
                 AlarmStatus.MANUALLY_TRIGGERED -> getString(R.string.alert_status_manually_triggered)
@@ -115,28 +218,39 @@ class NotificationDetailFragment : Fragment() {
                 AlarmStatus.SOLVED -> getString(R.string.alert_status_solved)
             }
 
-            if (alert.routineSensibleData == null) {
+            if (incomingAlarm.routineSensibleData == null) {
                 binding.detailsGroup.visibility = View.GONE
                 binding.decryptingError.visibility = View.VISIBLE
                 return
             }
 
-            alertSpecificDetailsText.text = alert.routineSensibleData?.description
+            alertSpecificDetailsText.text = incomingAlarm.routineSensibleData?.description
 
         }
 
+        if(!incomingAlarm.routineIsLocationBased and !incomingAlarm.routineShareLocationHistory){
+            binding.showMapButton.visibility = View.GONE
+        }
+        if(!incomingAlarm.routineShareEvents){
+            binding.showTimeline.visibility = View.GONE
+        }
         binding.showMapButton.setOnClickListener {
             // navigate to map fragment, send alarm id as parameter
-            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(alert.alarmId)
+            val action =
+                NotificationDetailFragmentDirections.actionNavigationNotificationDetailToNotificationAlertMapFragment(
+                    incomingAlarm.alarmId
+                )
             this.findNavController().navigate(action)
         }
 
         binding.showTimeline.setOnClickListener {
             // navigate to timeline fragment, send alarm id as parameter
-            val action = NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(alert.alarmId)
+            val action =
+                NotificationDetailFragmentDirections.actionNavigationNotificationDetailToTimelineFragment(
+                    incomingAlarm.alarmId
+                )
             this.findNavController().navigate(action)
         }
-
     }
 
     // Agrega esta función para expandir la imagen
@@ -170,9 +284,10 @@ class NotificationDetailFragment : Fragment() {
         // Muestra el diálogo
         dialog.show()
     }
+
     private fun downloadFile(fileData: FileData) {
         val decodedBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
-        val fileName = fileData.fileName
+        val fileName = fileData.fileName.split("/").last()
 
         // Extraer la extensión del nombre del archivo
         val fileExtension = fileName.substringAfterLast(".", "")
@@ -184,7 +299,11 @@ class NotificationDetailFragment : Fragment() {
 
         if (file.exists()) {
             // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
-            guardyAlertDialog.showErrorMessage("Aviso","Ya tienes el archivo descargado en tu celular.",requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Aviso",
+                "Ya tenés el archivo descargado en tu celular.",
+                requireContext()
+            )
             return
         }
 
@@ -193,10 +312,18 @@ class NotificationDetailFragment : Fragment() {
             FileOutputStream(fileWithExtension).use { fileOutputStream ->
                 fileOutputStream.write(decodedBytes)
                 fileOutputStream.close()
-                guardyAlertDialog.showErrorMessage("Aviso","Archivo descargado con éxito en la carpeta 'Descargas'.",requireContext())
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "Archivo descargado con éxito en la carpeta 'Descargas'.",
+                    requireContext()
+                )
             }
         } catch (e: IOException) {
-            guardyAlertDialog.showErrorMessage("Error","El archivo no se pudo descargar.",requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Error",
+                "El archivo no se pudo descargar.",
+                requireContext()
+            )
             e.printStackTrace()
         }
     }

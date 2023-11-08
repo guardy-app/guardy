@@ -11,7 +11,7 @@ import com.guardy.guardyapp.model.NotificationItem
 
 class NotificationAdapter(
     var items: List<NotificationItem>,
-    private val onAlertClicked: (NotificationItem.Alert) -> Unit,
+    private val onAlertClicked: (NotificationItem.IncomingAlarm) -> Unit,
     private val onAcceptClicked: (NotificationItem.FriendRequest) -> Unit,
     private val onDeclineClicked: (NotificationItem.FriendRequest) -> Unit
 
@@ -41,7 +41,7 @@ class NotificationAdapter(
         val item = items[position]
         when (holder) {
             is HeaderViewHolder -> holder.bind(item as NotificationItem.Header)
-            is AlertViewHolder -> holder.bind(item as NotificationItem.Alert)
+            is AlertViewHolder -> holder.bind(item as NotificationItem.IncomingAlarm)
             is FriendRequestViewHolder -> holder.bind(item as NotificationItem.FriendRequest)
         }
     }
@@ -49,7 +49,7 @@ class NotificationAdapter(
     override fun getItemViewType(position: Int): Int {
         return when (items[position]) {
             is NotificationItem.Header -> TYPE_HEADER
-            is NotificationItem.Alert -> TYPE_ALERT
+            is NotificationItem.IncomingAlarm -> TYPE_ALERT
             is NotificationItem.FriendRequest -> TYPE_FRIEND_REQUEST
         }
     }
@@ -77,14 +77,14 @@ class NotificationAdapter(
 
         private val alertImageView: ImageButton = itemView.findViewById(R.id.arrowImageButton)
 
-        fun bind(alert: NotificationItem.Alert) {
-            alertDetailsTextView.text = itemView.context.getString(R.string.income_alert_message, alert.routineUserName)
-            alertTextTextView.text = alert.routineName
+        fun bind(incomingAlarm: NotificationItem.IncomingAlarm) {
+            alertDetailsTextView.text = itemView.context.getString(R.string.income_alert_message, incomingAlarm.routineUserName)
+            alertTextTextView.text = incomingAlarm.routineName
 
             alertImageView.setOnClickListener {
                 val position = adapterPosition
                 if (position != RecyclerView.NO_POSITION) {
-                    val item = items[position] as? NotificationItem.Alert
+                    val item = items[position] as? NotificationItem.IncomingAlarm
                     item?.let {
                         onAlertClicked(it)
                     }
@@ -94,7 +94,7 @@ class NotificationAdapter(
             notificationAlertCard.setOnClickListener {
                 val position = adapterPosition
                 if (position != RecyclerView.NO_POSITION) {
-                    val item = items[position] as? NotificationItem.Alert
+                    val item = items[position] as? NotificationItem.IncomingAlarm
                     item?.let {
                         onAlertClicked(it)
                     }

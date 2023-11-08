@@ -65,7 +65,12 @@ data class Routine(
     @ColumnInfo(name = "save_location_history")
     var shareLocationHistory: Boolean = false,
 
-    //var shareEvents: Boolean = false,
+    @Json(name = "share_events")
+    @ColumnInfo(name = "share_events")
+    var shareEvents: Boolean = false,
+
+    @ColumnInfo(name = "share_live_pictures")
+    var sharesLivePictures: Boolean = false,
 
     )
 

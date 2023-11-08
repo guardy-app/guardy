@@ -8,12 +8,15 @@ import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.services.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.model.AlarmStatus
+import com.guardy.guardyapp.model.FileData
+import com.guardy.guardyapp.model.FileDataCRUD
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
-import com.guardy.guardyapp.model.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
-import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.UserLiveDataRequest
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.guardy.guardyapp.utils.KeystoreUtils
 import com.squareup.moshi.Moshi
@@ -25,11 +28,13 @@ class NotificationsViewModel : ViewModel() {
     private val _notificationItems = MutableLiveData<List<NotificationItem>>()
     val notificationItems: LiveData<List<NotificationItem>> get() = _notificationItems
 
-    private val _userLiveData = MutableLiveData<List<UserLiveData>>()
+    private val _userLiveData = mutableMapOf<String, MutableLiveData<List<UserLiveData>>>()
+    private val _userFileData = mutableMapOf<String, MutableLiveData<List<FileData>>>()
+
     private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<List<UserLiveData>>>()
     val retrieveStatus: LiveData<GuardyTransactionResult<List<UserLiveData>>> get() = _retrieveStatus
 
-    val alerts get() = _notificationItems.value?.filterIsInstance<NotificationItem.Alert>()
+    val incomingAlarms get() = _notificationItems.value?.filterIsInstance<NotificationItem.IncomingAlarm>()
     val friendRequests get() = _notificationItems.value?.filterIsInstance<NotificationItem.FriendRequest>()
 
     // This LiveData is updated to reflect the current status of the saveRoutine operation
@@ -38,6 +43,7 @@ class NotificationsViewModel : ViewModel() {
     val notificationStatus: LiveData<GuardyTransactionResult<List<NotificationItem>>> get() = _notificationStatus
 
     private val keystoreUtils by lazy { KeystoreUtils() }
+    private val alreadyFetchedUUIDsForAlarm = mutableMapOf<String, MutableList<String>>()
 
 
     init {
@@ -51,11 +57,20 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
-    fun getAlertById(id: String): NotificationItem.Alert? {
+    fun getFileLiveDataForAlarm(alertId: String): LiveData<List<FileData>> {
+        return _userFileData.getOrPut(alertId) { MutableLiveData() }
+    }
+
+    fun getFilesForAlarm(alertId: String): List<FileData> {
+        return getFileLiveDataForAlarm(alertId).value ?: emptyList()
+    }
+
+
+    fun getAlertById(id: String): NotificationItem.IncomingAlarm? {
         Log.d("NotificationsViewModel", "getAlertById: $id")
-        Log.d("NotificationsViewModel", "alerts: $alerts")
+        Log.d("NotificationsViewModel", "alerts: $incomingAlarms")
         Log.d("NotificationsViewModel", "_notificationItems: ${_notificationItems.value}")
-        return alerts?.find { it.alarmId == id }
+        return incomingAlarms?.find { it.alarmId == id }
     }
 
     fun fetchNotifications() {
@@ -63,7 +78,7 @@ class NotificationsViewModel : ViewModel() {
             "NotificationsViewModel",
             "Loading Notifications livedata for user: ${TokenManager.getUserId()}"
         )
-        _notificationStatus.value = GuardyTransactionResult.Loading
+        _notificationStatus.value = GuardyTransactionResult.Loading("Consultando notificaciones")
         viewModelScope.launch {
 
             try {
@@ -99,7 +114,7 @@ class NotificationsViewModel : ViewModel() {
         }
     }
 
-    private suspend fun fetchAlerts(): List<NotificationItem.Alert> {
+    private suspend fun fetchAlerts(): List<NotificationItem.IncomingAlarm> {
         Log.d("NotificationsViewModel", "fetchAlerts")
         val res =
             ServerApi.retrofitService.getIncomingAlarms(
@@ -113,8 +128,8 @@ class NotificationsViewModel : ViewModel() {
             throw Exception("Error fetching alerts from server ${res.code()}: ${res.errorBody()}")
         }
 
-        val alerts = res.body()!!
-        Log.d("NotificationsViewModel", "alerts: $alerts")
+        val incomingAlarmList = res.body()!!
+        Log.d("NotificationsViewModel", "alerts: $incomingAlarmList")
 
         // decrypt sensible data for each alert
         // TODO: move to a separate function and exception handling
@@ -125,7 +140,7 @@ class NotificationsViewModel : ViewModel() {
             .build()
         val jsonAdapter = moshi.adapter(RoutineSensibleData::class.java)
 
-        alerts.forEach { alert ->
+        incomingAlarmList.forEach { incomingAlarm ->
 
             try {
                 val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
@@ -133,25 +148,25 @@ class NotificationsViewModel : ViewModel() {
 
                 val routineSensibleDataString = CryptoUtils.hybridDecrypt(
                     privateKey,
-                    alert.encryptedData,
-                    alert.encryptedSecretKey,
-                    alert.encryptedIv
+                    incomingAlarm.encryptedData,
+                    incomingAlarm.encryptedSecretKey,
+                    incomingAlarm.encryptedIv
                 )
-                alert.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
+                incomingAlarm.routineSensibleData = jsonAdapter.fromJson(routineSensibleDataString)
                 Log.d(
                     "NotificationsViewModel",
-                    "Decrypted sensible data for alert ${alert.alarmId}: ${alert.routineSensibleData}"
+                    "Decrypted sensible data for alert ${incomingAlarm.alarmId}: ${incomingAlarm.routineSensibleData}"
                 )
             } catch (e: Exception) {
                 Log.d(
                     "NotificationsViewModel",
-                    "Error decrypting sensible data for alert ${alert.alarmId}: $e"
+                    "Error decrypting sensible data for alert ${incomingAlarm.alarmId}: $e"
                 )
                 e.printStackTrace()
             }
         }
 
-        return alerts
+        return incomingAlarmList
     }
 
 
@@ -172,40 +187,52 @@ class NotificationsViewModel : ViewModel() {
         return res.body()!!
     }
 
-    private fun fetchAlertsDummy(): List<NotificationItem.Alert> {
+    private fun fetchAlertsDummy(): List<NotificationItem.IncomingAlarm> {
         // Dummy hardcoded list of alerts
         return listOf(
-            NotificationItem.Alert(
+            NotificationItem.IncomingAlarm(
                 alarmId = "asd",
                 routineName = "Morning Routine",
                 routineUserName = "Jorge",
                 routineUserLastName = "Gutierres",
                 routineUserEmail = "jorge@mail.com",
-                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
+                routineIsTimeBased = false,
+                routineIsLocationBased = false,
+                routineShareLocationHistory = false,
+                routineShareEvents = false,
+                alarmStatus = AlarmStatus.MANUALLY_TRIGGERED,
                 executionTime = "10:30 AM",
                 encryptedData = "encryptedData1",
                 encryptedSecretKey = "secretKey1",
                 encryptedIv = "iv1"
             ),
-            NotificationItem.Alert(
+            NotificationItem.IncomingAlarm(
                 alarmId = "asdd",
                 routineName = "Workout Routine",
                 routineUserName = "aaad",
                 routineUserLastName = "LastName",
                 routineUserEmail = "asdsadsa@mail.com",
-                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
+                routineIsTimeBased = false,
+                routineIsLocationBased = false,
+                routineShareLocationHistory = false,
+                routineShareEvents = false,
+                alarmStatus = AlarmStatus.MANUALLY_TRIGGERED,
                 executionTime = "11:30 AM",
                 encryptedData = "encryptedData2",
                 encryptedSecretKey = "secretKey2",
                 encryptedIv = "iv2"
             ),
-            NotificationItem.Alert(
+            NotificationItem.IncomingAlarm(
                 alarmId = "asddd",
                 routineName = "Evening Routine",
                 routineUserName = "UserName",
                 routineUserLastName = "LastName",
                 routineUserEmail = "email@mail.com",
-                alarmStatus = AlarmStatus.LOCATION_TRIGGERED,
+                routineIsTimeBased = false,
+                routineIsLocationBased = false,
+                routineShareLocationHistory = false,
+                routineShareEvents = false,
+                alarmStatus = AlarmStatus.TIME_TRIGGERED,
                 executionTime = "6:30 PM",
                 encryptedData = "encryptedData3",
                 encryptedSecretKey = "secretKey3",
@@ -245,43 +272,91 @@ class NotificationsViewModel : ViewModel() {
         )
     }
 
-    fun fetchLocation(alertId: String) {
-        _retrieveStatus.value = GuardyTransactionResult.Loading
+    fun fetchUserLiveData(alertId: String) {
+        Log.d("NotificationsViewModel", "fetchLocation")
+        _retrieveStatus.value = GuardyTransactionResult.Loading("Consultando datos compartidos...")
+
         viewModelScope.launch {
+            val userLiveDataRequest = UserLiveDataRequest(
+                alertId,
+                alreadyFetchedUUIDsForAlarm[alertId] ?: emptyList()
+            )
 
             val response = ServerApi.retrofitService.getAlarmUserLiveData(
                 "Bearer ${
                     TokenManager.getToken().toString()
                 }",
-                alertId
+                userLiveDataRequest
             )
 
             if (response.isSuccessful) {
                 val posts = response.body()
+                _retrieveStatus.value = GuardyTransactionResult.Loading("Desencriptando información...")
+                Thread.sleep(1000)
+
+                Log.d("NotificationsViewModel", "queried new posts amount '${posts?.size}': $posts")
 
                 val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
                 val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
 
-                // Step 1: Initialize an empty mutable list to hold the merged UserLiveData objects
-                val mergedUserDataList = mutableListOf<UserLiveData>()
+                // Step 1: Initialize a mutable list with the already fetched UserLiveData for this alarm
+                val mergedUserDataList =
+                    _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                val mergedFileDataList =
+                    _userFileData[alertId]?.value?.toMutableSet() ?: linkedSetOf()
+
 
                 // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
                 posts?.forEach { post ->
-                    val userLiveDataList =
+                    Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
+                    val userLiveDataPublication =
                         EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
-                    mergedUserDataList.addAll(userLiveDataList)
-                }
 
-                // Step 3: Sort the mergedUserDataList by timestamp
+                    Log.d(
+                        "NotificationsViewModel",
+                        "DecryptedUserLiveDataPost: $userLiveDataPublication"
+                    )
+                    mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
+
+                    // Remove deleted files from the merged set
+                    mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
+                    userLiveDataPublication.fileDataList
+                        .filter { it.fileDataCRUD == FileDataCRUD.DELETE }
+                        .forEach { fileToDelete ->
+                            mergedFileDataList.removeIf { it.fileName == fileToDelete.fileName }
+                        }
+
+                }
+                Log.d(
+                    "NotificationsViewModel",
+                    "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList"
+                )
+                Log.d(
+                    "NotificationsViewModel",
+                    "'${mergedFileDataList.size}' new mergedFileDataList: $mergedFileDataList"
+                )
+
+                // Step 3: Sort the mergedUserDataList by timestamp + the already fetched posts
                 val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
 
-                _userLiveData.value = sortedUserDataList
+                // Step 4: Update alreadyFetchedUUIDsForAlarm with the UUIDs of the posts we just fetched + the ones we already had
+                val newUUIDs = posts?.map { it.id } ?: emptyList()
+                alreadyFetchedUUIDsForAlarm.getOrPut(alertId) { mutableListOf() }.addAll(newUUIDs)
+
+                Log.d(
+                    "NotificationsViewModel",
+                    "alreadyFetchedUUIDsForAlarm :'${alreadyFetchedUUIDsForAlarm.size}'"
+                )
+
+                // Step 5: Update _userLiveData with the sortedUserDataList
+                _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList
+                _userFileData.getOrPut(alertId) { MutableLiveData() }.value =
+                    mergedFileDataList.toList()
+
                 _retrieveStatus.value = GuardyTransactionResult.Success(sortedUserDataList)
             } else {
                 _retrieveStatus.value = GuardyTransactionResult.UserError(response.message())
             }
         }
     }
-
-
 }

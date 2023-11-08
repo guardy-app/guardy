@@ -4,12 +4,12 @@
     <item
         android:id="@+id/navigation_home"
         android:icon="@drawable/ic_home_black_24dp"
-        android:title="@string/title_home" />
+        android:title="@string/title_routines" />
 
     <item
         android:id="@+id/navigation_notifications"
         android:icon="@drawable/baseline_notifications_24"
-        android:title="@string/title_notifications" />
+        android:title="@string/title_alarms" />
 
     <item
         android:id="@+id/navigation_contacts"

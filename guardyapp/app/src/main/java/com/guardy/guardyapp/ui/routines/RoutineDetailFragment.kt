@@ -33,7 +33,7 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentRoutineDetailBinding
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
@@ -49,6 +49,7 @@ import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 private const val FILE_PICKER_REQUEST_CODE = 123
+
 class RoutineDetailFragment : Fragment() {
 
     lateinit var routine: Routine
@@ -69,7 +70,7 @@ class RoutineDetailFragment : Fragment() {
     private var _binding: FragmentRoutineDetailBinding? = null
     private val binding get() = _binding!!
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -90,34 +91,40 @@ class RoutineDetailFragment : Fragment() {
                 bind(routine)
 
             } else {
-                goToAllRoutines()
+                goToHome()
             }
         }
 
-        viewModel.getRoutineSensibleData(id).asLiveData().observe(viewLifecycleOwner) { routineSensibleData ->
-            if (routineSensibleData != null) {
-                // Crear la instancia del adaptador para mostrar los archivos de la rutina
-                val adapter = routineSensibleData.files?.let { FileAdapter(it.toMutableList(),
-                    FileTypeAdapter.ALARMA_RECIBIDA, null,
-                    onExpandClicked = { fileData ->
-                        // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-                        // Realiza la lógica para expandir la imagen en pantalla completa
-                        expandImage(fileData) },
-                    onDownloadClicked = { fileData ->
-                        // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
-                        // Realiza la lógica para expandir la imagen en pantalla completa
-                        downloadButtonPressed(fileData) }) }
+        viewModel.getRoutineSensibleData(id).asLiveData()
+            .observe(viewLifecycleOwner) { routineSensibleData ->
+                if (routineSensibleData != null) {
+                    // Crear la instancia del adaptador para mostrar los archivos de la rutina
+                    val adapter = routineSensibleData.files?.let {
+                        FileAdapter(it.toMutableList(),
+                            FileTypeAdapter.ALARMA_RECIBIDA, null,
+                            onExpandClicked = { fileData ->
+                                // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                                // Realiza la lógica para expandir la imagen en pantalla completa
+                                expandImage(fileData)
+                            },
+                            onDownloadClicked = { fileData ->
+                                // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
+                                // Realiza la lógica para expandir la imagen en pantalla completa
+                                downloadButtonPressed(fileData)
+                            })
+                    }
 
-                val recyclerView = binding.recyclerView
-                recyclerView.layoutManager = LinearLayoutManager(requireContext())
-                recyclerView.adapter = adapter // Usar la instancia del adaptador
+                    val recyclerView = binding.recyclerView
+                    recyclerView.layoutManager = LinearLayoutManager(requireContext())
+                    recyclerView.adapter = adapter // Usar la instancia del adaptador
 
-                // Bindeo la info textual
-                binding.textToShareDetail.text = routineSensibleData.description
-            } else {
-                binding.textToShareDetail.text = "Error: no se pudo obtener la información de la rutina."
+                    // Bindeo la info textual
+                    binding.textToShareDetail.text = routineSensibleData.description
+                } else {
+                    binding.textToShareDetail.text =
+                        "Error: no se pudo obtener la información de la rutina."
+                }
             }
-        }
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
@@ -128,15 +135,15 @@ class RoutineDetailFragment : Fragment() {
 
     private fun bind(routine: Routine) {
         binding.apply {
-            routineNameDetail.text = routine.name
+            routineTitle.text = routine.name
 
-            if(routine.isTimeBased && routine.isLocationBased){
+            if (routine.isTimeBased && routine.isLocationBased) {
                 alarmOptionsDetail.text = "Por hora y ubicación"
-            } else if(routine.isTimeBased){
+            } else if (routine.isTimeBased) {
                 alarmOptionsDetail.text = "Por hora"
-            } else if(routine.isLocationBased){
+            } else if (routine.isLocationBased) {
                 alarmOptionsDetail.text = "Por ubicación"
-            } else{
+            } else {
                 alarmOptionsDetail.text = "Manual"
             }
 
@@ -144,11 +151,13 @@ class RoutineDetailFragment : Fragment() {
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
                     .joinToString(", ") { contact -> contact.mail }
 
-            if(!routine.isFavourite){
-                val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
+            if (!routine.isFavourite) {
+                val emptyHeartDrawable =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_empty)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
-            } else{
-                val emptyHeartDrawable = ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
+            } else {
+                val emptyHeartDrawable =
+                    ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 favoriteButton.setImageDrawable(emptyHeartDrawable)
             }
         }
@@ -190,6 +199,7 @@ class RoutineDetailFragment : Fragment() {
         // Muestra el diálogo
         dialog.show()
     }
+
     private fun downloadFile(fileData: FileData) {
         val decodedBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
         val fileName = fileData.fileName
@@ -204,7 +214,8 @@ class RoutineDetailFragment : Fragment() {
 
         if (file.exists()) {
             // Si el archivo ya existe, muestra un diálogo y no continúes con la descarga
-            guardyAlertDialog.showErrorMessage("Aviso","Ya tienes el archivo descargado en tu celular.",requireContext())
+
+            guardyAlertDialog.showErrorMessage("Aviso","Ya tenés el archivo descargado en tu celular.",requireContext())
             return
         }
 
@@ -213,10 +224,18 @@ class RoutineDetailFragment : Fragment() {
             FileOutputStream(fileWithExtension).use { fileOutputStream ->
                 fileOutputStream.write(decodedBytes)
                 fileOutputStream.close()
-                guardyAlertDialog.showErrorMessage("Aviso","Archivo descargado con éxito en la carpeta 'Descargas'.",requireContext())
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "Archivo descargado con éxito en la carpeta 'Descargas'.",
+                    requireContext()
+                )
             }
         } catch (e: IOException) {
-            guardyAlertDialog.showErrorMessage("Error","El archivo no se pudo descargar.",requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Error",
+                "El archivo no se pudo descargar.",
+                requireContext()
+            )
             e.printStackTrace()
         }
     }
@@ -237,7 +256,8 @@ class RoutineDetailFragment : Fragment() {
             if (shouldShowRequestPermissionRationale(permissions)) {
                 showPermissionExplanationDialog()
             } else {
-                requestPermissions(permissions,
+                requestPermissions(
+                    permissions,
                     FILE_PICKER_REQUEST_CODE
                 )
             }
@@ -304,7 +324,8 @@ class RoutineDetailFragment : Fragment() {
         if (routine.isTimeBased) {
             // TODO: UX. initially show time chosen in last alarm maybe?
             val c: Calendar = Calendar.getInstance()
-            val hour: Int = (c.get(Calendar.HOUR_OF_DAY) + 1) % 24  // Add 1 and take modulo 24 to handle overflow
+            val hour: Int =
+                (c.get(Calendar.HOUR_OF_DAY) + 1) % 24  // Add 1 and take modulo 24 to handle overflow
             val minute: Int = c.get(Calendar.MINUTE)
 
             val timePickerDialog = TimePickerDialog(
@@ -313,10 +334,13 @@ class RoutineDetailFragment : Fragment() {
                     // Do something with the time chosen by the user
                     Log.d("RoutineDetailFragment", "Selected Time: $selectedHour:$selectedMinute")
 
-                    val currentHour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
-                    val currentMinute = Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
+                    val currentHour = Calendar.getInstance()
+                        .get(Calendar.HOUR_OF_DAY) // Hora actual en formato de 24 horas
+                    val currentMinute =
+                        Calendar.getInstance().get(Calendar.MINUTE) // Minutos actuales
 
-                    var minutesUntilActivation = (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute)
+                    var minutesUntilActivation =
+                        (selectedHour - currentHour) * 60 + (selectedMinute - currentMinute)
 
                     // Check if the selected time is earlier than the current time
                     if (minutesUntilActivation < 0) {
@@ -331,18 +355,24 @@ class RoutineDetailFragment : Fragment() {
                 true // 24-hour time
             )
 
-            timePickerDialog.setTitle("Selecciona la hora de disparo automatico")
+            timePickerDialog.setTitle("Seleccioná la hora de disparo automatico")
             timePickerDialog.show()
 
-        }
-        else {
+        } else {
             activateAlarm(routine, 0)
         }
 
     }
 
-    private fun scheduleWarningNotification(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
-        Log.d("RoutineDetailFragment", "scheduleJob NotifyRoutineAboutToTriggerWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+    private fun scheduleWarningNotification(
+        routine: Routine,
+        alarm: Alarm,
+        minutesUntilActivation: Int
+    ) {
+        Log.d(
+            "RoutineDetailFragment",
+            "scheduleJob NotifyRoutineAboutToTriggerWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm"
+        )
 
         val data = Data.Builder()
         data.putString("alarmId", alarm.alarmId)
@@ -359,9 +389,12 @@ class RoutineDetailFragment : Fragment() {
     }
 
     private fun scheduleTrigger(routine: Routine, alarm: Alarm, minutesUntilActivation: Int) {
-        Log.d("RoutineDetailFragment", "scheduleJob TriggerTimedAlarmWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm")
+        Log.d(
+            "RoutineDetailFragment",
+            "scheduleJob TriggerTimedAlarmWorker, minutesUntilActivation: $minutesUntilActivation, alarm: $alarm"
+        )
 
-        if (minutesUntilActivation == 0){
+        if (minutesUntilActivation == 0) {
             Log.d("RoutineDetailFragment", "No need to schedule")
             return
         }
@@ -381,15 +414,13 @@ class RoutineDetailFragment : Fragment() {
     }
 
 
-
-
-    private fun activateAlarm(routine: Routine, minutesUntilActivation: Int){
+    private fun activateAlarm(routine: Routine, minutesUntilActivation: Int) {
         viewModel.activateAlarm(routine, minutesUntilActivation)
+        val spinner = binding.myLoadingSpinner
         viewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d("RoutineDetailFragment", "Success")
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} activada.",requireContext())
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
 
                     val alarm = result.data
 
@@ -401,58 +432,84 @@ class RoutineDetailFragment : Fragment() {
 
                     goToActivatedRoutine(result.data.alarmId)
                 }
+
                 is GuardyTransactionResult.Error -> {
-                    Log.d("RoutineDetailFragment", "Error")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina ${routine.name} no se pudo activar.",requireContext())
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina ${routine.name} no se pudo activar.",
+                        requireContext()
+                    )
                 }
+
                 is GuardyTransactionResult.UserError -> {
-                    Log.d("RoutineDetailFragment", "UserError")
-                    guardyAlertDialog.showErrorMessage("Error", result.reason,requireContext())
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage("Error", result.reason, requireContext())
 
                 }
-                else -> {}
+
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
             }
         }
 
     }
 
-    fun deleteRoutine(){
+    fun deleteRoutine() {
         Log.d("RoutineDetailFragment", "deleteRoutine")
         Log.d("RoutineDetailFragment", "$routine")
 
-        val routineDeleted= viewModel.dropRoutine(routine)
+        val routineDeleted = viewModel.dropRoutine(routine)
 
-        if(routineDeleted){
-            goToAllRoutines()
-            guardyAlertDialog.showErrorMessage("Aviso","La rutina fue eliminada.",requireContext())
+        if (routineDeleted) {
+            goToHome()
+            guardyAlertDialog.showErrorMessage(
+                "Aviso",
+                "La rutina fue eliminada.",
+                requireContext()
+            )
 
         } else
-            guardyAlertDialog.showErrorMessage("Aviso","La rutina no se pudo eliminar.",requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Aviso",
+                "La rutina no se pudo eliminar.",
+                requireContext()
+            )
 
 
     }
 
-    private fun goToAllRoutines(){
+    private fun goToHome() {
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)
-        navController.navigate(R.id.navigation_routines)
+        navController.navigate(R.id.navigation_home)
     }
 
-    private fun goToActivatedRoutine(alarm_id: String){
-        val action = RoutineDetailFragmentDirections.actionNavigationRoutineDetailToNavigationRoutineActivated(routine.routineId, alarm_id)
+    private fun goToActivatedRoutine(alarm_id: String) {
+        val action =
+            RoutineDetailFragmentDirections.actionNavigationRoutineDetailToNavigationRoutineActivated(
+                routine.routineId,
+                alarm_id
+            )
         findNavController().navigate(action)
     }
 
     fun favouriteRoutine() {
 
         if (!routine.isFavourite) {
-            if(viewModel.allFavouritesRoutines.value?.size!! < 6) {
+            if (viewModel.allFavouritesRoutines.value?.size!! < 3) {
                 val emptyHeartDrawable =
                     ContextCompat.getDrawable(requireContext(), R.drawable.ic_favorite_filled)
                 binding.apply { favoriteButton.setImageDrawable(emptyHeartDrawable) }
-                viewModel.addToFavorites(routine)}
-            else {
-                guardyAlertDialog.showErrorMessage("Aviso","Puedes tener solo 6 rutinas favoritas como máximo.",requireContext())
+                viewModel.addToFavorites(routine)
+            } else {
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "Puedes tener solo 3 rutinas favoritas como máximo.",
+                    requireContext()
+                )
 
             }
         } else {
@@ -463,14 +520,15 @@ class RoutineDetailFragment : Fragment() {
         }
     }
 
-    fun showSharedInformation(){
+    fun showSharedInformation() {
         binding.sharedInformationDetails.visibility = View.VISIBLE
         binding.buttonShowData.visibility = View.GONE
         binding.buttonNotShowData.visibility = View.VISIBLE
         binding.showDataImage.visibility = View.GONE
         binding.dontShowDataImage.visibility = View.VISIBLE
     }
-    fun dontShowSharedInformation(){
+
+    fun dontShowSharedInformation() {
         binding.sharedInformationDetails.visibility = View.GONE
         binding.buttonShowData.visibility = View.VISIBLE
         binding.buttonNotShowData.visibility = View.GONE

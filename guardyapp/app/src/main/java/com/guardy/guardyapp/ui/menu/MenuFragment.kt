@@ -1,7 +1,9 @@
 package com.guardy.guardyapp.ui.menu
 
 import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -20,8 +22,6 @@ class MenuFragment : Fragment() {
     private var _binding: FragmentMenuBinding? = null
     private val binding get() = _binding!!
 
-    private val viewModel: MenuViewModel by viewModels()
-
     private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
@@ -33,7 +33,6 @@ class MenuFragment : Fragment() {
         return binding.root
     }
 
-
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -41,34 +40,13 @@ class MenuFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             menuFragment = this@MenuFragment
         }
-
-        viewModel.result.observe(viewLifecycleOwner) {
-            when (it) {
-                is GuardyTransactionResult.Success -> {
-                    Toast.makeText(context, it.data, Toast.LENGTH_SHORT).show()
-                }
-
-                is GuardyTransactionResult.UserError -> {
-                    guardyAlertDialog.showErrorMessage("Error", it.reason, requireContext())
-                }
-
-                is GuardyTransactionResult.Error -> {
-                    guardyAlertDialog.showErrorMessage("Error", "No se pudo actualizar el PIN en el servidor", requireContext())
-                }
-
-                else -> {
-                    Toast.makeText(context, "Error desconocido", Toast.LENGTH_SHORT).show()
-                }
-            }
-        }
-
     }
 
     fun showLogoutDialog() {
         var alertDialog: AlertDialog?
         alertDialog = AlertDialog.Builder(context)
             .setTitle("Cerrar Sesión")
-            .setMessage("¿Estás seguro de que deseas cerrar sesión?")
+            .setMessage("¿Estás segura/a de que desea cerrar sesión?")
             .setPositiveButton("Cerrar Sesión") { dialog, _ ->
                 exitSession()
                 dialog.dismiss()
@@ -83,40 +61,6 @@ class MenuFragment : Fragment() {
         alertDialog?.show()
     }
 
-    fun changePinDialog() {
-        val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(R.layout.dialog_change_pin, null)
-        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
-        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
-
-        val alertDialog = AlertDialog.Builder(context)
-            .setTitle("Configurar PIN")
-            .setView(view)
-            .setPositiveButton("Aceptar") { dialog, _ ->
-                val pin1 = newPIN.text.toString().trim()
-                val pin2 = newPIN2.text.toString().trim()
-
-                if(!pin1.equals(pin2)){
-                    Toast.makeText(context, "Los PINs no coinciden!", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                if(pin1.length != 4){
-                    Toast.makeText(context, "El PIN debe tener 4 dígitos!", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                viewModel.updatePin(pin1)
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .create()
-
-        alertDialog.show()
-    }
-
     private fun exitSession(){
         TokenManager.saveToken("")
         //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
@@ -125,7 +69,7 @@ class MenuFragment : Fragment() {
     }
 
     private fun expiredSession(){
-        guardyAlertDialog.showErrorMessage("Error","Se ha vencido la sesión, por favor inicie sesión nuevamente", requireContext())
+        guardyAlertDialog.showErrorMessage("Error","Se te ha vencido la sesión, por favor iniciá sesión nuevamente", requireContext())
         TokenManager.saveToken("")
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)

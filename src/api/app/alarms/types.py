@@ -1,6 +1,6 @@
 import datetime
 import uuid
-
+from typing import List
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.alarm_sensible_data import AlarmSensibleData
 from pydantic import BaseModel
@@ -37,6 +37,10 @@ class IncomingAlarm(BaseModel):
     routine_user_name: str
     routine_user_last_name: str
     routine_user_email: str
+    routine_is_time_based: bool
+    routine_is_location_based: bool
+    routine_share_location_history: bool
+    routine_share_events: bool
     alarm_status: str
     execution_time: datetime.datetime
     encrypted_data: str
@@ -52,6 +56,10 @@ class IncomingAlarm(BaseModel):
             routine_user_name=alarm.routine.user.first_name,
             routine_user_last_name=alarm.routine.user.last_name,
             routine_user_email=alarm.routine.user.email,
+            routine_is_time_based=alarm.routine.is_time_based,
+            routine_is_location_based=alarm.routine.is_location_based,
+            routine_share_location_history=alarm.routine.share_location_history,
+            routine_share_events=alarm.routine.share_events,
             alarm_status=alarm.status.value,
             execution_time=alarm.execution_time,
             encrypted_data=alarm_sensible_data.encrypted_data,
@@ -74,6 +82,7 @@ class AlarmSensibleDataPost(BaseModel):
 class EncryptedUserLiveDataPost(BaseModel):
     """Input Alarm model"""
 
+    id: uuid.UUID
     friend_id: uuid.UUID
     alarm_id: uuid.UUID
 
@@ -84,3 +93,8 @@ class EncryptedUserLiveDataPost(BaseModel):
 
     class Config:
         orm_mode = True
+
+
+class UserLiveDataRequest(BaseModel):
+    alarm_id: uuid.UUID
+    ignore_uuids: List[uuid.UUID]

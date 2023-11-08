@@ -71,7 +71,7 @@ class ForbiddenPasswordFragment : Fragment() {
             Log.d("ForbiddenPasswordFragment", "saveForgotPasswordButtonPressed: $email")
         }
         else
-            binding.inputEmailForgotPwd.error = "Debes ingresar un mail válido para continuar"
+            binding.inputEmailForgotPwd.error = "Tenés que ingresar un mail válido para continuar"
 
     }
 
@@ -90,11 +90,11 @@ class ForbiddenPasswordFragment : Fragment() {
                 }
                 is GuardyTransactionResult.Error -> {
                     goToLogin()
-                    guardyAlertDialog.showErrorMessage("Error", "No se ha podido realizar la operación.",requireContext())
+                    guardyAlertDialog.showErrorMessage("Error", "Ocurrió un error, intentá de nuevo.",requireContext())
                 }
                 is GuardyTransactionResult.UserError -> {
                     goToLogin()
-                    guardyAlertDialog.showErrorMessage("Error", "No se ha podido realizar la operación.",requireContext())
+                    guardyAlertDialog.showErrorMessage("Error", "Ocurrió un error, intentá de nuevo.",requireContext())
                 }
                 else -> {}
             }

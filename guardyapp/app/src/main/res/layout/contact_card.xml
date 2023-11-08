@@ -8,7 +8,6 @@
     android:layout_height="wrap_content"
     android:layout_margin="10dp"
     android:layout_marginTop="10dp"
-    app:cardBackgroundColor="#745F9A"
     app:cardCornerRadius="8dp"
     app:cardElevation="4dp">
 
@@ -16,7 +15,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:padding="16dp"
-        android:background="@drawable/fondo_cards">
+        android:background="@drawable/fondo_contacts">
 
         <ImageView
             android:id="@+id/contactImage"
@@ -40,20 +39,8 @@
             android:layout_marginStart="5dp"
             android:layout_marginEnd="5dp"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toStartOf="@+id/goToDetailImage"
             app:layout_constraintStart_toEndOf="@+id/contactImage"
             app:layout_constraintTop_toTopOf="parent" />
-
-        <ImageView
-            android:id="@+id/goToDetailImage"
-            android:layout_width="35dp"
-            android:layout_height="35dp"
-            android:src="@drawable/baseline_arrow_forward_24"
-            android:background="@drawable/circle_background"
-            style="@style/StandardButton"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 </com.google.android.material.card.MaterialCardView>

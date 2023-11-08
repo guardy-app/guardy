@@ -1,22 +1,35 @@
 package com.guardy.guardyapp.ui.routines
 
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
+import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
+import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
+import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentRoutinePostActivatedBinding
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.GuardyAlertDialog
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 
 class RoutinePostActivatedFragment : Fragment() {
     private var _binding: FragmentRoutinePostActivatedBinding? = null
@@ -24,6 +37,7 @@ class RoutinePostActivatedFragment : Fragment() {
     lateinit var alarm: Alarm
     lateinit var routine: Routine
     private val navigationArgs: RoutinePostActivatedFragmentArgs by navArgs()
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     private val routinesViewModel: RoutinesViewModel by activityViewModels {
         RoutinesViewModelFactory(
@@ -36,12 +50,22 @@ class RoutinePostActivatedFragment : Fragment() {
         )
     }
 
+    private val serviceViewModel: ServiceViewModel by activityViewModels {
+        ServiceViewModelFactory(requireActivity().application)
+    }
+
+
     override fun onStart() {
         super.onStart()
         Log.d("RoutinePostActivatedFragment", "onStart")
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
-        ac.showNavigationOptions(false)
+        ac.dontShowBackIcon(false)
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
     }
 
     override fun onCreateView(
@@ -59,43 +83,74 @@ class RoutinePostActivatedFragment : Fragment() {
         val alarmId = navigationArgs.alarmId
         val routineId = navigationArgs.routineId
 
-        routinesViewModel.getAlarmById(alarmId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            alarm = selectedItem
-            if (alarm.isDeactivated()) {
-                val mainActivity = activity as MainActivity
-                mainActivity.stopLocationUpdates()
-                goToHome()
+        routinesViewModel.getAlarmById(alarmId).asLiveData()
+            .observe(this.viewLifecycleOwner) { selectedItem ->
+                alarm = selectedItem
+                if (alarm.isDeactivated()) {
+                    val mainActivity = activity as MainActivity
+                    mainActivity.stopFrontRunningService()
+                    goToHome()
+                }
             }
-        }
-        routinesViewModel.getRoutineById(routineId).asLiveData().observe(this.viewLifecycleOwner) { selectedItem ->
-            if (selectedItem != null) {
-                routine = selectedItem
-                bind(routine)
-                if (!routine.shareLocationHistory){
-                    binding.shareLocationHistory.visibility = View.GONE
-                }
-                binding.apply {
-                    binding.infoRoutinePostActivated.text = "Su alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
-                }
 
-                // Esto lo hago tambien en este fragment por si se mato el servicio (apagando el celu) y cuando se prende de nuevo entra directamente aca
-                startShareLiveLocation(routine, alarmId)
+        binding.sharePicturesAnswer.setOnClickListener() {
+            val action =
+                RoutinePostActivatedFragmentDirections.actionNavigationRoutinePostActivatedToRoutineActivatedFilesFragment(
+                )
+            findNavController().navigate(action)
+        }
+
+
+        serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
+            Log.d(TAG, "alreadySentFiles: $files")
+            if (files == null || files.isEmpty()) {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.GONE
+                    sharePictures.visibility = View.GONE
+                }
+                return@observe
+            } else {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.VISIBLE
+                    sharePictures.visibility = View.VISIBLE
+                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
+                }
             }
         }
+
+        routinesViewModel.getRoutineById(routineId).asLiveData()
+            .observe(this.viewLifecycleOwner) { selectedItem ->
+                if (selectedItem != null) {
+                    routine = selectedItem
+                    bind(routine)
+                    if (!routine.shareLocationHistory) {
+                        binding.shareLocationHistory.visibility = View.GONE
+                    }
+                    binding.apply {
+                        binding.infoRoutinePostActivated.text =
+                            "Tu alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
+                    }
+
+                    // Esto lo hago tambien en este fragment por si se mato el servicio (apagando el celu) y cuando se prende de nuevo entra directamente aca
+                    startShareLiveLocation(routine, alarmId)
+                }
+            }
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinePostActivatedFragment = this@RoutinePostActivatedFragment
         }
     }
+
     private fun typeOfAlarm(routine: Routine): String {
         return if (routine.isLocationBased) {
             "desvio ubicación"
-        } else if(routine.isTimeBased){
-            "automática"
+        } else if (routine.isTimeBased) {
+            "por hora"
         } else {
             "manual"
         }
     }
+
     private fun bind(routine: Routine) {
         binding.apply {
             routinePostActivated.text = routine.name
@@ -106,26 +161,115 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
-        if (routine.isLocationBased or routine.shareLocationHistory) {
+        if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
             Log.d(TAG, "Init Location on ActiveAlarm")
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
-            mainActivity.initializeLocation(alarmId)
+            mainActivity.initializeFrontRunningService(alarmId)
+            serviceViewModel.bindService(requireContext())
         }
     }
 
-    fun cancelRoutineActivated(){
-        routinesViewModel.cancelAlarm(alarm)
+    fun requestPin() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_request_pin, null)
+        val pinRequest: EditText = view.findViewById(R.id.PinEditText)
+        Log.d("RoutinePostActivatedFragment", "Peticion de pin para anual envio de informacion")
+        val alertDialog: AlertDialog = AlertDialog.Builder(context)
+            .setTitle("Ingresá tu PIN")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val enteredPin = pinRequest.text.toString().trim()
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val savedPIN = sharedPreferences.getString("pin", "")
+
+
+                if (enteredPin != savedPIN) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Pin incorrecto. Volvé a intentarlo",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+                } else{
+                    dialog.dismiss()
+                    cancelRoutineActivated()
+                }
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+        alertDialog?.show()
     }
 
-    fun goToHome(){
-        val action = RoutinePostActivatedFragmentDirections.actionRoutinePostActivatedToNavigationHome()
+    private fun cancelRoutineActivated() {
+        routinesViewModel.cancelAlarm(alarm)
+        val spinner = binding.myLoadingSpinner
+        routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
+            when (result) {
+                is GuardyTransactionResult.Success -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    Toast.makeText(
+                        requireContext(),
+                        "Rutina ${routine.name} desactivada.",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    // No need to do anything as the observer will take care of navigating to the next fragment
+                }
+
+                is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    Log.d(TAG, "Error")
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina ${routine.name} no se pudo desactivar.",
+                        requireContext()
+                    )
+                }
+
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        result.reason,
+                        requireContext()
+                    )
+                }
+
+            }
+        }
+
+    }
+
+    fun goToHome() {
+        val action =
+            RoutinePostActivatedFragmentDirections.actionRoutinePostActivatedToNavigationHome()
         findNavController().navigate(action)
     }
 
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop")
+        serviceViewModel.unbindService(requireContext())
+    }
+
+    private fun exitSession() {
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()
+        findNavController().navigate(action)
     }
 
     companion object {

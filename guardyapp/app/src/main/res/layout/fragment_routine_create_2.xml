@@ -143,7 +143,7 @@
                 android:gravity="start|center_vertical">
 
                 <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/share_location_history_switch"
+                    android:id="@+id/shareLocationHistorySwitch"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -152,11 +152,20 @@
                     android:layout_marginStart="10dp"
                     tools:ignore="UseSwitchCompatOrMaterialXml" />
                 <com.google.android.material.switchmaterial.SwitchMaterial
-                    android:id="@+id/share_events"
+                    android:id="@+id/shareEvents"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/share_events"
+                    style="@style/StandardText"
+                    android:layout_marginStart="10dp"
+                    tools:ignore="UseSwitchCompatOrMaterialXml" />
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/shareImages"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/share_images"
                     style="@style/StandardText"
                     android:layout_marginStart="10dp"
                     tools:ignore="UseSwitchCompatOrMaterialXml" />

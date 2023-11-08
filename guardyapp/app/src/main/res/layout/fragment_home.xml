@@ -1,4 +1,3 @@
-<?xml version="1.0" encoding="utf-8"?>
 <layout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -26,201 +25,94 @@
 
             <com.google.android.material.textview.MaterialTextView
                 android:id="@+id/text_Fav_Routines"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="30dp"
-                android:text="@string/text_Fav_Routines"
                 style="@style/TitleStandardText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/text_Fav_Routines"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_to_routines"
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/emptyView"
+                style="@style/HintStandardText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="195dp"
-                android:onClick="@{() -> homeFragment.goToViewAllRoutines()}"
-                android:text="@string/button_to_routines"
-                android:textAlignment="center"
-                android:layout_marginTop="15dp"
-                style="@style/StandardButton"
-                app:layout_constraintBottom_toTopOf="@+id/routineFav1"
+                android:padding="30dp"
+                android:text="@string/text_no_fav_routines"
+                android:visibility="gone"
+                app:layout_constraintBottom_toTopOf="@+id/textAllRoutines"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintStart_toStartOf="@+id/text_Fav_Routines"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <!-- Lista de contactos añadidos -->
-
-            <RelativeLayout
-                android:id="@+id/routineFav1"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                android:layout_marginStart="16dp"
-                android:layout_marginTop="15dp"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines">
-
-                <!-- Fondo de imagen -->
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/custom_square_background" />
-
-                <!-- Texto superpuesto -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slot vacio"
-                    android:textSize="18sp"
-                    style="@style/HintStandardText"
-                    android:layout_centerInParent="true" />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:id="@+id/routineFav2"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                android:layout_marginStart="16dp"
-                app:layout_constraintStart_toEndOf="@+id/routineFav1"
-                app:layout_constraintTop_toTopOf="@+id/routineFav1">
-
-                <!-- Fondo de imagen -->
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/custom_square_background" />
-
-                <!-- Texto superpuesto -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slot vacio"
-                    android:textSize="18sp"
-                    style="@style/HintStandardText"
-                    android:layout_centerInParent="true" />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:id="@+id/routineFav3"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                android:layout_marginStart="16dp"
-                app:layout_constraintStart_toEndOf="@+id/routineFav2"
-                app:layout_constraintTop_toTopOf="@+id/routineFav2">
-
-                <!-- Fondo de imagen -->
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/custom_square_background" />
-
-                <!-- Texto superpuesto -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slot vacio"
-                    android:textSize="18sp"
-                    style="@style/HintStandardText"
-                    android:layout_centerInParent="true"  />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:id="@+id/routineFav4"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                android:layout_marginTop="10dp"
-                app:layout_constraintStart_toStartOf="@+id/routineFav1"
-                app:layout_constraintTop_toBottomOf="@+id/routineFav1">
-
-                <!-- Fondo de imagen -->
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/custom_square_background" />
-
-                <!-- Texto superpuesto -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slot vacio"
-                    android:textSize="18sp"
-                    style="@style/HintStandardText"
-                    android:layout_centerInParent="true"  />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:id="@+id/routineFav5"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                app:layout_constraintStart_toEndOf="@+id/routineFav4"
-                app:layout_constraintTop_toTopOf="@+id/routineFav4"
-                android:layout_marginStart="16dp">
-
-                <!-- Fondo de imagen -->
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/custom_square_background" />
-
-                <!-- Texto superpuesto -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slot vacio"
-                    android:textSize="18sp"
-                    style="@style/HintStandardText"
-                    android:layout_centerInParent="true"  />
-            </RelativeLayout>
-
-            <RelativeLayout
-                android:id="@+id/routineFav6"
-                android:layout_width="110dp"
-                android:layout_height="110dp"
-                app:layout_constraintStart_toEndOf="@+id/routineFav5"
-                app:layout_constraintTop_toTopOf="@+id/routineFav5"
-                android:layout_marginStart="16dp">
-
-                <!-- Fondo de imagen -->
-                <ImageView
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/custom_square_background" />
-
-                <!-- Texto superpuesto -->
-                <com.google.android.material.textview.MaterialTextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Slot vacio"
-                    android:textSize="18sp"
-                    style="@style/HintStandardText"
-                    android:layout_centerInParent="true"  />
-            </RelativeLayout>
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/button_dummy"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="15dp"
-                android:backgroundTint="#745F9A"
-                android:fontFamily="@font/work_sans_medium"
-                android:text="Dummy"
-                android:onClick="@{() -> homeFragment.dummyAction()}"
-                app:layout_constraintStart_toStartOf="@+id/routineFav4"
-                app:layout_constraintTop_toBottomOf="@+id/routineFav4"/>
-
+                app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
 
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/recyclerViewFavouritesRoutines"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="11dp"
+                android:layout_height="150dp"
                 android:layout_marginTop="10dp"
                 android:nestedScrollingEnabled="false"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines"/>
+                app:layout_constraintTop_toBottomOf="@+id/text_Fav_Routines" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/textAllRoutines"
+                style="@style/TitleStandardText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/text_All_Routines"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/recyclerViewFavouritesRoutines" />
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/emptyView2"
+                style="@style/HintStandardText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:padding="30dp"
+                android:text="@string/text_no_routines"
+                android:visibility="gone"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textAllRoutines" />
+
+            <!-- Buscador -->
+            <FrameLayout
+                android:id="@+id/searchRoutinesLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:onClick="@{()-> homeFragment.expandSearchView(searchRoutinesLayout)}"
+                android:layout_marginStart="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginEnd="16dp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textAllRoutines">
+
+                <androidx.appcompat.widget.SearchView
+                    android:id="@+id/searchRoutines"
+                    style="@style/HintStandardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:actionViewClass="androidx.appcompat.widget.SearchView"
+                    app:showAsAction="ifRoom|collapseActionView" />
+
+            </FrameLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/recyclerViewAllRoutines"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:nestedScrollingEnabled="false"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/searchRoutinesLayout" />
         </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton

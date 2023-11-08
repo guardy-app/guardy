@@ -25,6 +25,7 @@ routines_table = Table(
     Column("is_location_based", Boolean, nullable=False),
     Column("is_favourite", Boolean, nullable=False),
     Column("share_location_history", Boolean, nullable=False),
+    Column("share_events", Boolean, nullable=False),
 )
 
 
@@ -40,6 +41,7 @@ class Routine(Base):  # pylint: disable=R0903
     is_location_based: bool
     is_favourite: bool
     share_location_history: bool
+    share_events: bool
 
     user: "db.models.user.User" = field(init=False)  # noqa: F811
     alarms: List["db.models.alarm.Alarm"] = field(init=False)  # noqa: F811

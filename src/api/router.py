@@ -19,6 +19,7 @@ class LoggingRouteClass(APIRoute):
         original_route_handler = super().get_route_handler()
 
         async def custom_route_handler(request: Request) -> Response:
+
             if "PYTEST_CURRENT_TEST" in os.environ:
                 api_key_id = "test_api_key_id"
                 client_ip = "test_client_ip"

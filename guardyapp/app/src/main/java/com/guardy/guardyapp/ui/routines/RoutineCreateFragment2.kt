@@ -19,17 +19,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.ProgressBar
-import androidx.activity.result.ActivityResultLauncher
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.lifecycle.Observer
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
@@ -43,12 +38,15 @@ import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 
 private const val FILE_PICKER_REQUEST_CODE = 123
-private const val MAX_FILE_SIZE_BYTES = 1024 * 1024  // 1 MB
+private const val SHARE_LIVE_PICTURES_REQUEST_CODE = 456
+private const val SHARE_EVENTS_REQUEST_CODE = 789
+private const val SHARE_LOCATION_HISTORY_REQUEST_CODE = 1234
+private const val MAX_FILE_SIZE_BYTES = 1024 * 1024 * 10 // 10 MB
 
 class RoutineCreateFragment2 : Fragment() {
     private var _binding: FragmentRoutineCreate2Binding? = null
-    private var isLocationBasedBool : Boolean = false
-    private lateinit var requestPermissionLauncher: ActivityResultLauncher<Array<String>>
+    private var isLocationBasedBool: Boolean = false
+
     // This property is only valid between onCreateView and
     // onDestroyView.
     private val binding get() = _binding!!
@@ -62,24 +60,9 @@ class RoutineCreateFragment2 : Fragment() {
     private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
 
     //Lista de archivos que vamos a querer compartir de la rutina
-    private lateinit var updatedFilesList : List<FileData>
+    private lateinit var updatedFilesList: List<FileData>
 
-    private var guardyAlertDialog : GuardyAlertDialog = GuardyAlertDialog()
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
-        requestPermissionLauncher =
-            registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { permissions ->
-                if (permissions[Manifest.permission.READ_CALL_LOG] == true) {
-                    // Permission granted
-                    binding.shareEvents.isChecked = true
-                } else {
-                    // Permission denied, uncheck the switch
-                    binding.shareEvents.isChecked = false
-                    showPermissionDeniedDialog()
-                }
-            }
-    }
+    private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -92,64 +75,57 @@ class RoutineCreateFragment2 : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        binding.shareEvents.visibility = View.GONE
 
-        viewModel.toggleStateIsLocationBased.observe(viewLifecycleOwner) { isChecked ->
-            isLocationBasedBool = isChecked
-            if (isChecked) {
-                binding.shareLocationHistorySwitch.visibility = View.GONE
-                binding.shareEvents.visibility = View.VISIBLE
-            } else {
-                binding.shareEvents.visibility = View.GONE
-            }
-        }
+        isLocationBasedBool = viewModel.partialRoutine.value?.isLocationBased ?: false
+
+        // If routine is location based, shareLocationHistorySwitch should be on
+        binding.shareLocationHistorySwitch.isChecked = isLocationBasedBool
 
         binding.shareLocationHistorySwitch.setOnCheckedChangeListener { _, isChecked ->
-            if (isChecked){
-                val permissionGranted =
-                    ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.ACCESS_FINE_LOCATION) ==
-                            PackageManager.PERMISSION_GRANTED
-                if (!permissionGranted) {
-                    androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Permiso para acceder a tu ubicacion")
-                        .setMessage("Necesitamos acceder a tu ubicacion para compartir tu ubicación en tiempo real")
-                        .setPositiveButton("Entendido") { _, _ ->
-                            requestPermissionLauncher.launch(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION))
-                        }
-                        .setNegativeButton("Cancelar") { _, _ ->
-                            binding.shareLocationHistorySwitch.isChecked = false
-                        }
-                        .show()
-                }else{
-                    viewModel.setShareLocationHistory(isChecked)
-                    binding.shareEvents.visibility = View.VISIBLE
-                }
+            if (isChecked) {
+                shareLocationHistory()
+            } else if (isLocationBasedBool) {
+                // Show error message if user tries to turn off shareLocationHistorySwitch when isLocationBasedBool is true
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "La opción de compartir historial de ubicación no puede desactivarse mientras la opción de activación por ubicación esté activa.",
+                    requireContext()
+                )
+                binding.shareLocationHistorySwitch.isChecked = true // Keep the switch on
             } else {
-                binding.shareEvents.visibility = View.GONE
+                // unchecked and isLocationBasedBool is false
+                viewModel.setShareLocationHistory(false)
             }
         }
+
+        // Switch for sharing events
         binding.shareEvents.setOnCheckedChangeListener { _, isChecked ->
+            if (!isChecked) {
+                viewModel.setShareEvents(false)
+                binding.shareImages.isChecked =
+                    false // Turn off share images if share events is turned off
+
+            } else {
+                shareEvents()
+            }
+        }
+
+        // Switch for sharing images
+        binding.shareImages.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
-                val permissionGranted =
-                    ContextCompat.checkSelfPermission(
-                        requireContext(),
-                        Manifest.permission.READ_CALL_LOG
-                    ) ==
-                            PackageManager.PERMISSION_GRANTED
-                if (!permissionGranted) {
-                    androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                        .setTitle("Permiso para acceder tus llamadas")
-                        .setMessage("Necesitamos acceder a tus llamadas para poder compartirlas en caso de disparo")
-                        .setPositiveButton("Entendido") { _, _ ->
-                            requestPermissionLauncher.launch(arrayOf(Manifest.permission.READ_CALL_LOG))
-                        }
-                        .setNegativeButton("Cancelar") { _, _ ->
-                            binding.shareEvents.isChecked = false
-                        }
-                        .show()
+                if (binding.shareEvents.isChecked) {
+                    shareLivePictures()
                 } else {
-                    viewModel.setShareEvents(isChecked)
+                    // Show error message if share images is toggled on without share events being active
+                    guardyAlertDialog.showErrorMessage(
+                        "Aviso",
+                        "Para compartir imágenes, es necesario activar el trazado de eventos.",
+                        requireContext()
+                    )
+                    binding.shareImages.isChecked = false // Keep the switch off
                 }
+            } else {
+                viewModel.setShareLivePictures(false)
             }
         }
 
@@ -167,7 +143,8 @@ class RoutineCreateFragment2 : Fragment() {
                 // Esta es la función que se ejecutará cuando se haga clic en el botón de eliminación
                 // Realiza la lógica para eliminar el archivo
                 expandImage(fileData)
-            }, null)
+            }, null
+        )
 
 
         val recyclerView = view.findViewById<RecyclerView>(binding.recyclerView.id)
@@ -185,39 +162,7 @@ class RoutineCreateFragment2 : Fragment() {
         _binding = null
     }
 
-    // Agrega esta función para expandir la imagen
-    private fun expandImage(fileData: FileData) {
-        val imageBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
-
-        // Convierte los bytes de la imagen en un bitmap
-        val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-
-        // Crear una vista de diálogo personalizada
-        val dialogView = ActivityImageDetailBinding.inflate(LayoutInflater.from(requireContext()))
-        val dialog = Dialog(requireContext())
-        dialog.setContentView(dialogView.root)
-
-        // Configura el tamaño de la ventana emergente
-        val layoutParams = WindowManager.LayoutParams()
-        layoutParams.copyFrom(dialog.window?.attributes)
-        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT  // Ajusta el ancho
-        layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT // Ajusta la altura
-        dialog.window?.attributes = layoutParams
-
-        // Configura el botón de cierre
-        dialogView.closeButton.setOnClickListener {
-            // Cierra el diálogo
-            dialog.dismiss()
-        }
-
-        // Establece la imagen en la vista de diálogo
-        dialogView.imageView.setImageBitmap(bitmap)
-
-        // Muestra el diálogo
-        dialog.show()
-    }
-
-    fun saveRoutineButtonPressed(){
+    fun saveRoutineButtonPressed() {
         val textShared = binding.infoToShare.text
         val routine = viewModel.partialRoutine.value!!
 
@@ -235,7 +180,10 @@ class RoutineCreateFragment2 : Fragment() {
     }
 
 
-    private fun createRoutineAndSensibleData(routine:Routine, routineSensibleData: RoutineSensibleData) {
+    private fun createRoutineAndSensibleData(
+        routine: Routine,
+        routineSensibleData: RoutineSensibleData
+    ) {
         viewModel.saveRoutineAndSensibleData(routine, routineSensibleData)
 
         viewModel.saveRoutineStatus.observe(viewLifecycleOwner) { result ->
@@ -244,25 +192,216 @@ class RoutineCreateFragment2 : Fragment() {
                     binding.loadingSpinner.visibility = ProgressBar.VISIBLE
                     Log.d("CreateRoutineFragment2", "Loading...")
                 }
+
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
-                    goToAllRoutines()
-                    guardyAlertDialog.showErrorMessage("Aviso", "Rutina ${routine.name} creada.",requireContext())
+                    goToHome()
+                    guardyAlertDialog.showErrorMessage(
+                        "Aviso",
+                        "Rutina ${routine.name} creada.",
+                        requireContext()
+                    )
 
                 }
+
                 is GuardyTransactionResult.Error -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
-                    Log.d("CreateRoutineFragment2", "Error creating routine: ${result.exception.message}")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())
+                    Log.d(
+                        "CreateRoutineFragment2",
+                        "Error creating routine: ${result.exception.message}"
+                    )
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina no se pudo crear.",
+                        requireContext()
+                    )
 
                 }
+
                 is GuardyTransactionResult.UserError -> TODO()
                 else -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
                     Log.d("CreateRoutineFragment2", "Unknown error creating routine")
-                    guardyAlertDialog.showErrorMessage("Error", "La rutina no se pudo crear.",requireContext())}
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        "La rutina no se pudo crear.",
+                        requireContext()
+                    )
+                }
             }
         }
+    }
+
+    fun shareLocationHistory() {
+        val permissions = arrayOf(
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+        val granted = PackageManager.PERMISSION_GRANTED
+
+        val permissionNotGranted = permissions.any {
+            ContextCompat.checkSelfPermission(requireContext(), it) != granted
+        }
+
+        if (permissionNotGranted) {
+            if (shouldShowRequestPermissionRationale(permissions)) {
+                binding.shareLocationHistorySwitch.isChecked = false
+                showPermissionExplanationDialog(
+                    permissions,
+                    SHARE_LOCATION_HISTORY_REQUEST_CODE,
+                    "Necesitamos acceder a tu ubicacion para compartir tu ubicación en tiempo real."
+                )
+            } else {
+                binding.shareLocationHistorySwitch.isChecked = false
+                requestPermissions(permissions, SHARE_LOCATION_HISTORY_REQUEST_CODE)
+            }
+        } else {
+            viewModel.setShareLocationHistory(true)
+        }
+    }
+
+    private fun shareEvents() {
+        val permissions = arrayOf(
+            Manifest.permission.READ_CALL_LOG
+        )
+        val granted = PackageManager.PERMISSION_GRANTED
+
+        val permissionNotGranted = permissions.any {
+            ContextCompat.checkSelfPermission(requireContext(), it) != granted
+        }
+
+        if (permissionNotGranted) {
+            if (shouldShowRequestPermissionRationale(permissions)) {
+                binding.shareEvents.isChecked = false
+                showPermissionExplanationDialog(
+                    permissions,
+                    SHARE_EVENTS_REQUEST_CODE,
+                    "Necesitamos acceder a tus llamadas para poder compartirlas en caso de disparo."
+                )
+            } else {
+                binding.shareEvents.isChecked = false
+                requestPermissions(permissions, SHARE_EVENTS_REQUEST_CODE)
+            }
+        } else {
+            viewModel.setShareEvents(true)
+        }
+    }
+
+    private fun shareLivePictures() {
+        val permissions = arrayOf(
+            Manifest.permission.READ_MEDIA_AUDIO,
+            Manifest.permission.READ_MEDIA_IMAGES,
+            Manifest.permission.READ_MEDIA_VIDEO
+        )
+        val granted = PackageManager.PERMISSION_GRANTED
+
+        val permissionNotGranted = permissions.any {
+            ContextCompat.checkSelfPermission(requireContext(), it) != granted
+        }
+
+        if (permissionNotGranted) {
+            if (shouldShowRequestPermissionRationale(permissions)) {
+                binding.shareImages.isChecked = false
+                showPermissionExplanationDialog(
+                    permissions,
+                    SHARE_LIVE_PICTURES_REQUEST_CODE,
+                    "Para realizar la operación necesitamos acceso a los archivos multimedia."
+                )
+            } else {
+                binding.shareImages.isChecked = false
+                requestPermissions(permissions, SHARE_LIVE_PICTURES_REQUEST_CODE)
+            }
+        } else {
+            viewModel.setShareLivePictures(true)
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        when (requestCode) {
+            FILE_PICKER_REQUEST_CODE -> {
+                if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+                    openFilePicker()
+                } else {
+                    showPermissionDeniedDialog()
+                }
+            }
+
+            SHARE_LIVE_PICTURES_REQUEST_CODE -> {
+                val allPermissionsGranted =
+                    grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+                if (allPermissionsGranted) {
+                    viewModel.setShareLivePictures(true)
+                } else {
+                    binding.shareImages.isChecked = false
+                    showPermissionDeniedDialog()
+                }
+            }
+
+            SHARE_EVENTS_REQUEST_CODE -> {
+                val allPermissionsGranted =
+                    grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+                if (allPermissionsGranted) {
+                    viewModel.setShareEvents(true)
+                } else {
+                    binding.shareEvents.isChecked = false
+                    showPermissionDeniedDialog()
+                }
+            }
+
+            SHARE_LOCATION_HISTORY_REQUEST_CODE -> {
+                val allPermissionsGranted =
+                    grantResults.all { it == PackageManager.PERMISSION_GRANTED }
+                if (allPermissionsGranted) {
+                    viewModel.setShareLocationHistory(true)
+                } else {
+                    binding.shareLocationHistorySwitch.isChecked = false
+                    showPermissionDeniedDialog()
+                }
+            }
+        }
+    }
+
+
+    private fun shouldShowRequestPermissionRationale(permissions: Array<String>): Boolean {
+        return permissions.any { shouldShowRequestPermissionRationale(it) }
+    }
+
+    private fun showPermissionExplanationDialog(
+        permissions: Array<String>,
+        requestCode: Int,
+        message: String
+    ) {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Necesitamos permisos")
+            .setMessage(message)
+            .setPositiveButton("Solicitar Permisos") { _, _ ->
+                requestPermissions(
+                    permissions,
+                    requestCode
+                )
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
+    }
+
+    private fun showPermissionDeniedDialog() {
+        AlertDialog.Builder(requireContext())
+            .setTitle("Permisos Denegados")
+            .setMessage("No se otorgaron los permisos necesarios.")
+            .setPositiveButton("Abrir Configuración") { _, _ ->
+                val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                intent.data = Uri.parse("package:" + requireContext().packageName)
+                startActivity(intent)
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .show()
     }
 
     fun attachFiles() {
@@ -279,66 +418,17 @@ class RoutineCreateFragment2 : Fragment() {
 
         if (permissionNotGranted) {
             if (shouldShowRequestPermissionRationale(permissions)) {
-                showPermissionExplanationDialog()
+                showPermissionExplanationDialog(
+                    permissions,
+                    FILE_PICKER_REQUEST_CODE,
+                    "Para realizar la operación necesitamos acceso a los archivos multimedia."
+                )
             } else {
                 requestPermissions(permissions, FILE_PICKER_REQUEST_CODE)
             }
         } else {
             openFilePicker()
         }
-    }
-
-    override fun onRequestPermissionsResult(
-        requestCode: Int, permissions: Array<out String>, grantResults: IntArray
-    ) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-
-        if (requestCode == FILE_PICKER_REQUEST_CODE) {
-            if (grantResults.isNotEmpty() && grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
-                openFilePicker()
-            } else {
-                showPermissionDeniedDialog()
-            }
-        }
-    }
-
-    private fun shouldShowRequestPermissionRationale(permissions: Array<String>): Boolean {
-        return permissions.any { shouldShowRequestPermissionRationale(it) }
-    }
-
-    private fun showPermissionExplanationDialog() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Necesitamos permisos")
-            .setMessage("Para adjuntar archivos, necesitamos acceso a archivos multimedia.")
-            .setPositiveButton("Solicitar Permisos") { _, _ ->
-                requestPermissions(
-                    arrayOf(
-                        Manifest.permission.READ_MEDIA_AUDIO,
-                        Manifest.permission.READ_MEDIA_IMAGES,
-                        Manifest.permission.READ_MEDIA_VIDEO
-                    ),
-                    FILE_PICKER_REQUEST_CODE
-                )
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
-    }
-
-    private fun showPermissionDeniedDialog() {
-        AlertDialog.Builder(requireContext())
-            .setTitle("Permisos Denegados")
-            .setMessage("No se otorgaron los permisos necesarios para adjuntar archivos.")
-            .setPositiveButton("Abrir Configuración") { _, _ ->
-                val intent = Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
-                intent.data = Uri.parse("package:" + requireContext().packageName)
-                startActivity(intent)
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .show()
     }
 
     private fun openFilePicker() {
@@ -364,13 +454,17 @@ class RoutineCreateFragment2 : Fragment() {
 
         // Verifica si el archivo ya existe en la lista
         if (fileList.none { it.fileName == fileName }) {
-            val inputStream = requireContext().contentResolver.openInputStream(fileUri)
+            val inputStream =
+                requireContext().contentResolver.openInputStream(fileUri) // TODO: chequear este warning
             if (inputStream != null) {
                 Log.d("CreateRoutineFragment2", "input stream: $inputStream")
                 val byteArray = inputStream.readBytes()
-                val fileData = FileData(fileName, Base64.encodeToString(byteArray, Base64.DEFAULT))  // Create FileData instance
+                val fileData = FileData(
+                    fileName,
+                    Base64.encodeToString(byteArray, Base64.DEFAULT)
+                )  // Create FileData instance
 
-                if(byteArray.size<MAX_FILE_SIZE_BYTES) {
+                if (byteArray.size < MAX_FILE_SIZE_BYTES) {
                     val currentData =
                         viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
                             description = "",
@@ -405,17 +499,25 @@ class RoutineCreateFragment2 : Fragment() {
                     // Notify user about successful file addition
                     guardyAlertDialog.showErrorMessage(
                         "Error",
-                        "El tamaño total permitido para adjuntar archivos es de 1MB.",
+                        "El tamaño total permitido para adjuntar archivos es de 10MB.",
                         requireContext()
                     )
                 }
             } else {
                 // Handle case where InputStream could not be obtained
-                guardyAlertDialog.showErrorMessage("Aviso", "El archivo no se pudo guardar", requireContext())
+                guardyAlertDialog.showErrorMessage(
+                    "Aviso",
+                    "El archivo no se pudo guardar",
+                    requireContext()
+                )
             }
         } else {
             // Muestra un diálogo al usuario si el archivo ya existe
-            guardyAlertDialog.showErrorMessage("Aviso", "Ya has agregado este archivo.", requireContext())
+            guardyAlertDialog.showErrorMessage(
+                "Aviso",
+                "Ya has agregado este archivo.",
+                requireContext()
+            )
         }
     }
 
@@ -430,6 +532,38 @@ class RoutineCreateFragment2 : Fragment() {
             val updatedSensibleData = sensibleData.copy(files = updatedFilesList)
             viewModel.partialRoutineSensibleData.value = updatedSensibleData
         }
+    }
+
+    // Agrega esta función para expandir la imagen
+    private fun expandImage(fileData: FileData) {
+        val imageBytes = Base64.decode(fileData.fileBytesBase64, Base64.DEFAULT)
+
+        // Convierte los bytes de la imagen en un bitmap
+        val bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+
+        // Crear una vista de diálogo personalizada
+        val dialogView = ActivityImageDetailBinding.inflate(LayoutInflater.from(requireContext()))
+        val dialog = Dialog(requireContext())
+        dialog.setContentView(dialogView.root)
+
+        // Configura el tamaño de la ventana emergente
+        val layoutParams = WindowManager.LayoutParams()
+        layoutParams.copyFrom(dialog.window?.attributes)
+        layoutParams.width = WindowManager.LayoutParams.MATCH_PARENT  // Ajusta el ancho
+        layoutParams.height = WindowManager.LayoutParams.MATCH_PARENT // Ajusta la altura
+        dialog.window?.attributes = layoutParams
+
+        // Configura el botón de cierre
+        dialogView.closeButton.setOnClickListener {
+            // Cierra el diálogo
+            dialog.dismiss()
+        }
+
+        // Establece la imagen en la vista de diálogo
+        dialogView.imageView.setImageBitmap(bitmap)
+
+        // Muestra el diálogo
+        dialog.show()
     }
 
     @SuppressLint("Range")
@@ -453,25 +587,41 @@ class RoutineCreateFragment2 : Fragment() {
         return result ?: "unknown"
     }
 
-    fun onInfoConfigImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "En este apartado te damos la posibilidad de configurar parámetros extras.",requireContext())
-    }
-    fun onInfoEvents(){
-        guardyAlertDialog.showErrorMessage("Información", "Los eventos son todas las interacciones que tiene tu celular, como llamadas entrantes, porcentaje de bateria, conexiones wifi, etc",requireContext())
-    }
-
-    fun onInfoMultimImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "Espacio máximo permitido para adjuntar archivos: 1MB",requireContext())
+    fun onInfoConfigImageClicked() {
+        guardyAlertDialog.showErrorMessage(
+            "Información",
+            "En este apartado te damos la posibilidad de configurar parámetros extras.",
+            requireContext()
+        )
     }
 
-    private fun goToAllRoutines(){
+
+    fun onInfoEvents() {
+        guardyAlertDialog.showErrorMessage(
+            "Información",
+            "Los eventos son todas las interacciones que tiene tu celular, como llamadas entrantes, porcentaje de bateria, conexiones wifi, etc",
+            requireContext()
+        )
+    }
+
+
+    fun onInfoMultimImageClicked() {
+        guardyAlertDialog.showErrorMessage(
+            "Información",
+            "Espacio máximo permitido para adjuntar archivos: 10MB",
+            requireContext()
+        )
+    }
+
+    private fun goToHome() {
         val navController = findNavController()
         navController.popBackStack(navController.graph.startDestinationId, false)
-        navController.navigate(R.id.navigation_routines)
+        navController.navigate(R.id.navigation_home)
     }
 
-    fun returnToRoutineCreateFragment1(){
+    fun returnToRoutineCreateFragment1() {
         viewModel.deletePartialRoutine()
+        _binding = null
         findNavController().navigateUp()
     }
 

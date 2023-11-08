@@ -120,6 +120,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val requestCode = 0
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            putExtra("screen_to_open", "notifications") // Add this line
         }
 
         val pendingIntentFlags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT

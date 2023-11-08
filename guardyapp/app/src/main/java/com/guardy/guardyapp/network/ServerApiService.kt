@@ -11,11 +11,12 @@ import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.forbiddenPassword.CreateResetPasswordRequest
 import com.guardy.guardyapp.network.forbiddenPassword.UpdatePasswordRequest
 import com.guardy.guardyapp.network.login.LoginResponse
-import com.guardy.guardyapp.network.routines.ActiveRoutineRequest
-import com.guardy.guardyapp.network.routines.AlarmSensibleDataPost
+import com.guardy.guardyapp.network.alarms.ActiveRoutineRequest
+import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
-import com.guardy.guardyapp.network.routines.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.UserLiveDataRequest
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest
@@ -167,7 +168,7 @@ interface ServerApiService {
     @GET("alarms/incoming/")
     suspend fun getIncomingAlarms(
         @Header("Authorization") authorization: String
-    ): Response<List<NotificationItem.Alert>>
+    ): Response<List<NotificationItem.IncomingAlarm>>
 
 
     /**
@@ -292,10 +293,10 @@ interface ServerApiService {
         @Body alarmSensibleDataPost: AlarmSensibleDataPost
     ): Response<StateRoutineResponse>
 
-    @GET("alarms/user-live-data/{alert_id}")
+    @POST("alarms/user-live-data/query/")
     suspend fun getAlarmUserLiveData(
         @Header("Authorization") authorization: String,
-        @Path("alert_id") alertId: String
+        @Body userLiveDataRequest: UserLiveDataRequest
     ): Response<List<EncryptedUserLiveDataPost>>
 
     @POST("alarms/user-live-data/")

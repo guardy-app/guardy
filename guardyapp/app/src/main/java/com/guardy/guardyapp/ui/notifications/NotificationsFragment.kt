@@ -1,5 +1,7 @@
 package com.guardy.guardyapp.ui.notifications
 
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -8,6 +10,7 @@ import android.view.MenuInflater
 import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.fragment.app.Fragment
@@ -21,9 +24,13 @@ import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.home.HomeFragmentDirections
+import com.guardy.guardyapp.ui.menu.SendSuggestionDialog
+import com.guardy.guardyapp.ui.menu.SubtleNotificationDialog
 import kotlinx.coroutines.launch
 
 class NotificationsFragment : Fragment() {
@@ -62,10 +69,28 @@ class NotificationsFragment : Fragment() {
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         return when (item.itemId) {
-            R.id.action_menu -> {
+            R.id.action_logout -> {
                 // Maneja la selección del ícono de configuración aquí
                 // Puedes abrir la pantalla de configuración u realizar otra acción
-                goToMenu()
+                showLogoutDialog()
+                true
+            }
+            R.id.action_change_pin -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                changePinDialog()
+                true
+            }
+            R.id.action_send_suggestion -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSendSuggestion()
+                true
+            }
+            R.id.action_subtle_notification -> {
+                // Maneja la selección del ícono de configuración aquí
+                // Puedes abrir la pantalla de configuración u realizar otra acción
+                goToSubtleNotification()
                 true
             }
             else -> super.onOptionsItemSelected(item)
@@ -98,7 +123,6 @@ class NotificationsFragment : Fragment() {
                     contactsViewModel.acceptContact(friendRequest)
                     // Fetch notifications again to update the UI
                     notificationsViewModel.fetchNotifications()
-                    contactsViewModel.loadContacts()
                 }
             },
 
@@ -108,7 +132,6 @@ class NotificationsFragment : Fragment() {
                     contactsViewModel.declineContact(friendRequest)
                     // Fetch notifications again to update the UI
                     notificationsViewModel.fetchNotifications()
-                    contactsViewModel.loadContacts()
                 }
             }
         )
@@ -177,9 +200,80 @@ class NotificationsFragment : Fragment() {
         notificationsViewModel.fetchNotifications()
     }
 
-    fun goToMenu(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_notifications_to_navigation_menu)
+
+    fun changePinDialog() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_change_pin, null)
+        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
+        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
+
+        val alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cambiar PIN")
+            .setMessage("Ingrese un pin de 4 dígitos")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val pin1 = newPIN.text.toString().trim()
+                val pin2 = newPIN2.text.toString().trim()
+
+                if (pin1 != pin2) {
+                    Toast.makeText(context, "Los PINs no coinciden, intente de nuevo.", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                if (pin1.length != 4) {
+                    Toast.makeText(context, "El PIN debe tener 4 dígitos.", Toast.LENGTH_SHORT)
+                        .show()
+                    return@setPositiveButton
+                }
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val editor = sharedPreferences?.edit()
+                editor?.putString("pin", pin1)
+                editor?.apply()
+                dialog.dismiss()
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+
+        alertDialog.show()
+    }
+
+    fun showLogoutDialog() {
+        var alertDialog: AlertDialog?
+        alertDialog = AlertDialog.Builder(context)
+            .setTitle("Cerrar Sesión")
+            .setMessage("¿Estás seguro de que deseas cerrar sesión?")
+            .setPositiveButton("Cerrar Sesión") { dialog, _ ->
+                exitSession()
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+                alertDialog = null // Destruye el diálogo después de aceptar
+            }
+            .create()
+
+        alertDialog?.show()
+    }
+
+    private fun exitSession(){
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        val action = NotificationsFragmentDirections.actionNavigationNotificationsToNavigationLogin()
+        findNavController().navigate(action)
+    }
+
+    fun goToSendSuggestion() {
+        val sendSuggestionDialog = SendSuggestionDialog()
+        sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
+    }
+
+    fun goToSubtleNotification() {
+        val subtleNotificationDialog = SubtleNotificationDialog()
+        subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
     }
 
 }

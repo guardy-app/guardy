@@ -20,14 +20,21 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.setupActionBarWithNavController
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.ActivityMainBinding
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.maps.LocationService
+import com.guardy.guardyapp.ui.routines.RoutinesViewModel
+import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
+
 
 
 class MainActivity : AppCompatActivity() {
@@ -62,8 +69,12 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
-    }
 
+        handleIntent(intent)
+        loadContacts()
+        loadRoutines()
+
+    }
 
 
     override fun onBackPressed() {
@@ -77,6 +88,34 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private fun isLoggedIn(): Boolean {
+        return TokenManager.tokenIsValid()
+    }
+
+    private fun loadContacts() {
+        if (!isLoggedIn()) {
+            return
+        }
+        val contactsViewModelFactory = ContactsViewModelFactory(
+            (this.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+        val contactsViewModel =
+            ViewModelProvider(this, contactsViewModelFactory)[ContactsViewModel::class.java]
+        // Llamar a un método en el ViewModel
+        contactsViewModel.loadContacts()
+    }
+
+    private fun loadRoutines(){
+        if (!isLoggedIn()) {
+            return
+        }
+        val routinesViewModelFactory = RoutinesViewModelFactory(
+            (this.application as DbApplication).guardyRoomDatabase.routineDao()
+        )
+        val routinesViewModel = ViewModelProvider(this, routinesViewModelFactory)[RoutinesViewModel::class.java]
+        // Llamar a un método en el ViewModel
+        routinesViewModel.loadRoutines()
+    }
 
     private fun createNotificationChannelSelfAlarm() {
         val notificationManager = getSystemService(NotificationManager::class.java)
@@ -105,13 +144,13 @@ class MainActivity : AppCompatActivity() {
         notificationManager.createNotificationChannel(channel)
     }
 
-    fun initializeLocation(alarmId: String) {
-        Log.d(LocationService.TAG, "MainActivity -> initializeLocation")
+    fun initializeFrontRunningService(alarmId: String) {
+        Log.d(LocationService.TAG, "MainActivity -> initializeFrontRunningService")
 
         if (isServiceRunning()) {
             Log.d(
                 LocationService.TAG,
-                "MainActivity -> initializeLocation -> service is already running"
+                "MainActivity -> initializeFrontRunningService -> service is already running"
             )
             return
         }
@@ -123,7 +162,7 @@ class MainActivity : AppCompatActivity() {
         ) {
             Log.d(
                 LocationService.TAG,
-                "MainActivity -> initializeLocation -> Location permission not granted"
+                "MainActivity -> initializeFrontRunningService -> Location permission not granted"
             )
             Toast.makeText(
                 this,
@@ -133,7 +172,10 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        Log.d(LocationService.TAG, "MainActivity -> initializeLocation -> Starting service")
+        Log.d(
+            LocationService.TAG,
+            "MainActivity -> initializeFrontRunningService -> Starting service"
+        )
         Intent(applicationContext, LocationService::class.java).putExtra("alarmId", alarmId).apply {
             action = LocationService.ACTION_START
             startService(this)
@@ -141,18 +183,18 @@ class MainActivity : AppCompatActivity() {
 
     }
 
-    fun stopLocationUpdates() {
-        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates")
+    fun stopFrontRunningService() {
+        Log.d(LocationService.TAG, "MainActivity -> stopFrontRunningService")
 
         if (!isServiceRunning()) {
             Log.d(
                 LocationService.TAG,
-                "MainActivity -> stopLocationUpdates -> service is not running"
+                "MainActivity -> stopFrontRunningService -> service is not running"
             )
             return
         }
 
-        Log.d(LocationService.TAG, "MainActivity -> stopLocationUpdates -> Stopping service")
+        Log.d(LocationService.TAG, "MainActivity -> stopFrontRunningService -> Stopping service")
         Intent(applicationContext, LocationService::class.java).apply {
             action = LocationService.ACTION_STOP
             startService(this)
@@ -204,6 +246,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // Handle intent when activity receives a new Intent
+        handleIntent(intent)
+    }
+
     /**
      * If a notification message is tapped, any data accompanying the notification
      * message is available in the intent extras. In this sample the launcher
@@ -214,14 +262,32 @@ class MainActivity : AppCompatActivity() {
      *
      * Handle possible data accompanying notification message.
      */
-    private fun handleIntentExtras() {
-        intent.extras?.let {
-            for (key in it.keySet()) {
-                val value = intent.extras?.getString(key)
-                Log.d(TAG, "Key: $key Value: $value")
+    private fun handleIntent(intent: Intent?) {
+        // The 'intent' parameter is the Intent that started the activity.
+        // You check if this intent has extras that you're interested in.
+        intent?.extras?.let { extras ->
+            // For example, check if there's a string extra with key "screen_to_open".
+            val screenId = extras.getString("screen_to_open")
+            screenId?.let {
+                // If the extra exists, use it to navigate to a specific screen.
+                navigateToScreen(it)
             }
         }
     }
+
+    private fun navigateToScreen(screenId: String?) {
+        if(!isLoggedIn()){
+            return
+        }
+        when (screenId) {
+            "notifications" -> {
+                navController.navigate(R.id.navigation_notifications)
+            }
+            // Add additional cases for other screens
+        }
+    }
+
+
 
     private fun createNotificationChannel() {
         // TODO: me estoy basando en https://github.com/firebase/quickstart-android
@@ -293,6 +359,8 @@ class MainActivity : AppCompatActivity() {
                 R.id.navigation_home,
                 R.id.navigation_notifications,
                 R.id.navigation_contacts,
+                R.id.navigation_routine_activated,
+                R.id.navigation_routine_post_activated
             )
         )
 
@@ -303,7 +371,9 @@ class MainActivity : AppCompatActivity() {
             val shouldShowNavBar = destination.id in setOf(
                 R.id.navigation_home,
                 R.id.navigation_notifications,
-                R.id.navigation_contacts
+                R.id.navigation_contacts,
+                R.id.navigation_routine_activated,
+                R.id.navigation_routine_post_activated
             )
             if (shouldShowNavBar) {
                 navView.visibility = View.VISIBLE

@@ -74,7 +74,7 @@ class DoubleFactorFragment : Fragment() {
             viewModel.setUserCode(code)
             goToChangePassword()
         } else {
-            binding.inputVerification.error = "Por favor ingrese un código."
+            binding.inputVerification.error = "Por favor ingresá un código."
         }
     }
 

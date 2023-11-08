@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
-import com.guardy.guardyapp.model.Alarm
+import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.RoutineWithContacts
@@ -40,6 +40,9 @@ interface RoutineDao {
 
     @Query("SELECT * from routine_sensible_data JOIN alarms ON routine_sensible_data.routine_id = alarms.routine_id WHERE alarms.alarm_id = :alarmId")
     fun getRoutineSensibleDataForAlarm(alarmId: String): Flow<RoutineSensibleData>
+
+    @Query("SELECT * from routines JOIN alarms ON routines.routine_id = alarms.routine_id WHERE alarms.alarm_id = :alarmId")
+    fun getRoutineFromAlarmId(alarmId: String): Flow<Routine>
 
     @Insert
     suspend fun insert(routine: Routine)

@@ -1,9 +1,10 @@
-package com.guardy.guardyapp.model
+package com.guardy.guardyapp.model.active_routine
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
+import com.guardy.guardyapp.model.Routine
 import com.squareup.moshi.Json
 
 @Entity(

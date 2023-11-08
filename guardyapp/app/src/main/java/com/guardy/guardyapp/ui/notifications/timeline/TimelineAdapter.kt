@@ -8,9 +8,10 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.guardy.guardyapp.R
-import com.guardy.guardyapp.model.EVENT
-import com.guardy.guardyapp.model.UserLiveData
-import com.guardy.guardyapp.model.UserLiveDataEvent
+import com.guardy.guardyapp.model.active_routine.EVENT
+import com.guardy.guardyapp.model.active_routine.INVALID_LOCATION_VALUE
+import com.guardy.guardyapp.model.active_routine.UserLiveData
+import com.guardy.guardyapp.model.active_routine.UserLiveDataEvent
 import java.text.SimpleDateFormat
 import java.util.Locale
 
@@ -41,18 +42,36 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
         val currentItem = timelineData[position]
         holder.timeText.text = formatTimestamp(currentItem.timestamp)
 
-        val event = currentItem.event!! // I can assume there is an event because I'm filtering the list before
-        when(event.type){
+        val event = currentItem.event
+        when(event?.type){
             EVENT.WIFI -> showWifiEvent(event, holder)
             EVENT.INTERNET_CONNECTION -> showInternetConnectionEvent(event, holder)
             EVENT.BATTERY_CHARGING -> showBatteryChargingEvent(event, holder)
             EVENT.CALL -> showCallEvent(event, holder)
             EVENT.SCREEN -> showScreenEvent(event, holder)
             EVENT.ROUTINE -> showRoutineEvent(event, holder)
+            EVENT.PHOTO -> showPhotoEvent(event, holder)
+            else -> {}
         }
 
-        holder.locationEventText.text = "Lat: ${currentItem.latitude} Long: ${currentItem.longitude}"
-        holder.batteryEventText.text = "Bateria restante: ${currentItem.batteryPercentage}%"
+        // If location is invalid, hide location event
+        if (currentItem.latitude == INVALID_LOCATION_VALUE || currentItem.longitude == INVALID_LOCATION_VALUE) {
+            holder.locationEventLayout.visibility = View.GONE
+        } else {
+            holder.locationEventLayout.visibility = View.VISIBLE
+            holder.locationEventText.text = "Lat: ${currentItem.latitude} Long: ${currentItem.longitude}"
+        }
+
+        // If battery percentage is same as previous, hide battery event.
+        // Show event if 0 position
+        if (currentItem.event?.type == EVENT.BATTERY_CHARGING) {
+            holder.batteryEventLayout.visibility = View.GONE
+        } else if (position == 0 || currentItem.batteryPercentage != timelineData[position - 1].batteryPercentage) {
+            holder.batteryEventLayout.visibility = View.VISIBLE
+            holder.batteryEventText.text = "Bateria: ${currentItem.batteryPercentage}%"
+        } else {
+            holder.batteryEventLayout.visibility = View.GONE
+        }
 
         // Set battery icon based on battery percentage
         val batteryIconResource = when {
@@ -65,6 +84,13 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
             else -> R.drawable.baseline_battery_0_bar_24
         }
         holder.batteryEventIcon.setImageResource(batteryIconResource)
+
+    }
+
+    private fun showPhotoEvent(event: UserLiveDataEvent, holder: TimelineViewHolder) {
+        holder.actualEventLayout.visibility = View.VISIBLE
+        holder.actualEventText.text = "Nueva imagen capturada"
+        holder.actualEventIcon.setImageResource(R.drawable.baseline_photo_camera_24)
 
     }
 

@@ -1,15 +1,21 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.animation.AnimatorInflater
+import android.app.AlertDialog
+import android.content.Context
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -17,14 +23,17 @@ import androidx.lifecycle.asLiveData
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentRoutineActivatedBinding
-import com.guardy.guardyapp.model.Alarm
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.model.active_routine.Alarm
+import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 
 
 private const val TAG = "RoutineActivatedFragment"
@@ -43,16 +52,35 @@ class RoutineActivatedFragment : Fragment() {
             (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
+
+    private val serviceViewModel: ServiceViewModel by activityViewModels {
+        ServiceViewModelFactory(requireActivity().application)
+    }
+
+
     private var countdownTimer: CountDownTimer? = null
 
     private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
+
 
     override fun onStart() {
         super.onStart()
         Log.d(TAG, "onStart")
         // Desactivar barra de navegación y boton de atras
         val ac = activity as MainActivity
-        ac.showNavigationOptions(false)
+        ac.dontShowBackIcon(false)
+
+    }
+
+    override fun onStop() {
+        super.onStop()
+        Log.d(TAG, "onStop")
+        serviceViewModel.unbindService(requireContext())
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enterTransition = MaterialSharedAxis(MaterialSharedAxis.X, true)
     }
 
     override fun onCreateView(
@@ -115,11 +143,52 @@ class RoutineActivatedFragment : Fragment() {
 
                 if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
-                    mainActivity.stopLocationUpdates()
+                    mainActivity.stopFrontRunningService()
                     goToHome()
                 }
 
             }
+
+        binding.sharePicturesAnswer.setOnClickListener() {
+            val action =
+                RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutineActivatedFilesFragment(
+                )
+            findNavController().navigate(action)
+        }
+
+
+        serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
+            Log.d(TAG, "alreadySentFiles: $files")
+            if (files == null || files.isEmpty()) {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.GONE
+                    sharePictures.visibility = View.GONE
+
+                    // set shareCurrentLocationAnswer to layout_marginBottom 10dp
+                    // sharePicturesAnswer is gone, so we can use its layout_marginBottom
+                    val params =
+                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
+                    params.setMargins(0, 0, 0, 10)
+                    shareCurrentLocationAnswer.layoutParams = params
+                }
+                return@observe
+            } else {
+                binding.apply {
+                    sharePicturesAnswer.visibility = View.VISIBLE
+                    sharePictures.visibility = View.VISIBLE
+                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
+
+                    // set shareCurrentLocationAnswer to layout_marginBottom 0dp
+                    // sharePicturesAnswer is visible, so we can use its layout_marginBottom
+                    val params =
+                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
+                    params.setMargins(0, 0, 0, 0)
+                    shareCurrentLocationAnswer.layoutParams = params
+
+                }
+            }
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
@@ -149,6 +218,9 @@ class RoutineActivatedFragment : Fragment() {
 
                         override fun onFinish() {
                             if (isButtonPressed) {  // Only trigger if the button is still being pressed after 3 seconds
+                                buttonTriggerAlarm.animate().cancel()
+                                buttonTriggerAlarm.text = "Activando"
+
                                 triggerAlarm()
                             }
                         }
@@ -172,11 +244,12 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
-        if (routine.isLocationBased or routine.shareLocationHistory) {
+        if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
             Log.d(TAG, "Init Location on ActiveAlarm")
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
-            mainActivity.initializeLocation(alarmId)
+            mainActivity.initializeFrontRunningService(alarmId)
+            serviceViewModel.bindService(requireContext())
         }
     }
 
@@ -272,15 +345,13 @@ class RoutineActivatedFragment : Fragment() {
         _binding = null
     }
 
-    fun deactivedAlarm() {
-        //ac?.stopLocationUpdates()
-        //LocationService.ACTION_STOP
+    private fun deactivateAlarm() {
         routinesViewModel.cancelAlarm(alarm)
-
+        val spinner = binding.myLoadingSpinner
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d(TAG, "Success")
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Rutina ${routine.name} desactivada.",
@@ -290,6 +361,7 @@ class RoutineActivatedFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     Log.d(TAG, "Error")
                     guardyAlertDialog.showErrorMessage(
                         "Error",
@@ -298,21 +370,68 @@ class RoutineActivatedFragment : Fragment() {
                     )
                 }
 
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
 
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        result.reason,
+                        requireContext()
+                    )
+                }
 
-                else -> {}
             }
         }
     }
+
+    fun requestPin() {
+        val inflater = LayoutInflater.from(context)
+        val view = inflater.inflate(R.layout.dialog_request_pin, null)
+        val pinRequest: EditText = view.findViewById(R.id.PinEditText)
+        Log.d("RoutineActivatedFragment", "Peticion de pin para desactivar rutina")
+        val alertDialog: AlertDialog = AlertDialog.Builder(context)
+            .setTitle("Ingresá tu PIN")
+            .setView(view)
+            .setPositiveButton("Aceptar") { dialog, _ ->
+                val enteredPin = pinRequest.text.toString().trim()
+                val sharedPreferences =
+                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
+                val savedPIN = sharedPreferences.getString("pin", "")
+
+                if (enteredPin != savedPIN) {
+                    Toast.makeText(
+                        requireContext(),
+                        "Pin incorrecto. Vuelva a intentarlo",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    return@setPositiveButton
+
+                } else {
+                    dialog.dismiss()
+                    deactivateAlarm()
+                }
+            }
+            .setNegativeButton("Cancelar") { dialog, _ ->
+                dialog.dismiss()
+            }
+            .create()
+        alertDialog?.show()
+    }
+
 
     fun triggerAlarm() {
 
         routinesViewModel.triggerAlarm(alarm)
 
+        val spinner = binding.myLoadingSpinner
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d(TAG, "Success")
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Rutina ${routine.name} disparada.",
@@ -322,6 +441,7 @@ class RoutineActivatedFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.Error -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
                     Log.d(TAG, "Error")
                     guardyAlertDialog.showErrorMessage(
                         "Error",
@@ -330,7 +450,20 @@ class RoutineActivatedFragment : Fragment() {
                     )
                 }
 
-                else -> {}
+                is GuardyTransactionResult.Loading -> {
+                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
+                    spinner.loadingTextView.text = result.description
+                }
+
+                is GuardyTransactionResult.UserError -> {
+                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    guardyAlertDialog.showErrorMessage(
+                        "Error",
+                        result.reason,
+                        requireContext()
+                    )
+                }
+
             }
         }
     }
@@ -349,6 +482,13 @@ class RoutineActivatedFragment : Fragment() {
                 alarm.alarmId,
                 routine.routineId
             )
+        findNavController().navigate(action)
+    }
+
+    private fun exitSession() {
+        TokenManager.saveToken("")
+        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
+        val action = HomeFragmentDirections.actionNavigationHomeToNavigationLogin()
         findNavController().navigate(action)
     }
 
