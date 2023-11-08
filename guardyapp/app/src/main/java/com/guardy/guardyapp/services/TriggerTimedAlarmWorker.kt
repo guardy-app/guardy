@@ -49,7 +49,7 @@ class TriggerTimedAlarmWorker(appContext: Context, workerParams: WorkerParameter
     private fun sendNotification(routineName: String?) {
         val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.logo_guardy)  // TODO maybe replace for a better icon
+            .setSmallIcon(R.drawable.logos_guardy_definitivos_12)
             .setContentTitle("Aviso")
             .setContentText("La rutina $routineName se ha disparado automáticamente por llegar a la hora indicada")
             .setPriority(NotificationCompat.PRIORITY_HIGH)
