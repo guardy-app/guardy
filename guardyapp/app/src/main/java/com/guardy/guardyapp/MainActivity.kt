@@ -282,7 +282,9 @@ class MainActivity : AppCompatActivity() {
         when (screenId) {
             "notifications" -> {
                 navController.navigate(R.id.navigation_notifications)
+                binding.navView.selectedItemId = R.id.navigation_notifications
             }
+
             // Add additional cases for other screens
         }
     }
