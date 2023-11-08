@@ -1,7 +1,6 @@
 package com.guardy.guardyapp.ui.notifications
 
 import android.app.AlertDialog
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -19,7 +18,6 @@ import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.transition.MaterialFadeThrough
-import com.google.android.material.transition.MaterialSharedAxis
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
@@ -28,7 +26,6 @@ import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.databinding.FragmentNotificationsBinding
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
-import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 import com.guardy.guardyapp.ui.menu.SendSuggestionDialog
 import com.guardy.guardyapp.ui.menu.SubtleNotificationDialog
 import kotlinx.coroutines.launch
@@ -208,7 +205,7 @@ class NotificationsFragment : Fragment() {
         val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
 
         val alertDialog = AlertDialog.Builder(context)
-            .setTitle("Cambiar PIN")
+            .setTitle("Configurar PIN")
             .setMessage("Ingrese un pin de 4 dígitos")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
@@ -225,11 +222,7 @@ class NotificationsFragment : Fragment() {
                         .show()
                     return@setPositiveButton
                 }
-                val sharedPreferences =
-                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val editor = sharedPreferences?.edit()
-                editor?.putString("pin", pin1)
-                editor?.apply()
+                TokenManager.setPin(pin1)
                 dialog.dismiss()
             }
             .setNegativeButton("Cancelar") { dialog, _ ->

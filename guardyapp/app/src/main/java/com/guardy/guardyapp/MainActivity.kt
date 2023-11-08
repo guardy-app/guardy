@@ -265,24 +265,25 @@ class MainActivity : AppCompatActivity() {
     private fun handleIntent(intent: Intent?) {
         // The 'intent' parameter is the Intent that started the activity.
         // You check if this intent has extras that you're interested in.
-        intent?.extras?.let { extras ->
-            // For example, check if there's a string extra with key "screen_to_open".
-            val screenId = extras.getString("screen_to_open")
-            screenId?.let {
-                // If the extra exists, use it to navigate to a specific screen.
-                navigateToScreen(it)
-            }
+        Log.d(TAG, "handleIntent: $intent")
+        val action = intent?.action
+        Log.d(TAG, "handleIntent: $action")
+        if (action == "OPEN_NOTIFICATIONS") {
+            navigateToScreen("notifications")
         }
     }
 
     private fun navigateToScreen(screenId: String?) {
+        Log.d(TAG, "navigateToScreen: $screenId")
         if(!isLoggedIn()){
             return
         }
         when (screenId) {
             "notifications" -> {
                 navController.navigate(R.id.navigation_notifications)
+                binding.navView.selectedItemId = R.id.navigation_notifications
             }
+
             // Add additional cases for other screens
         }
     }

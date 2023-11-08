@@ -1,7 +1,6 @@
 package com.guardy.guardyapp.ui.contacts
 
 import android.app.AlertDialog
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -18,7 +17,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.transition.MaterialFadeThrough
 import com.guardy.guardyapp.MainActivity
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.DbApplication
@@ -221,7 +219,7 @@ class ContactsFragment : Fragment() {
         val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
 
         val alertDialog = AlertDialog.Builder(context)
-            .setTitle("Cambiar PIN")
+            .setTitle("Configurar PIN")
             .setMessage("Ingrese un pin de 4 dígitos")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
@@ -238,11 +236,7 @@ class ContactsFragment : Fragment() {
                         .show()
                     return@setPositiveButton
                 }
-                val sharedPreferences =
-                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val editor = sharedPreferences?.edit()
-                editor?.putString("pin", pin1)
-                editor?.apply()
+                TokenManager.setPin(pin1)
                 dialog.dismiss()
             }
             .setNegativeButton("Cancelar") { dialog, _ ->

@@ -257,46 +257,5 @@ Para cualquier consulta o inquietud relacionada con estos términos, por favor c
             viewModel.signUp(name, lastName, bornDate, mail, password)
     }
 
-    fun changePinDialog() {
-        val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(R.layout.dialog_change_pin, null)
-        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
-        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
-
-        val alertDialog = AlertDialog.Builder(context)
-            .setTitle("Configurar PIN")
-            .setMessage("Ingrese un pin de 4 dígitos")
-            .setView(view)
-            .setPositiveButton("Aceptar") { dialog, _ ->
-                val pin1 = newPIN.text.toString().trim()
-                val pin2 = newPIN2.text.toString().trim()
-
-                if (!pin1.equals(pin2)) {
-                    Toast.makeText(context, "Los PINs no coinciden!", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                if (pin1.length != 4) {
-                    Toast.makeText(context, "El PIN debe tener 4 dígitos!", Toast.LENGTH_SHORT)
-                        .show()
-                    return@setPositiveButton
-                }
-                val sharedPreferences =
-                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val editor = sharedPreferences?.edit()
-                editor?.putString("pin", pin1)
-                editor?.apply()
-                val savedPIN = sharedPreferences?.getString("pin", "")
-                Log.d("MenuFragmentPin", "PINNNNNN : ${savedPIN}")
-                dialog.dismiss()
-                register()
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .create()
-
-        alertDialog.show()
-    }
 
 }

@@ -65,10 +65,10 @@ class NotificationDetailFragment : Fragment() {
         // Dentro del método onCreate de tu actividad o fragmento
         val window: Window = requireActivity().window // Si estás dentro de un fragmento, utiliza requireActivity() en lugar de this
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.red_alert) // Reemplaza R.color.your_red_color con el color rojo que desees
+        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.red_status) // Reemplaza R.color.your_red_color con el color rojo que desees
 
         (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(
-            ColorDrawable(ContextCompat.getColor(requireContext(), R.color.red_alert))
+            ColorDrawable(ContextCompat.getColor(requireContext(), R.color.red_status))
         )
 
 
@@ -85,7 +85,9 @@ class NotificationDetailFragment : Fragment() {
 
 
         // Crear la instancia del adaptador
-        val adapter = incomingAlarm.routineSensibleData?.files?.let {
+        val files = incomingAlarm.routineSensibleData?.files
+
+        val adapter = files?.let {
             FileAdapter(it.toMutableList(), FileTypeAdapter.ALARMA_RECIBIDA, null,
                 onExpandClicked = { fileData ->
                     // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
@@ -153,7 +155,7 @@ class NotificationDetailFragment : Fragment() {
 
         viewModel.getFileLiveDataForAlarm(id).observe(viewLifecycleOwner) { newFiles ->
 
-            if (newFiles.isEmpty()) {
+            if (newFiles.isNullOrEmpty()) {
                 binding.newRecyclerView.visibility = View.GONE
                 binding.newFilesTextTitle.visibility = View.GONE
                 return@observe

@@ -79,6 +79,14 @@ object TokenManager {
         return sharedPreferences!!.getBoolean("debugMode", false)
     }
 
+    fun setPin(pin: String) {
+        sharedPreferences?.edit()?.putString("pin", pin)?.apply()
+    }
+
+    fun getPin(): String {
+        return sharedPreferences!!.getString("pin", "")!!
+    }
+
     fun tokenIsValid(): Boolean {
         if (getToken() == "") {
             return false
