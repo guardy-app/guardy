@@ -13,5 +13,6 @@
     <color name="custom_green">#008577</color>
     <color name="red_trigger">#C34A4A</color>
     <color name="red_alert">#FF0000</color>
+    <color name="red_status">#C61616</color>
     <color name="soft_transparent_red">#40FF0000</color>
 </resources>

@@ -392,7 +392,7 @@ class RoutineActivatedFragment : Fragment() {
         }
     }
 
-    fun requestPin() {
+    private fun requestPin() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
