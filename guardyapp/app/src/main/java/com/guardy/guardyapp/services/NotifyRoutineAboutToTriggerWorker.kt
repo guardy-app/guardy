@@ -38,7 +38,7 @@ class NotifyRoutineAboutToTriggerWorker(appContext: Context, workerParams: Worke
     private fun sendNotification(routineName: String?) {
         val notificationManager = applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val notificationBuilder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
-            .setSmallIcon(R.drawable.logos_guardy_definitivos_12)
+            .setSmallIcon(R.drawable.logos_guardy_notification)
             .setContentTitle("Aviso")
             .setContentText("La rutina $routineName se disparará automáticamente en 5 minutos")
             .setPriority(NotificationCompat.PRIORITY_HIGH)

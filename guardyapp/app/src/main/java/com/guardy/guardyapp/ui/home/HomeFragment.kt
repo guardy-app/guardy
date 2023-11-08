@@ -2,7 +2,6 @@ package com.guardy.guardyapp.ui.home
 
 import android.annotation.SuppressLint
 import android.app.AlertDialog
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -252,7 +251,7 @@ class HomeFragment : Fragment() {
         val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
 
         val alertDialog = AlertDialog.Builder(context)
-            .setTitle("Cambiar PIN")
+            .setTitle("Configurar PIN")
             .setMessage("Ingrese un pin de 4 dígitos")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
@@ -269,11 +268,8 @@ class HomeFragment : Fragment() {
                         .show()
                     return@setPositiveButton
                 }
-                val sharedPreferences =
-                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val editor = sharedPreferences?.edit()
-                editor?.putString("pin", pin1)
-                editor?.apply()
+                TokenManager.setPin(pin1)
+
                 dialog.dismiss()
             }
             .setNegativeButton("Cancelar") { dialog, _ ->

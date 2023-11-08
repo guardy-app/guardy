@@ -41,6 +41,12 @@ def send_notification(token, title, body, data=None):
             ),
             token=token,
             data=data or {},
+            android=messaging.AndroidConfig(
+                notification=messaging.AndroidNotification(
+                    click_action="OPEN_NOTIFICATIONS",  # Include the click_action here
+                ),
+            ),
+
         )
         response = messaging.send(message)
         print('Sent message, response is:', response)
@@ -48,4 +54,5 @@ def send_notification(token, title, body, data=None):
     except Exception as e:
         print('Error sending firebase message:', e)
         return None
+
 

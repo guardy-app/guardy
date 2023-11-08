@@ -120,7 +120,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val requestCode = 0
         val intent = Intent(this, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
-            putExtra("screen_to_open", "notifications") // Add this line
+            putExtra("screen_to_open", "notifications")
         }
 
         val pendingIntentFlags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -135,7 +135,7 @@ class MyFirebaseMessagingService : FirebaseMessagingService() {
         val defaultSoundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
 
         val notificationBuilder = NotificationCompat.Builder(this, channelId).apply {
-            setSmallIcon(R.drawable.logos_guardy_definitivos_12)
+            setSmallIcon(R.drawable.logos_guardy_notification)
             setContentTitle(messageTitle)
             setContentText(messageBody)
             setAutoCancel(true)

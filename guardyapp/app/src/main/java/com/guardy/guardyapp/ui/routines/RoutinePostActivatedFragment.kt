@@ -1,13 +1,9 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
-import android.content.Context
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
-import android.view.Menu
-import android.view.MenuInflater
-import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
@@ -170,7 +166,15 @@ class RoutinePostActivatedFragment : Fragment() {
         }
     }
 
-    fun requestPin() {
+    fun onDeactivationPressed(){
+        if (TokenManager.getPin() == "") {
+            cancelRoutineActivated()
+        } else {
+            requestPin()
+        }
+    }
+
+    private fun requestPin() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
@@ -180,10 +184,8 @@ class RoutinePostActivatedFragment : Fragment() {
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
                 val enteredPin = pinRequest.text.toString().trim()
-                val sharedPreferences =
-                    requireContext().getSharedPreferences("MyAppPrefs", Context.MODE_PRIVATE)
-                val savedPIN = sharedPreferences.getString("pin", "")
-
+                val savedPIN = TokenManager.getPin()
+                // TODO: optional
 
                 if (enteredPin != savedPIN) {
                     Toast.makeText(

@@ -161,7 +161,7 @@
             android:layout_marginTop="12dp"
             android:layout_marginBottom="20dp"
             android:backgroundTint="@color/gray"
-            android:onClick="@{() -> routineActivatedFragment.requestPin()}"
+            android:onClick="@{() -> routineActivatedFragment.onDeactivationPressed()}"
             android:padding="20dp"
             android:text="@string/button_desactive_alarm"
             android:textAlignment="center"
