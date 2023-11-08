@@ -69,6 +69,8 @@ class MainActivity : AppCompatActivity() {
         createNotificationChannel()
         createNotificationLocationChannel()
         createNotificationChannelSelfAlarm()
+
+        handleIntent(intent)
         loadContacts()
         loadRoutines()
 
@@ -244,6 +246,12 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        // Handle intent when activity receives a new Intent
+        handleIntent(intent)
+    }
+
     /**
      * If a notification message is tapped, any data accompanying the notification
      * message is available in the intent extras. In this sample the launcher
@@ -254,14 +262,32 @@ class MainActivity : AppCompatActivity() {
      *
      * Handle possible data accompanying notification message.
      */
-    private fun handleIntentExtras() {
-        intent.extras?.let {
-            for (key in it.keySet()) {
-                val value = intent.extras?.getString(key)
-                Log.d(TAG, "Key: $key Value: $value")
+    private fun handleIntent(intent: Intent?) {
+        // The 'intent' parameter is the Intent that started the activity.
+        // You check if this intent has extras that you're interested in.
+        intent?.extras?.let { extras ->
+            // For example, check if there's a string extra with key "screen_to_open".
+            val screenId = extras.getString("screen_to_open")
+            screenId?.let {
+                // If the extra exists, use it to navigate to a specific screen.
+                navigateToScreen(it)
             }
         }
     }
+
+    private fun navigateToScreen(screenId: String?) {
+        if(!isLoggedIn()){
+            return
+        }
+        when (screenId) {
+            "notifications" -> {
+                navController.navigate(R.id.navigation_notifications)
+            }
+            // Add additional cases for other screens
+        }
+    }
+
+
 
     private fun createNotificationChannel() {
         // TODO: me estoy basando en https://github.com/firebase/quickstart-android
