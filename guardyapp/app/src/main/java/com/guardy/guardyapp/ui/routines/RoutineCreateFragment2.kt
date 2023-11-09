@@ -589,8 +589,13 @@ class RoutineCreateFragment2 : Fragment() {
 
     fun onInfoConfigImageClicked() {
         guardyAlertDialog.showErrorMessage(
-            "Información",
-            "En este apartado te damos la posibilidad de configurar parámetros extras.",
+            "Información sobre las configuraciones:\n\n",
+            "- Compartir historial de ubicación:\n" +
+                    "    Permite compartir tu historial de ubicación durante la activación o el disparo de tu rutina. Se solicitará permiso para acceder a tu ubicación.\n\n" +
+                    "- Trazabilidad de eventos:\n" +
+                    "    Te permite rastrear eventos importantes mientras tu rutina está activa o en curso. Esto incluye detalles como llamadas de celular, estado de carga del dispositivo y bloqueo/desbloqueo del mismo. Se solicitará permiso para acceder a tus llamadas, pero no tendremos acceso al contenido de las mismas.\n\n" +
+                    "- Compartir imágenes tomadas en vivo:\n" +
+                    "    Esta opción te permite cargar automáticamente las fotos tomadas durante la activación o el disparo de tu rutina. Se solicitará permiso para acceder a tu contenido multimedia.",
             requireContext()
         )
     }
