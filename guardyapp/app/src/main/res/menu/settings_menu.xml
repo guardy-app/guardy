@@ -3,7 +3,7 @@
 
     <item
         android:id="@+id/action_subtle_notification"
-        android:title="Configurar Notificación sutil"
+        android:title="Configurar notificación sutil"
         android:orderInCategory="200"
         app:showAsAction="never"/>
 
