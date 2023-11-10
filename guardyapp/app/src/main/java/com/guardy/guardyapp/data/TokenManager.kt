@@ -101,7 +101,7 @@ object TokenManager {
         putFirebaseTokenToServer()
     }
 
-    fun getFirebaseToken(): String? {
+    private fun getFirebaseToken(): String? {
         Log.d(
             TAG,
             "getFirebaseToken: ${sharedPreferences?.getString("firebaseToken", "")}"
@@ -153,8 +153,27 @@ object TokenManager {
         }
     }
 
+    fun setSubtleNotification(title: String, message: String) {
+        if (title == "") {
+            sharedPreferences?.edit()?.remove("subtleNotificationTitle")?.apply()
+        } else {
+            sharedPreferences?.edit()?.putString("subtleNotificationTitle", title)?.apply()
+        }
 
+        if (message == "") {
+            sharedPreferences?.edit()?.remove("subtleNotificationMessage")?.apply()
+        } else {
+            sharedPreferences?.edit()?.putString("subtleNotificationMessage", message)?.apply()
+        }
+    }
 
+    fun getSubtleNotificationTitle(): String? {
+        return sharedPreferences?.getString("subtleNotificationTitle", null)
+    }
+
+    fun getSubtleNotificationMessage(): String? {
+        return sharedPreferences?.getString("subtleNotificationMessage", null)
+    }
 
 
 }

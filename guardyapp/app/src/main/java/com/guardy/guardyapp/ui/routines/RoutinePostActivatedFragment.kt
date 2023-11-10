@@ -136,7 +136,6 @@ class RoutinePostActivatedFragment : Fragment() {
                         }
                     }
 
-
                     // Esto lo hago tambien en este fragment por si se mato el servicio (apagando el celu) y cuando se prende de nuevo entra directamente aca
                     startShareLiveLocation(routine, alarmId)
                 }

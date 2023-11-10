@@ -1,13 +1,9 @@
 package com.guardy.guardyapp.ui.menu
 
-import android.util.Log
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.network.ServerApi
-import kotlinx.coroutines.launch
 
 class MenuViewModel : ViewModel() {
 
@@ -32,5 +28,9 @@ class MenuViewModel : ViewModel() {
                 Log.e("MenuViewModel", "Error al actualizar PIN", e)
             }
         }*/
+    }
+
+    fun setSubtleNotification(title: String, message: String) {
+        TokenManager.setSubtleNotification(title, message)
     }
 }

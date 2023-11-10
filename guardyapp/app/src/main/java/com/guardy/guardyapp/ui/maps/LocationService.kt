@@ -22,6 +22,7 @@ import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.GuardyRoomDatabase
+import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileMetaData
 import com.guardy.guardyapp.model.Routine
@@ -132,10 +133,16 @@ class LocationService : Service() {
         Log.d(TAG, "initializeBasedOnRoutine: $routine")
 
         // Create the notification
+        val notificationTitle = TokenManager.getSubtleNotificationTitle()
+        val notificationMessage = TokenManager.getSubtleNotificationMessage()
+
         val notification =
-            NotificationCompat.Builder(this, "location").setContentTitle("Rutina en curso")
-                .setContentText("Iniciando...").setSmallIcon(R.drawable.logo_guardy)
-                .setAutoCancel(false).setOngoing(true)
+            NotificationCompat.Builder(this, "location")
+                .setContentTitle(notificationTitle ?: "Rutina en curso")
+                .setContentText(notificationMessage ?: "La rutina ${routine.name} se encuentra en curso")
+                .setSmallIcon(R.drawable.logo_guardy)
+                .setAutoCancel(false)
+                .setOngoing(true)
 
         val notificationManager =
             getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -153,23 +160,31 @@ class LocationService : Service() {
                     val lat = location.latitude
                     val long = location.longitude
 
-                    val lastLocationTime =
-                        TimeFormatterUtil.unixTimestampToUserTimezone(System.currentTimeMillis())
+                    var updatedNotificationMessage = notificationMessage
+                    if (updatedNotificationMessage == null) {
+                        val lastLocationTime =
+                            TimeFormatterUtil.unixTimestampToUserTimezone(System.currentTimeMillis())
 
-                    val lastSentLivedata =
-                        liveUserDataRepository.lastSuccessfullySentUserLiveData?.let {
-                            "Horario de ultimo paquete enviado ${
-                                TimeFormatterUtil.unixTimestampToUserTimezone(it)
-                            }\n"
-                        } ?: "" // If null, set to an empty string
 
-                    notification.setContentText(
-                        "Horario de ultima ubicación registrada $lastLocationTime\n" +
-                                lastSentLivedata +
-                                "Ubicación actual: $lat, $long"
-                    )
+                        val lastSentLivedata =
+                            liveUserDataRepository.lastSuccessfullySentUserLiveData?.let {
+                                "Horario de ultimo paquete enviado ${
+                                    TimeFormatterUtil.unixTimestampToUserTimezone(it)
+                                }\n"
+                            } ?: "" // If null, set to an empty string
 
+                        updatedNotificationMessage =
+                            "Horario de ultima ubicación registrada $lastLocationTime\n" +
+                                    lastSentLivedata +
+                                    "Ubicación actual: $lat, $long"
+
+                    }
+
+
+                    notification.setContentTitle(notificationTitle ?: "Rutina en curso")
+                    notification.setContentText(updatedNotificationMessage)
                     notification.setOngoing(true)
+
                     // Agregar ultima ubicacion registrada y ultimo envio de datos?
                     Log.d(TAG, "getLocationUpdates - last location: $lat, $long")
                     val userLiveData = UserLiveData(
