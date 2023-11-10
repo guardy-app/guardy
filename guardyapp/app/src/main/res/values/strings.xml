@@ -16,6 +16,9 @@
     <string name="title_signup">Registrarse</string>
     <string name="title_menu">Menú</string>
     <string name="title_forbidden_password">Recupera tu contraseña</string>
+    <string name="title_routine_activated">Rutina activada</string>
+    <string name="title_routine_triggered">Rutina disparada</string>
+
 
     <!-- PARA EL FRAGMENT HOME -->
     <string name="text_Fav_Routines">Tus rutinas favoritas</string>

@@ -166,7 +166,7 @@
     <fragment
         android:id="@+id/navigation_routine_activated"
         android:name="com.guardy.guardyapp.ui.routines.RoutineActivatedFragment"
-        android:label="@string/app_name"
+        android:label="@string/title_routine_activated"
         tools:layout="@layout/fragment_routine_activated" >
         <argument
             android:name="routine_id"
@@ -259,7 +259,7 @@
     <fragment
         android:id="@+id/navigation_routine_post_activated"
         android:name="com.guardy.guardyapp.ui.routines.RoutinePostActivatedFragment"
-        android:label="@string/app_name"
+        android:label="@string/title_routine_triggered"
         tools:layout="@layout/fragment_routine_post_activated" >
         <argument
             android:name="alarm_id"
