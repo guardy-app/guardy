@@ -157,8 +157,9 @@ class RoutineActivatedFragment : Fragment() {
                 binding.apply {
                     if (files.size == 1) {
                         sharePicturesAnswer.text = "1 foto resguardada (clic para ver)"
-                    } else{
-                        sharePicturesAnswer.text = "${files.size} fotos resguardadas (clic para ver)"
+                    } else {
+                        sharePicturesAnswer.text =
+                            "${files.size} fotos resguardadas (clic para ver)"
                     }
                 }
             }
@@ -273,11 +274,11 @@ class RoutineActivatedFragment : Fragment() {
         }
 
 
-        if(routine.sharesLivePictures){
+        if (routine.sharesLivePictures) {
             binding.apply {
                 binding.sharePictures.visibility = View.VISIBLE
                 binding.sharePicturesAnswer.visibility = View.VISIBLE
-                binding.sharePicturesAnswer.text = "Activado - 0 fotos almacenadas"
+                binding.sharePicturesAnswer.text = "Activado - 0 imagenes resguardadas"
 
                 // set shareCurrentLocationAnswer to layout_marginBottom 0dp
                 // sharePicturesAnswer is visible, so we can use its layout_marginBottom
