@@ -99,11 +99,6 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
             try {
                 val response =
                     ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}",contact.id)
-                Log.d("ContactsViewModel", "Response: ${response.code()}")
-                Log.d("ContactsViewModel", "Response: ${response.body()}")
-                Log.d("ContactsViewModel", "Response: ${response.message()}")
-                Log.d("ContactsViewModel", "Response: ${response.errorBody()}")
-                Log.d("ContactsViewModel", "Response: ${response.raw()}")
                 if (response.isSuccessful) {
                     loadContacts()
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
@@ -139,6 +134,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 val response =
                     ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
                 if (response.isSuccessful) {
+                    loadContacts()
                     _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
                 } else {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo rechazar el contacto, intentá de nuevo"))
