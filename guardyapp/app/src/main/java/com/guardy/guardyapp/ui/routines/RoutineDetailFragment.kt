@@ -452,6 +452,8 @@ class RoutineDetailFragment : Fragment() {
                     spinner.loadingSpinnerLayout.visibility = View.VISIBLE
                     spinner.loadingTextView.text = result.description
                 }
+
+                else -> {}
             }
         }
 
