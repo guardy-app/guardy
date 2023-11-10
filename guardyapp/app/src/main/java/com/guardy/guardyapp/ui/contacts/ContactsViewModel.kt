@@ -99,6 +99,11 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
             try {
                 val response =
                     ServerApi.retrofitService.deleteContact("Bearer ${TokenManager.getToken().toString()}",contact.id)
+                Log.d("ContactsViewModel", "Response: ${response.code()}")
+                Log.d("ContactsViewModel", "Response: ${response.body()}")
+                Log.d("ContactsViewModel", "Response: ${response.message()}")
+                Log.d("ContactsViewModel", "Response: ${response.errorBody()}")
+                Log.d("ContactsViewModel", "Response: ${response.raw()}")
                 if (response.isSuccessful) {
                     loadContacts()
                     _saveContactStatus.value = GuardyTransactionResult.Success(contact)
