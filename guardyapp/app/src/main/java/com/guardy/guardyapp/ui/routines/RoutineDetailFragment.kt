@@ -464,6 +464,7 @@ class RoutineDetailFragment : Fragment() {
         val routineDeleted = viewModel.dropRoutine(routine)
 
         if (routineDeleted) {
+            viewModel.loadRoutines()
             goToHome()
             guardyAlertDialog.showErrorMessage(
                 "Aviso",
