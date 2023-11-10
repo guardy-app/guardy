@@ -1,7 +1,11 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.location.LocationManager
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -47,7 +51,9 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private val serviceViewModel: ServiceViewModel by activityViewModels {
-        ServiceViewModelFactory(requireActivity().application)
+        ServiceViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.serviceDao()
+        )
     }
 
 
@@ -82,6 +88,7 @@ class RoutinePostActivatedFragment : Fragment() {
         routinesViewModel.getAlarmById(alarmId).asLiveData()
             .observe(this.viewLifecycleOwner) { selectedItem ->
                 alarm = selectedItem
+                serviceViewModel.initOnAlarm(alarm)
                 if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
                     mainActivity.stopFrontRunningService()
@@ -89,52 +96,103 @@ class RoutinePostActivatedFragment : Fragment() {
                 }
             }
 
-        binding.sharePicturesAnswer.setOnClickListener() {
-            val action =
-                RoutinePostActivatedFragmentDirections.actionNavigationRoutinePostActivatedToRoutineActivatedFilesFragment(
-                )
-            findNavController().navigate(action)
+        binding.sharePicturesAnswer.setOnClickListener {
+            onSharePicturesAnswerPressed()
         }
 
 
         serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
             Log.d(TAG, "alreadySentFiles: $files")
             if (files == null || files.isEmpty()) {
-                binding.apply {
-                    sharePicturesAnswer.visibility = View.GONE
-                    sharePictures.visibility = View.GONE
-                }
                 return@observe
             } else {
                 binding.apply {
-                    sharePicturesAnswer.visibility = View.VISIBLE
-                    sharePictures.visibility = View.VISIBLE
-                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
+                    if (files.size == 1) {
+                        sharePicturesAnswer.text = "1 foto resguardada (clic para ver)"
+                    } else {
+                        sharePicturesAnswer.text =
+                            "${files.size} fotos resguardadas (clic para ver)"
+                    }
                 }
             }
         }
 
         routinesViewModel.getRoutineById(routineId).asLiveData()
-            .observe(this.viewLifecycleOwner) { selectedItem ->
-                if (selectedItem != null) {
-                    routine = selectedItem
+            .observe(this.viewLifecycleOwner) { myRoutine ->
+                if (myRoutine != null) {
+                    routine = myRoutine
                     bind(routine)
                     if (!routine.shareLocationHistory) {
                         binding.shareLocationHistory.visibility = View.GONE
                     }
                     binding.apply {
                         binding.infoRoutinePostActivated.text =
-                            "Tu alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
+                            "Tu alarma ${typeOfAlarm(routine)} se disparó correctamente, puede anular el envio de su información"
+                    }
+
+                    if (routine.sharesLivePictures) {
+                        binding.apply {
+                            binding.sharePictures.visibility = View.VISIBLE
+                            binding.sharePicturesAnswer.visibility = View.VISIBLE
+                            binding.sharePicturesAnswer.text = "Activado - 0 imagenes resguardadas"
+                        }
+                    } else {
+                        binding.apply {
+                            sharePicturesAnswer.visibility = View.GONE
+                            sharePictures.visibility = View.GONE
+                        }
                     }
 
                     // Esto lo hago tambien en este fragment por si se mato el servicio (apagando el celu) y cuando se prende de nuevo entra directamente aca
                     startShareLiveLocation(routine, alarmId)
                 }
             }
+
+        // if routine is initialized (lateinit) check location is active
+        if (::routine.isInitialized && (routine.isLocationBased or routine.shareLocationHistory)) {
+            checkLocationIsActive()
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinePostActivatedFragment = this@RoutinePostActivatedFragment
         }
+
+
+    }
+
+    private fun checkLocationIsActive() {
+        val locationManager =
+            requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        val isNetworkEnabled =
+            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        if (!isGpsEnabled && !isNetworkEnabled) {
+            promptForLocationEnable()
+        }
+    }
+
+    private fun onSharePicturesAnswerPressed() {
+        requestPin {
+            goToRoutineActivatedFilesFragment()
+        }
+    }
+
+    private fun promptForLocationEnable() {
+        AlertDialog.Builder(requireContext())
+            .setMessage("El ajuste de ubicacion esta desactivado, por favor activarlo en ajustes.")
+            .setPositiveButton("Ajustes") { _, _ ->
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
+    private fun goToRoutineActivatedFilesFragment() {
+        val action =
+            RoutinePostActivatedFragmentDirections.actionNavigationRoutinePostActivatedToRoutineActivatedFilesFragment(
+            )
+        findNavController().navigate(action)
     }
 
     private fun typeOfAlarm(routine: Routine): String {
@@ -157,54 +215,64 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
+        Log.d(TAG, "startShareLiveLocation")
         if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
+
+            if (routine.isLocationBased or routine.shareLocationHistory) {
+                checkLocationIsActive()
+            }
+
             Log.d(TAG, "Init Location on ActiveAlarm")
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeFrontRunningService(alarmId)
-            serviceViewModel.bindService(requireContext())
         }
     }
 
-    fun onDeactivationPressed(){
-        if (TokenManager.getPin() == "") {
+    fun onDeactivationPressed() {
+        requestPin {
             cancelRoutineActivated()
-        } else {
-            requestPin()
         }
     }
 
-    private fun requestPin() {
+    private fun requestPin(function: () -> Unit) {
+
+        val savedPIN = TokenManager.getPin()
+        if (savedPIN == "") {
+            function()
+            return
+        }
+
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
-        Log.d("RoutinePostActivatedFragment", "Peticion de pin para anual envio de informacion")
+        Log.d("RoutineActivatedFragment", "Peticion de pin para desactivar rutina")
         val alertDialog: AlertDialog = AlertDialog.Builder(context)
             .setTitle("Ingresá tu PIN")
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
                 val enteredPin = pinRequest.text.toString().trim()
-                val savedPIN = TokenManager.getPin()
-                // TODO: optional
 
                 if (enteredPin != savedPIN) {
                     Toast.makeText(
                         requireContext(),
-                        "Pin incorrecto. Volvé a intentarlo",
+                        "Pin incorrecto. Vuelva a intentarlo",
                         Toast.LENGTH_SHORT
                     ).show()
                     return@setPositiveButton
-                } else{
+
+                } else {
                     dialog.dismiss()
-                    cancelRoutineActivated()
+                    function()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
                 dialog.dismiss()
             }
             .create()
-        alertDialog?.show()
+        alertDialog.show()
     }
+
 
     private fun cancelRoutineActivated() {
         routinesViewModel.cancelAlarm(alarm)
@@ -250,7 +318,7 @@ class RoutinePostActivatedFragment : Fragment() {
 
     }
 
-    fun goToHome() {
+    private fun goToHome() {
         val action =
             RoutinePostActivatedFragmentDirections.actionRoutinePostActivatedToNavigationHome()
         findNavController().navigate(action)
@@ -261,11 +329,6 @@ class RoutinePostActivatedFragment : Fragment() {
         _binding = null
     }
 
-    override fun onStop() {
-        super.onStop()
-        Log.d(TAG, "onStop")
-        serviceViewModel.unbindService(requireContext())
-    }
 
     private fun exitSession() {
         TokenManager.saveToken("")

@@ -20,9 +20,6 @@ class PhotoUploader(context: Context) {
     private val imagePathsQueue = LinkedList<String>()
 
 
-
-
-
     fun startMonitoring() {
         Log.d(TAG, "startMonitoring")
         val imagesUri = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
@@ -57,8 +54,14 @@ class PhotoUploader(context: Context) {
                 val imagePath = cursor.getString(columnIndex)
                 Log.d(TAG, "handleNewImage, imagePath: '$imagePath'")
 
-                if (!imagePathsQueue.contains(imagePath)) {
-                    imagePathsQueue.add(imagePath)
+                if (imagePath.contains("DCIM") || imagePath.contains("emulated/0/Pictures")) {
+                    if (!imagePathsQueue.contains(imagePath)) {
+                        imagePathsQueue.add(imagePath)
+                    } else {
+                        Log.d(TAG, "handleNewImage, imagePath already in queue")
+                    }
+                } else {
+                    Log.d(TAG, "handleNewImage, imagePath not in DCIM or emulated/0/Pictures")
                 }
             }
         }
@@ -68,7 +71,6 @@ class PhotoUploader(context: Context) {
         Log.d(TAG, "getAllImagePathsAndClear")
         return imagePathsQueue
     }
-
 
     companion object {
         const val TAG = LocationService.TAG + "_PhotoUploader"

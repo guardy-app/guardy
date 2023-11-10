@@ -99,21 +99,6 @@ class HomeFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        return binding.root
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        Log.d("HomeFragment", "onViewCreated")
-
-        // If token is not valid, go to login screen
-        if (!TokenManager.tokenIsValid()) {
-            Log.d("HomeFragment", "Token is not valid")
-            findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
-            return
-        }
-
 
         routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
             if (alarms.isNotEmpty()) {
@@ -141,6 +126,25 @@ class HomeFragment : Fragment() {
             }
         }
 
+
+        return binding.root
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        Log.d("HomeFragment", "onViewCreated")
+
+        // If token is not valid, go to login screen
+        if (!TokenManager.tokenIsValid()) {
+            Log.d("HomeFragment", "Token is not valid")
+            findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
+            return
+        }
+
+
+
+
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID
          */
@@ -164,8 +168,6 @@ class HomeFragment : Fragment() {
                 binding.emptyView.visibility = View.VISIBLE
             }
         }
-        /**
-         */
 
         /**
          * CODIGO PARA RECYCLER VIEW DE TODAS LAS RUTINAS
@@ -180,6 +182,7 @@ class HomeFragment : Fragment() {
         binding.recyclerViewAllRoutines.adapter = adapterAllRoutines
 
         routinesViewModel.allRoutines.observe(this.viewLifecycleOwner) { routines ->
+            Log.d("HomeFragment", "allRoutines.observe, routines: $routines")
             routines.let {
                 adapterAllRoutines.submitList(it)
             }
@@ -239,12 +242,7 @@ class HomeFragment : Fragment() {
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
     }
 
-    fun viewMap(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_home_to_notificationAlertMapFragment)
-    }
-
-    fun changePinDialog() {
+    private fun changePinDialog() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_change_pin, null)
         val newPIN: EditText = view.findViewById(R.id.newPinEditText)
@@ -280,7 +278,7 @@ class HomeFragment : Fragment() {
         alertDialog.show()
     }
 
-    fun goToSendSuggestion() {
+    private fun goToSendSuggestion() {
         val sendSuggestionDialog = SendSuggestionDialog()
         sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
     }
@@ -290,7 +288,7 @@ class HomeFragment : Fragment() {
         subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
     }
 
-    fun showLogoutDialog() {
+    private fun showLogoutDialog() {
         var alertDialog: AlertDialog?
         alertDialog = AlertDialog.Builder(context)
             .setTitle("Cerrar Sesión")

@@ -2,6 +2,9 @@ package com.guardy.guardyapp.ui.routines
 
 import android.animation.AnimatorInflater
 import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.location.LocationManager
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.os.Handler
@@ -30,7 +33,7 @@ import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.ui.home.HomeFragmentDirections
-
+import android.provider.Settings
 
 private const val TAG = "RoutineActivatedFragment"
 
@@ -50,7 +53,9 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private val serviceViewModel: ServiceViewModel by activityViewModels {
-        ServiceViewModelFactory(requireActivity().application)
+        ServiceViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.serviceDao()
+        )
     }
 
 
@@ -68,11 +73,6 @@ class RoutineActivatedFragment : Fragment() {
 
     }
 
-    override fun onStop() {
-        super.onStop()
-        Log.d(TAG, "onStop")
-        serviceViewModel.unbindService(requireContext())
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -96,6 +96,7 @@ class RoutineActivatedFragment : Fragment() {
 
         Log.d(TAG, "routineId: $routineId")
         Log.d(TAG, "alarmId: $alarmId")
+
 
         routinesViewModel.getRoutineById(routineId).asLiveData()
             .observe(this.viewLifecycleOwner) { selectedItem ->
@@ -123,6 +124,7 @@ class RoutineActivatedFragment : Fragment() {
                 }
 
                 alarm = selectedItem
+                serviceViewModel.initOnAlarm(alarm)
 
                 val elapsedTime = System.currentTimeMillis() - alarm.creationTime
                 Log.d(TAG, "elapsedTime: $elapsedTime")
@@ -145,42 +147,22 @@ class RoutineActivatedFragment : Fragment() {
 
             }
 
-        binding.sharePicturesAnswer.setOnClickListener() {
-            val action =
-                RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutineActivatedFilesFragment(
-                )
-            findNavController().navigate(action)
+        binding.sharePicturesAnswer.setOnClickListener {
+            onSharePicturesAnswerPressed()
         }
-
 
         serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
             Log.d(TAG, "alreadySentFiles: $files")
             if (files == null || files.isEmpty()) {
-                binding.apply {
-                    sharePicturesAnswer.visibility = View.GONE
-                    sharePictures.visibility = View.GONE
-
-                    // set shareCurrentLocationAnswer to layout_marginBottom 10dp
-                    // sharePicturesAnswer is gone, so we can use its layout_marginBottom
-                    val params =
-                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
-                    params.setMargins(0, 0, 0, 10)
-                    shareCurrentLocationAnswer.layoutParams = params
-                }
                 return@observe
             } else {
                 binding.apply {
-                    sharePicturesAnswer.visibility = View.VISIBLE
-                    sharePictures.visibility = View.VISIBLE
-                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
-
-                    // set shareCurrentLocationAnswer to layout_marginBottom 0dp
-                    // sharePicturesAnswer is visible, so we can use its layout_marginBottom
-                    val params =
-                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
-                    params.setMargins(0, 0, 0, 0)
-                    shareCurrentLocationAnswer.layoutParams = params
-
+                    if (files.size == 1) {
+                        sharePicturesAnswer.text = "1 foto resguardada (clic para ver)"
+                    } else {
+                        sharePicturesAnswer.text =
+                            "${files.size} fotos resguardadas (clic para ver)"
+                    }
                 }
             }
         }
@@ -189,7 +171,6 @@ class RoutineActivatedFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
-
 
         val buttonTriggerAlarm: MaterialButton = view.findViewById(R.id.button_trigger_alarm)
         Handler(Looper.getMainLooper())
@@ -237,16 +218,61 @@ class RoutineActivatedFragment : Fragment() {
             v.performClick()
             false
         }
+
+        // if routine is initialized (lateinit) check location is active
+        if (::routine.isInitialized && (routine.isLocationBased or routine.shareLocationHistory)) {
+            checkLocationIsActive()
+        }
+
     }
+
+    private fun onSharePicturesAnswerPressed() {
+        requestPin {
+            goToRoutineActivatedFilesFragment()
+        }
+    }
+
+    private fun goToRoutineActivatedFilesFragment() {
+        val action =
+            RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutineActivatedFilesFragment(
+            )
+        findNavController().navigate(action)
+    }
+
 
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
         if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
+
+            if (routine.isLocationBased or routine.shareLocationHistory) {
+                checkLocationIsActive()
+            }
+
             Log.d(TAG, "Init Location on ActiveAlarm")
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeFrontRunningService(alarmId)
-            serviceViewModel.bindService(requireContext())
         }
+    }
+
+    private fun checkLocationIsActive() {
+        val locationManager =
+            requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        val isNetworkEnabled =
+            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        if (!isGpsEnabled && !isNetworkEnabled) {
+            promptForLocationEnable()
+        }
+    }
+
+    private fun promptForLocationEnable() {
+        AlertDialog.Builder(requireContext())
+            .setMessage("El ajuste de ubicacion esta desactivado, por favor activarlo en ajustes.")
+            .setPositiveButton("Ajustes") { _, _ ->
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
     }
 
     private fun bindShareLocationHistory(routine: Routine) {
@@ -262,23 +288,45 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun bindTypeOfAlarm(routine: Routine) {
-        if (routine.isLocationBased) {
+        if (routine.isTimeBased && routine.isLocationBased) {
             binding.apply {
-                binding.typeAlarmAnswer.text = "Desvio ubicación"
+                binding.typeAlarmAnswer.text = "Automática - Desvio ubicación"
             }
         } else if (routine.isTimeBased) {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Automática"
             }
-        } else if (routine.isTimeBased && routine.isLocationBased) {
+        } else if (routine.isLocationBased) {
             binding.apply {
-                binding.typeAlarmAnswer.text = "Automática - Desvio ubicación"
+                binding.typeAlarmAnswer.text = "Desvio ubicación"
             }
         } else {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Manual"
             }
         }
+
+
+        if (routine.sharesLivePictures) {
+            binding.apply {
+                binding.sharePictures.visibility = View.VISIBLE
+                binding.sharePicturesAnswer.visibility = View.VISIBLE
+                binding.sharePicturesAnswer.text = "Activado - 0 imagenes resguardadas"
+
+                // set shareCurrentLocationAnswer to layout_marginBottom 0dp
+                // sharePicturesAnswer is visible, so we can use its layout_marginBottom
+                val params =
+                    shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
+                params.setMargins(0, 0, 0, 0)
+                shareCurrentLocationAnswer.layoutParams = params
+            }
+        } else {
+            binding.apply {
+                sharePicturesAnswer.visibility = View.GONE
+                sharePictures.visibility = View.GONE
+            }
+        }
+
     }
 
     private fun startCountdownTimer(secondsToActivation: Long) {
@@ -379,20 +427,24 @@ class RoutineActivatedFragment : Fragment() {
                         requireContext()
                     )
                 }
-
             }
         }
     }
 
-    fun onDeactivationPressed(){
-        if (TokenManager.getPin() == "") {
+    fun onDeactivationPressed() {
+        requestPin {
             deactivateAlarm()
-        } else {
-            requestPin()
         }
     }
 
-    private fun requestPin() {
+    private fun requestPin(function: () -> Unit) {
+
+        val savedPIN = TokenManager.getPin()
+        if (savedPIN == "") {
+            function()
+            return
+        }
+
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
@@ -402,7 +454,6 @@ class RoutineActivatedFragment : Fragment() {
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
                 val enteredPin = pinRequest.text.toString().trim()
-                val savedPIN = TokenManager.getPin()
 
                 if (enteredPin != savedPIN) {
                     Toast.makeText(
@@ -414,14 +465,14 @@ class RoutineActivatedFragment : Fragment() {
 
                 } else {
                     dialog.dismiss()
-                    deactivateAlarm()
+                    function()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
                 dialog.dismiss()
             }
             .create()
-        alertDialog?.show()
+        alertDialog.show()
     }
 
 
@@ -465,7 +516,6 @@ class RoutineActivatedFragment : Fragment() {
                         requireContext()
                     )
                 }
-
             }
         }
     }

@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.Toast
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -27,14 +28,15 @@ private const val TAG = "RoutineActivatedFilesFragment"
 
 class RoutineActivatedFilesFragment : Fragment() {
 
-    lateinit var alarm: Alarm
-
     private var _binding: FragmentRoutineActivatedFilesBinding? = null
     private val binding get() = _binding!!
 
     private val serviceViewModel: ServiceViewModel by activityViewModels {
-        ServiceViewModelFactory(requireActivity().application)
+        ServiceViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.serviceDao()
+        )
     }
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -79,7 +81,7 @@ class RoutineActivatedFilesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        serviceViewModel.updateAlreadySentFiles()
+        serviceViewModel.filesToDelete.value = mutableListOf()
 
         val newRecyclerView = binding.recyclerView
         val newAdapter = FileAdapter(
@@ -103,7 +105,6 @@ class RoutineActivatedFilesFragment : Fragment() {
             if (newFiles == null || newFiles.isEmpty()) {
                 newRecyclerView.visibility = View.GONE
                 binding.tvNoFilesMessage.visibility = View.VISIBLE
-
                 return@observe
             }
 
@@ -121,22 +122,42 @@ class RoutineActivatedFilesFragment : Fragment() {
             newAdapter.notifyDataSetChanged()
         }
 
+        serviceViewModel.filesToDelete.observe(viewLifecycleOwner) { newFilesToDelete ->
+            Log.d(TAG, "onViewCreated observer: newFilesToDelete: $newFilesToDelete")
+            if (newFilesToDelete.isNullOrEmpty()) {
+                binding.buttonSaveDeleted.isEnabled = false
+                binding.buttonSaveDeleted.text = "Eliminar archivos"
+                return@observe
+            }
+
+            binding.buttonSaveDeleted.isEnabled = true
+            binding.buttonSaveDeleted.text = "Eliminar archivos (${newFilesToDelete.size})"
+        }
+
         binding.buttonSaveDeleted.setOnClickListener {
-            serviceViewModel.confirmDeleteFiles()
+            serviceViewModel.confirmDeleteFiles() // TODO: esto no se inicializa nunca salame
             serviceViewModel.transactionResult.observe(viewLifecycleOwner) { result ->
                 when (result) {
                     is GuardyTransactionResult.Loading -> {
                         binding.buttonSaveDeleted.isEnabled = false
                         binding.buttonSaveDeleted.text = "Eliminando archivos..."
                     }
+
                     is GuardyTransactionResult.Success -> {
+                        Toast.makeText(
+                            requireContext(),
+                            "Archivos eliminados correctamente",
+                            Toast.LENGTH_SHORT
+                        ).show()
                         binding.buttonSaveDeleted.isEnabled = true
                         binding.buttonSaveDeleted.text = "Eliminar archivos"
                     }
+
                     is GuardyTransactionResult.Error -> {
                         binding.buttonSaveDeleted.isEnabled = true
                         binding.buttonSaveDeleted.text = "Eliminar archivos"
                     }
+
                     is GuardyTransactionResult.UserError -> {
                         binding.buttonSaveDeleted.isEnabled = true
                         binding.buttonSaveDeleted.text = "Eliminar archivos"
@@ -144,11 +165,6 @@ class RoutineActivatedFilesFragment : Fragment() {
                 }
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        serviceViewModel.updateAlreadySentFiles()
     }
 
     private fun deleteFile(fileData: FileData) {

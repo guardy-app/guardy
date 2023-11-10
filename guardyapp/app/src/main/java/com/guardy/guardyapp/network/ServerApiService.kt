@@ -245,7 +245,7 @@ interface ServerApiService {
     suspend fun deleteContact(
         @Header("Authorization") authorization: String,
         @Path("id") id: String
-    ): Response<FriendResponse>
+    ): Response<List<FriendResponse>>
 
 
     /**

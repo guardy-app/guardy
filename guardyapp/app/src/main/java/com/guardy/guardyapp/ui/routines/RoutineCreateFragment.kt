@@ -240,11 +240,16 @@ class RoutineCreateFragment : Fragment() {
     }
 
     fun onInfoImageClicked(){
-        guardyAlertDialog.showErrorMessage("Información", "Los disparadores para la alarma son inteligentes y se ejecutan dependiendo de las características de cada uno. \n\n" +
-                "La alarma puede ser activada por horario definido o por ubicación: \n\n" +
-                "- La alarma por horario definido se activará a la hora que elijas que se dispare. \n\n" +
-                "- La alarma por ubicación se activará te desvias del recorrido o zona que podrás marcar mas tarde.",requireContext())
+        guardyAlertDialog.showErrorMessage(
+            "Información sobre los disparadores de alarma:",
+            "Los disparadores de la alarma son inteligentes y se ejecutan según las características específicas de cada uno.\n\n" +
+                    "Puedes configurar la alarma para que se active en función del horario o la ubicación:\n\n" +
+                    "- Alarma por horario definido: Se activará en el momento específico que hayas establecido.\n\n" +
+                    "- Alarma por ubicación: Se activará si te sales del recorrido o la zona que has definido. Si te encuentras sin conexión a internet, la alerta no se activará ante un desvío. Te recomendamos activarla junto con el disparador automático para evitar posibles interrupciones en caso de pérdida de conexión.",
+            requireContext()
+        )
     }
+
 
     fun goToRoutineCreate2(){
         val action = RoutineCreateFragmentDirections.actionNavigationRoutineCreateToNavigationRoutineCreate2()

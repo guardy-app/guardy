@@ -452,6 +452,8 @@ class RoutineDetailFragment : Fragment() {
                     spinner.loadingSpinnerLayout.visibility = View.VISIBLE
                     spinner.loadingTextView.text = result.description
                 }
+
+                else -> {}
             }
         }
 
@@ -464,6 +466,7 @@ class RoutineDetailFragment : Fragment() {
         val routineDeleted = viewModel.dropRoutine(routine)
 
         if (routineDeleted) {
+            viewModel.loadRoutines()
             goToHome()
             guardyAlertDialog.showErrorMessage(
                 "Aviso",

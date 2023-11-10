@@ -60,9 +60,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     val saveRoutineStatus: LiveData<GuardyTransactionResult<Routine>> get() = _saveRoutineStatus
     val saveAlarmStatus: LiveData<GuardyTransactionResult<Alarm>> get() = _saveAlarmStatus
 
-    private val routinesObserver = Observer<List<Routine>> { routines ->
-        _allRoutines.value = routines
-    }
 
     init {
         loadRoutines()
@@ -91,13 +88,6 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 _transactionStatus.value = GuardyTransactionResult.Error(e)
             }
         }
-    }
-
-    override fun onCleared() {
-        super.onCleared()
-        // Remove the observer when the ViewModel is cleared to prevent memory leaks
-        // and unwanted updates when the ViewModel is no longer in use.
-        _allRoutines.removeObserver(routinesObserver)
     }
 
     fun getRoutineById(id: String): Flow<Routine> {

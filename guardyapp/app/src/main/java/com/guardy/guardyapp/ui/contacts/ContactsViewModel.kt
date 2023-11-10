@@ -134,6 +134,7 @@ class ContactsViewModel(private val contactDao: ContactDao) : ViewModel(){
                 val response =
                     ServerApi.retrofitService.declineContact("Bearer ${TokenManager.getToken().toString()}",friendshipRequest.friendshipRequestId)
                 if (response.isSuccessful) {
+                    loadContacts()
                     _saveFriendshipStatus.value = GuardyTransactionResult.Success(friendshipRequest)
                 } else {
                     _saveFriendshipStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo rechazar el contacto, intentá de nuevo"))

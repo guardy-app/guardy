@@ -48,43 +48,6 @@ class ContactsFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setHasOptionsMenu(true)
-    }
-
-    override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-        super.onCreateOptionsMenu(menu, inflater)
-        inflater.inflate(R.menu.settings_menu, menu)
-    }
-
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        return when (item.itemId) {
-            R.id.action_logout -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                showLogoutDialog()
-                true
-            }
-            R.id.action_change_pin -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                changePinDialog()
-                true
-            }
-            R.id.action_send_suggestion -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                goToSendSuggestion()
-                true
-            }
-            R.id.action_subtle_notification -> {
-                // Maneja la selección del ícono de configuración aquí
-                // Puedes abrir la pantalla de configuración u realizar otra acción
-                goToSubtleNotification()
-                true
-            }
-
-            else -> super.onOptionsItemSelected(item)
-        }
     }
 
     override fun onCreateView(
@@ -195,83 +158,9 @@ class ContactsFragment : Fragment() {
         contactDetailDialog.show(childFragmentManager, "contactDetailDialog")
     }
 
-    fun goToSendSuggestion() {
-        val sendSuggestionDialog = SendSuggestionDialog()
-        sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
-    }
-
-    fun goToSubtleNotification() {
-        val subtleNotificationDialog = SubtleNotificationDialog()
-        subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
-    }
-
-
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-
-    fun changePinDialog() {
-        val inflater = LayoutInflater.from(context)
-        val view = inflater.inflate(R.layout.dialog_change_pin, null)
-        val newPIN: EditText = view.findViewById(R.id.newPinEditText)
-        val newPIN2: EditText = view.findViewById(R.id.newPin2EditText)
-
-        val alertDialog = AlertDialog.Builder(context)
-            .setTitle("Configurar PIN")
-            .setMessage("Ingrese un pin de 4 dígitos")
-            .setView(view)
-            .setPositiveButton("Aceptar") { dialog, _ ->
-                val pin1 = newPIN.text.toString().trim()
-                val pin2 = newPIN2.text.toString().trim()
-
-                if (pin1 != pin2) {
-                    Toast.makeText(context, "Los PINs no coinciden, intente de nuevo.", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                if (pin1.length != 4) {
-                    Toast.makeText(context, "El PIN debe tener 4 dígitos.", Toast.LENGTH_SHORT)
-                        .show()
-                    return@setPositiveButton
-                }
-                TokenManager.setPin(pin1)
-                dialog.dismiss()
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-            }
-            .create()
-
-        alertDialog.show()
-    }
-
-
-    fun showLogoutDialog() {
-        var alertDialog: AlertDialog?
-        alertDialog = AlertDialog.Builder(context)
-            .setTitle("Cerrar Sesión")
-            .setMessage("¿Estás seguro de que deseas cerrar sesión?")
-            .setPositiveButton("Cerrar Sesión") { dialog, _ ->
-                exitSession()
-                dialog.dismiss()
-                alertDialog = null // Destruye el diálogo después de aceptar
-            }
-            .setNegativeButton("Cancelar") { dialog, _ ->
-                dialog.dismiss()
-                alertDialog = null // Destruye el diálogo después de aceptar
-            }
-            .create()
-
-        alertDialog?.show()
-    }
-
-    private fun exitSession() {
-        TokenManager.saveToken("")
-        //MyFirebaseMessagingService().deleteToken() // TODO: seria mejor borrarlo desde el backend
-        val action = ContactsFragmentDirections.actionNavigationContactsToNavigationLogin()
-        findNavController().navigate(action)
     }
 
 }

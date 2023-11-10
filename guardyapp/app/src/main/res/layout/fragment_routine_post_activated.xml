@@ -128,7 +128,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="10dp"
                     android:layout_marginTop="7dp"
-                    android:text="Imagenes asociadas:" />
+                    android:text="Imagenes resguardadas:" />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/share_pictures_answer"

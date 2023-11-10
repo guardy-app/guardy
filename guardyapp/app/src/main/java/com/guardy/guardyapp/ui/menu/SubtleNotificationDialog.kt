@@ -12,7 +12,7 @@ import androidx.fragment.app.activityViewModels
 import com.guardy.guardyapp.databinding.DialogSubtleNotificationBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
 
-class SubtleNotificationDialog : DialogFragment(){
+class SubtleNotificationDialog : DialogFragment() {
 
     private val viewModel: MenuViewModel by activityViewModels()
 
@@ -51,6 +51,14 @@ class SubtleNotificationDialog : DialogFragment(){
     ): View {
         _binding = DialogSubtleNotificationBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    fun onSendClicked() {
+        val title = binding.textSubtleNotification1.text.toString()
+        val message = binding.textSubtleNotification2.text.toString()
+
+        viewModel.setSubtleNotification(title, message)
+        dismiss()
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
