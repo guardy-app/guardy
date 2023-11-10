@@ -180,6 +180,7 @@ class HomeFragment : Fragment() {
         binding.recyclerViewAllRoutines.adapter = adapterAllRoutines
 
         routinesViewModel.allRoutines.observe(this.viewLifecycleOwner) { routines ->
+            Log.d("HomeFragment", "allRoutines.observe, routines: $routines")
             routines.let {
                 adapterAllRoutines.submitList(it)
             }
@@ -239,12 +240,7 @@ class HomeFragment : Fragment() {
         navController.navigate(R.id.action_navigation_home_to_navigation_routine_create)
     }
 
-    fun viewMap(){
-        val navController = findNavController()
-        navController.navigate(R.id.action_navigation_home_to_notificationAlertMapFragment)
-    }
-
-    fun changePinDialog() {
+    private fun changePinDialog() {
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_change_pin, null)
         val newPIN: EditText = view.findViewById(R.id.newPinEditText)
@@ -280,7 +276,7 @@ class HomeFragment : Fragment() {
         alertDialog.show()
     }
 
-    fun goToSendSuggestion() {
+    private fun goToSendSuggestion() {
         val sendSuggestionDialog = SendSuggestionDialog()
         sendSuggestionDialog.show(childFragmentManager, "sendSuggestionDialog")
     }
@@ -290,7 +286,7 @@ class HomeFragment : Fragment() {
         subtleNotificationDialog.show(childFragmentManager, "subtleNotificationDialog")
     }
 
-    fun showLogoutDialog() {
+    private fun showLogoutDialog() {
         var alertDialog: AlertDialog?
         alertDialog = AlertDialog.Builder(context)
             .setTitle("Cerrar Sesión")

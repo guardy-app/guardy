@@ -286,6 +286,6 @@
     <fragment
         android:id="@+id/routineActivatedFilesFragment"
         android:name="com.guardy.guardyapp.ui.routines.RoutineActivatedFilesFragment"
-        android:label="RoutineActivatedFilesFragment" />
+        android:label="Imagenes resguardadas" />
 
 </navigation>

@@ -145,42 +145,21 @@ class RoutineActivatedFragment : Fragment() {
 
             }
 
-        binding.sharePicturesAnswer.setOnClickListener() {
-            val action =
-                RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutineActivatedFilesFragment(
-                )
-            findNavController().navigate(action)
+        binding.sharePicturesAnswer.setOnClickListener {
+            onSharePicturesAnswerPressed()
         }
-
 
         serviceViewModel.alreadySentFiles.observe(viewLifecycleOwner) { files ->
             Log.d(TAG, "alreadySentFiles: $files")
             if (files == null || files.isEmpty()) {
-                binding.apply {
-                    sharePicturesAnswer.visibility = View.GONE
-                    sharePictures.visibility = View.GONE
-
-                    // set shareCurrentLocationAnswer to layout_marginBottom 10dp
-                    // sharePicturesAnswer is gone, so we can use its layout_marginBottom
-                    val params =
-                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
-                    params.setMargins(0, 0, 0, 10)
-                    shareCurrentLocationAnswer.layoutParams = params
-                }
                 return@observe
             } else {
                 binding.apply {
-                    sharePicturesAnswer.visibility = View.VISIBLE
-                    sharePictures.visibility = View.VISIBLE
-                    sharePicturesAnswer.text = "${files.size} fotos almacenadas (clic para ver)"
-
-                    // set shareCurrentLocationAnswer to layout_marginBottom 0dp
-                    // sharePicturesAnswer is visible, so we can use its layout_marginBottom
-                    val params =
-                        shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
-                    params.setMargins(0, 0, 0, 0)
-                    shareCurrentLocationAnswer.layoutParams = params
-
+                    if (files.size == 1) {
+                        sharePicturesAnswer.text = "1 foto resguardada (clic para ver)"
+                    } else{
+                        sharePicturesAnswer.text = "${files.size} fotos resguardadas (clic para ver)"
+                    }
                 }
             }
         }
@@ -189,7 +168,6 @@ class RoutineActivatedFragment : Fragment() {
             lifecycleOwner = viewLifecycleOwner
             routineActivatedFragment = this@RoutineActivatedFragment
         }
-
 
         val buttonTriggerAlarm: MaterialButton = view.findViewById(R.id.button_trigger_alarm)
         Handler(Looper.getMainLooper())
@@ -239,6 +217,20 @@ class RoutineActivatedFragment : Fragment() {
         }
     }
 
+    private fun onSharePicturesAnswerPressed() {
+        requestPin {
+            goToRoutineActivatedFilesFragment()
+        }
+    }
+
+    private fun goToRoutineActivatedFilesFragment() {
+        val action =
+            RoutineActivatedFragmentDirections.actionNavigationRoutineActivatedToRoutineActivatedFilesFragment(
+            )
+        findNavController().navigate(action)
+    }
+
+
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
         if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
             Log.d(TAG, "Init Location on ActiveAlarm")
@@ -262,23 +254,45 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private fun bindTypeOfAlarm(routine: Routine) {
-        if (routine.isLocationBased) {
+        if (routine.isTimeBased && routine.isLocationBased) {
             binding.apply {
-                binding.typeAlarmAnswer.text = "Desvio ubicación"
+                binding.typeAlarmAnswer.text = "Automática - Desvio ubicación"
             }
         } else if (routine.isTimeBased) {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Automática"
             }
-        } else if (routine.isTimeBased && routine.isLocationBased) {
+        } else if (routine.isLocationBased) {
             binding.apply {
-                binding.typeAlarmAnswer.text = "Automática - Desvio ubicación"
+                binding.typeAlarmAnswer.text = "Desvio ubicación"
             }
         } else {
             binding.apply {
                 binding.typeAlarmAnswer.text = "Manual"
             }
         }
+
+
+        if(routine.sharesLivePictures){
+            binding.apply {
+                binding.sharePictures.visibility = View.VISIBLE
+                binding.sharePicturesAnswer.visibility = View.VISIBLE
+                binding.sharePicturesAnswer.text = "Activado - 0 fotos almacenadas"
+
+                // set shareCurrentLocationAnswer to layout_marginBottom 0dp
+                // sharePicturesAnswer is visible, so we can use its layout_marginBottom
+                val params =
+                    shareCurrentLocationAnswer.layoutParams as ViewGroup.MarginLayoutParams
+                params.setMargins(0, 0, 0, 0)
+                shareCurrentLocationAnswer.layoutParams = params
+            }
+        } else {
+            binding.apply {
+                sharePicturesAnswer.visibility = View.GONE
+                sharePictures.visibility = View.GONE
+            }
+        }
+
     }
 
     private fun startCountdownTimer(secondsToActivation: Long) {
@@ -379,20 +393,24 @@ class RoutineActivatedFragment : Fragment() {
                         requireContext()
                     )
                 }
-
             }
         }
     }
 
-    fun onDeactivationPressed(){
-        if (TokenManager.getPin() == "") {
+    fun onDeactivationPressed() {
+        requestPin {
             deactivateAlarm()
-        } else {
-            requestPin()
         }
     }
 
-    private fun requestPin() {
+    private fun requestPin(function: () -> Unit) {
+
+        val savedPIN = TokenManager.getPin()
+        if (savedPIN == "") {
+            function()
+            return
+        }
+
         val inflater = LayoutInflater.from(context)
         val view = inflater.inflate(R.layout.dialog_request_pin, null)
         val pinRequest: EditText = view.findViewById(R.id.PinEditText)
@@ -402,7 +420,6 @@ class RoutineActivatedFragment : Fragment() {
             .setView(view)
             .setPositiveButton("Aceptar") { dialog, _ ->
                 val enteredPin = pinRequest.text.toString().trim()
-                val savedPIN = TokenManager.getPin()
 
                 if (enteredPin != savedPIN) {
                     Toast.makeText(
@@ -414,14 +431,14 @@ class RoutineActivatedFragment : Fragment() {
 
                 } else {
                     dialog.dismiss()
-                    deactivateAlarm()
+                    function()
                 }
             }
             .setNegativeButton("Cancelar") { dialog, _ ->
                 dialog.dismiss()
             }
             .create()
-        alertDialog?.show()
+        alertDialog.show()
     }
 
 
@@ -465,7 +482,6 @@ class RoutineActivatedFragment : Fragment() {
                         requireContext()
                     )
                 }
-
             }
         }
     }

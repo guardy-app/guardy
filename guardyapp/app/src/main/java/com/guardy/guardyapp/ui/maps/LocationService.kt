@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.location.Location
 import android.media.ExifInterface
 import android.os.BatteryManager
 import android.os.Binder
@@ -143,7 +144,8 @@ class LocationService : Service() {
 
             // Create the LocationClient and MapRepository
             locationClient = DefaultLocationClient(
-                applicationContext, LocationServices.getFusedLocationProviderClient(applicationContext)
+                applicationContext,
+                LocationServices.getFusedLocationProviderClient(applicationContext)
             )
 
             locationClient.getLocationUpdates(15000L) // TODO: cada 15 segundos es muy poco?, solo para testing
@@ -185,8 +187,6 @@ class LocationService : Service() {
         startForeground(1984874, notification.build())
 
 
-
-
         // Create and register the CallLogObserver
         if (routine.shareEvents && !isEventReceiverRegistered) {
             Log.d(TAG, "initializeBasedOnRoutine: shareEvents")
@@ -218,8 +218,6 @@ class LocationService : Service() {
             isPhotoUploaderInitialized = true
 
         }
-
-
     }
 
 
@@ -262,7 +260,7 @@ class LocationService : Service() {
     override fun onDestroy() {
         super.onDestroy()
 
-        if (isPhotoUploaderInitialized){
+        if (isPhotoUploaderInitialized) {
             photoUploader.stopMonitoring()
             isPhotoUploaderInitialized = false
         }
@@ -288,7 +286,7 @@ class LocationService : Service() {
         Log.d(TAG, "userLiveDataEvent: $userLiveDataEvent")
         serviceScope.launch {
             // You might want to get the last known location
-            val lastLocation = locationClient.getLastLocation()
+            val lastLocation = getLastLocation()
             if (lastLocation != null) {
                 val userLiveData = UserLiveData(
                     lastLocation.latitude,
@@ -305,6 +303,14 @@ class LocationService : Service() {
                 Log.d(TAG, "Last location is null")
             }
         }
+    }
+
+    private suspend fun getLastLocation(): Location? {
+        if (!this::locationClient.isInitialized) {
+            Log.d(TAG, "getLastLocation: locationClient not initialized")
+            return null
+        }
+        return locationClient.getLastLocation()
     }
 
     private fun convertExifLatLonToDecimal(
@@ -453,10 +459,11 @@ class LocationService : Service() {
     }
 
 
-    suspend fun deleteSentFiles(filesToDelete: MutableList<FileData>): Boolean {
+    suspend fun deleteSentFiles(filesToDelete: List<FileData>): Boolean {
         return liveUserDataRepository.deleteSentFiles(filesToDelete)
 
     }
+
 
     companion object {
         const val TAG = "LocationService"

@@ -181,7 +181,7 @@ Aunque hacemos todo lo posible por ofrecer un servicio seguro y fiable, Guardy n
 7. Cambios en los Términos
 Nos reservamos el derecho de modificar estos términos y condiciones en cualquier momento. Los cambios entrarán en vigencia inmediatamente después de su publicación en la aplicación.
 8. Contacto
-Para cualquier consulta o inquietud relacionada con estos términos, por favor contáctenos a ayuda@guardyapp.com
+Para cualquier consulta o inquietud relacionada con estos términos, por favor contáctenos a guardy.help@gmail.com
 """
         guardyAlertDialog.showErrorMessage("Términos y condiciones", terms, requireContext())
     }

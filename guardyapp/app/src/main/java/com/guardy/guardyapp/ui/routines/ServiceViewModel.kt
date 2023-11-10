@@ -25,7 +25,7 @@ class ServiceViewModel(application: Application) : AndroidViewModel(application)
     private val _alreadySentFiles = MutableLiveData<List<FileData>>()
     val alreadySentFiles: LiveData<List<FileData>> get() = _alreadySentFiles
 
-    val filesToDelete = mutableListOf<FileData>()
+    val filesToDelete = MutableLiveData<List<FileData>>()
 
     private var serviceConnection: ServiceConnection? = null
     private var isBound: Boolean = false
@@ -106,21 +106,17 @@ class ServiceViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun deleteFile(fileData: FileData) {
-        filesToDelete.add(fileData)
+        filesToDelete.value = filesToDelete.value?.plus(fileData)
     }
 
     fun confirmDeleteFiles() {
-        if (filesToDelete.isEmpty()) {
-            _transactionResult.value =
-                GuardyTransactionResult.Error(Exception("No se seleccionaron archivos a eliminar"))
-            return
-        }
+
         _transactionResult.value = GuardyTransactionResult.Loading("Eliminando archivos...")
         viewModelScope.launch {
-            when (locationService?.deleteSentFiles(filesToDelete)) {
+            when (locationService?.deleteSentFiles(filesToDelete.value ?: listOf())) {
                 true -> {
                     _transactionResult.value = GuardyTransactionResult.Success(Unit)
-                    filesToDelete.clear()
+                    filesToDelete.value = listOf()
                 }
                 false -> _transactionResult.value =
                     GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudieron eliminar los archivos, intentá de nuevo"))

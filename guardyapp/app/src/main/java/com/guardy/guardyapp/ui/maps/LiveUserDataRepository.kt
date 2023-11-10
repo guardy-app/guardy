@@ -201,7 +201,7 @@ class LiveUserDataRepository(private val locationService: LocationService) {
         }
     }
 
-    suspend fun deleteSentFiles(filesToDelete: MutableList<FileData>): Boolean {
+    suspend fun deleteSentFiles(filesToDelete: List<FileData>): Boolean {
         // create a new list with filedataCRUD
         val filesToDeleteWithCRUD = filesToDelete.map { fileData ->
             fileData.copy(fileDataCRUD = FileDataCRUD.DELETE, metadata = null, fileBytesBase64 = "")
