@@ -195,12 +195,14 @@ class RoutineCreateFragment2 : Fragment() {
 
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
+                    viewModel.loadRoutines()
                     goToHome()
                     guardyAlertDialog.showErrorMessage(
                         "Aviso",
                         "Rutina ${routine.name} creada.",
                         requireContext()
                     )
+
 
                 }
 
