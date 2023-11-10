@@ -23,6 +23,7 @@ import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.GuardyRoomDatabase
 import com.guardy.guardyapp.data.TokenManager
+import com.guardy.guardyapp.data.daos.ServiceDao
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileMetaData
 import com.guardy.guardyapp.model.Routine
@@ -58,11 +59,15 @@ class LocationService : Service() {
     private val routineDao: RoutineDao by lazy {
         GuardyRoomDatabase.getDatabase(applicationContext).routineDao()
     }
+
+    private lateinit var serviceDao: ServiceDao
+
+
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     // Location
     private lateinit var locationClient: LocationClient
-    private var liveUserDataRepository = LiveUserDataRepository(this)
+    private lateinit var liveUserDataRepository: LiveUserDataRepository
 
     // Call log
     private lateinit var callLogObserver: CallLogObserver
@@ -85,18 +90,10 @@ class LocationService : Service() {
         return binder
     }
 
-    // Método para exponer la lista de archivos ya enviados
-    // Esto es para que el usuario se pueda arrepentir de haber enviado un archivo y borrarlo
-    // Esto tiene un bug, si el servicio se meure (porque el usuario lo mata o porque se reinicia el teléfono)
-    // la lista de archivos ya enviados se pierde
-    // Se puede hacer algun fix storeando esta lista en shared preferences o en la base de datos, pero no es prioridad
-    suspend fun getAlreadySentFiles(): MutableList<FileData> {
-        val alreadySentFilePaths = liveUserDataRepository.getAlreadySentFiles()
-        val alreadySentFiles = mutableListOf<FileData>()
-        alreadySentFilePaths.forEach { filePath ->
-            alreadySentFiles.add(newFileData(filePath))
-        }
-        return alreadySentFiles
+    override fun onCreate() {
+        super.onCreate()
+        serviceDao = GuardyRoomDatabase.getDatabase(applicationContext).serviceDao()
+        liveUserDataRepository = LiveUserDataRepository(this, serviceDao)
     }
 
     private fun initializeBasedOnAlarmID(alarmId: String) {
@@ -368,8 +365,9 @@ class LocationService : Service() {
             exif.getAttribute(ExifInterface.TAG_GPS_LONGITUDE)?.split(",")?.toTypedArray()
 
         return FileData(
-            imagePath,
-            base64String,
+            fileName = imagePath,
+            alarmId = alarmId,
+            fileBytesBase64 = base64String,
             metadata = FileMetaData(
                 TimeFormatterUtil.convertExifDateToUnixTimestamp(dateTaken),
                 "image",

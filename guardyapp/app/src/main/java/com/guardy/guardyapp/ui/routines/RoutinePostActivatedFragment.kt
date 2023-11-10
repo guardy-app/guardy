@@ -51,7 +51,9 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private val serviceViewModel: ServiceViewModel by activityViewModels {
-        ServiceViewModelFactory(requireActivity().application)
+        ServiceViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.serviceDao()
+        )
     }
 
 
@@ -86,6 +88,7 @@ class RoutinePostActivatedFragment : Fragment() {
         routinesViewModel.getAlarmById(alarmId).asLiveData()
             .observe(this.viewLifecycleOwner) { selectedItem ->
                 alarm = selectedItem
+                serviceViewModel.initOnAlarm(alarm)
                 if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
                     mainActivity.stopFrontRunningService()
@@ -124,7 +127,7 @@ class RoutinePostActivatedFragment : Fragment() {
                     }
                     binding.apply {
                         binding.infoRoutinePostActivated.text =
-                            "Tu alarma " + "${typeOfAlarm(routine)}" + " se disparó correctamente, puede anular el envio de su información"
+                            "Tu alarma ${typeOfAlarm(routine)} se disparó correctamente, puede anular el envio de su información"
                     }
 
                     if (routine.sharesLivePictures) {
@@ -223,7 +226,6 @@ class RoutinePostActivatedFragment : Fragment() {
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeFrontRunningService(alarmId)
-            serviceViewModel.bindService(requireContext())
         }
     }
 
@@ -232,7 +234,6 @@ class RoutinePostActivatedFragment : Fragment() {
             cancelRoutineActivated()
         }
     }
-
 
     private fun requestPin(function: () -> Unit) {
 
@@ -317,7 +318,7 @@ class RoutinePostActivatedFragment : Fragment() {
 
     }
 
-    fun goToHome() {
+    private fun goToHome() {
         val action =
             RoutinePostActivatedFragmentDirections.actionRoutinePostActivatedToNavigationHome()
         findNavController().navigate(action)
@@ -328,11 +329,6 @@ class RoutinePostActivatedFragment : Fragment() {
         _binding = null
     }
 
-    override fun onStop() {
-        super.onStop()
-        Log.d(TAG, "onStop")
-        serviceViewModel.unbindService(requireContext())
-    }
 
     private fun exitSession() {
         TokenManager.saveToken("")

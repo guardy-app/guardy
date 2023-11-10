@@ -28,14 +28,15 @@ private const val TAG = "RoutineActivatedFilesFragment"
 
 class RoutineActivatedFilesFragment : Fragment() {
 
-    lateinit var alarm: Alarm
-
     private var _binding: FragmentRoutineActivatedFilesBinding? = null
     private val binding get() = _binding!!
 
     private val serviceViewModel: ServiceViewModel by activityViewModels {
-        ServiceViewModelFactory(requireActivity().application)
+        ServiceViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.serviceDao()
+        )
     }
+
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -80,7 +81,6 @@ class RoutineActivatedFilesFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        serviceViewModel.updateAlreadySentFiles()
         serviceViewModel.filesToDelete.value = mutableListOf()
 
         val newRecyclerView = binding.recyclerView
@@ -135,7 +135,7 @@ class RoutineActivatedFilesFragment : Fragment() {
         }
 
         binding.buttonSaveDeleted.setOnClickListener {
-            serviceViewModel.confirmDeleteFiles()
+            serviceViewModel.confirmDeleteFiles() // TODO: esto no se inicializa nunca salame
             serviceViewModel.transactionResult.observe(viewLifecycleOwner) { result ->
                 when (result) {
                     is GuardyTransactionResult.Loading -> {
@@ -165,11 +165,6 @@ class RoutineActivatedFilesFragment : Fragment() {
                 }
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        serviceViewModel.updateAlreadySentFiles()
     }
 
     private fun deleteFile(fileData: FileData) {

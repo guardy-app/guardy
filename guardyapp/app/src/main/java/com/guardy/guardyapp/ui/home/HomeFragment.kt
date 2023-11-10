@@ -168,8 +168,6 @@ class HomeFragment : Fragment() {
                 binding.emptyView.visibility = View.VISIBLE
             }
         }
-        /**
-         */
 
         /**
          * CODIGO PARA RECYCLER VIEW DE TODAS LAS RUTINAS

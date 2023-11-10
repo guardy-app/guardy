@@ -53,7 +53,9 @@ class RoutineActivatedFragment : Fragment() {
     }
 
     private val serviceViewModel: ServiceViewModel by activityViewModels {
-        ServiceViewModelFactory(requireActivity().application)
+        ServiceViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.serviceDao()
+        )
     }
 
 
@@ -71,11 +73,6 @@ class RoutineActivatedFragment : Fragment() {
 
     }
 
-    override fun onStop() {
-        super.onStop()
-        Log.d(TAG, "onStop")
-        serviceViewModel.unbindService(requireContext())
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -99,6 +96,7 @@ class RoutineActivatedFragment : Fragment() {
 
         Log.d(TAG, "routineId: $routineId")
         Log.d(TAG, "alarmId: $alarmId")
+
 
         routinesViewModel.getRoutineById(routineId).asLiveData()
             .observe(this.viewLifecycleOwner) { selectedItem ->
@@ -126,6 +124,7 @@ class RoutineActivatedFragment : Fragment() {
                 }
 
                 alarm = selectedItem
+                serviceViewModel.initOnAlarm(alarm)
 
                 val elapsedTime = System.currentTimeMillis() - alarm.creationTime
                 Log.d(TAG, "elapsedTime: $elapsedTime")
@@ -252,7 +251,6 @@ class RoutineActivatedFragment : Fragment() {
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeFrontRunningService(alarmId)
-            serviceViewModel.bindService(requireContext())
         }
     }
 

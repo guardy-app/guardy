@@ -460,8 +460,8 @@ class RoutineCreateFragment2 : Fragment() {
                 Log.d("CreateRoutineFragment2", "input stream: $inputStream")
                 val byteArray = inputStream.readBytes()
                 val fileData = FileData(
-                    fileName,
-                    Base64.encodeToString(byteArray, Base64.DEFAULT)
+                    fileName = fileName,
+                    fileBytesBase64 = Base64.encodeToString(byteArray, Base64.DEFAULT)
                 )  // Create FileData instance
 
                 if (byteArray.size < MAX_FILE_SIZE_BYTES) {
