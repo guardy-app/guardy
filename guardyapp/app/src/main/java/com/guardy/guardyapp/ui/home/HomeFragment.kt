@@ -99,21 +99,6 @@ class HomeFragment : Fragment() {
         savedInstanceState: Bundle?
     ): View {
         _binding = FragmentHomeBinding.inflate(inflater, container, false)
-        return binding.root
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        Log.d("HomeFragment", "onViewCreated")
-
-        // If token is not valid, go to login screen
-        if (!TokenManager.tokenIsValid()) {
-            Log.d("HomeFragment", "Token is not valid")
-            findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
-            return
-        }
-
 
         routinesViewModel.getAllActiveAlarms().asLiveData().observe(viewLifecycleOwner) { alarms ->
             if (alarms.isNotEmpty()) {
@@ -140,6 +125,25 @@ class HomeFragment : Fragment() {
 
             }
         }
+
+
+        return binding.root
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        Log.d("HomeFragment", "onViewCreated")
+
+        // If token is not valid, go to login screen
+        if (!TokenManager.tokenIsValid()) {
+            Log.d("HomeFragment", "Token is not valid")
+            findNavController().navigate(R.id.action_navigation_home_to_navigation_login)
+            return
+        }
+
+
+
 
         /**
          * CODIGO PARA RECYCLER VIEW DEL GRID

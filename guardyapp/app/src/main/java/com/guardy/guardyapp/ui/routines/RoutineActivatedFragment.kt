@@ -219,6 +219,12 @@ class RoutineActivatedFragment : Fragment() {
             v.performClick()
             false
         }
+
+        // if routine is initialized (lateinit) check location is active
+        if (::routine.isInitialized && (routine.isLocationBased or routine.shareLocationHistory)) {
+            checkLocationIsActive()
+        }
+
     }
 
     private fun onSharePicturesAnswerPressed() {
@@ -239,14 +245,7 @@ class RoutineActivatedFragment : Fragment() {
         if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
 
             if (routine.isLocationBased or routine.shareLocationHistory) {
-                val locationManager =
-                    requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                val isNetworkEnabled =
-                    locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                if (!isGpsEnabled && !isNetworkEnabled) {
-                    promptForLocationEnable()
-                }
+                checkLocationIsActive()
             }
 
             Log.d(TAG, "Init Location on ActiveAlarm")
@@ -254,6 +253,17 @@ class RoutineActivatedFragment : Fragment() {
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
             mainActivity.initializeFrontRunningService(alarmId)
             serviceViewModel.bindService(requireContext())
+        }
+    }
+
+    private fun checkLocationIsActive() {
+        val locationManager =
+            requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        val isNetworkEnabled =
+            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        if (!isGpsEnabled && !isNetworkEnabled) {
+            promptForLocationEnable()
         }
     }
 

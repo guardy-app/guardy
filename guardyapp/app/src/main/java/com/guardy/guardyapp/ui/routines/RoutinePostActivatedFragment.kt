@@ -144,9 +144,28 @@ class RoutinePostActivatedFragment : Fragment() {
                     startShareLiveLocation(routine, alarmId)
                 }
             }
+
+        // if routine is initialized (lateinit) check location is active
+        if (::routine.isInitialized && (routine.isLocationBased or routine.shareLocationHistory)) {
+            checkLocationIsActive()
+        }
+
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
             routinePostActivatedFragment = this@RoutinePostActivatedFragment
+        }
+
+
+    }
+
+    private fun checkLocationIsActive() {
+        val locationManager =
+            requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+        val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+        val isNetworkEnabled =
+            locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+        if (!isGpsEnabled && !isNetworkEnabled) {
+            promptForLocationEnable()
         }
     }
 
@@ -197,14 +216,7 @@ class RoutinePostActivatedFragment : Fragment() {
         if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
 
             if (routine.isLocationBased or routine.shareLocationHistory) {
-                val locationManager =
-                    requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
-                val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                val isNetworkEnabled =
-                    locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
-                if (!isGpsEnabled && !isNetworkEnabled) {
-                    promptForLocationEnable()
-                }
+                checkLocationIsActive()
             }
 
             Log.d(TAG, "Init Location on ActiveAlarm")
