@@ -1,7 +1,11 @@
 package com.guardy.guardyapp.ui.routines
 
 import android.app.AlertDialog
+import android.content.Context
+import android.content.Intent
+import android.location.LocationManager
 import android.os.Bundle
+import android.provider.Settings
 import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
@@ -152,6 +156,16 @@ class RoutinePostActivatedFragment : Fragment() {
         }
     }
 
+    private fun promptForLocationEnable() {
+        AlertDialog.Builder(requireContext())
+            .setMessage("El ajuste de ubicacion esta desactivado, por favor activarlo en ajustes.")
+            .setPositiveButton("Ajustes") { _, _ ->
+                startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+            }
+            .setNegativeButton("Cancelar", null)
+            .show()
+    }
+
     private fun goToRoutineActivatedFilesFragment() {
         val action =
             RoutinePostActivatedFragmentDirections.actionNavigationRoutinePostActivatedToRoutineActivatedFilesFragment(
@@ -179,7 +193,20 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private fun startShareLiveLocation(routine: Routine, alarmId: String) {
+        Log.d(TAG, "startShareLiveLocation")
         if (routine.isLocationBased or routine.shareLocationHistory or routine.shareEvents) {
+
+            if (routine.isLocationBased or routine.shareLocationHistory) {
+                val locationManager =
+                    requireContext().getSystemService(Context.LOCATION_SERVICE) as LocationManager
+                val isGpsEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
+                val isNetworkEnabled =
+                    locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)
+                if (!isGpsEnabled && !isNetworkEnabled) {
+                    promptForLocationEnable()
+                }
+            }
+
             Log.d(TAG, "Init Location on ActiveAlarm")
             val mainActivity =
                 activity as MainActivity  //pasarmelo por argumentos flag para registro de llamadas. mandar string binario
