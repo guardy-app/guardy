@@ -40,8 +40,10 @@ import retrofit2.http.Part
 import retrofit2.http.Path
 
 
-//private const val BASE_URL = "http://10.0.2.2:3000/"
-private const val BASE_URL = "http://api-se-apise-si7b8qgyzkub-1118786037.us-east-1.elb.amazonaws.com/"
+private const val BASE_URL = "http://10.0.2.2:3000/"
+
+//private const val BASE_URL = "http://192.168.0.12:3000/"
+//private const val BASE_URL = "http://api-se-apise-si7b8qgyzkub-1118786037.us-east-1.elb.amazonaws.com/"
 
 /**
  * Build the Moshi object that Retrofit will be using, making sure to add the Kotlin adapter for
