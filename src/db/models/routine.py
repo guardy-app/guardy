@@ -20,7 +20,7 @@ routines_table = Table(
     metadata_obj,
     *guardy_models(),
     UserIdColumn(),
-    Column("name", String, index=True, nullable=False),
+    Column("name", String, nullable=False),
     Column("is_time_based", Boolean, nullable=False),
     Column("is_location_based", Boolean, nullable=False),
     Column("is_favourite", Boolean, nullable=False),

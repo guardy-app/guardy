@@ -79,6 +79,8 @@ async def get_incoming_alarms(
         sensible_data = AlarmSensibleData.get_by_alarm_and_target_user(
             alarm_id=alarm.id, target_user=auth_user.id, session=db_session
         )
+        if not sensible_data:
+            continue
         result.append(
             IncomingAlarm.from_db(alarm=alarm, alarm_sensible_data=sensible_data)
         )
@@ -170,19 +172,17 @@ async def add_user_live_data(
 
     if not user_live_data.is_in_zone:
         print("UserLiveData is out of bounds, triggering alarm")
-        alarm.trigger(
-            session=db_session,
-            ses_client=None,
-            trigger_type=AlarmStatus.LOCATION_TRIGGERED,
-        )
+        alarm.status = AlarmStatus.LOCATION_TRIGGERED_HOLD
 
     print("UserLiveData added")
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.post("/user-live-data/query", response_model=List[EncryptedUserLiveDataPost])
+@router.get("{alarm_id}/user-live-data", response_model=List[EncryptedUserLiveDataPost])
 def get_user_live_data(
-    encrypted_user_live_data: UserLiveDataRequest,
+    alarm_id: uuid.UUID,
+    page_number: int = 1,
+    page_size: int = 10,
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
 ) -> List[EncryptedUserLiveDataPost]:
@@ -192,7 +192,6 @@ def get_user_live_data(
     sending and decrypting data that we already have in the client
     we could use a query param but it would be too long
     """
-    alarm_id = encrypted_user_live_data.alarm_id
     alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
     if not alarm:
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
@@ -204,16 +203,12 @@ def get_user_live_data(
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
 
     user_live_data_list = UserLiveData.get_by_alarm_and_target_user(
-        alarm_id=alarm_id, target_user=auth_user.id, session=db_session
+        alarm_id=alarm_id,
+        target_user_id=auth_user.id,
+        session=db_session,
+        page_number=page_number,
+        page_size=page_size,
     )
-
-    # Get user live data ignoring the ones that are in the ignore_uuids list
-    # This is used to avoid queries for data that we already have in the client
-    user_live_data_list = [
-        user_live_data
-        for user_live_data in user_live_data_list
-        if user_live_data.id not in encrypted_user_live_data.ignore_uuids
-    ]
 
     return [
         EncryptedUserLiveDataPost.from_orm(user_live_data)
@@ -223,12 +218,16 @@ def get_user_live_data(
 
 @router.delete("/{alarm_id}", response_model=AlarmResponse)
 async def delete_alarm(
-    alarm_id: uuid.UUID, session: Session = Depends(get_db)
+    alarm_id: uuid.UUID,
+    auth_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Change alarm status to CANCELLED"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
         raise InvalidRequest()
+    if alarm.routine.user.id != auth_user.id:
+        raise Forbidden()
 
     alarm.cancel(session=session)
 
@@ -242,21 +241,46 @@ async def delete_alarm(
 
 @router.put("/{alarm_id}", response_model=AlarmResponse)
 async def trigger_alarm(
-    alarm_id: uuid.UUID, session: Session = Depends(get_db), aws: AWS = Depends(AWS)
+    alarm_id: uuid.UUID,
+    auth_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
         raise InvalidRequest()
 
+    if alarm.routine.user.id != auth_user.id:
+        raise Forbidden()
+
     if alarm.status != AlarmStatus.ACTIVE:
         raise InvalidRequest("Alarm is not active")
-
     print("Triggering alarm")
     alarm.trigger(
         session=session,
-        ses_client=aws.ses(),
         trigger_type=AlarmStatus.MANUALLY_TRIGGERED,
     )
+
+    return AlarmResponse.from_db(alarm=alarm)
+
+
+@router.put("/{alarm_id}/seen", response_model=AlarmResponse)
+async def seen_alarm(
+    alarm_id: uuid.UUID,
+    auth_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+) -> AlarmResponse:
+    """Triggers an alarm"""
+    alarm = Alarm.get_by_id(id=alarm_id, session=session)
+    if not alarm:
+        raise InvalidRequest()
+
+    if auth_user.email not in [
+        friend.email for friend in alarm.routine.associated_friends(session=session)
+    ]:
+        raise Forbidden()
+
+    alarm.seen = True
+    session.commit()
 
     return AlarmResponse.from_db(alarm=alarm)

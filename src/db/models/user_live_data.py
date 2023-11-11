@@ -2,11 +2,9 @@ import uuid
 from dataclasses import dataclass, field
 from typing import List
 
-from sqlalchemy import Column, ForeignKey, Table, String, Boolean
+from sqlalchemy import Boolean, Column, ForeignKey, String, Table
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import relationship
-from sqlalchemy.orm import Session
-
+from sqlalchemy.orm import Session, relationship
 
 from . import Base, guardy_models, metadata_obj
 
@@ -53,13 +51,21 @@ class UserLiveData(Base):  # pylint: disable=R0903
 
     @classmethod
     def get_by_alarm_and_target_user(
-            cls, alarm_id: uuid.UUID, target_user: uuid.UUID, session: Session
+        cls,
+        alarm_id: uuid.UUID,
+        target_user_id: uuid.UUID,
+        session: Session,
+        page_number: int,
+        page_size: int,
     ) -> List["UserLiveData"]:
-        
+
         return (
             session.query(cls)
             .filter(
                 cls.alarm_id == alarm_id,
-                cls.friend_id == target_user,
+                cls.friend_id == target_user_id,
             )
+            .limit(page_size)
+            .offset(page_number * page_size)
+            .all()
         )
