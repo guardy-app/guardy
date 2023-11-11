@@ -59,9 +59,6 @@ class RoutineCreateFragment2 : Fragment() {
     private val fileList = mutableListOf<FileData>() // Lista para mantener los archivos
     private lateinit var adapter: FileAdapter // Declara el adaptador como propiedad
 
-    //Lista de archivos que vamos a querer compartir de la rutina
-    private lateinit var updatedFilesList: List<FileData>
-
     private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
 
     override fun onCreateView(
@@ -290,9 +287,7 @@ class RoutineCreateFragment2 : Fragment() {
 
     private fun shareLivePictures() {
         val permissions = arrayOf(
-            Manifest.permission.READ_MEDIA_AUDIO,
             Manifest.permission.READ_MEDIA_IMAGES,
-            Manifest.permission.READ_MEDIA_VIDEO
         )
         val granted = PackageManager.PERMISSION_GRANTED
 

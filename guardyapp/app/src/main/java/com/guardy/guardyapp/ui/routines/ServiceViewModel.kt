@@ -30,7 +30,14 @@ class ServiceViewModel(private val serviceDao: ServiceDao) : ViewModel() {
         // Observe the Flow of sent files from the database
         viewModelScope.launch {
             serviceDao.getFilesSentToServerForAlarm(alarm.alarmId).collect { sentFiles ->
+
+
+                sentFiles.forEach { fileData ->
+                    fileData.populateBytesBase64()
+                }
+
                 _alreadySentFiles.value = sentFiles
+
             }
         }
     }
