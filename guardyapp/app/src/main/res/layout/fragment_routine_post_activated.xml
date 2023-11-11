@@ -14,6 +14,10 @@
             type="com.guardy.guardyapp.ui.routines.RoutinesViewModel" />
     </data>
 
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent">
@@ -156,14 +160,17 @@
                 android:id="@+id/button_disabled_alarm"
                 style="@style/RedStandardButton"
                 android:layout_width="wrap_content"
-                android:layout_height="65dp"
+                android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="75dp"
+                android:layout_marginTop="80dp"
+                android:layout_marginBottom="20dp"
+                android:padding="20dp"
                 android:onClick="@{() -> routinePostActivatedFragment.onDeactivationPressed()}"
                 android:text="@string/button_cancel_alarm_activated"
                 app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent" />
+                app:layout_constraintTop_toBottomOf="@+id/secondLinearLayout" />
 
             <include
                 android:id="@+id/myLoadingSpinner"
@@ -171,4 +178,5 @@
 
 
         </androidx.constraintlayout.widget.ConstraintLayout>
+    </ScrollView>
 </layout>
