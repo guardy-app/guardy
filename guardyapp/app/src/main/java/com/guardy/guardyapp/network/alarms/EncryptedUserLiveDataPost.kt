@@ -21,6 +21,13 @@ data class EncryptedUserLiveDataPost(
     @Json(name = "encrypted_iv") val encryptedIv: String,
     @Json(name = "is_in_zone") val isInZone: Boolean,
 ) {
+
+    override fun toString(): String {
+        return "EncryptedUserLiveDataPost(id='$id', alarmId='$alarmId', friendId='$friendId', " +
+                "encryptedDataLen=${encryptedData.length}, encryptedSecretKeyLen='${encryptedSecretKey.length}', " +
+                "encryptedIvLen='${encryptedIv.length}', isInZone=$isInZone)"
+    }
+
     companion object {
         fun create(
             alarmId: String,

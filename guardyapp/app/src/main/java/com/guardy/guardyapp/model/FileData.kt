@@ -17,12 +17,10 @@ data class FileData(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
     @ColumnInfo(name = "file_name") val fileName: String,
     @ColumnInfo(name = "alarm_id") val alarmId: String? = null,
-    @Transient var fileBytesBase64: String? = null,  // Not stored in DB
+    @ColumnInfo(name = "file_bytes_base_64") var fileBytesBase64: String? = null,  // Not stored in DB
     @ColumnInfo(name = "metadata") val metadata: FileMetaData? = null,
     @ColumnInfo(name = "file_data_crud") val fileDataCRUD: FileDataCRUD = FileDataCRUD.CREATE,
 ) {
-    // Define a constructor that matches the fields stored in Room
-    constructor(id: Int, fileName: String, alarmId: String?, metadata: FileMetaData?, fileDataCRUD: FileDataCRUD) : this(id, fileName, alarmId, null, metadata, fileDataCRUD)
 
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -43,7 +41,8 @@ data class FileData(
     }
 
     override fun toString(): String {
-        return "FileData(fileName='$fileName', metadata=$metadata)"
+        val lenFileBytesBase64 = fileBytesBase64?.length?.toString() ?: "0"
+        return "FileData(fileName='$fileName', metadata=$metadata, len fileBytesBase64=$lenFileBytesBase64)"
     }
 
     // TODO: agregar compresion

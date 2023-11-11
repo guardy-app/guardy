@@ -362,19 +362,14 @@ class LocationService : Service() {
         val exif = ExifInterface(imagePath)
         val dateTaken = exif.getAttribute(ExifInterface.TAG_DATETIME)
 
-        // Convert the image to Base64
-        val byteArray = imageFile.readBytes()
-        val base64String = Base64.encodeToString(byteArray, Base64.DEFAULT)
-
         val latitudeParts =
             exif.getAttribute(ExifInterface.TAG_GPS_LATITUDE)?.split(",")?.toTypedArray()
         val longitudeParts =
             exif.getAttribute(ExifInterface.TAG_GPS_LONGITUDE)?.split(",")?.toTypedArray()
 
-        return FileData(
+        val fileData = FileData(
             fileName = imagePath,
             alarmId = alarmId,
-            fileBytesBase64 = base64String,
             metadata = FileMetaData(
                 TimeFormatterUtil.convertExifDateToUnixTimestamp(dateTaken),
                 "image",
@@ -387,6 +382,10 @@ class LocationService : Service() {
                 )
             )
         )
+
+        fileData.populateBytesBase64()
+
+        return fileData
     }
 
 

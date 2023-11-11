@@ -116,6 +116,11 @@ class LiveUserDataRepository(
                 }
 
                 filesToSend.forEach { fileData ->
+                    Log.d(TAG, "Successfully sent file $fileData")
+
+                    // cleaning fileData before storing in db
+                    fileData.fileBytesBase64 = null
+
                     serviceDao.insertSentFile(fileData)
                     alreadySentFiles.add(fileData.fileName)
                 }

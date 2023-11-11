@@ -21,7 +21,7 @@ import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.model.User
 
 
-@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class, RoutineSensibleData::class, FileData::class ], version = 5, exportSchema = false)
+@Database(entities = [Routine::class, User::class, Contact::class, Alarm::class, RoutineContactCrossRef::class, RoutineSensibleData::class, FileData::class ], version = 6, exportSchema = false)
 @TypeConverters(Converters::class, FileConverter::class, PointsConverter::class)
 abstract class GuardyRoomDatabase: RoomDatabase() {
 
