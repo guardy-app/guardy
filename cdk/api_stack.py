@@ -20,9 +20,9 @@ class MakeStacks(Stack):
             "SSL_ALGORITHM": "HS256",
         }
 
-        self.security_groups = []
         self.port = 80
         self.service_name = "api-service"
+        self.security_groups = []
 
         # (i) Create VPC
         self.vpc = ec2.Vpc(self, "vpc-production", max_azs=3)
@@ -38,6 +38,7 @@ class MakeStacks(Stack):
             description="guardy-db-production/guardy-db-sg-production",
             vpc=self.vpc,
         )
+        self.security_groups.append(db_security_group)
         self.connect_to_db_security_group = aws_ec2.SecurityGroup(
             scope=self,
             id="connect-to-guardy-db-sg",
@@ -45,6 +46,7 @@ class MakeStacks(Stack):
             description="guardy-db-production/connect-to-guardy-db-sg-production",
             allow_all_outbound=False,
         )
+        self.security_groups.append(self.connect_to_db_security_group)
         db_security_group.add_ingress_rule(
             peer=self.connect_to_db_security_group,
             connection=aws_ec2.Port.tcp(5432),
@@ -123,13 +125,6 @@ class MakeStacks(Stack):
 
         self.security_groups.append(self.security_group)
 
-        self.port_mappings = [
-            aws_ecs.PortMapping(
-                container_port=self.port,
-                protocol=aws_ecs.Protocol.TCP,
-            ),
-        ]
-
         self.ecs_cluster = ecs.Cluster(
             self,
             "cluster-production",
@@ -144,6 +139,7 @@ class MakeStacks(Stack):
                 "../src",
             ),
             file="Dockerfile.api",
+            exclude=["*.pyc", ".venv"],
         )
         self.image = aws_ecs.ContainerImage.from_docker_image_asset(
             asset=self.docker_image
@@ -163,6 +159,12 @@ class MakeStacks(Stack):
             additional_envs={"db_endpoint": self.guardy_db_proxy.endpoint},
         )
 
+        self.port_mappings = [
+            aws_ecs.PortMapping(
+                container_port=self.port,
+                protocol=aws_ecs.Protocol.TCP,
+            ),
+        ]
         # this is the main service container, no cpu limit
         self.container_definition = self.service_task_definition.add_container(
             id=f"{self.service_name}-container-production",
@@ -186,15 +188,11 @@ class MakeStacks(Stack):
             cluster=self.ecs_cluster,
             cpu=256,
             memory_limit_mib=512,
-            desired_count=2,
+            desired_count=1,
             task_definition=self.service_task_definition,
-            protocol=aws_elasticloadbalancingv2.ApplicationProtocol.HTTP,
-        )
-
-        self.ecs_service.service._configure_aws_vpc_networking_with_security_groups(
             vpc=self.vpc,
-            assign_public_ip=False,
             security_groups=self.security_groups,
+            protocol=aws_elasticloadbalancingv2.ApplicationProtocol.HTTP,
         )
 
         lambda_task_name = f"alarm-trigger-lambda-task-production"
@@ -213,18 +211,19 @@ class MakeStacks(Stack):
         #     function_name=lambda_task_name,
         #     vpc=self.vpc,
         #     security_groups=self.security_groups,
-        #     timeout=Duration.seconds(10),
         #     memory_size=256,
-        #     tracing=aws_lambda.Tracing.ACTIVE,
         # )
         # lambda_function = lambda_function_construct.current_version.lambda_
 
-        lambda_function = aws_lambda.Function(
+        lambda_function = aws_lambda.DockerImageFunction(
             self,
-            lambda_task_name,
-            runtime=aws_lambda.Runtime.PYTHON_3_7,
-            code=aws_lambda.Code.from_asset("../src", exclude=["*.pyc", ".venv"]),
-            handler="tasks.trigger_alarms.handler",
+            id=lambda_task_name,
+            function_name=lambda_task_name,
+            code=aws_lambda.DockerImageCode.from_image_asset(
+                "../src", exclude=["*.pyc", ".venv"]
+            ),
+            vpc=self.vpc,
+            security_groups=self.security_groups,
             environment=self.environment_variables,
         )
 

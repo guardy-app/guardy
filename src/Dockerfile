@@ -1,13 +1,10 @@
-FROM --platform=linux/arm64 public.ecr.aws/lambda/python:3.9
+FROM --platform=linux/amd64 public.ecr.aws/lambda/python:3.9
 
+COPY . ./
 
-WORKDIR /app
-
-COPY Pipfile Pipfile.lock ./
+RUN ls -las ./
 
 RUN python -m pip install --upgrade pip
 RUN pip install pipenv && pipenv install --dev --system --deploy
 
-COPY . /app
-
-EXPOSE 5432
+CMD ["tasks.trigger_alarms.handler"]

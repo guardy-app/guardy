@@ -3,7 +3,6 @@ import traceback
 
 from sqlalchemy.orm import Session
 
-import db.models
 from common.aws import AWS
 from db.db_session_creator import db_session_decorator
 from db.models.alarm import Alarm, AlarmStatus
