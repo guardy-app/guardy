@@ -101,7 +101,7 @@ class NotificationsFragment : Fragment() {
         contactsViewModel.saveFriendshipStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    Log.d("NotificationsFragment", "DEBUG: Operation successful")
+                    Log.d("NotificationsFragment", "DEBUG: Operation successful, se pudo añadir al contacto")
                 }
                 is GuardyTransactionResult.Error -> {
                     Toast.makeText(context, "Operacion fallida: ${result.exception.message}", Toast.LENGTH_SHORT).show()

@@ -82,7 +82,7 @@
     <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
     <string name="income_alert_message">%1$s te envió una alerta</string>
     <string name="friend_request_extra_message">Mail: %1$s</string>
-    <string name="title_notifications2">Tus alarmas</string>
+    <string name="title_notifications2">Todas tus alarmas</string>
     <string name="alert_username_format">%1$s %2$s</string>
     <string name="text_no_alarms">No tenés alarmas recibidas</string>
 
@@ -176,7 +176,7 @@
     <string name="subtitle_subtle_notification">Configura el título y la descripción que se mostrará en el desplegable de tu celular en el caso de que una alarma activada registre tu ubicación para no levantar sospecha.</string>
 
     <!-- Others -->
-
+    <string name="all_your_contacts">Todos tus contactos</string>
 
 
 </resources>

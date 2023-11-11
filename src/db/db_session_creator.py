@@ -56,18 +56,21 @@ def db_session_decorator(func: Any = None, *args: Any, **kwargs: Any) -> Callabl
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Callable:
         secrets_client: SecretsManagerClient = AWS().secretsmanager()
+        print("Getting db uri")
         postgres_url = get_db_uri(
             environment=os.environ["environment"],
             secret_id=os.environ["db_secret_id"],
             proxy_endpoint=os.environ["db_endpoint"],
             secrets_client=secrets_client,
         )
+        print(postgres_url)
 
         kwargs["db_session"] = get_db_session_proxy(
             postgres_url=postgres_url,
             create_engine=True,
             # echo=True,
         )
+        print("Got db session")
 
         try:
             response = func(*args, **kwargs)

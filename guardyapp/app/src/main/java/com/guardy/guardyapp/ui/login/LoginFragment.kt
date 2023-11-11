@@ -12,6 +12,7 @@ import android.view.WindowManager
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.Observer
@@ -22,6 +23,10 @@ import com.guardy.guardyapp.data.DbApplication
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.FragmentLoginBinding
 import com.guardy.guardyapp.model.GuardyAlertDialog
+import com.guardy.guardyapp.ui.contacts.ContactsViewModel
+import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
+import com.guardy.guardyapp.ui.routines.RoutinesViewModel
+import com.guardy.guardyapp.ui.routines.RoutinesViewModelFactory
 
 class LoginFragment : Fragment() {
     private var _binding: FragmentLoginBinding? = null
@@ -30,6 +35,18 @@ class LoginFragment : Fragment() {
     private val viewModel: LoginViewModel by viewModels {
         LoginViewModelFactory(
             (activity?.application as DbApplication).guardyRoomDatabase.userDao()
+        )
+    }
+
+    private val contactsViewModel: ContactsViewModel by activityViewModels {
+        ContactsViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.contactDao()
+        )
+    }
+
+    private val routinesViewModel: RoutinesViewModel by activityViewModels {
+        RoutinesViewModelFactory(
+            (activity?.application as DbApplication).guardyRoomDatabase.routineDao()
         )
     }
 
@@ -129,6 +146,8 @@ class LoginFragment : Fragment() {
                         // El inicio de sesión fue exitoso
                         // Realiza las acciones necesarias, como navegar a la siguiente pantalla
                         spinner.loadingSpinnerLayout.visibility = View.GONE
+                        routinesViewModel.loadRoutines()
+                        contactsViewModel.loadContacts()
                         goToHome()
                     }
 

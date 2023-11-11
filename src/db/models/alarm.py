@@ -2,7 +2,7 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import List
+from typing import List, Optional
 
 from mypy_boto3_ses.client import SESClient
 from sqlalchemy import Column, ForeignKey, Table
@@ -22,6 +22,7 @@ class AlarmStatus(Enum):
     MANUALLY_TRIGGERED = "MANUALLY_TRIGGERED"
     TIME_TRIGGERED = "TIME_TRIGGERED"
     LOCATION_TRIGGERED = "LOCATION_TRIGGERED"
+    LOCATION_TRIGGERED_HOLD = "LOCATION_TRIGGERED_HOLD"
     SOLVED = "SOLVED"
 
 
@@ -38,6 +39,7 @@ alarms_table = Table(
         unique=False,
     ),
     Column("status", postgresql.ENUM(AlarmStatus, name="alarm_status_enum")),
+    Column("seen", postgresql.BOOLEAN, nullable=False, default=False),
     Column("minutes_until_activation", postgresql.INTEGER, nullable=False),
     Column("execution_time", postgresql.TIMESTAMP(timezone=True), nullable=True),
 )
@@ -50,10 +52,11 @@ class Alarm(Base):  # pylint: disable=R0903
     __table__ = alarms_table
 
     routine_id: uuid.UUID
+
     minutes_until_activation: int
     status: AlarmStatus
-    execution_time: datetime
-
+    execution_time: Optional[datetime] = field(default=None)
+    seen: bool = field(default=False)
     routine: "db.models.routine.Routine" = field(init=False)  # type: ignore
 
     __mapper_args__ = {  # type: ignore
@@ -82,10 +85,12 @@ class Alarm(Base):  # pylint: disable=R0903
 
         session.commit()
 
-    def trigger(self, session: Session, ses_client: SESClient, trigger_type=AlarmStatus.MANUALLY_TRIGGERED) -> None:
-        # TODO: ojo con ses_client, no se para que se usa asi que lo estoy pasando como None en algunos casos
-
-        print(f"Triggering alarm {self.id}. Status: {self.status}, new status: {trigger_type}")
+    def trigger(
+        self, session: Session, trigger_type=AlarmStatus.MANUALLY_TRIGGERED
+    ) -> None:
+        print(
+            f"Triggering alarm {self.id}. Status: {self.status}, new status: {trigger_type}"
+        )
         if self.is_triggered():
             print("Alarm already triggered. Skipping")
             return
@@ -109,19 +114,24 @@ class Alarm(Base):  # pylint: disable=R0903
         return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()
 
     def should_trigger(self) -> bool:
+        if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
+            if self.updated_time + timedelta(minutes=5) <= datetime.utcnow():
+                return True
+
         if self.status != AlarmStatus.ACTIVE or not self.routine.is_time_based:
             return False
 
-        print(f"Checking if alarm {self.id} should trigger created_time: {self.created_time}, minutes_until_activation: {self.minutes_until_activation}, created_time + timedelta(minutes=self.minutes_until_activation): {self.routine.created_time + timedelta(minutes=self.minutes_until_activation)}, datetime.utcnow(): {datetime.utcnow()} = {self.routine.created_time + timedelta(minutes=self.minutes_until_activation) <= datetime.utcnow()}")
+        print(
+            f"Checking if alarm {self.id} should trigger created_time: {self.created_time}, minutes_until_activation: {self.minutes_until_activation}, created_time + timedelta(minutes=self.minutes_until_activation): {self.routine.created_time + timedelta(minutes=self.minutes_until_activation)}, datetime.utcnow(): {datetime.utcnow()} = {self.routine.created_time + timedelta(minutes=self.minutes_until_activation) <= datetime.utcnow()}"
+        )
         return (
-                self.created_time
-                + timedelta(minutes=self.minutes_until_activation)
-                <= datetime.utcnow()
+            self.created_time + timedelta(minutes=self.minutes_until_activation)
+            <= datetime.utcnow()
         )
 
     @classmethod
     def list_all_active_for_user(
-            cls, user_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -142,7 +152,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_triggered_for_target_user(
-            cls, user_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -154,18 +164,20 @@ class Alarm(Base):  # pylint: disable=R0903
             .filter(
                 db.models.routine_friends_association.RoutineFriendsAssociation.friend_id
                 == user_id,
-                cls.status.in_([
-                    AlarmStatus.MANUALLY_TRIGGERED,
-                    AlarmStatus.TIME_TRIGGERED,
-                    AlarmStatus.LOCATION_TRIGGERED,
-                ]),
+                cls.status.in_(
+                    [
+                        AlarmStatus.MANUALLY_TRIGGERED,
+                        AlarmStatus.TIME_TRIGGERED,
+                        AlarmStatus.LOCATION_TRIGGERED,
+                    ]
+                ),
             )
             .all()
         )
 
     @classmethod
     def get_active_for_user_and_routine(
-            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
