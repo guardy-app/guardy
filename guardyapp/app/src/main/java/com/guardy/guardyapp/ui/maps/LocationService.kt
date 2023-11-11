@@ -192,11 +192,11 @@ class LocationService : Service() {
                         batteryPercentage = batteryLevel ?: getBattery(applicationContext)
                     )
                     liveUserDataRepository.addCurrentLocation(userLiveData)
-                    notificationManager.notify(1984874, notification.build())
+                    notificationManager.notify(NOTIFICATION_ID, notification.build())
                 }.launchIn(serviceScope)
         }
         liveUserDataRepository.triggerSendUserLiveDataToBackendScheduled(1) // TODO: cada un minuto es muy poco, solo para testing
-        startForeground(1984874, notification.build())
+        startForeground(NOTIFICATION_ID, notification.build())
 
 
         // Create and register the CallLogObserver
@@ -282,6 +282,13 @@ class LocationService : Service() {
             unregisterReceiver(eventReceiver)
             isEventReceiverRegistered = false
         }
+
+        // Kill ongoing notification
+        val notificationManager =
+            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        notificationManager.cancel(NOTIFICATION_ID)
+
+
 
         serviceScope.cancel()
     }
@@ -482,5 +489,6 @@ class LocationService : Service() {
         const val TAG = "LocationService"
         const val ACTION_START = "ACTION_START"
         const val ACTION_STOP = "ACTION_STOP"
+        const val NOTIFICATION_ID = 684681386
     }
 }
