@@ -179,7 +179,7 @@ async def add_user_live_data(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.get("/{alarm_id}/user-live-data")
+@router.get("{alarm_id}/user-live-data", response_model=List[EncryptedUserLiveDataPost])
 def get_user_live_data(
     alarm_id: uuid.UUID,
     last_received: datetime = Query(None, description="The datetime of the last received data"),
