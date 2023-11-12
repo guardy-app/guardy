@@ -15,7 +15,7 @@ import com.guardy.guardyapp.model.active_routine.UserLiveDataEvent
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerView.Adapter<TimelineAdapter.TimelineViewHolder>() {
+class TimelineAdapter(private var timelineData: MutableList<UserLiveData>) : RecyclerView.Adapter<TimelineAdapter.TimelineViewHolder>() {
 
     class TimelineViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val timeText: TextView = itemView.findViewById(R.id.time_text)
@@ -169,5 +169,11 @@ class TimelineAdapter(private val timelineData: List<UserLiveData>) : RecyclerVi
     private fun formatTimestamp(timestamp: Long): String {
         val sdf = SimpleDateFormat("HH:mm:ss", Locale.getDefault())
         return sdf.format(timestamp)
+    }
+
+    fun updateData(newData: List<UserLiveData>) {
+        timelineData.clear()
+        timelineData.addAll(newData)
+        notifyDataSetChanged()
     }
 }

@@ -43,6 +43,8 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
     private var polylineFromIndex: Polyline? = null
     private var markerAtIndex: Marker? = null
 
+    private var alreadyAdjustedCamera = false
+
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
@@ -74,6 +76,22 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
             }
             guardyAlertDialog.showErrorMessage("Más información", message, requireContext())
         }
+
+        viewModel.getUserLiveDataForAlarm(id).observe(viewLifecycleOwner) { locationHistory ->
+
+            if (locationHistory.isEmpty()) {
+                return@observe
+            }
+
+            if (!alreadyAdjustedCamera) {
+                // Draw the user's safe zone and move the camera to cover the entire location history
+                moveCameraToCoverLocationHistory(locationHistory)
+            }
+            updateMap(locationHistory)
+
+        }
+
+
     }
 
 
@@ -86,6 +104,7 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         googleMap = p0
 
         val progressBar: ProgressBar? = view?.findViewById(R.id.progress_bar)
+        showUserSafeZone()
 
         viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
@@ -95,29 +114,8 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
                 is GuardyTransactionResult.Success -> {
                     progressBar?.visibility = View.GONE
-                    if (result.data.isEmpty()) {
-                        guardyAlertDialog.showErrorMessage(
-                            "Error",
-                            "No se pudo obtener la ubicación",
-                            requireContext()
-                        )
-                        return@observe
-                    }
 
-                    val locationHistory = result.data
 
-                    // filter out from location history instances that has events of type ROUTINE
-                    val filteredLocationHistory =
-                        locationHistory.filter { it.event?.type != EVENT.PHOTO }
-
-                    // Draw the user's safe zone and move the camera to cover the entire location history
-                    showUserSafeZone()
-                    moveCameraToCoverLocationHistory(filteredLocationHistory)
-
-                    // TODO: maybe here register an observer to the userLiveData and update the map when it changes, instead of calling updateMap()
-                    //  Set an schedule to update the map every N minutes
-                    //  Also maybe add a button to update the map manually
-                    updateMap(filteredLocationHistory)
                 }
 
                 is GuardyTransactionResult.UserError -> {

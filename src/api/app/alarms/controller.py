@@ -1,7 +1,8 @@
 import uuid
+from datetime import datetime
 from typing import List
 
-from fastapi import Depends
+from fastapi import Depends, Query
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -178,19 +179,15 @@ async def add_user_live_data(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.get("{alarm_id}/user-live-data", response_model=List[EncryptedUserLiveDataPost])
+@router.get("/{alarm_id}/user-live-data")
 def get_user_live_data(
     alarm_id: uuid.UUID,
-    page_number: int = 1,
-    page_size: int = 10,
+    last_received: datetime = Query(None, description="The datetime of the last received data"),
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
 ) -> List[EncryptedUserLiveDataPost]:
     """
     Get UserLiveData for an alarm
-    This should be a GET but we are using post because we need to send a list of uuids we want to ignore, to avoid
-    sending and decrypting data that we already have in the client
-    we could use a query param but it would be too long
     """
     alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
     if not alarm:
@@ -202,12 +199,10 @@ def get_user_live_data(
     ):
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
 
-    user_live_data_list = UserLiveData.get_by_alarm_and_target_user(
+    user_live_data_list = UserLiveData.get_instances_after_time_within_size(
         alarm_id=alarm_id,
-        target_user_id=auth_user.id,
-        session=db_session,
-        page_number=page_number,
-        page_size=page_size,
+        last_received=last_received,
+        session=db_session
     )
 
     return [
