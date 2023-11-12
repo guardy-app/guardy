@@ -3,6 +3,7 @@ package com.guardy.guardyapp.ui.routines.recyclerview
 import android.graphics.BitmapFactory
 import android.text.format.Formatter
 import android.util.Base64
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -67,25 +68,23 @@ class FileAdapter(
         }
 
         holder.deleteButton.setOnClickListener {
-            val filePosition = holder.adapterPosition // Use adapterPosition to get the correct item position
-            if (fileList.isNotEmpty() && filePosition != RecyclerView.NO_POSITION) {
-                val selectedFileData = fileList[filePosition] // Use the correct position
+            val filePosition = holder.adapterPosition
+            if (fileList.isNotEmpty() && filePosition != RecyclerView.NO_POSITION && filePosition < fileList.size) {
+                val selectedFileData = fileList[filePosition]
 
-                // Call the onDeleteClicked callback if it's provided
                 onDeleteClicked?.invoke(selectedFileData)
 
-                // Remove the file from the list
-                fileList.removeAt(filePosition)
-
-                // Notify the adapter of item removal
                 notifyItemRemoved(filePosition)
 
-                // If after deletion the list is empty, notify that the dataset has changed
                 if (fileList.isEmpty()) {
                     notifyDataSetChanged()
+                    Log.d("FileAdapter", "List is empty after deletion")
                 }
+            } else {
+                Log.w("FileAdapter", "Invalid position or empty list: Position = $filePosition, List Size = ${fileList.size}")
             }
         }
+
 
         holder.expandButton.setOnClickListener {
             val fileData = fileList[position] // Obtiene el FileData correspondiente a esta posición
