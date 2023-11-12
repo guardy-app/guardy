@@ -171,10 +171,15 @@ async def add_user_live_data(
 
     db_session.add(user_live_data)
 
-    if not user_live_data.is_in_zone:
+    if not user_live_data.is_in_zone and alarm.status != AlarmStatus.LOCATION_TRIGGERED_HOLD:
         print("UserLiveData is out of bounds, triggering alarm")
         alarm.status = AlarmStatus.LOCATION_TRIGGERED_HOLD
-        db_session.add(alarm)
+        alarm.execution_time = datetime.utcnow()
+
+    if user_live_data.is_in_zone and alarm.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
+        print("UserLiveData is in bounds, setting alarm to active")
+        alarm.status = AlarmStatus.ACTIVE
+        alarm.execution_time = None
 
     db_session.commit()
 

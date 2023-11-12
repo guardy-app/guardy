@@ -218,6 +218,7 @@ class NotificationDetailFragment : Fragment() {
                 AlarmStatus.TIME_TRIGGERED -> getString(R.string.alert_status_time_triggered)
                 AlarmStatus.LOCATION_TRIGGERED -> getString(R.string.alert_status_location_triggered)
                 AlarmStatus.SOLVED -> getString(R.string.alert_status_solved)
+                AlarmStatus.LOCATION_TRIGGERED_HOLD -> TODO()
             }
 
             if (incomingAlarm.routineSensibleData == null) {

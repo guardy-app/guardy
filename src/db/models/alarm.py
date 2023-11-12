@@ -84,7 +84,7 @@ class Alarm(Base):  # pylint: disable=R0903
         session.commit()
 
     def trigger(
-            self, session: Session, trigger_type: AlarmStatus
+            self, session: Session, trigger_type: AlarmStatus, set_execution_time: bool = True
     ) -> None:
         print(
             f"Triggering alarm {self.id}. Status: {self.status}, new status: {trigger_type}"
@@ -93,7 +93,9 @@ class Alarm(Base):  # pylint: disable=R0903
             print("Alarm already triggered. Skipping")
             return
 
-        self.execution_time = datetime.utcnow()
+        if set_execution_time:
+            self.execution_time = datetime.utcnow()
+
         print(f"Notifying to {self.routine.associated_friends(session=session)}")
         for friend in self.routine.associated_friends(session=session):
             print(f"Sending notification to {friend.email}")
@@ -113,7 +115,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     def should_trigger(self) -> bool:
         if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
-            if self.updated_time + timedelta(minutes=5) <= datetime.utcnow():
+            if self.execution_time + timedelta(minutes=5) <= datetime.utcnow():
                 return True
 
         if self.status != AlarmStatus.ACTIVE or not self.routine.is_time_based:
