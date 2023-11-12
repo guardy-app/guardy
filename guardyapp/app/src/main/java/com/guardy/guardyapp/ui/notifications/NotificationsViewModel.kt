@@ -195,6 +195,7 @@ class NotificationsViewModel : ViewModel() {
         return listOf(
             NotificationItem.IncomingAlarm(
                 alarmId = "asd",
+                alarmCreatedTime = "2021-05-01T00:00:00.000Z",
                 routineName = "Morning Routine",
                 routineUserName = "Jorge",
                 routineUserLastName = "Gutierres",
@@ -211,6 +212,7 @@ class NotificationsViewModel : ViewModel() {
             ),
             NotificationItem.IncomingAlarm(
                 alarmId = "asdd",
+                alarmCreatedTime = "2021-05-01T00:00:00.000Z",
                 routineName = "Workout Routine",
                 routineUserName = "aaad",
                 routineUserLastName = "LastName",
@@ -227,6 +229,7 @@ class NotificationsViewModel : ViewModel() {
             ),
             NotificationItem.IncomingAlarm(
                 alarmId = "asddd",
+                alarmCreatedTime = "2021-05-01T00:00:00.000Z",
                 routineName = "Evening Routine",
                 routineUserName = "UserName",
                 routineUserLastName = "LastName",

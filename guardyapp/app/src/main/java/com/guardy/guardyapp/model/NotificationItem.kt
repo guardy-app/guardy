@@ -10,6 +10,7 @@ sealed class NotificationItem {
     @JsonClass(generateAdapter = true)
     data class IncomingAlarm(
         @Json(name = "alarm_id") val alarmId: String,
+        @Json(name = "alarm_created_time") val alarmCreatedTime: String,
         @Json(name = "routine_name") val routineName: String,
         @Json(name = "routine_user_name") val routineUserName: String,
         @Json(name = "routine_user_last_name") val routineUserLastName: String,
@@ -24,18 +25,20 @@ sealed class NotificationItem {
         @Json(name = "encrypted_secret_key") val encryptedSecretKey: String,
         @Json(name = "encrypted_iv") val encryptedIv: String,
         var routineSensibleData: RoutineSensibleData? = null
-    ): NotificationItem() {
+    ) : NotificationItem() {
         override fun toString(): String {
-            return "IncomingAlarm(alarmId='$alarmId', routineName='$routineName', routineUserName='$routineUserName', routineUserLastName='$routineUserLastName', routineUserEmail='$routineUserEmail', routineIsTimeBased=$routineIsTimeBased, routineIsLocationBased=$routineIsLocationBased, routineShareLocationHistory=$routineShareLocationHistory, routineShareEvents=$routineShareEvents, alarmStatus=$alarmStatus, executionTime='$executionTime', encryptedDataLen='${encryptedData.length}', encryptedSecretKeyLen='${encryptedSecretKey.length}', encryptedIvLen='${encryptedIv.length}', routineSensibleData=$routineSensibleData)"
+            return "IncomingAlarm(alarmId='$alarmId', alarm_created_time='$alarmCreatedTime', routineName='$routineName', routineUserName='$routineUserName', routineUserLastName='$routineUserLastName', routineUserEmail='$routineUserEmail', routineIsTimeBased=$routineIsTimeBased, routineIsLocationBased=$routineIsLocationBased, routineShareLocationHistory=$routineShareLocationHistory, routineShareEvents=$routineShareEvents, alarmStatus=$alarmStatus, executionTime='$executionTime', encryptedDataLen='${encryptedData.length}', encryptedSecretKeyLen='${encryptedSecretKey.length}', encryptedIvLen='${encryptedIv.length}', routineSensibleData=$routineSensibleData)"
         }
     }
 
 
     @JsonClass(generateAdapter = true)
-    data class FriendRequest (@Json(name = "friendship_request_id") var friendshipRequestId: String,
-                                  @Json(name = "from_email") var fromEmail: String,
-                                  @Json(name = "from_first_name") var fromFirstName: String,
-                                  @Json(name = "from_last_name") var fromLastName: String,
-                                  @Json(name = "created_at") var createdAt: String,
-                                  @Json(name = "status") var status: String): NotificationItem()
+    data class FriendRequest(
+        @Json(name = "friendship_request_id") var friendshipRequestId: String,
+        @Json(name = "from_email") var fromEmail: String,
+        @Json(name = "from_first_name") var fromFirstName: String,
+        @Json(name = "from_last_name") var fromLastName: String,
+        @Json(name = "created_at") var createdAt: String,
+        @Json(name = "status") var status: String
+    ) : NotificationItem()
 }

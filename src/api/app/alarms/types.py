@@ -60,6 +60,7 @@ class IncomingAlarm(BaseModel):
         """Generate Alarm model from DB Alarm model"""
         return IncomingAlarm(
             alarm_id=alarm.id,
+            alarm_created_time=alarm.created_time,
             routine_name=alarm.routine.name,
             routine_user_name=alarm.routine.user.first_name,
             routine_user_last_name=alarm.routine.user.last_name,
