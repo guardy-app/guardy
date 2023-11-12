@@ -28,7 +28,7 @@ router = get_api_router()
 
 @router.post("/", response_model=AlarmResponse)
 async def create_alarm(
-    alarm: AlarmCreate, db_session: Session = Depends(get_db)
+        alarm: AlarmCreate, db_session: Session = Depends(get_db)
 ) -> AlarmResponse:
     """Generate a new alarm"""
     try:
@@ -56,8 +56,8 @@ async def create_alarm(
 
 @router.get("/", response_model=List[AlarmResponse])
 async def get_alarms(
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> List[AlarmResponse]:
     """Get a specific alarm"""
     alarms = Alarm.list_all_active_for_user(user_id=auth_user.id, session=db_session)
@@ -66,8 +66,8 @@ async def get_alarms(
 
 @router.get("/incoming", response_model=List[IncomingAlarm])
 async def get_incoming_alarms(
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> List[IncomingAlarm]:
     """Get a specific alarm"""
     alarms = Alarm.list_all_triggered_for_target_user(
@@ -92,9 +92,9 @@ async def get_incoming_alarms(
 
 @router.get("/{alarm_id}", response_model=AlarmResponse)
 async def get_alarm(
-    alarm_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Get a specific alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=db_session)
@@ -107,9 +107,9 @@ async def get_alarm(
 
 @router.post("/sensible-data", response_model=AlarmResponse)
 async def add_sensible_data(
-    sensible_data: AlarmSensibleDataPost,
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        sensible_data: AlarmSensibleDataPost,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Add sensible data to an alarm"""
     alarm = Alarm.get_by_id(id=sensible_data.alarm_id, session=db_session)
@@ -142,9 +142,9 @@ async def add_sensible_data(
 
 @router.post("/user-live-data", response_model=AlarmResponse)
 async def add_user_live_data(
-    encrypted_user_live_data: EncryptedUserLiveDataPost,
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        encrypted_user_live_data: EncryptedUserLiveDataPost,
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Add userlivedata data to an alarm"""
     alarm = Alarm.get_by_id(id=encrypted_user_live_data.alarm_id, session=db_session)
@@ -170,11 +170,13 @@ async def add_user_live_data(
     print("Adding UserLiveData")
 
     db_session.add(user_live_data)
-    db_session.commit()
 
     if not user_live_data.is_in_zone:
         print("UserLiveData is out of bounds, triggering alarm")
         alarm.status = AlarmStatus.LOCATION_TRIGGERED_HOLD
+        db_session.add(alarm)
+
+    db_session.commit()
 
     print("UserLiveData added")
     return AlarmResponse.from_db(alarm=alarm)
@@ -182,10 +184,10 @@ async def add_user_live_data(
 
 @router.get("/{alarm_id}/user-live-data", response_model=List[EncryptedUserLiveDataPost])
 def get_user_live_data(
-    alarm_id: uuid.UUID,
-    last_received: datetime = Query(None, description="The datetime of the last received data"),
-    auth_user: User = Depends(get_current_user),
-    db_session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        last_received: datetime = Query(None, description="The datetime of the last received data"),
+        auth_user: User = Depends(get_current_user),
+        db_session: Session = Depends(get_db),
 ) -> List[EncryptedUserLiveDataPost]:
     """
     Get UserLiveData for an alarm
@@ -195,8 +197,8 @@ def get_user_live_data(
         raise NotFound(message=f"Alarm with id {alarm_id} not found")
 
     if (
-        alarm.routine.user_id != auth_user.id
-        and not alarm.routine.is_friend_associated(auth_user.id, session=db_session)
+            alarm.routine.user_id != auth_user.id
+            and not alarm.routine.is_friend_associated(auth_user.id, session=db_session)
     ):
         raise NotFound(message=f"Alarm with id {alarm_id} is not associated with user")
 
@@ -214,9 +216,9 @@ def get_user_live_data(
 
 @router.delete("/{alarm_id}", response_model=AlarmResponse)
 async def delete_alarm(
-    alarm_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Change alarm status to CANCELLED"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
@@ -237,9 +239,9 @@ async def delete_alarm(
 
 @router.put("/{alarm_id}", response_model=AlarmResponse)
 async def trigger_alarm(
-    alarm_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        session: Session = Depends(get_db),
 ) -> AlarmResponse:
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
@@ -262,9 +264,9 @@ async def trigger_alarm(
 
 @router.put("/{alarm_id}/seen", response_model=AlarmResponse)
 async def seen_alarm(
-    alarm_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        session: Session = Depends(get_db),
 ) -> None:
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
@@ -287,9 +289,9 @@ async def seen_alarm(
 
 @router.get("/{alarm_id}/seen", response_model=ViewedAlarmsResponse)
 async def get_seen_alarms(
-    alarm_id: uuid.UUID,
-    auth_user: User = Depends(get_current_user),
-    session: Session = Depends(get_db),
+        alarm_id: uuid.UUID,
+        auth_user: User = Depends(get_current_user),
+        session: Session = Depends(get_db),
 ) -> ViewedAlarmsResponse:
     """Get all the users that have seen an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
