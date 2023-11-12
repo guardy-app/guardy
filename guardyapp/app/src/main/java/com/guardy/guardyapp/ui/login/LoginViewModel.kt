@@ -60,7 +60,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
             return
         }
 
-        _loginResult.value = GuardyTransactionResult.Loading()
+        _loginResult.value = GuardyTransactionResult.Loading("")
         viewModelScope.launch {
             try {
                 val loginResponse = validateLoginWithBackend(mail, password)

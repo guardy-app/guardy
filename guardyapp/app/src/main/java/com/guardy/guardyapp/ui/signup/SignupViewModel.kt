@@ -21,7 +21,7 @@ class SignUpViewModel : ViewModel() {
         mail: String,
         password: String
     ) {
-        _signUpResult.value = GuardyTransactionResult.Loading("Registrandose...")
+        _signUpResult.value = GuardyTransactionResult.Loading("")
 
         viewModelScope.launch {
             try {

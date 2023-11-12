@@ -4,14 +4,12 @@ from datetime import datetime, timedelta
 from enum import Enum
 from typing import List, Optional
 
-from mypy_boto3_ses.client import SESClient
+import db.models.routine
+from common import firebase_utils
 from sqlalchemy import Column, ForeignKey, Table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
-
-import db.models.routine
-from common import firebase_utils
 
 from . import Base, guardy_models, metadata_obj
 
@@ -86,7 +84,7 @@ class Alarm(Base):  # pylint: disable=R0903
         session.commit()
 
     def trigger(
-        self, session: Session, trigger_type=AlarmStatus.MANUALLY_TRIGGERED
+            self, session: Session, trigger_type: AlarmStatus
     ) -> None:
         print(
             f"Triggering alarm {self.id}. Status: {self.status}, new status: {trigger_type}"
@@ -125,13 +123,13 @@ class Alarm(Base):  # pylint: disable=R0903
             f"Checking if alarm {self.id} should trigger created_time: {self.created_time}, minutes_until_activation: {self.minutes_until_activation}, created_time + timedelta(minutes=self.minutes_until_activation): {self.routine.created_time + timedelta(minutes=self.minutes_until_activation)}, datetime.utcnow(): {datetime.utcnow()} = {self.routine.created_time + timedelta(minutes=self.minutes_until_activation) <= datetime.utcnow()}"
         )
         return (
-            self.created_time + timedelta(minutes=self.minutes_until_activation)
-            <= datetime.utcnow()
+                self.created_time + timedelta(minutes=self.minutes_until_activation)
+                <= datetime.utcnow()
         )
 
     @classmethod
     def list_all_active_for_user(
-        cls, user_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -152,7 +150,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_triggered_for_target_user(
-        cls, user_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -177,7 +175,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def get_active_for_user_and_routine(
-        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)

@@ -1,12 +1,11 @@
 import datetime
 import uuid
-from typing import List
-
-from pydantic import BaseModel
+from typing import List, Optional
 
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.alarm_sensible_data import AlarmSensibleData
 from db.models.viewed_alarm import ViewedAlarm
+from pydantic import BaseModel
 
 
 class AlarmCreate(BaseModel):
@@ -91,7 +90,7 @@ class AlarmSensibleDataPost(BaseModel):
 class EncryptedUserLiveDataPost(BaseModel):
     """Input Alarm model"""
 
-    id: uuid.UUID
+    created_time: Optional[datetime.datetime]
     friend_id: uuid.UUID
     alarm_id: uuid.UUID
 

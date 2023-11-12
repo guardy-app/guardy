@@ -43,6 +43,10 @@ class ServiceViewModel(private val serviceDao: ServiceDao) : ViewModel() {
     }
 
     fun deleteFile(fileData: FileData) {
+        if(filesToDelete.value != null && filesToDelete.value!!.contains(fileData)) {
+            return
+        }
+
         filesToDelete.value = filesToDelete.value?.plus(fileData)
     }
 
