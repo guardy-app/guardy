@@ -5,18 +5,17 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.guardy.guardyapp.services.NotificationEventHolder
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.data.TokenManager
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileDataCRUD
-import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.RoutineSensibleData
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.active_routine.UserLiveData
 import com.guardy.guardyapp.network.ServerApi
 import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
-import com.guardy.guardyapp.network.alarms.UserLiveDataRequest
+import com.guardy.guardyapp.services.NotificationEventHolder
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.guardy.guardyapp.utils.KeystoreUtils
 import com.squareup.moshi.Moshi
@@ -31,8 +30,8 @@ class NotificationsViewModel : ViewModel() {
     private val _userLiveData = mutableMapOf<String, MutableLiveData<List<UserLiveData>>>()
     private val _userFileData = mutableMapOf<String, MutableLiveData<List<FileData>>>()
 
-    private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<List<UserLiveData>>>()
-    val retrieveStatus: LiveData<GuardyTransactionResult<List<UserLiveData>>> get() = _retrieveStatus
+    private val _retrieveStatus = MutableLiveData<GuardyTransactionResult<Unit>>()
+    val retrieveStatus: LiveData<GuardyTransactionResult<Unit>> get() = _retrieveStatus
 
     val incomingAlarms get() = _notificationItems.value?.filterIsInstance<NotificationItem.IncomingAlarm>()
     val friendRequests get() = _notificationItems.value?.filterIsInstance<NotificationItem.FriendRequest>()
@@ -43,7 +42,7 @@ class NotificationsViewModel : ViewModel() {
     val notificationStatus: LiveData<GuardyTransactionResult<List<NotificationItem>>> get() = _notificationStatus
 
     private val keystoreUtils by lazy { KeystoreUtils() }
-    private val alreadyFetchedUUIDsForAlarm = mutableMapOf<String, MutableList<String>>()
+    private val lastCreatedTimeForAlarm = mutableMapOf<String, String?>()
 
 
     init {
@@ -59,6 +58,10 @@ class NotificationsViewModel : ViewModel() {
 
     fun getFileLiveDataForAlarm(alertId: String): LiveData<List<FileData>> {
         return _userFileData.getOrPut(alertId) { MutableLiveData() }
+    }
+
+    fun getUserLiveDataForAlarm(alertId: String): LiveData<List<UserLiveData>> {
+        return _userLiveData.getOrPut(alertId) { MutableLiveData() }
     }
 
     fun getFilesForAlarm(alertId: String): List<FileData> {
@@ -277,86 +280,103 @@ class NotificationsViewModel : ViewModel() {
         _retrieveStatus.value = GuardyTransactionResult.Loading("Consultando datos compartidos...")
 
         viewModelScope.launch {
-            val userLiveDataRequest = UserLiveDataRequest(
-                alertId,
-                alreadyFetchedUUIDsForAlarm[alertId] ?: emptyList()
-            )
 
-            val response = ServerApi.retrofitService.getAlarmUserLiveData(
-                "Bearer ${
-                    TokenManager.getToken().toString()
-                }",
-                userLiveDataRequest
-            )
+            while (true) {
 
-            if (response.isSuccessful) {
-                val posts = response.body()
-                _retrieveStatus.value = GuardyTransactionResult.Loading("Desencriptando información...")
-                Thread.sleep(1000)
+                val response = ServerApi.retrofitService.getAlarmUserLiveData(
+                    "Bearer ${
+                        TokenManager.getToken().toString()
+                    }",
+                    alertId,
+                    lastCreatedTimeForAlarm[alertId]
+                )
 
-                Log.d("NotificationsViewModel", "queried new posts amount '${posts?.size}': $posts")
+                if (response.isSuccessful) {
+                    val posts = response.body()
 
-                val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
-                val privateKey = keyPair?.private ?: throw Exception("Failed to load private key")
+                    if (
+                        posts.isNullOrEmpty()
+                    ) {
+                        // No new posts
+                        _retrieveStatus.value =
+                            GuardyTransactionResult.Success(Unit)
+                        return@launch
+                    }
 
-                // Step 1: Initialize a mutable list with the already fetched UserLiveData for this alarm
-                val mergedUserDataList =
-                    _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
-                val mergedFileDataList =
-                    _userFileData[alertId]?.value?.toMutableSet() ?: linkedSetOf()
-
-
-                // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
-                posts?.forEach { post ->
-                    Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
-                    val userLiveDataPublication =
-                        EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
+                    _retrieveStatus.value =
+                        GuardyTransactionResult.Loading("Desencriptando información...")
 
                     Log.d(
                         "NotificationsViewModel",
-                        "DecryptedUserLiveDataPost: $userLiveDataPublication"
+                        "queried new posts amount '${posts.size}': $posts"
                     )
-                    mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
 
-                    // Remove deleted files from the merged set
-                    mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
-                    userLiveDataPublication.fileDataList
-                        .filter { it.fileDataCRUD == FileDataCRUD.DELETE }
-                        .forEach { fileToDelete ->
-                            mergedFileDataList.removeIf { it.fileName == fileToDelete.fileName }
-                        }
+                    val keyPair = keystoreUtils.loadKeyPair(TokenManager.getUserId())
+                    val privateKey =
+                        keyPair?.private ?: throw Exception("Failed to load private key")
 
+                    // Step 1: Initialize a mutable list with the already fetched UserLiveData for this alarm
+                    val mergedUserDataList =
+                        _userLiveData[alertId]?.value?.toMutableList() ?: mutableListOf()
+                    val mergedFileDataList =
+                        _userFileData[alertId]?.value?.toMutableSet() ?: linkedSetOf()
+
+
+                    // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
+                    posts.forEach { post ->
+                        Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
+                        val userLiveDataPublication =
+                            EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
+
+                        Log.d(
+                            "NotificationsViewModel",
+                            "DecryptedUserLiveDataPost: $userLiveDataPublication"
+                        )
+                        mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
+
+                        // Remove deleted files from the merged set
+                        mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
+                        userLiveDataPublication.fileDataList
+                            .filter { it.fileDataCRUD == FileDataCRUD.DELETE }
+                            .forEach { fileToDelete ->
+                                mergedFileDataList.removeIf { it.fileName == fileToDelete.fileName }
+                            }
+
+                    }
+                    Log.d(
+                        "NotificationsViewModel",
+                        "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList"
+                    )
+                    Log.d(
+                        "NotificationsViewModel",
+                        "'${mergedFileDataList.size}' new mergedFileDataList: $mergedFileDataList"
+                    )
+
+                    // Step 3: Sort the mergedUserDataList by timestamp + the already fetched posts
+                    val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
+
+                    // Step 4: Update alreadyFetchedUUIDsForAlarm with the UUIDs of the posts we just fetched + the ones we already had
+                    val newCreatedTimes = posts.map { it.createdTime!! }
+                    lastCreatedTimeForAlarm[alertId] = newCreatedTimes.maxOrNull()
+
+                    Log.d("NotificationsViewModel", "lastCreatedTimeForAlarm: $lastCreatedTimeForAlarm")
+
+                    // Step 5: Update _userLiveData with the sortedUserDataList
+                    _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList
+                    _userFileData.getOrPut(alertId) { MutableLiveData() }.value =
+                        mergedFileDataList.toList()
+
+                    Log.d(
+                        "NotificationsViewModel",
+                        "new _userLiveData for alertId '$alertId': ${getUserLiveDataForAlarm(alertId).value}"
+                    )
+
+                } else {
+                    _retrieveStatus.value = GuardyTransactionResult.UserError(response.message())
+                    return@launch
                 }
-                Log.d(
-                    "NotificationsViewModel",
-                    "'${mergedUserDataList.size}' new mergedUserDataList: $mergedUserDataList"
-                )
-                Log.d(
-                    "NotificationsViewModel",
-                    "'${mergedFileDataList.size}' new mergedFileDataList: $mergedFileDataList"
-                )
-
-                // Step 3: Sort the mergedUserDataList by timestamp + the already fetched posts
-                val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
-
-                // Step 4: Update alreadyFetchedUUIDsForAlarm with the UUIDs of the posts we just fetched + the ones we already had
-                val newUUIDs = posts?.map { it.id } ?: emptyList()
-                alreadyFetchedUUIDsForAlarm.getOrPut(alertId) { mutableListOf() }.addAll(newUUIDs)
-
-                Log.d(
-                    "NotificationsViewModel",
-                    "alreadyFetchedUUIDsForAlarm :'${alreadyFetchedUUIDsForAlarm.size}'"
-                )
-
-                // Step 5: Update _userLiveData with the sortedUserDataList
-                _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList
-                _userFileData.getOrPut(alertId) { MutableLiveData() }.value =
-                    mergedFileDataList.toList()
-
-                _retrieveStatus.value = GuardyTransactionResult.Success(sortedUserDataList)
-            } else {
-                _retrieveStatus.value = GuardyTransactionResult.UserError(response.message())
             }
+
         }
     }
 }

@@ -24,7 +24,11 @@ sealed class NotificationItem {
         @Json(name = "encrypted_secret_key") val encryptedSecretKey: String,
         @Json(name = "encrypted_iv") val encryptedIv: String,
         var routineSensibleData: RoutineSensibleData? = null
-    ): NotificationItem()
+    ): NotificationItem() {
+        override fun toString(): String {
+            return "IncomingAlarm(alarmId='$alarmId', routineName='$routineName', routineUserName='$routineUserName', routineUserLastName='$routineUserLastName', routineUserEmail='$routineUserEmail', routineIsTimeBased=$routineIsTimeBased, routineIsLocationBased=$routineIsLocationBased, routineShareLocationHistory=$routineShareLocationHistory, routineShareEvents=$routineShareEvents, alarmStatus=$alarmStatus, executionTime='$executionTime', encryptedDataLen='${encryptedData.length}', encryptedSecretKeyLen='${encryptedSecretKey.length}', encryptedIvLen='${encryptedIv.length}', routineSensibleData=$routineSensibleData)"
+        }
+    }
 
 
     @JsonClass(generateAdapter = true)

@@ -45,6 +45,19 @@ class TimelineFragment : Fragment() {
 
         viewModel.fetchUserLiveData(id)
 
+
+        viewModel.getUserLiveDataForAlarm(id).observe(viewLifecycleOwner) {
+            if (it.isNullOrEmpty()) {
+                Toast.makeText(
+                    context,
+                    "No hay datos disponibles para mostrar",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@observe
+            }
+            setupTimeline(it, view)
+        }
+
         viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Error -> {
@@ -62,7 +75,6 @@ class TimelineFragment : Fragment() {
 
                 is GuardyTransactionResult.Success -> {
                     progressBar.visibility = View.GONE
-                    setupTimeline(result.data, view)
                 }
 
                 is GuardyTransactionResult.UserError -> Log.d(
@@ -83,12 +95,7 @@ class TimelineFragment : Fragment() {
 
     }
 
-    private fun setupTimeline(
-        data: List<UserLiveData>,
-        view: View
-    ) {
-        Log.d("TimelineFragment", "Success: $data")
-
+    private fun setupTimeline(data: List<UserLiveData>, view: View) {
         var filteredTimelineData = filterInterestingEvents(data)
 
         if (data.first().event == null) {
@@ -125,8 +132,6 @@ class TimelineFragment : Fragment() {
             )
         }
 
-        // Create a UserLiveData object with the files for the alarm, and add it to the list, sorted by timestamp
-        // Only show if valid timestamp
         val files = viewModel.getFilesForAlarm(data.first().alarmId)
         Log.d("TimelineFragment", "Files: $files")
         files.forEach {
@@ -148,15 +153,16 @@ class TimelineFragment : Fragment() {
             }
         }
 
-        // Sort the list by timestamp
         filteredTimelineData = filteredTimelineData.sortedBy { it.timestamp }
 
-        val timelineRecyclerView =
-            view.findViewById<RecyclerView>(R.id.timeline_recycler_view)
+        val timelineRecyclerView = view.findViewById<RecyclerView>(R.id.timeline_recycler_view)
 
-        // Set up the RecyclerView
-        timelineRecyclerView.layoutManager = LinearLayoutManager(requireContext())
-        timelineRecyclerView.adapter = TimelineAdapter(filteredTimelineData)
+        if (timelineRecyclerView.adapter == null) {
+            timelineRecyclerView.layoutManager = LinearLayoutManager(requireContext())
+            timelineRecyclerView.adapter = TimelineAdapter(filteredTimelineData.toMutableList())
+        } else {
+            (timelineRecyclerView.adapter as TimelineAdapter).updateData(filteredTimelineData)
+        }
     }
 
 

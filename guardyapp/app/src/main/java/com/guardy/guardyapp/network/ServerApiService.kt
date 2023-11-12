@@ -3,6 +3,9 @@ package com.guardy.guardyapp.network
 import com.guardy.guardyapp.model.Contact
 import com.guardy.guardyapp.model.NotificationItem
 import com.guardy.guardyapp.model.Routine
+import com.guardy.guardyapp.network.alarms.ActiveRoutineRequest
+import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
+import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
@@ -11,12 +14,8 @@ import com.guardy.guardyapp.network.firebase_token.UpdateTokenRequest
 import com.guardy.guardyapp.network.forbiddenPassword.CreateResetPasswordRequest
 import com.guardy.guardyapp.network.forbiddenPassword.UpdatePasswordRequest
 import com.guardy.guardyapp.network.login.LoginResponse
-import com.guardy.guardyapp.network.alarms.ActiveRoutineRequest
-import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.network.routines.CreateRoutineResponse
-import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
-import com.guardy.guardyapp.network.alarms.UserLiveDataRequest
 import com.guardy.guardyapp.network.routines.StateRoutineResponse
 import com.guardy.guardyapp.network.security.PublicKeyRequest
 import com.guardy.guardyapp.network.signup.SignupRequest
@@ -38,10 +37,11 @@ import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Part
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 
-//private const val BASE_URL = "http://10.0.2.2:3000/"
-private const val BASE_URL = "http://api-se-apise-si7b8qgyzkub-1118786037.us-east-1.elb.amazonaws.com/"
+private const val BASE_URL = "http://10.0.2.2:3000/"
+//private const val BASE_URL = "http://api-se-apise-si7b8qgyzkub-1118786037.us-east-1.elb.amazonaws.com/"
 
 /**
  * Build the Moshi object that Retrofit will be using, making sure to add the Kotlin adapter for
@@ -293,11 +293,13 @@ interface ServerApiService {
         @Body alarmSensibleDataPost: AlarmSensibleDataPost
     ): Response<StateRoutineResponse>
 
-    @POST("alarms/user-live-data/query/")
+    @GET("alarms/{alarm_id}/user-live-data")
     suspend fun getAlarmUserLiveData(
         @Header("Authorization") authorization: String,
-        @Body userLiveDataRequest: UserLiveDataRequest
+        @Path("alarm_id") alarmId: String,
+        @Query("last_received") lastReceived: String?
     ): Response<List<EncryptedUserLiveDataPost>>
+
 
     @POST("alarms/user-live-data/")
     suspend fun postAlarmUserLiveData(
