@@ -1,9 +1,12 @@
 import datetime
 import uuid
 from typing import List
+
+from pydantic import BaseModel
+
 from db.models.alarm import Alarm, AlarmStatus
 from db.models.alarm_sensible_data import AlarmSensibleData
-from pydantic import BaseModel
+from db.models.viewed_alarm import ViewedAlarm
 
 
 class AlarmCreate(BaseModel):
@@ -23,7 +26,11 @@ class AlarmResponse(BaseModel):
     @classmethod
     def from_db(cls, alarm: Alarm) -> "AlarmResponse":
         """Generate Alarm model from DB Alarm model"""
-        return AlarmResponse(id=alarm.id, status=alarm.status, minutes_until_activation=alarm.minutes_until_activation)
+        return AlarmResponse(
+            id=alarm.id,
+            status=alarm.status,
+            minutes_until_activation=alarm.minutes_until_activation,
+        )
 
 
 class IncomingAlarm(BaseModel):
@@ -48,7 +55,9 @@ class IncomingAlarm(BaseModel):
     encrypted_iv: str
 
     @classmethod
-    def from_db(cls, alarm: Alarm, alarm_sensible_data: AlarmSensibleData) -> "IncomingAlarm":
+    def from_db(
+        cls, alarm: Alarm, alarm_sensible_data: AlarmSensibleData
+    ) -> "IncomingAlarm":
         """Generate Alarm model from DB Alarm model"""
         return IncomingAlarm(
             alarm_id=alarm.id,
@@ -64,7 +73,7 @@ class IncomingAlarm(BaseModel):
             execution_time=alarm.execution_time,
             encrypted_data=alarm_sensible_data.encrypted_data,
             encrypted_secret_key=alarm_sensible_data.encrypted_secret_key,
-            encrypted_iv=alarm_sensible_data.encrypted_iv
+            encrypted_iv=alarm_sensible_data.encrypted_iv,
         )
 
 
@@ -98,3 +107,13 @@ class EncryptedUserLiveDataPost(BaseModel):
 class UserLiveDataRequest(BaseModel):
     alarm_id: uuid.UUID
     ignore_uuids: List[uuid.UUID]
+
+
+class ViewedAlarmsResponse(BaseModel):
+    friends_ids: List[uuid.UUID]
+
+    @classmethod
+    def from_db(cls, viewed_alarms: List[ViewedAlarm]) -> "ViewedAlarmsResponse":
+        return ViewedAlarmsResponse(
+            friends_ids=[viewed_alarm.friend_id for viewed_alarm in viewed_alarms]
+        )

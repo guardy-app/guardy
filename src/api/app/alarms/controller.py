@@ -16,10 +16,11 @@ from db.models.alarm_sensible_data import AlarmSensibleData
 from db.models.routine import Routine
 from db.models.user import User
 from db.models.user_live_data import UserLiveData
+from db.models.viewed_alarm import ViewedAlarm
 
 from .types import (AlarmCreate, AlarmResponse, AlarmSensibleDataPost,
                     EncryptedUserLiveDataPost, IncomingAlarm,
-                    UserLiveDataRequest)
+                    UserLiveDataRequest, ViewedAlarmsResponse)
 
 router = get_api_router()
 
@@ -269,7 +270,7 @@ async def seen_alarm(
     alarm_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
-) -> AlarmResponse:
+) -> None:
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
@@ -280,7 +281,28 @@ async def seen_alarm(
     ]:
         raise Forbidden()
 
-    alarm.seen = True
+    viewed_alarm = ViewedAlarm(
+        alarm_id=alarm_id,
+        friend_id=auth_user.id,
+    )
+    session.add(viewed_alarm)
     session.commit()
+    return None
 
-    return AlarmResponse.from_db(alarm=alarm)
+
+@router.get("/{alarm_id}/seen", response_model=ViewedAlarmsResponse)
+async def get_seen_alarms(
+    alarm_id: uuid.UUID,
+    auth_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+) -> ViewedAlarmsResponse:
+    """Get all the users that have seen an alarm"""
+    alarm = Alarm.get_by_id(id=alarm_id, session=session)
+    if not alarm:
+        raise InvalidRequest()
+
+    if alarm.routine.user.id != auth_user.id:
+        raise Forbidden()
+
+    viewed_alarms = ViewedAlarm.get_by_alarm_id(alarm_id=alarm_id, session=session)
+    return ViewedAlarmsResponse.from_db(viewed_alarms=viewed_alarms)

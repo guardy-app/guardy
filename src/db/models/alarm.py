@@ -55,7 +55,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     minutes_until_activation: int
     status: AlarmStatus
-    execution_time: Optional[datetime] = field(default=None)
+    execution_time: datetime
     seen: bool = field(default=False)
     routine: "db.models.routine.Routine" = field(init=False)  # type: ignore
 
