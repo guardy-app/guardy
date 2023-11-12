@@ -70,4 +70,5 @@ enum class AlarmStatus {
     TIME_TRIGGERED,
     LOCATION_TRIGGERED,
     SOLVED,
+    LOCATION_TRIGGERED_HOLD
 }

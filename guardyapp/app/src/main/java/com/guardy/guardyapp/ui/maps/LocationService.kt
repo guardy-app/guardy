@@ -15,7 +15,6 @@ import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.provider.CallLog
-import android.util.Base64
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
@@ -61,7 +60,6 @@ class LocationService : Service() {
     }
 
     private lateinit var serviceDao: ServiceDao
-
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -252,11 +250,12 @@ class LocationService : Service() {
         return super.onStartCommand(intent, flags, startId)
     }
 
-    fun triggerAlarmOnDB() {
+    fun triggerToLocationTriggered() {
         Log.d("LocationService", "triggerAlarmOnDB")
         serviceScope.launch {
             val alarm = routineDao.getAlarm(alarmId).first()
-            alarm.stateType = AlarmStatus.LOCATION_TRIGGERED
+            alarm.stateType = AlarmStatus.LOCATION_TRIGGERED_HOLD
+            alarm.updateTime = System.currentTimeMillis()
             routineDao.updateAlarm(alarm)
             Log.d(TAG, "triggerAlarmOnDB. Alarm updated")
         }

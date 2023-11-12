@@ -2,9 +2,7 @@ package com.guardy.guardyapp.ui.maps
 
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
-import com.guardy.guardyapp.data.GuardyRoomDatabase
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.daos.ServiceDao
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileDataCRUD
@@ -109,7 +107,7 @@ class LiveUserDataRepository(
             if (wasSucessfull) {
                 lastSuccessfullySentUserLiveData = System.currentTimeMillis()
                 if (!isInBound) {
-                    locationService.triggerAlarmOnDB()
+                    locationService.triggerToLocationTriggered()
                 }
                 userLiveDataToSend.forEach { userLiveData ->
                     userLiveDataCurrent.remove(userLiveData)
