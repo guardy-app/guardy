@@ -521,7 +521,6 @@ class RoutineCreateFragment2 : Fragment() {
     private fun deleteFile(fileData: FileData) {
         // Primero, elimina el archivo del adaptador
         val initialSize = fileList.size
-        fileList.remove(fileData)
 
         Log.d("RoutineCreateFragment2", "File deleted from fileList. Initial size: $initialSize, New size: ${fileList.size}")
 

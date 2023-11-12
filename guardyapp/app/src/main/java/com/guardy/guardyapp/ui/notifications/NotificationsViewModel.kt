@@ -359,15 +359,17 @@ class NotificationsViewModel : ViewModel() {
                     val newCreatedTimes = posts.map { it.createdTime!! }
                     lastCreatedTimeForAlarm[alertId] = newCreatedTimes.maxOrNull()
 
-                    Log.d(
-                        "NotificationsViewModel",
-                        "alreadyFetchedUUIDsForAlarm :'${lastCreatedTimeForAlarm.size}'"
-                    )
+                    Log.d("NotificationsViewModel", "lastCreatedTimeForAlarm: $lastCreatedTimeForAlarm")
 
                     // Step 5: Update _userLiveData with the sortedUserDataList
                     _userLiveData.getOrPut(alertId) { MutableLiveData() }.value = sortedUserDataList
                     _userFileData.getOrPut(alertId) { MutableLiveData() }.value =
                         mergedFileDataList.toList()
+
+                    Log.d(
+                        "NotificationsViewModel",
+                        "new _userLiveData for alertId '$alertId': ${getUserLiveDataForAlarm(alertId).value}"
+                    )
 
                 } else {
                     _retrieveStatus.value = GuardyTransactionResult.UserError(response.message())

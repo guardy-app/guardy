@@ -74,6 +74,9 @@ class FileAdapter(
 
                 onDeleteClicked?.invoke(selectedFileData)
 
+                // Remove the file from the list
+                fileList.removeAt(filePosition)
+
                 notifyItemRemoved(filePosition)
 
                 if (fileList.isEmpty()) {

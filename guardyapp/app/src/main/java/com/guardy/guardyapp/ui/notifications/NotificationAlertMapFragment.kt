@@ -33,11 +33,13 @@ import com.guardy.guardyapp.utils.TimeFormatterUtil
 
 class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
-    lateinit var googleMap: GoogleMap
+    private lateinit var googleMap: GoogleMap
     private val viewModel: NotificationsViewModel by activityViewModels()
 
     private var guardyAlertDialog: GuardyAlertDialog = GuardyAlertDialog()
     private val navigationArgs: NotificationAlertMapFragmentArgs by navArgs()
+
+    private var locationHistory : List<UserLiveData> = listOf()
 
     private var polylineToIndex: Polyline? = null
     private var polylineFromIndex: Polyline? = null
@@ -79,15 +81,15 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
         viewModel.getUserLiveDataForAlarm(id).observe(viewLifecycleOwner) { locationHistory ->
 
+            Log.d("NotificationAlertMapFragment", "observe: locationHistory: $locationHistory")
             if (locationHistory.isEmpty()) {
                 return@observe
             }
 
-            if (!alreadyAdjustedCamera) {
-                // Draw the user's safe zone and move the camera to cover the entire location history
-                moveCameraToCoverLocationHistory(locationHistory)
+            this.locationHistory = locationHistory
+            if (this::googleMap.isInitialized){
+                updateMap(locationHistory)
             }
-            updateMap(locationHistory)
 
         }
 
@@ -106,6 +108,10 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         val progressBar: ProgressBar? = view?.findViewById(R.id.progress_bar)
         showUserSafeZone()
 
+        if (locationHistory.isNotEmpty()) {
+            updateMap(locationHistory)
+        }
+
         viewModel.retrieveStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Loading -> {
@@ -114,7 +120,6 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
 
                 is GuardyTransactionResult.Success -> {
                     progressBar?.visibility = View.GONE
-
 
                 }
 
@@ -128,9 +133,11 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
     }
 
     private fun showUserSafeZone() {
+        Log.d("NotificationAlertMapFragment", "showUserSafeZone: ")
         val alert = viewModel.getAlertById(navigationArgs.alertId)
         val safeLocation = alert?.routineSensibleData?.routineSafeLocation
 
+        Log.d("NotificationAlertMapFragment", "showUserSafeZone: safeLocation: $safeLocation")
         if (safeLocation != null) {
             when (safeLocation.zoneMarkupMode) {
                 ZoneMarkupMode.ZONE -> drawSafeZone(safeLocation.points)
@@ -169,6 +176,26 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         // Add the polyline to the map
         googleMap.addPolyline(polylineOptions)
 
+
+        // Create a LatLngBounds.Builder
+        val builder = LatLngBounds.Builder()
+
+        // Add the points to the LatLngBounds.Builder
+        points.forEach { i ->
+            builder.include(i)
+        }
+
+        // Build the LatLngBounds
+        val bounds = builder.build()
+
+        // Create a CameraUpdate with the bounds, and set some padding (e.g., 50 pixels)
+        val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 50)
+
+        // Move and zoom the camera to show the entire polyline
+        googleMap.moveCamera(cameraUpdate)
+
+
+
     }
 
     private fun drawSafeZone(points: List<LatLng>) {
@@ -194,9 +221,25 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         // Add the polygon to the map
         googleMap.addPolygon(polygonOptions)
 
+        // move the camera to cover the entire polygon
+        val builder = LatLngBounds.Builder()
+        sortedPoints.forEach { i ->
+            builder.include(i)
+        }
+        val bounds = builder.build()
+        val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 50)
+        googleMap.moveCamera(cameraUpdate)
+
     }
 
     fun drawMapUntilIndex(index: Int, locationHistory: List<UserLiveData>) {
+        Log.d("NotificationAlertMapFragment", "drawMapUntilIndex: index: $index")
+
+        if (!this::googleMap.isInitialized) {
+            return
+        }
+
+
         val selectedLocation = locationHistory[index]
 
         // Draw the entire location history polyline up to the selected point
@@ -233,32 +276,33 @@ class NotificationAlertMapFragment : Fragment(), OnMapReadyCallback {
         )
         markerAtIndex?.showInfoWindow()
 
+        if (!alreadyAdjustedCamera) {
+            moveCameraToCoverLocationHistory(locationHistory)
+            alreadyAdjustedCamera = true
+        }
+
     }
 
     private fun moveCameraToCoverLocationHistory(locationHistory: List<UserLiveData>) {
 
         // Create a LatLngBounds.Builder
         val builder = LatLngBounds.Builder()
-
         locationHistory.forEach { i ->
             builder.include(getPosition(i))
         }
-
         // Build the LatLngBounds
         val bounds = builder.build()
-
         // Create a CameraUpdate with the bounds, and set some padding (e.g., 50 pixels)
         val cameraUpdate = CameraUpdateFactory.newLatLngBounds(bounds, 50)
-
         // Move and zoom the camera to show the entire polyline
         googleMap.moveCamera(cameraUpdate)
-
 
     }
 
 
     private fun updateMap(locationHistory: List<UserLiveData>) {
 
+        Log.d("NotificationAlertMapFragment", "updateMap: locationHistory: $locationHistory")
         // Draw a line connecting all the points in locationHistory
         val polylineOptions = PolylineOptions().apply {
             color(Color.BLUE)
