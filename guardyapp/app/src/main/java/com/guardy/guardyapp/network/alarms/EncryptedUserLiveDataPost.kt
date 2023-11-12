@@ -11,7 +11,7 @@ import java.util.UUID
 
 @JsonClass(generateAdapter = true)
 data class EncryptedUserLiveDataPost(
-    @Json(name = "created_time") val createdTime: String,
+    @Json(name = "created_time") val createdTime: String? = null,
     @Json(name = "alarm_id") val alarmId: String,
     @Json(name = "friend_id") val friendId: String,
     @Json(name = "encrypted_data") val encryptedData: String,
@@ -47,7 +47,7 @@ data class EncryptedUserLiveDataPost(
                 CryptoUtils.hybridEncrypt(CryptoUtils.base64ToPublicKey(base64PublicKey), jsonData)
 
             return EncryptedUserLiveDataPost(
-                UUID.randomUUID().toString(),
+                null,
                 alarmId,
                 friendId,
                 encryptedDataWithIv.first,

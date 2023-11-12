@@ -356,7 +356,7 @@ class NotificationsViewModel : ViewModel() {
                     val sortedUserDataList = mergedUserDataList.sortedBy { it.timestamp }
 
                     // Step 4: Update alreadyFetchedUUIDsForAlarm with the UUIDs of the posts we just fetched + the ones we already had
-                    val newCreatedTimes = posts.map { it.createdTime }
+                    val newCreatedTimes = posts.map { it.createdTime!! }
                     lastCreatedTimeForAlarm[alertId] = newCreatedTimes.maxOrNull()
 
                     Log.d(
