@@ -198,7 +198,7 @@ def get_user_live_data(
         alarm.routine.user_id != auth_user.id
         and not alarm.routine.is_friend_associated(auth_user.id, session=db_session)
     ):
-        raise NotFound(message=f"Alarm with id {alarm_id} not found")
+        raise NotFound(message=f"Alarm with id {alarm_id} is not associated with user")
 
     user_live_data_list = UserLiveData.get_instances_after_time_within_size(
         alarm_id=alarm_id,
