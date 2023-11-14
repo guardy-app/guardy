@@ -208,6 +208,8 @@ class NotificationDetailFragment : Fragment() {
 
 
             textAlertName.text = incomingAlarm.routineName
+            alertCreationTime.text =
+                TimeFormatterUtil.convertTimestampToUserTimezone2(incomingAlarm.alarmCreatedTime)
             alertActivationTime.text =
                 TimeFormatterUtil.convertTimestampToUserTimezone(incomingAlarm.executionTime)
 

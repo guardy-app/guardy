@@ -39,6 +39,7 @@ class IncomingAlarm(BaseModel):
     """
 
     alarm_id: uuid.UUID
+    alarm_created_time: datetime.datetime
     routine_name: str
     routine_user_name: str
     routine_user_last_name: str
@@ -60,6 +61,7 @@ class IncomingAlarm(BaseModel):
         """Generate Alarm model from DB Alarm model"""
         return IncomingAlarm(
             alarm_id=alarm.id,
+            alarm_created_time=alarm.created_time,
             routine_name=alarm.routine.name,
             routine_user_name=alarm.routine.user.first_name,
             routine_user_last_name=alarm.routine.user.last_name,
