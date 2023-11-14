@@ -146,6 +146,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun saveRoutineAndSensibleData(routine: Routine, routineSensibleData: RoutineSensibleData) {
         if (routine.isLocationBased) {
             routineSensibleData.routineSafeLocation = partialRoutineSafeLocation.value!!
+            routine.shareLocationHistory = true
         }
 
         _saveRoutineStatus.value = GuardyTransactionResult.Loading()

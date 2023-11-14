@@ -26,7 +26,25 @@ object TimeFormatterUtil {
         val userZonedDateTime = utcZonedDateTime.withZoneSameInstant(ZoneId.of(tz.id))
 
         // Format the ZonedDateTime object to the desired format
-        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+    }
+
+    fun convertTimestampToUserTimezone2(timestamp: String): String {
+        // Parse the timestamp string to a LocalDateTime object
+        val parsedDateTime = LocalDateTime.parse(
+            timestamp,
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
+        )
+
+        // Convert the LocalDateTime object to a ZonedDateTime object, using the UTC time zone
+        val utcZonedDateTime = parsedDateTime.atZone(ZoneId.of("UTC"))
+
+        // Convert the UTC ZonedDateTime object to the user's time zone
+        val tz = TimeZone.getDefault()
+        val userZonedDateTime = utcZonedDateTime.withZoneSameInstant(ZoneId.of(tz.id))
+
+        // Format the ZonedDateTime object to the desired format
+        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
     }
 
 

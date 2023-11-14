@@ -121,6 +121,26 @@
                         android:scrollbars="vertical" />
 
                     <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertCreateTimeTitle"
+                        style="@style/SubtitleStandardText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="10dp"
+                        android:text="Horario de inicio" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:id="@+id/alertCreationTime"
+                        style="@style/StandardText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:layout_marginTop="4dp"
+                        android:gravity="top|start"
+                        android:minLines="1"
+                        android:scrollbars="vertical" />
+
+                    <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/alertActivationTimeTitle"
                         style="@style/SubtitleStandardText"
                         android:layout_width="wrap_content"
