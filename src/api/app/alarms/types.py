@@ -39,6 +39,7 @@ class IncomingAlarm(BaseModel):
     """
 
     alarm_id: uuid.UUID
+    alarm_created_time: datetime.datetime
     routine_name: str
     routine_user_name: str
     routine_user_last_name: str
