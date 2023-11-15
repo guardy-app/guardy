@@ -61,6 +61,10 @@ data class Alarm(
         return stateType == AlarmStatus.CANCELED || stateType == AlarmStatus.SOLVED
     }
 
+    fun isPendingLocationTrigger(): Boolean {
+        return stateType == AlarmStatus.LOCATION_TRIGGERED_HOLD
+    }
+
 }
 
 enum class AlarmStatus {

@@ -30,6 +30,7 @@ class LiveUserDataRepository(
 
 
     private var timer = Timer()
+    private var isInBoundLast = true
 
     var routineSafeLocation: RoutineSafeLocation? = null
     var alarm: Alarm? = null
@@ -71,6 +72,12 @@ class LiveUserDataRepository(
 
 
     private suspend fun sendUserLiveDataToBackend() {
+
+        if (userLiveDataCurrent.isEmpty()) {
+            Log.d(TAG, "sendUserLiveDataToBackend: userLiveDataCurrent is empty")
+            return
+        }
+
         Log.d(TAG, "sendUserLiveDataToBackend")
 
         try {
@@ -101,14 +108,21 @@ class LiveUserDataRepository(
                 alarm!!.routineId,
             )
 
-            val wasSucessfull =
+            val wasSuccessful =
                 sendUserLiveDataPublication(userLiveDataPublication, isInBound, alarm!!)
 
-            if (wasSucessfull) {
+            if (wasSuccessful) {
                 lastSuccessfullySentUserLiveData = System.currentTimeMillis()
-                if (!isInBound) {
-                    locationService.triggerToLocationTriggered()
+                if (isInBound != isInBoundLast) {
+                    Log.d(TAG, "isInBound changed to $isInBound")
+                    if (isInBound) {
+                        locationService.localInformInBound()
+                    } else {
+                        locationService.localInformOutOfBound()
+                    }
                 }
+
+
                 userLiveDataToSend.forEach { userLiveData ->
                     userLiveDataCurrent.remove(userLiveData)
                 }

@@ -445,7 +445,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 // Cancel the alarm in the backend, if needed
                 if (sendAlarmDeactivationToBackend(alarm)) {
                     //deleteAlarm(alarm)
-                    if (alarm.stateType == AlarmStatus.ACTIVE) {
+                    if (alarm.stateType == AlarmStatus.ACTIVE || alarm.stateType == AlarmStatus.LOCATION_TRIGGERED_HOLD) {
                         alarm.stateType = AlarmStatus.CANCELED
                     } else if (alarm.isTriggered()) {
                         alarm.stateType = AlarmStatus.SOLVED

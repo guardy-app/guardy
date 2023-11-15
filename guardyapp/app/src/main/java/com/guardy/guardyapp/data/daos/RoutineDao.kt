@@ -35,7 +35,7 @@ interface RoutineDao {
     @Query("SELECT * from alarms WHERE alarm_id = :id")
     fun getAlarm(id: String): Flow<Alarm>
 
-    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routine_id WHERE (alarms.state_type='ACTIVE' OR alarms.state_type='MANUALLY_TRIGGERED' OR alarms.state_type='TIME_TRIGGERED' OR alarms.state_type='LOCATION_TRIGGERED') AND routines.owner_user_id = :userId")
+    @Query("SELECT * from alarms JOIN routines ON alarms.routine_id = routines.routine_id WHERE (alarms.state_type='ACTIVE' OR alarms.state_type='MANUALLY_TRIGGERED' OR alarms.state_type='TIME_TRIGGERED' OR alarms.state_type='LOCATION_TRIGGERED' OR alarms.state_type='LOCATION_TRIGGERED_HOLD') AND routines.owner_user_id = :userId")
     fun getActiveOrTriggeredAlarms(userId: String): Flow<List<Alarm>>
 
     @Query("SELECT * from routine_sensible_data JOIN alarms ON routine_sensible_data.routine_id = alarms.routine_id WHERE alarms.alarm_id = :alarmId")

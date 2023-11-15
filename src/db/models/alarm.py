@@ -113,6 +113,15 @@ class Alarm(Base):  # pylint: disable=R0903
     def list_all_active(cls, session: Session) -> List["Alarm"]:
         return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()
 
+    def status_allows_location_updates(self):
+        return self.status in [
+            AlarmStatus.ACTIVE,
+            AlarmStatus.LOCATION_TRIGGERED_HOLD,
+            AlarmStatus.LOCATION_TRIGGERED,
+            AlarmStatus.TIME_TRIGGERED,
+            AlarmStatus.MANUALLY_TRIGGERED,
+        ]
+
     def should_trigger(self) -> bool:
         if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
             if self.execution_time + timedelta(minutes=5) <= datetime.utcnow():

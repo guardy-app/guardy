@@ -51,6 +51,6 @@ class NotifyRoutineAboutToTriggerWorker(appContext: Context, workerParams: Worke
     companion object {
         private const val TAG = "NotifyRoutineAboutToTriggerWorker"
         private const val CHANNEL_ID = "self_guardy_alarms"
-        private const val NOTIFICATION_ID = 1  // replace with a unique ID for each notification
+        private const val NOTIFICATION_ID = 561  // replace with a unique ID for each notification
     }
 }
