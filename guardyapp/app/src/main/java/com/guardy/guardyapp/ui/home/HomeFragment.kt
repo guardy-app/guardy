@@ -114,7 +114,7 @@ class HomeFragment : Fragment() {
                     return@observe
                 }
 
-                if (alarm.isActive()){
+                if (alarm.isActive() || alarm.isPendingLocationTrigger()){
                     Log.d("HomeFragment", "Alarm is active")
                     val action = HomeFragmentDirections.actionNavigationHomeToNavigationRoutineActivated(alarms[0].routineId, alarms[0].alarmId)
                     this.findNavController().navigate(action)

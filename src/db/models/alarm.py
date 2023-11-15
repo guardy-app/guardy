@@ -79,7 +79,9 @@ class Alarm(Base):  # pylint: disable=R0903
             self.status = AlarmStatus.SOLVED
 
         # Active goes to canceled
+
         if self.status in [AlarmStatus.ACTIVE, AlarmStatus.LOCATION_TRIGGERED_HOLD]:
+
             self.status = AlarmStatus.CANCELED
 
         session.commit()
@@ -127,6 +129,15 @@ class Alarm(Base):  # pylint: disable=R0903
             )
             .all()
         )
+
+    def status_allows_location_updates(self):
+        return self.status in [
+            AlarmStatus.ACTIVE,
+            AlarmStatus.LOCATION_TRIGGERED_HOLD,
+            AlarmStatus.LOCATION_TRIGGERED,
+            AlarmStatus.TIME_TRIGGERED,
+            AlarmStatus.MANUALLY_TRIGGERED,
+        ]
 
     def should_trigger(self) -> bool:
         if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:

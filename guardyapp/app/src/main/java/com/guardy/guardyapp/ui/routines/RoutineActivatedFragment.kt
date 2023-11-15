@@ -135,11 +135,15 @@ class RoutineActivatedFragment : Fragment() {
                 startCountdownTimer(remainingTimeInSeconds)
                 Log.d(TAG, "alarm.stateType: ${alarm.stateType}")
 
-                if (alarm.isTriggered()) {
+                if (alarm.isPendingLocationTrigger()) {
+                    Toast.makeText(
+                        requireContext(),
+                        "La rutina se encuentra en estado pendiente de disparo...",
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else if (alarm.isTriggered()) {
                     goToRoutinePostActivated()
-                }
-
-                if (alarm.isDeactivated()) {
+                }   else if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
                     mainActivity.stopFrontRunningService()
                     goToHome()
@@ -516,6 +520,7 @@ class RoutineActivatedFragment : Fragment() {
                         requireContext()
                     )
                 }
+
             }
         }
     }

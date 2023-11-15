@@ -154,9 +154,9 @@ async def add_user_live_data(
     if alarm.routine.user.id != auth_user.id:
         print("ERROR alarm.routine.user.id != auth_user.id")
         raise Forbidden()
-    if alarm.status != AlarmStatus.ACTIVE and not alarm.is_triggered():
-        print("ERROR alarm.status != AlarmStatus.ACTIVE and not alarm.is_triggered()")
-        raise InvalidRequest("Alarm is not active")
+    if not alarm.status_allows_location_updates():
+        print("Alarm status is not valid for location updates")
+        raise InvalidRequest("Alarm status is not valid for location updates " + alarm.status.value)
 
     user_live_data = UserLiveData(
         alarm_id=encrypted_user_live_data.alarm_id,

@@ -17,6 +17,9 @@ import android.os.Looper
 import android.provider.CallLog
 import android.util.Log
 import androidx.core.app.NotificationCompat
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequestBuilder
+import androidx.work.WorkManager
 import com.google.android.gms.location.LocationServices
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.daos.RoutineDao
@@ -31,6 +34,7 @@ import com.guardy.guardyapp.model.active_routine.EVENT
 import com.guardy.guardyapp.model.active_routine.INVALID_LOCATION_VALUE
 import com.guardy.guardyapp.model.active_routine.UserLiveData
 import com.guardy.guardyapp.model.active_routine.UserLiveDataEvent
+import com.guardy.guardyapp.services.TriggerLocationAlarmWorker
 import com.guardy.guardyapp.utils.TimeFormatterUtil
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,6 +48,7 @@ import kotlinx.coroutines.launch
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.TimeUnit
 
 
 class LocationService : Service() {
@@ -75,6 +80,17 @@ class LocationService : Service() {
 
 
     private lateinit var photoUploader: PhotoUploader
+    private val notificationManager by lazy {
+        getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    }
+
+    private val defaultNotificationTitle by lazy {
+        TokenManager.getSubtleNotificationTitle()
+    }
+
+    private val defaultNotificationMessage by lazy {
+        TokenManager.getSubtleNotificationMessage()
+    }
 
 
     // Binder given to clients
@@ -128,19 +144,16 @@ class LocationService : Service() {
         Log.d(TAG, "initializeBasedOnRoutine: $routine")
 
         // Create the notification
-        val notificationTitle = TokenManager.getSubtleNotificationTitle()
-        val notificationMessage = TokenManager.getSubtleNotificationMessage()
 
-        val notification =
+        val notificationBuilder =
             NotificationCompat.Builder(this, "location")
-                .setContentTitle(notificationTitle ?: "Rutina en curso")
-                .setContentText(notificationMessage ?: "La rutina ${routine.name} se encuentra en curso")
+                .setContentTitle(defaultNotificationTitle ?: "Rutina en curso")
+                .setContentText(
+                    defaultNotificationMessage ?: "La rutina ${routine.name} se encuentra en curso"
+                )
                 .setSmallIcon(R.drawable.logo_guardy)
                 .setAutoCancel(false)
                 .setOngoing(true)
-
-        val notificationManager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         if (routine.isLocationBased || routine.shareLocationHistory) {
 
@@ -155,31 +168,6 @@ class LocationService : Service() {
                     val lat = location.latitude
                     val long = location.longitude
 
-                    var updatedNotificationMessage = notificationMessage
-                    if (updatedNotificationMessage == null) {
-                        val lastLocationTime =
-                            TimeFormatterUtil.unixTimestampToUserTimezone(System.currentTimeMillis())
-
-
-                        val lastSentLivedata =
-                            liveUserDataRepository.lastSuccessfullySentUserLiveData?.let {
-                                "Horario de ultimo paquete enviado ${
-                                    TimeFormatterUtil.unixTimestampToUserTimezone(it)
-                                }\n"
-                            } ?: "" // If null, set to an empty string
-
-                        updatedNotificationMessage =
-                            "Horario de ultima ubicación registrada $lastLocationTime\n" +
-                                    lastSentLivedata +
-                                    "Ubicación actual: $lat, $long"
-
-                    }
-
-
-                    notification.setContentTitle(notificationTitle ?: "Rutina en curso")
-                    notification.setContentText(updatedNotificationMessage)
-                    notification.setOngoing(true)
-
                     // Agregar ultima ubicacion registrada y ultimo envio de datos?
                     Log.d(TAG, "getLocationUpdates - last location: $lat, $long")
                     val userLiveData = UserLiveData(
@@ -190,11 +178,10 @@ class LocationService : Service() {
                         batteryPercentage = batteryLevel ?: getBattery(applicationContext)
                     )
                     liveUserDataRepository.addCurrentLocation(userLiveData)
-                    notificationManager.notify(NOTIFICATION_ID, notification.build())
                 }.launchIn(serviceScope)
         }
         liveUserDataRepository.triggerSendUserLiveDataToBackendScheduled(1) // TODO: cada un minuto es muy poco, solo para testing
-        startForeground(NOTIFICATION_ID, notification.build())
+        startForeground(NOTIFICATION_ID_RUNNING_SERVICE, notificationBuilder.build())
 
 
         // Create and register the CallLogObserver
@@ -230,6 +217,37 @@ class LocationService : Service() {
         }
     }
 
+    fun updateNotification(
+        lastSuccessfullySentUserLiveData: Long,
+        isLastSuccessful: Boolean
+    ) {
+
+        val notificationBuilder =
+            NotificationCompat.Builder(this, "location")
+                .setSmallIcon(R.drawable.logo_guardy)
+                .setAutoCancel(false)
+
+        var updatedNotificationMessage = defaultNotificationMessage
+        if (updatedNotificationMessage == null) {
+            updatedNotificationMessage = "Horario de ultimo paquete enviado ${
+                TimeFormatterUtil.unixTimestampToUserTimezone(lastSuccessfullySentUserLiveData)
+            }\n"
+        }
+
+        if (!isLastSuccessful) {
+            updatedNotificationMessage += "Hubo un problema al enviar el ultimo paquete a las ${
+                TimeFormatterUtil.unixTimestampToUserTimezone(
+                    System.currentTimeMillis()
+                )
+            }"
+        }
+
+        notificationBuilder.setContentTitle(defaultNotificationTitle ?: "Rutina en curso")
+        notificationBuilder.setContentText(updatedNotificationMessage)
+        notificationBuilder.setOngoing(true)
+        notificationManager.notify(NOTIFICATION_ID_RUNNING_SERVICE, notificationBuilder.build())
+    }
+
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         Log.d(TAG, "onStartCommand")
@@ -250,15 +268,104 @@ class LocationService : Service() {
         return super.onStartCommand(intent, flags, startId)
     }
 
-    fun triggerToLocationTriggered() {
-        Log.d("LocationService", "triggerAlarmOnDB")
+    fun localInformInBound() {
+        Log.d("LocationService", "localInformInBound")
         serviceScope.launch {
             val alarm = routineDao.getAlarm(alarmId).first()
+            if (!alarm.isPendingLocationTrigger()) {
+                Log.d(TAG, "localInformInBound. Alarm already triggered")
+                return@launch
+            }
+
+            // Update alarm state to ACTIVE
+            alarm.stateType = AlarmStatus.ACTIVE
+            alarm.updateTime = System.currentTimeMillis()
+
+            routineDao.updateAlarm(alarm)
+            Log.d(TAG, "localInformInBound. Alarm updated")
+
+            // Send user notification
+            val notificationTitle =
+                defaultNotificationTitle ?: "La alerta no será disparada"
+            val notificationMessage =
+                "La alarma no se disparará mientras se encuentre en la zona segura"
+
+            val notification =
+                NotificationCompat.Builder(this@LocationService, "location")
+                    .setContentTitle(notificationTitle)
+                    .setContentText(notificationMessage)
+                    .setSmallIcon(R.drawable.logo_guardy)
+                    .setAutoCancel(false)
+                    .setOngoing(true)
+
+            notificationManager.notify(NOTIFICATION_ID_WARNING, notification.build())
+
+        }
+    }
+
+    /*
+    * This method is called when the user is out of the safe location bounds
+    * If the user alarm is already triggered/out of bound, it does nothing
+    *
+    * If the user alarm is not triggered, it informs the user that he is out of bounds via notification
+    * and updates the alarm state to LOCATION_TRIGGERED_HOLD
+    * Also sets a timer for 5 minutes, after which it will locally trigger the alarm
+     */
+    fun localInformOutOfBound() {
+        Log.d("LocationService", "localInformOutOfBound")
+        serviceScope.launch {
+            val alarm = routineDao.getAlarm(alarmId).first()
+            if (alarm.isPendingLocationTrigger() || alarm.isTriggered()) {
+                Log.d(TAG, "localInformOutOfBound. Alarm already triggered")
+                return@launch
+            }
+
+            // Update alarm state to LOCATION_TRIGGERED_HOLD
             alarm.stateType = AlarmStatus.LOCATION_TRIGGERED_HOLD
             alarm.updateTime = System.currentTimeMillis()
+
             routineDao.updateAlarm(alarm)
-            Log.d(TAG, "triggerAlarmOnDB. Alarm updated")
+            Log.d(TAG, "localInformOutOfBound. Alarm updated")
+
+            // Send user notification
+            val notificationTitle =
+                defaultNotificationTitle ?: "Zona segura excedida"
+            val notificationMessage =
+                "La alarma se disparará en $MINUTES_UNTIL_ALARM_TRIGGERS minutos si no se desactiva o se vuelve a la zona segura"
+
+
+            // Set a timer for MINUTES_UNTIL_ALARM_TRIGGERS minutes, after which it will locally trigger the alarm
+            scheduleAlarmTrigger(notificationTitle, alarmId)
+
+
+            val notification =
+                NotificationCompat.Builder(this@LocationService, "location")
+                    .setContentTitle(notificationTitle)
+                    .setContentText(notificationMessage)
+                    .setSmallIcon(R.drawable.logo_guardy)
+                    .setAutoCancel(false)
+
+            notificationManager.notify(NOTIFICATION_ID_WARNING, notification.build())
+
         }
+    }
+
+
+    private fun scheduleAlarmTrigger(title: String, alarmId: String) {
+        // similar to scheduleWarningNotification in RoutineDetailFragment
+        val data = Data.Builder()
+        data.putString("alarmId", alarmId)
+        data.putInt("notificationId", NOTIFICATION_ID_WARNING)
+        data.putInt("minutesUntilAlarmTriggers", MINUTES_UNTIL_ALARM_TRIGGERS)
+        data.putString("title", title)
+
+        val workRequest = OneTimeWorkRequestBuilder<TriggerLocationAlarmWorker>()
+            .setInputData(data.build())
+            .setInitialDelay(MINUTES_UNTIL_ALARM_TRIGGERS.toLong(), TimeUnit.MINUTES)
+            .build()
+
+        applicationContext?.let { WorkManager.getInstance(it).enqueue(workRequest) }
+
     }
 
     private fun stop() {
@@ -283,9 +390,7 @@ class LocationService : Service() {
         }
 
         // Kill ongoing notification
-        val notificationManager =
-            getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(NOTIFICATION_ID)
+        notificationManager.cancel(NOTIFICATION_ID_RUNNING_SERVICE)
 
 
 
@@ -477,16 +582,12 @@ class LocationService : Service() {
     }
 
 
-    suspend fun deleteSentFiles(filesToDelete: List<FileData>): Boolean {
-        return liveUserDataRepository.deleteSentFiles(filesToDelete)
-
-    }
-
-
     companion object {
         const val TAG = "LocationService"
         const val ACTION_START = "ACTION_START"
         const val ACTION_STOP = "ACTION_STOP"
-        const val NOTIFICATION_ID = 684681386
+        const val NOTIFICATION_ID_RUNNING_SERVICE = 684681386
+        const val NOTIFICATION_ID_WARNING = 684681387
+        const val MINUTES_UNTIL_ALARM_TRIGGERS = 5
     }
 }
