@@ -118,7 +118,7 @@ async def get_routine(
     return RoutineResponse.from_db(routine=routine, session=db_session)
 
 
-@router.delete("/{routine_id}", response_model=bool)
+@router.delete("/{routine_id}", response_model=None)
 async def delete_routine(
     routine_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),

@@ -14,15 +14,9 @@ from constructs import Construct
 class MakeStacks(Stack):
     def __init__(self, scope: Construct, construct_id: str, **kwargs) -> None:
         super().__init__(scope, construct_id, **kwargs)
-        self.environment_variables: Dict[str, str] = {
-            "environment": "production",
-            "SSL_SECRET_KEY": "d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7",
-            "SSL_ALGORITHM": "HS256",
-        }
 
         self.port = 80
         self.service_name = "api-service"
-        self.security_groups = []
 
         # (i) Create VPC
         self.vpc = ec2.Vpc(self, "vpc-production", max_azs=3)
@@ -31,32 +25,16 @@ class MakeStacks(Stack):
             id="secretsmanager-vpc-endpoint",
             service=aws_ec2.InterfaceVpcEndpointAwsService.SECRETS_MANAGER,
         )
+        self.security_group = aws_ec2.SecurityGroup(
+            scope=self,
+            id=f"{self.service_name}-sg-production",
+            security_group_name=f"{self.service_name}-sg-production",
+            vpc=self.vpc,
+            allow_all_outbound=True,
+            description=f"Api service security group",
+        )
 
-        db_security_group = aws_ec2.SecurityGroup(
-            scope=self,
-            id="guardy-db-sg",
-            description="guardy-db-production/guardy-db-sg-production",
-            vpc=self.vpc,
-        )
-        self.security_groups.append(db_security_group)
-        self.connect_to_db_security_group = aws_ec2.SecurityGroup(
-            scope=self,
-            id="connect-to-guardy-db-sg",
-            vpc=self.vpc,
-            description="guardy-db-production/connect-to-guardy-db-sg-production",
-            allow_all_outbound=False,
-        )
-        self.security_groups.append(self.connect_to_db_security_group)
-        db_security_group.add_ingress_rule(
-            peer=self.connect_to_db_security_group,
-            connection=aws_ec2.Port.tcp(5432),
-            description="Allow connection to this guardy db from ec2",
-        )
-        self.connect_to_db_security_group.add_egress_rule(
-            peer=db_security_group,
-            connection=aws_ec2.Port.tcp(5432),
-            description="Allow connection from this ec2 to guardy db",
-        )
+        security_groups = [self.security_group]
 
         self.guardy_db = aws_rds.DatabaseInstance(
             scope=self,
@@ -72,11 +50,12 @@ class MakeStacks(Stack):
                 instance_size=aws_ec2.InstanceSize.MICRO,
             ),
             vpc=self.vpc,
-            backup_retention=Duration.days(1),
+            backup_retention=Duration.days(0),
             iam_authentication=True,
             instance_identifier="guardy-db-production",
-            security_groups=[db_security_group],
-            multi_az=True,
+            security_groups=security_groups,
+            multi_az=False,
+            publicly_accessible=True,
         )
 
         proxy_target = aws_rds.ProxyTarget.from_instance(self.guardy_db)
@@ -90,40 +69,9 @@ class MakeStacks(Stack):
             proxy_target=proxy_target,
             secrets=proxy_secrets,
             vpc=self.vpc,
-            vpc_subnets=aws_ec2.SubnetSelection(
-                subnet_type=aws_ec2.SubnetType.PRIVATE_WITH_EGRESS,
-            ),
-            security_groups=[self.connect_to_db_security_group],
+            security_groups=security_groups,
             iam_auth=False,
         )
-
-        self.security_group = aws_ec2.SecurityGroup(
-            scope=self,
-            id=f"{self.service_name}-sg-production",
-            security_group_name=f"{self.service_name}-sg-production",
-            vpc=self.vpc,
-            allow_all_outbound=True,
-            description=f"Api service security group",
-        )
-
-        self.security_group.add_ingress_rule(
-            peer=aws_ec2.Peer.ipv4(cidr_ip=self.vpc.vpc_cidr_block),
-            connection=aws_ec2.Port.tcp(self.port),
-            description=f"Allow vpc to the {self.service_name} port {self.port}",
-        )
-
-        self.security_group.add_ingress_rule(
-            aws_ec2.Peer.any_ipv4(),
-            ec2.Port.tcp(22),
-            "allow SSH connections from anywhere",
-        )
-        self.security_group.connections.allow_to(
-            other=self.guardy_db_proxy,
-            port_range=aws_ec2.Port.tcp(5432),
-            description="Allow access to RDS Proxy",
-        )
-
-        self.security_groups.append(self.security_group)
 
         self.ecs_cluster = ecs.Cluster(
             self,
@@ -153,34 +101,39 @@ class MakeStacks(Stack):
             family=f"{self.service_name}-family-production",
         )
 
-        self.grant_secret_access(
-            secret_arn=self.db_secret.secret_arn,
-            secret_env_name="db_secret_id",
-            additional_envs={"db_endpoint": self.guardy_db_proxy.endpoint},
+        self.service_task_definition.task_role.add_to_principal_policy(
+            aws_iam.PolicyStatement(
+                effect=aws_iam.Effect.ALLOW,
+                actions=["secretsmanager:GetSecretValue"],
+                resources=[self.db_secret.secret_arn],
+            )
         )
 
-        self.port_mappings = [
-            aws_ecs.PortMapping(
-                container_port=self.port,
-                protocol=aws_ecs.Protocol.TCP,
-            ),
-        ]
         # this is the main service container, no cpu limit
+        self.environment_variables: Dict[str, str] = {
+            "environment": "production",
+            "SSL_SECRET_KEY": "d1e48901fb8572f861a16be36a40bc9d135b94c4e57415e374087db11d907ff7",
+            "SSL_ALGORITHM": "HS256",
+            "db_secret_id": self.db_secret.secret_arn,
+            "db_endpoint": self.guardy_db_proxy.endpoint,
+        }
+
         self.container_definition = self.service_task_definition.add_container(
             id=f"{self.service_name}-container-production",
             container_name=self.service_name,
             image=self.image,
-            port_mappings=self.port_mappings,
+            environment=self.environment_variables,
+            port_mappings=[
+                aws_ecs.PortMapping(
+                    container_port=self.port,
+                    protocol=aws_ecs.Protocol.TCP,
+                ),
+            ],
             logging=aws_ecs.LogDrivers.aws_logs(
                 stream_prefix="my-log-group", log_retention=RetentionDays.THREE_DAYS
             ),
             essential=True,
         )
-        for var in self.environment_variables:
-            self.container_definition.add_environment(
-                name=var,
-                value=self.environment_variables[var],
-            )
 
         self.ecs_service = ecs_patterns.ApplicationLoadBalancedFargateService(
             self,
@@ -190,30 +143,11 @@ class MakeStacks(Stack):
             memory_limit_mib=512,
             desired_count=1,
             task_definition=self.service_task_definition,
-            vpc=self.vpc,
-            security_groups=self.security_groups,
+            security_groups=security_groups,
             protocol=aws_elasticloadbalancingv2.ApplicationProtocol.HTTP,
         )
 
         lambda_task_name = f"alarm-trigger-lambda-task-production"
-
-        # lambda_function_construct = aws_lambda.DockerImageFunction(
-        #     scope=self,
-        #     id=lambda_task_name,
-        #     code=aws_lambda.DockerImageCode.from_image_asset(
-        #         directory=os.path.join(
-        #             os.path.dirname(os.path.realpath(__file__)), "../src"
-        #         ),
-        #         platform=aws_ecr_assets.Platform.LINUX_ARM64,
-        #     ),
-        #     environment=self.environment_variables,
-        #     architecture=aws_lambda.Architecture.ARM_64,
-        #     function_name=lambda_task_name,
-        #     vpc=self.vpc,
-        #     security_groups=self.security_groups,
-        #     memory_size=256,
-        # )
-        # lambda_function = lambda_function_construct.current_version.lambda_
 
         lambda_function = aws_lambda.DockerImageFunction(
             self,
@@ -223,7 +157,7 @@ class MakeStacks(Stack):
                 "../src", exclude=["*.pyc", ".venv"]
             ),
             vpc=self.vpc,
-            security_groups=self.security_groups,
+            security_groups=security_groups,
             environment=self.environment_variables,
         )
 
@@ -243,21 +177,4 @@ class MakeStacks(Stack):
             rule_name="trigger-alarms-rule-production",
             schedule=aws_events.Schedule.cron(minute="0/1"),  # run every 5 mins
             targets=[aws_events_targets.LambdaFunction(lambda_function)],
-        )
-
-    def grant_secret_access(
-        self,
-        secret_arn: str,
-        secret_env_name: str,
-        additional_envs: Dict[str, str] = {},
-    ) -> None:
-        self.environment_variables[secret_env_name] = secret_arn
-        for env in additional_envs:
-            self.environment_variables[env] = additional_envs[env]
-        self.service_task_definition.task_role.add_to_principal_policy(
-            aws_iam.PolicyStatement(
-                effect=aws_iam.Effect.ALLOW,
-                actions=["secretsmanager:GetSecretValue"],
-                resources=[secret_arn],
-            )
         )
