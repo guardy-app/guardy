@@ -26,7 +26,7 @@ class LiveUserDataRepository(
     private val alreadySentFiles: MutableList<String> =
         Collections.synchronizedList(mutableListOf())
 
-    var lastSuccessfullySentUserLiveData: Long? = null
+    private var lastSuccessfullySentUserLiveData: Long = System.currentTimeMillis()
 
 
     private var timer = Timer()
@@ -113,6 +113,8 @@ class LiveUserDataRepository(
 
             if (wasSuccessful) {
                 lastSuccessfullySentUserLiveData = System.currentTimeMillis()
+
+
                 if (isInBound != isInBoundLast) {
                     Log.d(TAG, "isInBound changed to $isInBound")
                     if (isInBound) {
@@ -141,6 +143,8 @@ class LiveUserDataRepository(
                 // TODO: ver que hacer si esto falla, agregar una notificacion?
                 Log.e(TAG, "sendUserLiveDataToBackend was not successfull")
             }
+
+            locationService.updateNotification(lastSuccessfullySentUserLiveData, wasSuccessful)
 
 
         } catch (e: Exception) {

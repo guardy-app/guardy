@@ -83,6 +83,6 @@ class TriggerLocationAlarmWorker(appContext: Context, workerParams: WorkerParame
 
     companion object {
         private const val TAG = "TriggerLocationAlarmWorker"
-        private const val CHANNEL_ID = "self_guardy_alarms"
+        private const val CHANNEL_ID = "location"
     }
 }

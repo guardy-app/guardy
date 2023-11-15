@@ -84,6 +84,15 @@ class LocationService : Service() {
         getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     }
 
+    private val defaultNotificationTitle by lazy {
+        TokenManager.getSubtleNotificationTitle()
+    }
+
+    private val defaultNotificationMessage by lazy {
+        TokenManager.getSubtleNotificationMessage()
+    }
+
+
     // Binder given to clients
     private val binder = LocalBinder()
 
@@ -135,14 +144,12 @@ class LocationService : Service() {
         Log.d(TAG, "initializeBasedOnRoutine: $routine")
 
         // Create the notification
-        val notificationTitle = TokenManager.getSubtleNotificationTitle()
-        val notificationMessage = TokenManager.getSubtleNotificationMessage()
 
-        val notification =
+        val notificationBuilder =
             NotificationCompat.Builder(this, "location")
-                .setContentTitle(notificationTitle ?: "Rutina en curso")
+                .setContentTitle(defaultNotificationTitle ?: "Rutina en curso")
                 .setContentText(
-                    notificationMessage ?: "La rutina ${routine.name} se encuentra en curso"
+                    defaultNotificationMessage ?: "La rutina ${routine.name} se encuentra en curso"
                 )
                 .setSmallIcon(R.drawable.logo_guardy)
                 .setAutoCancel(false)
@@ -161,31 +168,6 @@ class LocationService : Service() {
                     val lat = location.latitude
                     val long = location.longitude
 
-                    var updatedNotificationMessage = notificationMessage
-                    if (updatedNotificationMessage == null) {
-                        val lastLocationTime =
-                            TimeFormatterUtil.unixTimestampToUserTimezone(System.currentTimeMillis())
-
-
-                        val lastSentLivedata =
-                            liveUserDataRepository.lastSuccessfullySentUserLiveData?.let {
-                                "Horario de ultimo paquete enviado ${
-                                    TimeFormatterUtil.unixTimestampToUserTimezone(it)
-                                }\n"
-                            } ?: "" // If null, set to an empty string
-
-                        updatedNotificationMessage =
-                            "Horario de ultima ubicación registrada $lastLocationTime\n" +
-                                    lastSentLivedata +
-                                    "Ubicación actual: $lat, $long"
-
-                    }
-
-
-                    notification.setContentTitle(notificationTitle ?: "Rutina en curso")
-                    notification.setContentText(updatedNotificationMessage)
-                    notification.setOngoing(true)
-
                     // Agregar ultima ubicacion registrada y ultimo envio de datos?
                     Log.d(TAG, "getLocationUpdates - last location: $lat, $long")
                     val userLiveData = UserLiveData(
@@ -196,11 +178,10 @@ class LocationService : Service() {
                         batteryPercentage = batteryLevel ?: getBattery(applicationContext)
                     )
                     liveUserDataRepository.addCurrentLocation(userLiveData)
-                    notificationManager.notify(NOTIFICATION_ID_RUNNING_SERVICE, notification.build())
                 }.launchIn(serviceScope)
         }
         liveUserDataRepository.triggerSendUserLiveDataToBackendScheduled(1) // TODO: cada un minuto es muy poco, solo para testing
-        startForeground(NOTIFICATION_ID_RUNNING_SERVICE, notification.build())
+        startForeground(NOTIFICATION_ID_RUNNING_SERVICE, notificationBuilder.build())
 
 
         // Create and register the CallLogObserver
@@ -234,6 +215,37 @@ class LocationService : Service() {
             isPhotoUploaderInitialized = true
 
         }
+    }
+
+    fun updateNotification(
+        lastSuccessfullySentUserLiveData: Long,
+        isLastSuccessful: Boolean
+    ) {
+
+        val notificationBuilder =
+            NotificationCompat.Builder(this, "location")
+                .setSmallIcon(R.drawable.logo_guardy)
+                .setAutoCancel(false)
+
+        var updatedNotificationMessage = defaultNotificationMessage
+        if (updatedNotificationMessage == null) {
+            updatedNotificationMessage = "Horario de ultimo paquete enviado ${
+                TimeFormatterUtil.unixTimestampToUserTimezone(lastSuccessfullySentUserLiveData)
+            }\n"
+        }
+
+        if (!isLastSuccessful) {
+            updatedNotificationMessage += "Hubo un problema al enviar el ultimo paquete a las ${
+                TimeFormatterUtil.unixTimestampToUserTimezone(
+                    System.currentTimeMillis()
+                )
+            }"
+        }
+
+        notificationBuilder.setContentTitle(defaultNotificationTitle ?: "Rutina en curso")
+        notificationBuilder.setContentText(updatedNotificationMessage)
+        notificationBuilder.setOngoing(true)
+        notificationManager.notify(NOTIFICATION_ID_RUNNING_SERVICE, notificationBuilder.build())
     }
 
 
@@ -274,7 +286,7 @@ class LocationService : Service() {
 
             // Send user notification
             val notificationTitle =
-                TokenManager.getSubtleNotificationTitle() ?: "La alerta no será disparada"
+                defaultNotificationTitle ?: "La alerta no será disparada"
             val notificationMessage =
                 "La alarma no se disparará mientras se encuentre en la zona segura"
 
@@ -290,6 +302,7 @@ class LocationService : Service() {
 
         }
     }
+
     /*
     * This method is called when the user is out of the safe location bounds
     * If the user alarm is already triggered/out of bound, it does nothing
@@ -316,8 +329,9 @@ class LocationService : Service() {
 
             // Send user notification
             val notificationTitle =
-                TokenManager.getSubtleNotificationTitle() ?: "Zona segura excedida"
-            val notificationMessage = "La alarma se disparará en $MINUTES_UNTIL_ALARM_TRIGGERS minutos si no se desactiva o se vuelve a la zona segura"
+                defaultNotificationTitle ?: "Zona segura excedida"
+            val notificationMessage =
+                "La alarma se disparará en $MINUTES_UNTIL_ALARM_TRIGGERS minutos si no se desactiva o se vuelve a la zona segura"
 
 
             // Set a timer for MINUTES_UNTIL_ALARM_TRIGGERS minutes, after which it will locally trigger the alarm
@@ -338,8 +352,7 @@ class LocationService : Service() {
     }
 
 
-
-    private fun scheduleAlarmTrigger(title:String, alarmId: String) {
+    private fun scheduleAlarmTrigger(title: String, alarmId: String) {
         // similar to scheduleWarningNotification in RoutineDetailFragment
         val data = Data.Builder()
         data.putString("alarmId", alarmId)
@@ -568,9 +581,6 @@ class LocationService : Service() {
         Log.d(PhotoUploader.TAG, "compressImageToMaxSize, compressedFile: $compressedFile")
         return compressedFile
     }
-
-
-
 
 
     companion object {
