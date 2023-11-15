@@ -4,12 +4,13 @@ from datetime import datetime, timedelta
 from enum import Enum
 from typing import List, Optional
 
-import db.models.routine
-from common import firebase_utils
 from sqlalchemy import Column, ForeignKey, Table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
+
+import db.models.routine
+from common import firebase_utils
 
 from . import Base, guardy_models, metadata_obj
 
@@ -84,7 +85,10 @@ class Alarm(Base):  # pylint: disable=R0903
         session.commit()
 
     def trigger(
-            self, session: Session, trigger_type: AlarmStatus, set_execution_time: bool = True
+        self,
+        session: Session,
+        trigger_type: AlarmStatus,
+        set_execution_time: bool = True,
     ) -> None:
         print(
             f"Triggering alarm {self.id}. Status: {self.status}, new status: {trigger_type}"
@@ -111,7 +115,18 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_active(cls, session: Session) -> List["Alarm"]:
-        return session.query(cls).filter_by(status=AlarmStatus.ACTIVE).all()
+        return (
+            session.query(cls)
+            .filter(
+                cls.status.in_(
+                    [
+                        AlarmStatus.ACTIVE,
+                        AlarmStatus.LOCATION_TRIGGERED_HOLD,
+                    ]
+                )
+            )
+            .all()
+        )
 
     def should_trigger(self) -> bool:
         if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
@@ -125,13 +140,13 @@ class Alarm(Base):  # pylint: disable=R0903
             f"Checking if alarm {self.id} should trigger created_time: {self.created_time}, minutes_until_activation: {self.minutes_until_activation}, created_time + timedelta(minutes=self.minutes_until_activation): {self.routine.created_time + timedelta(minutes=self.minutes_until_activation)}, datetime.utcnow(): {datetime.utcnow()} = {self.routine.created_time + timedelta(minutes=self.minutes_until_activation) <= datetime.utcnow()}"
         )
         return (
-                self.created_time + timedelta(minutes=self.minutes_until_activation)
-                <= datetime.utcnow()
+            self.created_time + timedelta(minutes=self.minutes_until_activation)
+            <= datetime.utcnow()
         )
 
     @classmethod
     def list_all_active_for_user(
-            cls, user_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -152,7 +167,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def list_all_triggered_for_target_user(
-            cls, user_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
@@ -177,7 +192,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     @classmethod
     def get_active_for_user_and_routine(
-            cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
+        cls, user_id: uuid.UUID, routine_id: uuid.UUID, session: Session
     ) -> List["Alarm"]:
         return (
             session.query(cls)
