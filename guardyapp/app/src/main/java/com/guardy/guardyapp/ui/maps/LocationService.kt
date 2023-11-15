@@ -344,7 +344,6 @@ class LocationService : Service() {
                     .setContentText(notificationMessage)
                     .setSmallIcon(R.drawable.logo_guardy)
                     .setAutoCancel(false)
-                    .setOngoing(true)
 
             notificationManager.notify(NOTIFICATION_ID_WARNING, notification.build())
 
