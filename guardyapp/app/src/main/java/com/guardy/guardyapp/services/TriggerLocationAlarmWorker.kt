@@ -78,7 +78,7 @@ class TriggerLocationAlarmWorker(appContext: Context, workerParams: WorkerParame
             .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
             .setAutoCancel(true)
 
-        notificationManager.notify(notificationID, notificationBuilder.build())
+        notificationManager.notify(notificationID + 1, notificationBuilder.build())
     }
 
     companion object {
