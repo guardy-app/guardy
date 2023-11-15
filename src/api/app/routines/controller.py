@@ -1,5 +1,5 @@
 import uuid
-from typing import List
+from typing import List, Optional
 
 from fastapi import Depends
 from sqlalchemy.exc import IntegrityError
@@ -10,6 +10,7 @@ from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import (Forbidden, InternalServerError, NotFound,
                                ResourceExists)
+from db.models.alarm import Alarm
 from db.models.friendship import Friendship
 from db.models.routine import Routine
 from db.models.routine_friends_association import RoutineFriendsAssociation
@@ -25,10 +26,12 @@ async def create_routine(
     request: RoutineCreate,
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
+    routine_id: Optional[uuid.UUID] = None,
 ) -> RoutineResponse:
     """Generate a new routine"""
     try:
-        routine_id = uuid.uuid4()
+        if not routine_id:
+            routine_id = uuid.uuid4()
         routine = Routine(
             id=routine_id,
             user_id=auth_user.id,
@@ -63,32 +66,17 @@ async def create_routine(
 @router.patch("/{routine_id}", response_model=RoutineResponse)
 async def update_routine(
     routine_id: uuid.UUID,
-    routine_update: RoutinePatch,
+    routine_update: RoutineCreate,
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
 ) -> RoutineResponse:
     """Update an existing routine"""
-    db_routine = Routine.get_by_id(id=routine_id, session=db_session)
-    if not db_routine:
-        raise NotFound()
-    if db_routine.user.id != auth_user.id:
-        raise Forbidden()
-
-    try:
-        if routine_update.name is not None:
-            db_routine.name = routine_update.name
-        if routine_update.is_time_based is not None:
-            db_routine.is_time_based = routine_update.is_time_based
-        if routine_update.is_location_based is not None:
-            db_routine.is_location_based = routine_update.is_location_based
-        if routine_update.is_favourite is not None:
-            db_routine.is_favourite = routine_update.is_favourite
-
-        db_session.commit()
-        return RoutineResponse.from_db(db_routine, session=db_session)
-    except Exception:
-        db_session.rollback()
-        raise InternalServerError()
+    await delete_routine(
+        routine_id=routine_id, auth_user=auth_user, db_session=db_session
+    )
+    return await create_routine(
+        request=routine_update, auth_user=auth_user, db_session=db_session, routine_id=routine_id
+    )
 
 
 @router.get("/", response_model=List[RoutineResponse])
@@ -132,20 +120,10 @@ async def delete_routine(
         raise NotFound()
 
     try:
-        for friend in routine.associated_friends(session=db_session):
-            routine_friend_association = (
-                RoutineFriendsAssociation.get_by_friend_and_routine_id(
-                    friend_id=friend.id, routine_id=routine_id, session=db_session
-                )
-            )
-            if not routine_friend_association:
-                continue
-            db_session.delete(routine_friend_association)
-
-        for alarm in routine.alarms:
-            db_session.delete(alarm)
-
-        db_session.delete(routine)
+        Alarm.delete_by_routine_id(routine_id=routine_id, session=db_session)
+        RoutineFriendsAssociation.delete_by_routine_id(
+            routine_id=routine_id, session=db_session
+        )
         db_session.commit()
     except Exception:
         db_session.rollback()

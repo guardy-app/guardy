@@ -19,17 +19,6 @@ class RoutineCreate(BaseModel):
     share_events: Optional[bool]
 
 
-class RoutinePatch(BaseModel):
-    """Input Routine model"""
-
-    name: Optional[str]
-    is_time_based: Optional[bool]
-    is_location_based: Optional[bool]
-    is_favourite: Optional[bool]
-    share_location_history: Optional[bool]
-    share_events: Optional[bool]
-
-
 class RoutineResponse(BaseModel):
     """Response User model"""
 

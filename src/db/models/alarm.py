@@ -216,3 +216,10 @@ class Alarm(Base):  # pylint: disable=R0903
             )
             .all()
         )
+
+    @classmethod
+    def delete_by_routine_id(
+            cls, routine_id: uuid.UUID, session: Session
+    ) -> None:
+        session.query(cls).filter_by(routine_id=routine_id).delete()
+
