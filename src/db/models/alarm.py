@@ -130,6 +130,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     def should_trigger(self) -> bool:
         if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
+            assert self.execution_time is not None
             if self.execution_time + timedelta(minutes=5) <= datetime.utcnow():
                 return True
 
