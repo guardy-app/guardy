@@ -173,7 +173,7 @@ async def add_user_live_data(
 
     if not user_live_data.is_in_zone:
         print("UserLiveData is out of bounds, triggering alarm")
-        if alarm.status != AlarmStatus.LOCATION_TRIGGERED_HOLD:
+        if alarm.status == AlarmStatus.ACTIVE:
             alarm.status = AlarmStatus.LOCATION_TRIGGERED_HOLD
             alarm.execution_time = datetime.utcnow()
 
