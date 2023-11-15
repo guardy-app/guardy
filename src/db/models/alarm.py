@@ -79,7 +79,9 @@ class Alarm(Base):  # pylint: disable=R0903
             self.status = AlarmStatus.SOLVED
 
         # Active goes to canceled
-        if self.status == AlarmStatus.ACTIVE or self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
+
+        if self.status in [AlarmStatus.ACTIVE, AlarmStatus.LOCATION_TRIGGERED_HOLD]:
+
             self.status = AlarmStatus.CANCELED
 
         session.commit()
@@ -139,6 +141,7 @@ class Alarm(Base):  # pylint: disable=R0903
 
     def should_trigger(self) -> bool:
         if self.status == AlarmStatus.LOCATION_TRIGGERED_HOLD:
+            assert self.execution_time is not None
             if self.execution_time + timedelta(minutes=5) <= datetime.utcnow():
                 return True
 
