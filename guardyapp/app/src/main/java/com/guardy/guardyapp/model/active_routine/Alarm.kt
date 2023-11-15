@@ -45,8 +45,7 @@ data class Alarm(
     var updateTime: Long = System.currentTimeMillis(),
 
     @ColumnInfo(name = "friend_id_to_public_key")
-    val friendIdToPublicKey: MutableMap<String, String> = mutableMapOf()
-
+    val friendIdToPublicKey: MutableMap<String, String> = mutableMapOf(),
 
 ){
     fun isTriggered(): Boolean {

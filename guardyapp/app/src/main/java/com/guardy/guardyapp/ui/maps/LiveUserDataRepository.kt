@@ -139,9 +139,6 @@ class LiveUserDataRepository(
                     alreadySentFiles.add(fileData.fileName)
                 }
 
-            } else {
-                // TODO: ver que hacer si esto falla, agregar una notificacion?
-                Log.e(TAG, "sendUserLiveDataToBackend was not successfull")
             }
 
             locationService.updateNotification(lastSuccessfullySentUserLiveData, wasSuccessful)

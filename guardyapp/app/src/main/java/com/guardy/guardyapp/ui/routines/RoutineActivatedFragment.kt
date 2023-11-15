@@ -34,6 +34,8 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 import android.provider.Settings
+import com.guardy.guardyapp.utils.TimeFormatterUtil
+import java.time.format.DateTimeFormatter
 
 private const val TAG = "RoutineActivatedFragment"
 
@@ -136,11 +138,8 @@ class RoutineActivatedFragment : Fragment() {
                 Log.d(TAG, "alarm.stateType: ${alarm.stateType}")
 
                 if (alarm.isPendingLocationTrigger()) {
-                    Toast.makeText(
-                        requireContext(),
-                        "La rutina se encuentra en estado pendiente de disparo...",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    val triggerTime = alarm.updateTime + 5 * 60 * 1000
+                    guardyAlertDialog.showErrorMessage("Te saliste de tu zona segura", "Tu alarma se disparará a las ${TimeFormatterUtil.unixTimestampToUserTimezone(triggerTime, "HH:mm")} si no regresas a la zona o la desactivas", requireContext())
                 } else if (alarm.isTriggered()) {
                     goToRoutinePostActivated()
                 }   else if (alarm.isDeactivated()) {

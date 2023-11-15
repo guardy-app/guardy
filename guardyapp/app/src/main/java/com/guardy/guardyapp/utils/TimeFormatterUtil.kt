@@ -48,10 +48,10 @@ object TimeFormatterUtil {
     }
 
 
-    fun unixTimestampToUserTimezone(timestamp: Long): String {
+    fun unixTimestampToUserTimezone(timestamp: Long, pattern:String = "dd/MM HH:mm"): String {
 
         // Format the date and time
-        val formatter = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
+        val formatter = SimpleDateFormat(pattern, Locale.getDefault())
         formatter.timeZone = TimeZone.getDefault()  // Set the user's default time zone
 
         return formatter.format(Date(timestamp))

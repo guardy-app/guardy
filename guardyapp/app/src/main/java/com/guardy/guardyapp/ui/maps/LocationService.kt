@@ -288,7 +288,7 @@ class LocationService : Service() {
             val notificationTitle =
                 defaultNotificationTitle ?: "La alerta no será disparada"
             val notificationMessage =
-                "La alarma no se disparará mientras se encuentre en la zona segura"
+                "La alarma no se disparará mientras ya que se regresÓ a la zona segura"
 
             val notification =
                 NotificationCompat.Builder(this@LocationService, "location")
