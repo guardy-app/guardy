@@ -382,4 +382,15 @@ class NotificationsViewModel : ViewModel() {
 
         }
     }
+
+    fun informHasBeenSeen(alarmId: String) {
+        viewModelScope.launch {
+            ServerApi.retrofitService.putSeenAlarm(
+                "Bearer ${
+                    TokenManager.getToken().toString()
+                }",
+                alarmId
+            )
+        }
+    }
 }

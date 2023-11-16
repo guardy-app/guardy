@@ -2,7 +2,9 @@ import uuid
 from datetime import datetime
 from typing import List
 
-from fastapi import Depends, Query
+from fastapi import Depends, Query, status
+from fastapi.responses import Response
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -273,12 +275,12 @@ async def trigger_alarm(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.put("/{alarm_id}/seen", response_model=AlarmResponse)
+@router.put("/{alarm_id}/seen", response_class=Response, status_code=status.HTTP_200_OK)
 async def seen_alarm(
     alarm_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
-) -> None:
+):
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
@@ -295,7 +297,7 @@ async def seen_alarm(
     )
     session.add(viewed_alarm)
     session.commit()
-    return None
+    return Response(status_code=status.HTTP_200_OK)
 
 
 @router.get("/{alarm_id}/seen", response_model=ViewedAlarmsResponse)

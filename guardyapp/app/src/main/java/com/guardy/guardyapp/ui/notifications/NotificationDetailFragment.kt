@@ -176,6 +176,8 @@ class NotificationDetailFragment : Fragment() {
             newAdapter.notifyDataSetChanged()
         }
 
+        viewModel.informHasBeenSeen(incomingAlarm.alarmId)
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner

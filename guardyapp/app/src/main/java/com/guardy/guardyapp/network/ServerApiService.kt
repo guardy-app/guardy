@@ -6,6 +6,7 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.network.alarms.ActiveRoutineRequest
 import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.ViewedAlarmsResponse
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
@@ -307,6 +308,19 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Body encryptedUserLiveDataPost: EncryptedUserLiveDataPost
     ): Response<StateRoutineResponse>
+
+    @PUT("alarms/{alarm_id}/seen")
+    suspend fun putSeenAlarm(
+        @Header("Authorization") authorization: String,
+        @Path("alarm_id") alarmId: String
+    )
+
+
+    @GET("alarms/{alarm_id}/seen")
+    suspend fun getSeenAlarms(
+        @Header("Authorization") authorization: String,
+        @Path("alarm_id") alarmId: String
+    ): Response<ViewedAlarmsResponse>
 
 }
 
