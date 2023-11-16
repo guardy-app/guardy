@@ -314,5 +314,5 @@ async def get_seen_alarms(
     if alarm.routine.user.id != auth_user.id:
         raise Forbidden()
 
-    viewed_alarms = ViewedAlarm.get_by_alarm_id(alarm_id=alarm_id, session=session)
+    viewed_alarms = ViewedAlarm.get_by_alarm(alarm_id=alarm_id, session=session)
     return ViewedAlarmsResponse.from_db(viewed_alarms=viewed_alarms)

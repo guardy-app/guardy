@@ -15,6 +15,7 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.viewModelScope
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import com.google.android.material.transition.MaterialSharedAxis
@@ -30,6 +31,7 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.ui.contacts.ContactsViewModel
 import com.guardy.guardyapp.ui.contacts.ContactsViewModelFactory
 import com.guardy.guardyapp.ui.home.HomeFragmentDirections
+import kotlinx.coroutines.launch
 
 class RoutinePostActivatedFragment : Fragment() {
     private var _binding: FragmentRoutinePostActivatedBinding? = null
@@ -152,6 +154,29 @@ class RoutinePostActivatedFragment : Fragment() {
         if (::routine.isInitialized && (routine.isLocationBased or routine.shareLocationHistory)) {
             checkLocationIsActive()
         }
+
+        routinesViewModel.viewModelScope.launch {
+            Log.d(TAG, "getSeenAlarms")
+            val ls = routinesViewModel.getSeenAlarms(alarmId)
+            val contacts = contactsViewModel.getContactsByIds(ls)
+            Log.d(TAG, "ls: $ls")
+            Log.d(TAG, "contacts: $contacts")
+
+            if (ls.isNullOrEmpty() || contacts.isNullOrEmpty()) {
+                binding.seeRoutineDataAnswer.text = "---"
+            } else {
+                val seenIt = contacts.filter { contact -> ls.contains(contact.id) }
+                Log.d(TAG, "seenIt: $seenIt")
+                binding.seeRoutineDataAnswer.text =
+                    seenIt.joinToString(", ") { contact -> contact.mail }
+            }
+
+
+        }
+
+
+
+
 
         binding.apply {
             lifecycleOwner = viewLifecycleOwner
