@@ -15,7 +15,7 @@ object TimeFormatterUtil {
         // Parse the timestamp string to a LocalDateTime object
         val parsedDateTime = LocalDateTime.parse(
             timestamp,
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
         )
 
         // Convert the LocalDateTime object to a ZonedDateTime object, using the UTC time zone
@@ -26,14 +26,32 @@ object TimeFormatterUtil {
         val userZonedDateTime = utcZonedDateTime.withZoneSameInstant(ZoneId.of(tz.id))
 
         // Format the ZonedDateTime object to the desired format
-        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
+        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+    }
+
+    fun convertTimestampToUserTimezone2(timestamp: String): String {
+        // Parse the timestamp string to a LocalDateTime object
+        val parsedDateTime = LocalDateTime.parse(
+            timestamp,
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
+        )
+
+        // Convert the LocalDateTime object to a ZonedDateTime object, using the UTC time zone
+        val utcZonedDateTime = parsedDateTime.atZone(ZoneId.of("UTC"))
+
+        // Convert the UTC ZonedDateTime object to the user's time zone
+        val tz = TimeZone.getDefault()
+        val userZonedDateTime = utcZonedDateTime.withZoneSameInstant(ZoneId.of(tz.id))
+
+        // Format the ZonedDateTime object to the desired format
+        return userZonedDateTime.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
     }
 
 
-    fun unixTimestampToUserTimezone(timestamp: Long): String {
+    fun unixTimestampToUserTimezone(timestamp: Long, pattern:String = "dd/MM HH:mm"): String {
 
         // Format the date and time
-        val formatter = SimpleDateFormat("dd/MM HH:mm", Locale.getDefault())
+        val formatter = SimpleDateFormat(pattern, Locale.getDefault())
         formatter.timeZone = TimeZone.getDefault()  // Set the user's default time zone
 
         return formatter.format(Date(timestamp))

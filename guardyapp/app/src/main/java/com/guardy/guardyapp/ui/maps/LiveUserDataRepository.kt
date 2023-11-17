@@ -2,9 +2,7 @@ package com.guardy.guardyapp.ui.maps
 
 import android.util.Log
 import com.google.android.gms.maps.model.LatLng
-import com.guardy.guardyapp.data.GuardyRoomDatabase
 import com.guardy.guardyapp.data.TokenManager
-import com.guardy.guardyapp.data.daos.RoutineDao
 import com.guardy.guardyapp.data.daos.ServiceDao
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.FileDataCRUD
@@ -28,10 +26,11 @@ class LiveUserDataRepository(
     private val alreadySentFiles: MutableList<String> =
         Collections.synchronizedList(mutableListOf())
 
-    var lastSuccessfullySentUserLiveData: Long? = null
+    private var lastSuccessfullySentUserLiveData: Long = System.currentTimeMillis()
 
 
     private var timer = Timer()
+    private var isInBoundLast = true
 
     var routineSafeLocation: RoutineSafeLocation? = null
     var alarm: Alarm? = null
@@ -73,6 +72,12 @@ class LiveUserDataRepository(
 
 
     private suspend fun sendUserLiveDataToBackend() {
+
+        if (userLiveDataCurrent.isEmpty()) {
+            Log.d(TAG, "sendUserLiveDataToBackend: userLiveDataCurrent is empty")
+            return
+        }
+
         Log.d(TAG, "sendUserLiveDataToBackend")
 
         try {
@@ -103,14 +108,23 @@ class LiveUserDataRepository(
                 alarm!!.routineId,
             )
 
-            val wasSucessfull =
+            val wasSuccessful =
                 sendUserLiveDataPublication(userLiveDataPublication, isInBound, alarm!!)
 
-            if (wasSucessfull) {
+            if (wasSuccessful) {
                 lastSuccessfullySentUserLiveData = System.currentTimeMillis()
-                if (!isInBound) {
-                    locationService.triggerAlarmOnDB()
+
+
+                if (isInBound != isInBoundLast) {
+                    Log.d(TAG, "isInBound changed to $isInBound")
+                    if (isInBound) {
+                        locationService.localInformInBound()
+                    } else {
+                        locationService.localInformOutOfBound()
+                    }
                 }
+
+
                 userLiveDataToSend.forEach { userLiveData ->
                     userLiveDataCurrent.remove(userLiveData)
                 }
@@ -125,10 +139,9 @@ class LiveUserDataRepository(
                     alreadySentFiles.add(fileData.fileName)
                 }
 
-            } else {
-                // TODO: ver que hacer si esto falla, agregar una notificacion?
-                Log.e(TAG, "sendUserLiveDataToBackend was not successfull")
             }
+
+            locationService.updateNotification(lastSuccessfullySentUserLiveData, wasSuccessful)
 
 
         } catch (e: Exception) {

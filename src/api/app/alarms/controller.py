@@ -2,7 +2,9 @@ import uuid
 from datetime import datetime
 from typing import List
 
-from fastapi import Depends, Query
+from fastapi import Depends, Query, status
+from fastapi.responses import Response
+
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -17,10 +19,11 @@ from db.models.alarm_sensible_data import AlarmSensibleData
 from db.models.routine import Routine
 from db.models.user import User
 from db.models.user_live_data import UserLiveData
+from db.models.viewed_alarm import ViewedAlarm
 
 from .types import (AlarmCreate, AlarmResponse, AlarmSensibleDataPost,
                     EncryptedUserLiveDataPost, IncomingAlarm,
-                    UserLiveDataRequest)
+                    UserLiveDataRequest, ViewedAlarmsResponse)
 
 router = get_api_router()
 
@@ -153,9 +156,9 @@ async def add_user_live_data(
     if alarm.routine.user.id != auth_user.id:
         print("ERROR alarm.routine.user.id != auth_user.id")
         raise Forbidden()
-    if alarm.status != AlarmStatus.ACTIVE and not alarm.is_triggered():
-        print("ERROR alarm.status != AlarmStatus.ACTIVE and not alarm.is_triggered()")
-        raise InvalidRequest("Alarm is not active")
+    if not alarm.status_allows_location_updates():
+        print("Alarm status is not valid for location updates")
+        raise InvalidRequest("Alarm status is not valid for location updates " + alarm.status.value)
 
     user_live_data = UserLiveData(
         alarm_id=encrypted_user_live_data.alarm_id,
@@ -169,20 +172,35 @@ async def add_user_live_data(
     print("Adding UserLiveData")
 
     db_session.add(user_live_data)
-    db_session.commit()
 
     if not user_live_data.is_in_zone:
         print("UserLiveData is out of bounds, triggering alarm")
-        alarm.status = AlarmStatus.LOCATION_TRIGGERED_HOLD
+        if alarm.status == AlarmStatus.ACTIVE:
+            alarm.status = AlarmStatus.LOCATION_TRIGGERED_HOLD
+            alarm.execution_time = datetime.utcnow()
+
+    elif (
+        user_live_data.is_in_zone
+        and alarm.status == AlarmStatus.LOCATION_TRIGGERED_HOLD
+    ):
+        print("UserLiveData is in bounds, setting alarm to active")
+        alarm.status = AlarmStatus.ACTIVE
+        alarm.execution_time = None
+
+    db_session.commit()
 
     print("UserLiveData added")
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.get("{alarm_id}/user-live-data", response_model=List[EncryptedUserLiveDataPost])
+@router.get(
+    "/{alarm_id}/user-live-data", response_model=List[EncryptedUserLiveDataPost]
+)
 def get_user_live_data(
     alarm_id: uuid.UUID,
-    last_received: datetime = Query(None, description="The datetime of the last received data"),
+    last_received: datetime = Query(
+        None, description="The datetime of the last received data"
+    ),
     auth_user: User = Depends(get_current_user),
     db_session: Session = Depends(get_db),
 ) -> List[EncryptedUserLiveDataPost]:
@@ -197,12 +215,10 @@ def get_user_live_data(
         alarm.routine.user_id != auth_user.id
         and not alarm.routine.is_friend_associated(auth_user.id, session=db_session)
     ):
-        raise NotFound(message=f"Alarm with id {alarm_id} not found")
+        raise NotFound(message=f"Alarm with id {alarm_id} is not associated with user")
 
     user_live_data_list = UserLiveData.get_instances_after_time_within_size(
-        alarm_id=alarm_id,
-        last_received=last_received,
-        session=db_session
+        alarm_id=alarm_id, last_received=last_received, session=db_session
     )
 
     return [
@@ -259,12 +275,12 @@ async def trigger_alarm(
     return AlarmResponse.from_db(alarm=alarm)
 
 
-@router.put("/{alarm_id}/seen", response_model=AlarmResponse)
+@router.put("/{alarm_id}/seen", response_class=Response, status_code=status.HTTP_200_OK)
 async def seen_alarm(
     alarm_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),
     session: Session = Depends(get_db),
-) -> AlarmResponse:
+):
     """Triggers an alarm"""
     alarm = Alarm.get_by_id(id=alarm_id, session=session)
     if not alarm:
@@ -275,7 +291,28 @@ async def seen_alarm(
     ]:
         raise Forbidden()
 
-    alarm.seen = True
+    viewed_alarm = ViewedAlarm(
+        alarm_id=alarm_id,
+        friend_id=auth_user.id,
+    )
+    session.add(viewed_alarm)
     session.commit()
+    return Response(status_code=status.HTTP_200_OK)
 
-    return AlarmResponse.from_db(alarm=alarm)
+
+@router.get("/{alarm_id}/seen", response_model=ViewedAlarmsResponse)
+async def get_seen_alarms(
+    alarm_id: uuid.UUID,
+    auth_user: User = Depends(get_current_user),
+    session: Session = Depends(get_db),
+) -> ViewedAlarmsResponse:
+    """Get all the users that have seen an alarm"""
+    alarm = Alarm.get_by_id(id=alarm_id, session=session)
+    if not alarm:
+        raise InvalidRequest()
+
+    if alarm.routine.user.id != auth_user.id:
+        raise Forbidden()
+
+    viewed_alarms = ViewedAlarm.get_by_alarm(alarm_id=alarm_id, session=session)
+    return ViewedAlarmsResponse.from_db(viewed_alarms=viewed_alarms)

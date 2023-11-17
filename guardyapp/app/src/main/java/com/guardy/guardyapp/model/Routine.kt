@@ -70,7 +70,7 @@ data class Routine(
     var shareEvents: Boolean = false,
 
     @ColumnInfo(name = "share_live_pictures")
-    var sharesLivePictures: Boolean = false,
+    var sharesLivePictures: Boolean = false
 
     )
 

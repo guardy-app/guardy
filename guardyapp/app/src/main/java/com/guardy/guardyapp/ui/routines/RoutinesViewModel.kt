@@ -3,7 +3,6 @@ package com.guardy.guardyapp.ui.routines
 import android.util.Log
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.map
@@ -23,12 +22,10 @@ import com.guardy.guardyapp.network.routines.CreateRoutineRequest
 import com.guardy.guardyapp.utils.CryptoUtils
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
@@ -146,6 +143,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun saveRoutineAndSensibleData(routine: Routine, routineSensibleData: RoutineSensibleData) {
         if (routine.isLocationBased) {
             routineSensibleData.routineSafeLocation = partialRoutineSafeLocation.value!!
+            routine.shareLocationHistory = true
         }
 
         _saveRoutineStatus.value = GuardyTransactionResult.Loading()
@@ -163,7 +161,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     routineDao.insertRoutineSensibleData(routineSensibleData)
                     _saveRoutineStatus.value = GuardyTransactionResult.Success(routine)
                 } else {
-                    _saveRoutineStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo crear la rutina, intentá de nuevo"))
+                    _saveRoutineStatus.value =
+                        GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo crear la rutina, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveRoutineStatus.value = GuardyTransactionResult.Error(e)
@@ -292,7 +291,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
-                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo activar la alarma, intentá de nuevo"))
+                    _saveAlarmStatus.value =
+                        GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo activar la alarma, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
@@ -444,7 +444,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                 // Cancel the alarm in the backend, if needed
                 if (sendAlarmDeactivationToBackend(alarm)) {
                     //deleteAlarm(alarm)
-                    if (alarm.stateType == AlarmStatus.ACTIVE) {
+                    if (alarm.stateType == AlarmStatus.ACTIVE || alarm.stateType == AlarmStatus.LOCATION_TRIGGERED_HOLD) {
                         alarm.stateType = AlarmStatus.CANCELED
                     } else if (alarm.isTriggered()) {
                         alarm.stateType = AlarmStatus.SOLVED
@@ -452,7 +452,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     updateAlarm(alarm)
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
                 } else {
-                    _saveAlarmStatus.value = GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo cancelar la alarma, intentá de nuevo"))
+                    _saveAlarmStatus.value =
+                        GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo cancelar la alarma, intentá de nuevo"))
                 }
             } catch (e: Exception) {
                 _saveAlarmStatus.value = GuardyTransactionResult.Error(e)
@@ -532,6 +533,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun setShareLivePictures(checked: Boolean) {
         _partialRoutine.value!!.sharesLivePictures = checked
     }
+
     fun setLocationBased(checked: Boolean) {
         _partialRoutine.value!!.isLocationBased = checked
     }
@@ -539,6 +541,33 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
     fun setRoutineSafeLocation(routineSafeLocation: RoutineSafeLocation) {
         partialRoutineSafeLocation.value = routineSafeLocation
     }
+
+    suspend fun getSeenAlarms(alarmId: String): List<String> {
+        return try {
+            val response = ServerApi.retrofitService.getSeenAlarms(
+                "Bearer ${
+                    TokenManager.getToken().toString()
+                }", alarmId
+            )
+
+            if (response.isSuccessful) {
+                Log.d("RoutinesViewModel", "Response getWhoSennIt: ${response.body()}")
+                response.body()?.friendIds ?: emptyList()
+            } else {
+                Log.d(
+                    "RoutinesViewModel",
+                    "Error getWhoSennIt in backend: ${response.errorBody()}"
+                )
+                emptyList()
+            }
+
+        } catch (e: Exception) {
+            Log.d("RoutinesViewModel", "Exception getWhoSennIt in backend: ${e.message}")
+            e.printStackTrace()
+            emptyList()
+        }
+    }
+
 
 }
 

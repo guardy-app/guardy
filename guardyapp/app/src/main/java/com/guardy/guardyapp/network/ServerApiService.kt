@@ -6,6 +6,7 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.network.alarms.ActiveRoutineRequest
 import com.guardy.guardyapp.network.alarms.AlarmSensibleDataPost
 import com.guardy.guardyapp.network.alarms.EncryptedUserLiveDataPost
+import com.guardy.guardyapp.network.alarms.ViewedAlarmsResponse
 import com.guardy.guardyapp.network.contacts.FriendResponse
 import com.guardy.guardyapp.network.contacts.FriendshipRequestRequest
 import com.guardy.guardyapp.network.contacts.FriendshipRequestResponse
@@ -41,7 +42,8 @@ import retrofit2.http.Query
 
 
 private const val BASE_URL = "http://10.0.2.2:3000/"
-//private const val BASE_URL = "http://api-se-apise-si7b8qgyzkub-1118786037.us-east-1.elb.amazonaws.com/"
+//private const val BASE_URL = "http://0.0.0.0:3000/"
+
 
 /**
  * Build the Moshi object that Retrofit will be using, making sure to add the Kotlin adapter for
@@ -306,6 +308,19 @@ interface ServerApiService {
         @Header("Authorization") authorization: String,
         @Body encryptedUserLiveDataPost: EncryptedUserLiveDataPost
     ): Response<StateRoutineResponse>
+
+    @PUT("alarms/{alarm_id}/seen")
+    suspend fun putSeenAlarm(
+        @Header("Authorization") authorization: String,
+        @Path("alarm_id") alarmId: String
+    )
+
+
+    @GET("alarms/{alarm_id}/seen")
+    suspend fun getSeenAlarms(
+        @Header("Authorization") authorization: String,
+        @Path("alarm_id") alarmId: String
+    ): Response<ViewedAlarmsResponse>
 
 }
 

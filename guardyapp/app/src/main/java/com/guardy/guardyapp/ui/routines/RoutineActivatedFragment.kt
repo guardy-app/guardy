@@ -34,6 +34,8 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.active_routine.Alarm
 import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 import android.provider.Settings
+import com.guardy.guardyapp.utils.TimeFormatterUtil
+import java.time.format.DateTimeFormatter
 
 private const val TAG = "RoutineActivatedFragment"
 
@@ -135,11 +137,12 @@ class RoutineActivatedFragment : Fragment() {
                 startCountdownTimer(remainingTimeInSeconds)
                 Log.d(TAG, "alarm.stateType: ${alarm.stateType}")
 
-                if (alarm.isTriggered()) {
+                if (alarm.isPendingLocationTrigger()) {
+                    val triggerTime = alarm.updateTime + 5 * 60 * 1000
+                    guardyAlertDialog.showErrorMessage("Te saliste de tu zona segura", "Tu alarma se disparará a las ${TimeFormatterUtil.unixTimestampToUserTimezone(triggerTime, "HH:mm")} si no regresas a la zona o la desactivas", requireContext())
+                } else if (alarm.isTriggered()) {
                     goToRoutinePostActivated()
-                }
-
-                if (alarm.isDeactivated()) {
+                }   else if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
                     mainActivity.stopFrontRunningService()
                     goToHome()
@@ -516,6 +519,7 @@ class RoutineActivatedFragment : Fragment() {
                         requireContext()
                     )
                 }
+
             }
         }
     }

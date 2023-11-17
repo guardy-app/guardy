@@ -19,6 +19,7 @@ def trigger_alarms(db_session: Session) -> None:
                 trigger_type=AlarmStatus.LOCATION_TRIGGERED
                 if alarm.status == AlarmStatus.LOCATION_TRIGGERED_HOLD
                 else AlarmStatus.TIME_TRIGGERED,
+                set_execution_time=alarm.status != AlarmStatus.LOCATION_TRIGGERED_HOLD,
             )
             print(f"triggered alarm {alarm.id}")
 

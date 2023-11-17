@@ -45,8 +45,7 @@ data class Alarm(
     var updateTime: Long = System.currentTimeMillis(),
 
     @ColumnInfo(name = "friend_id_to_public_key")
-    val friendIdToPublicKey: MutableMap<String, String> = mutableMapOf()
-
+    val friendIdToPublicKey: MutableMap<String, String> = mutableMapOf(),
 
 ){
     fun isTriggered(): Boolean {
@@ -61,6 +60,10 @@ data class Alarm(
         return stateType == AlarmStatus.CANCELED || stateType == AlarmStatus.SOLVED
     }
 
+    fun isPendingLocationTrigger(): Boolean {
+        return stateType == AlarmStatus.LOCATION_TRIGGERED_HOLD
+    }
+
 }
 
 enum class AlarmStatus {
@@ -70,4 +73,5 @@ enum class AlarmStatus {
     TIME_TRIGGERED,
     LOCATION_TRIGGERED,
     SOLVED,
+    LOCATION_TRIGGERED_HOLD
 }

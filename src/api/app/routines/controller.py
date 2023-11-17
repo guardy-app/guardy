@@ -10,10 +10,13 @@ from api.dependencies.db import get_db
 from api.router import get_api_router
 from common.exceptions import (Forbidden, InternalServerError, NotFound,
                                ResourceExists)
+from db.models.alarm_sensible_data import AlarmSensibleData
 from db.models.friendship import Friendship
 from db.models.routine import Routine
 from db.models.routine_friends_association import RoutineFriendsAssociation
 from db.models.user import User
+from db.models.user_live_data import UserLiveData
+from db.models.viewed_alarm import ViewedAlarm
 
 from .types import RoutineCreate, RoutinePatch, RoutineResponse
 
@@ -37,7 +40,7 @@ async def create_routine(
             is_location_based=request.is_location_based,
             share_location_history=request.share_location_history,
             is_favourite=request.is_favourite,
-            share_events=request.share_events,
+            share_events=request.share_events if request.share_events else False,
         )
         db_session.add(routine)
 
@@ -118,7 +121,7 @@ async def get_routine(
     return RoutineResponse.from_db(routine=routine, session=db_session)
 
 
-@router.delete("/{routine_id}", response_model=bool)
+@router.delete("/{routine_id}", response_model=None)
 async def delete_routine(
     routine_id: uuid.UUID,
     auth_user: User = Depends(get_current_user),
@@ -132,17 +135,19 @@ async def delete_routine(
         raise NotFound()
 
     try:
-        for friend in routine.associated_friends(session=db_session):
-            routine_friend_association = (
-                RoutineFriendsAssociation.get_by_friend_and_routine_id(
-                    friend_id=friend.id, routine_id=routine_id, session=db_session
-                )
-            )
-            if not routine_friend_association:
-                continue
-            db_session.delete(routine_friend_association)
-
+        RoutineFriendsAssociation.delete_by_routine_id(
+            routine_id=routine_id, session=db_session
+        )
         for alarm in routine.alarms:
+            db_session.query(AlarmSensibleData).filter(
+                AlarmSensibleData.alarm_id == alarm.id
+            ).delete()
+            db_session.query(UserLiveData).filter(
+                UserLiveData.alarm_id == alarm.id
+            ).delete()
+            db_session.query(ViewedAlarm).filter(
+                ViewedAlarm.alarm_id == alarm.id
+            ).delete()
             db_session.delete(alarm)
 
         db_session.delete(routine)
