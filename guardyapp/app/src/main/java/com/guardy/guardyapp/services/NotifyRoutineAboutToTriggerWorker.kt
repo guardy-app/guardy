@@ -24,6 +24,7 @@ class NotifyRoutineAboutToTriggerWorker(appContext: Context, workerParams: Worke
         val routineName = inputData.getString("routineName")
         inputData.getString("routineId")
         val alarmId = inputData.getString("alarmId")!!
+        Log.d(TAG, "routineName: $routineName, alarmId: $alarmId")
         // Check routine is active
 
         val alarm = routineDao.getAlarm(alarmId).first()

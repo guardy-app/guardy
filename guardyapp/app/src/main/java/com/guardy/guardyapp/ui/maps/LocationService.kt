@@ -371,7 +371,10 @@ class LocationService : Service() {
     private fun stop() {
         Log.d(TAG, "stop")
         liveUserDataRepository.stopTrigger()
+
         stopForeground(STOP_FOREGROUND_REMOVE)  // Removes the notification
+        notificationManager.cancel(NOTIFICATION_ID_RUNNING_SERVICE)
+
         stopSelf()
     }
 
@@ -389,8 +392,6 @@ class LocationService : Service() {
             isEventReceiverRegistered = false
         }
 
-        // Kill ongoing notification
-        notificationManager.cancel(NOTIFICATION_ID_RUNNING_SERVICE)
 
 
 
@@ -538,6 +539,7 @@ class LocationService : Service() {
         val allImagePaths = photoUploader.getAllImagePaths()
         allImagePaths.forEach { imagePath ->
             if (!alreadySentFiles.contains(imagePath)) {
+                val fileData = newFileData(imagePath)
                 myFilesToSend.add(newFileData(imagePath))
             }
         }

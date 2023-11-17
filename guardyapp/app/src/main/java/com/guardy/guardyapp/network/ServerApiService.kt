@@ -41,8 +41,8 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 
-private const val BASE_URL = "http://10.0.2.2:3000/"
-//private const val BASE_URL = "http://0.0.0.0:3000/"
+//private const val BASE_URL = "http://10.0.2.2:3000/"
+private const val BASE_URL = "http://api-se-apise-v1QsMNEyzRNX-569264373.us-east-1.elb.amazonaws.com/"
 
 
 /**

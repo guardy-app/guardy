@@ -296,6 +296,7 @@ class NotificationsViewModel : ViewModel() {
 
                 if (response.isSuccessful) {
                     val posts = response.body()
+                    var decryptionExceptionsCount = 0
 
                     if (
                         posts.isNullOrEmpty()
@@ -327,23 +328,31 @@ class NotificationsViewModel : ViewModel() {
 
                     // Step 2: Iterate over each EncryptedLocationPost, decrypt them, and add the decrypted UserLiveData objects to mergedUserDataList
                     posts.forEach { post ->
-                        Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
-                        val userLiveDataPublication =
-                            EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
+                        try{
+                            Log.d("NotificationsViewModel", "EncryptedUserLiveDataPost: $post")
 
-                        Log.d(
-                            "NotificationsViewModel",
-                            "DecryptedUserLiveDataPost: $userLiveDataPublication"
-                        )
-                        mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
+                            val userLiveDataPublication =
+                                EncryptedUserLiveDataPost.decryptToUserLiveData(post, privateKey)
 
-                        // Remove deleted files from the merged set
-                        mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
-                        userLiveDataPublication.fileDataList
-                            .filter { it.fileDataCRUD == FileDataCRUD.DELETE }
-                            .forEach { fileToDelete ->
-                                mergedFileDataList.removeIf { it.fileName == fileToDelete.fileName }
-                            }
+                            Log.d(
+                                "NotificationsViewModel",
+                                "DecryptedUserLiveDataPost: $userLiveDataPublication"
+                            )
+                            mergedUserDataList.addAll(userLiveDataPublication.userLiveDataList)
+
+                            // Remove deleted files from the merged set
+                            mergedFileDataList.addAll(userLiveDataPublication.fileDataList)
+                            userLiveDataPublication.fileDataList
+                                .filter { it.fileDataCRUD == FileDataCRUD.DELETE }
+                                .forEach { fileToDelete ->
+                                    mergedFileDataList.removeIf { it.fileName == fileToDelete.fileName }
+                                }
+
+                        } catch (e: Exception) {
+                            Log.d("NotificationsViewModel", "Error decrypting post: $e")
+                            decryptionExceptionsCount += 1
+                            e.printStackTrace()
+                        }
 
                     }
                     Log.d(
@@ -373,6 +382,15 @@ class NotificationsViewModel : ViewModel() {
                         "NotificationsViewModel",
                         "new _userLiveData for alertId '$alertId': ${getUserLiveDataForAlarm(alertId).value}"
                     )
+
+                    if (decryptionExceptionsCount > 0) {
+                    _retrieveStatus.value = GuardyTransactionResult.Error(
+                        Exception(
+                            "Error desencriptando $decryptionExceptionsCount paquetes de datos en vivo"
+                        ) )
+                    } else {
+                        _retrieveStatus.value = GuardyTransactionResult.Success(Unit)
+                    }
 
                 } else {
                     _retrieveStatus.value = GuardyTransactionResult.UserError(response.message())

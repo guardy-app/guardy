@@ -146,6 +146,11 @@ class NotificationDetailFragment : Fragment() {
             when (it) {
                 is GuardyTransactionResult.Error -> {
                     spinner.loadingSpinnerLayout.visibility = View.GONE
+                    GuardyAlertDialog().showErrorMessage(
+                        "Error",
+                        it.exception.message ?: "No se pudo desencriptar la información en vivo",
+                        requireContext()
+                    )
                 }
 
                 is GuardyTransactionResult.Loading -> {
@@ -158,6 +163,11 @@ class NotificationDetailFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.UserError -> {
+                    GuardyAlertDialog().showErrorMessage(
+                        "Error",
+                        "No se pudo obtener la información en vivo",
+                        requireContext()
+                    )
                     spinner.loadingSpinnerLayout.visibility = View.GONE
 
                 }

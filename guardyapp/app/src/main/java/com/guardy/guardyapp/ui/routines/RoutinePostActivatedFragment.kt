@@ -34,8 +34,7 @@ import com.guardy.guardyapp.ui.home.HomeFragmentDirections
 import kotlinx.coroutines.launch
 
 class RoutinePostActivatedFragment : Fragment() {
-    private var _binding: FragmentRoutinePostActivatedBinding? = null
-    private val binding get() = _binding!!
+    private var binding : FragmentRoutinePostActivatedBinding? = null
     lateinit var alarm: Alarm
     lateinit var routine: Routine
     private val navigationArgs: RoutinePostActivatedFragmentArgs by navArgs()
@@ -77,8 +76,8 @@ class RoutinePostActivatedFragment : Fragment() {
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = FragmentRoutinePostActivatedBinding.inflate(inflater, container, false)
-        return binding.root
+        binding = FragmentRoutinePostActivatedBinding.inflate(inflater, container, false)
+        return binding!!.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -98,7 +97,7 @@ class RoutinePostActivatedFragment : Fragment() {
                 }
             }
 
-        binding.sharePicturesAnswer.setOnClickListener {
+        binding?.sharePicturesAnswer?.setOnClickListener {
             onSharePicturesAnswerPressed()
         }
 
@@ -108,7 +107,7 @@ class RoutinePostActivatedFragment : Fragment() {
             if (files == null || files.isEmpty()) {
                 return@observe
             } else {
-                binding.apply {
+                binding?.apply {
                     if (files.size == 1) {
                         sharePicturesAnswer.text = "1 foto resguardada (clic para ver)"
                     } else {
@@ -125,21 +124,21 @@ class RoutinePostActivatedFragment : Fragment() {
                     routine = myRoutine
                     bind(routine)
                     if (!routine.shareLocationHistory) {
-                        binding.shareLocationHistory.visibility = View.GONE
+                        binding?.shareLocationHistory?.visibility = View.GONE
                     }
                     binding.apply {
-                        binding.infoRoutinePostActivated.text =
+                        binding?.infoRoutinePostActivated?.text =
                             "Tu alarma ${typeOfAlarm(routine)} se disparó correctamente, puede anular el envio de su información"
                     }
 
                     if (routine.sharesLivePictures) {
                         binding.apply {
-                            binding.sharePictures.visibility = View.VISIBLE
-                            binding.sharePicturesAnswer.visibility = View.VISIBLE
-                            binding.sharePicturesAnswer.text = "Activado - 0 imagenes resguardadas"
+                            binding?.sharePictures?.visibility = View.VISIBLE
+                            binding?.sharePicturesAnswer?.visibility = View.VISIBLE
+                            binding?.sharePicturesAnswer?.text = "Activado - 0 imagenes resguardadas"
                         }
                     } else {
-                        binding.apply {
+                        binding?.apply {
                             sharePicturesAnswer.visibility = View.GONE
                             sharePictures.visibility = View.GONE
                         }
@@ -163,11 +162,11 @@ class RoutinePostActivatedFragment : Fragment() {
             Log.d(TAG, "contacts: $contacts")
 
             if (ls.isNullOrEmpty() || contacts.isNullOrEmpty()) {
-                binding.seeRoutineDataAnswer.text = "---"
+                binding?.seeRoutineDataAnswer?.text = "---"
             } else {
                 val seenIt = contacts.filter { contact -> ls.contains(contact.id) }
                 Log.d(TAG, "seenIt: $seenIt")
-                binding.seeRoutineDataAnswer.text =
+                binding?.seeRoutineDataAnswer?.text =
                     seenIt.joinToString(", ") { contact -> contact.mail }
             }
 
@@ -178,7 +177,7 @@ class RoutinePostActivatedFragment : Fragment() {
 
 
 
-        binding.apply {
+        binding?.apply {
             lifecycleOwner = viewLifecycleOwner
             routinePostActivatedFragment = this@RoutinePostActivatedFragment
         }
@@ -231,7 +230,7 @@ class RoutinePostActivatedFragment : Fragment() {
     }
 
     private fun bind(routine: Routine) {
-        binding.apply {
+        binding?.apply {
             routinePostActivated.text = routine.name
             designatedContactsAnswer.text =
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
@@ -301,11 +300,11 @@ class RoutinePostActivatedFragment : Fragment() {
 
     private fun cancelRoutineActivated() {
         routinesViewModel.cancelAlarm(alarm)
-        val spinner = binding.myLoadingSpinner
+        val spinner = binding?.myLoadingSpinner
         routinesViewModel.saveAlarmStatus.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is GuardyTransactionResult.Success -> {
-                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    spinner?.loadingSpinnerLayout?.visibility = View.GONE
                     Toast.makeText(
                         requireContext(),
                         "Rutina ${routine.name} desactivada.",
@@ -315,7 +314,7 @@ class RoutinePostActivatedFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.Error -> {
-                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    spinner?.loadingSpinnerLayout?.visibility = View.GONE
                     Log.d(TAG, "Error")
                     guardyAlertDialog.showErrorMessage(
                         "Error",
@@ -325,12 +324,12 @@ class RoutinePostActivatedFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.Loading -> {
-                    spinner.loadingSpinnerLayout.visibility = View.VISIBLE
-                    spinner.loadingTextView.text = result.description
+                    spinner?.loadingSpinnerLayout?.visibility = View.VISIBLE
+                    spinner?.loadingTextView?.text = result.description
                 }
 
                 is GuardyTransactionResult.UserError -> {
-                    spinner.loadingSpinnerLayout.visibility = View.GONE
+                    spinner?.loadingSpinnerLayout?.visibility = View.GONE
                     guardyAlertDialog.showErrorMessage(
                         "Error",
                         result.reason,
@@ -351,7 +350,7 @@ class RoutinePostActivatedFragment : Fragment() {
 
     override fun onDestroyView() {
         super.onDestroyView()
-        _binding = null
+        binding = null
     }
 
 
