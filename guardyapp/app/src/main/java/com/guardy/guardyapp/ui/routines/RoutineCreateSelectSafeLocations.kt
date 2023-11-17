@@ -422,7 +422,7 @@ class RoutineCreateSelectSafeLocations : Fragment(), OnMapReadyCallback {
 
         val routineSafeLocation = RoutineSafeLocation(
             currentMode,
-            200.0, // TODO: Change this to a user defined value
+            300.0, // TODO: Change this to a user defined value
             when (currentMode) {
                 ZoneMarkupMode.ZONE -> zonePoints
                 ZoneMarkupMode.ROUTE -> routePoints

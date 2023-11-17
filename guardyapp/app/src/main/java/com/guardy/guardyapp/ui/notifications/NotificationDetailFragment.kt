@@ -27,6 +27,8 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.textview.MaterialTextView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
@@ -63,9 +65,13 @@ class NotificationDetailFragment : Fragment() {
         _binding = FragmentNotificationAlertDetailBinding.inflate(inflater, container, false)
 
         // Dentro del método onCreate de tu actividad o fragmento
-        val window: Window = requireActivity().window // Si estás dentro de un fragmento, utiliza requireActivity() en lugar de this
+        val window: Window =
+            requireActivity().window // Si estás dentro de un fragmento, utiliza requireActivity() en lugar de this
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.red_status) // Reemplaza R.color.your_red_color con el color rojo que desees
+        window.statusBarColor = ContextCompat.getColor(
+            requireContext(),
+            R.color.red_status
+        ) // Reemplaza R.color.your_red_color con el color rojo que desees
 
         (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(
             ColorDrawable(ContextCompat.getColor(requireContext(), R.color.red_status))
@@ -75,6 +81,7 @@ class NotificationDetailFragment : Fragment() {
         return binding.root
     }
 
+
     @RequiresApi(Build.VERSION_CODES.Q)
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -83,12 +90,18 @@ class NotificationDetailFragment : Fragment() {
         Log.d("NotificationDetailFragment", "onViewCreated, notificationId: $id")
         incomingAlarm = viewModel.getAlertById(id)!!
 
+        viewModel.fetchUserLiveData(id)
 
         // Crear la instancia del adaptador
         val files = incomingAlarm.routineSensibleData?.files
+        val recyclerView = binding.recyclerView
 
-        val adapter = files?.let {
-            FileAdapter(it.toMutableList(), FileTypeAdapter.ALARMA_RECIBIDA, null,
+        if (files.isNullOrEmpty()) {
+            recyclerView.visibility = View.GONE
+            binding.alertFilesTextTitle.visibility = View.GONE
+        } else {
+            val adapter = FileAdapter(
+                files.toMutableList(), FileTypeAdapter.ALARMA_RECIBIDA, null,
                 onExpandClicked = { fileData ->
                     // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión
                     // Realiza la lógica para expandir la imagen en pantalla completa
@@ -99,11 +112,13 @@ class NotificationDetailFragment : Fragment() {
                     // Realiza la lógica para expandir la imagen en pantalla completa
                     downloadButtonPressed(fileData)
                 })
+
+
+            recyclerView.layoutManager = LinearLayoutManager(requireContext())
+            recyclerView.adapter = adapter // Usar la instancia del adaptador
+
         }
 
-        val recyclerView = binding.recyclerView
-        recyclerView.layoutManager = LinearLayoutManager(requireContext())
-        recyclerView.adapter = adapter // Usar la instancia del adaptador
 
         bind(incomingAlarm)
 
@@ -122,9 +137,6 @@ class NotificationDetailFragment : Fragment() {
 
         newRecyclerView.layoutManager = LinearLayoutManager(requireContext())
         newRecyclerView.adapter = newAdapter
-
-        viewModel.fetchUserLiveData(id)
-
 
         viewModel.retrieveStatus.observe(viewLifecycleOwner) {
             if (it == null) {
@@ -153,28 +165,38 @@ class NotificationDetailFragment : Fragment() {
 
         }
 
+
+        // Initially hide the RecyclerView and its title
+        binding.newRecyclerView.visibility = View.GONE
+        binding.newFilesTextTitle.visibility = View.GONE
+
         viewModel.getFileLiveDataForAlarm(id).observe(viewLifecycleOwner) { newFiles ->
+            Log.d("NotificationDetailFragment", "newFiles: $newFiles")
 
             if (newFiles.isNullOrEmpty()) {
                 binding.newRecyclerView.visibility = View.GONE
                 binding.newFilesTextTitle.visibility = View.GONE
-                return@observe
+            } else {
+
+                binding.newRecyclerView.visibility = View.VISIBLE
+                binding.newFilesTextTitle.visibility = View.VISIBLE
+
+
+                // Clear the previous list to avoid duplicates
+                newAdapter.fileList.clear()
+
+                // Add the new files
+                newAdapter.fileList.addAll(newFiles)
+
+                // Notify the adapter that the data set has changed
+                // Not ideal, but the list is small enough that it doesn't matter
+                newAdapter.notifyDataSetChanged()
+
+
             }
 
-            binding.newRecyclerView.visibility = View.VISIBLE
-            binding.newFilesTextTitle.visibility = View.VISIBLE
-
-
-            // Clear the previous list to avoid duplicates
-            newAdapter.fileList.clear()
-
-            // Add the new files
-            newAdapter.fileList.addAll(newFiles)
-
-            // Notify the adapter that the data set has changed
-            // Not ideal, but the list is small enough that it doesn't matter
-            newAdapter.notifyDataSetChanged()
         }
+
 
         viewModel.informHasBeenSeen(incomingAlarm.alarmId)
 
@@ -192,10 +214,15 @@ class NotificationDetailFragment : Fragment() {
         // Restaura el color de la barra de estado
         val window: Window = requireActivity().window
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
-        window.statusBarColor = ContextCompat.getColor(requireContext(), R.color.color_app) // Cambia por tu color original
+        window.statusBarColor = ContextCompat.getColor(
+            requireContext(),
+            R.color.color_app
+        ) // Cambia por tu color original
 
         // Restaura el color de la barra de acción
-        (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(ColorDrawable(ContextCompat.getColor(requireContext(), R.color.color_app))) // Cambia por tu color original
+        (requireActivity() as AppCompatActivity).supportActionBar?.setBackgroundDrawable(
+            ColorDrawable(ContextCompat.getColor(requireContext(), R.color.color_app))
+        ) // Cambia por tu color original
 
     }
 
@@ -235,10 +262,10 @@ class NotificationDetailFragment : Fragment() {
 
         }
 
-        if(!incomingAlarm.routineIsLocationBased and !incomingAlarm.routineShareLocationHistory){
+        if (!incomingAlarm.routineIsLocationBased and !incomingAlarm.routineShareLocationHistory) {
             binding.showMapButton.visibility = View.GONE
         }
-        if(!incomingAlarm.routineShareEvents){
+        if (!incomingAlarm.routineShareEvents) {
             binding.showTimeline.visibility = View.GONE
         }
         binding.showMapButton.setOnClickListener {
