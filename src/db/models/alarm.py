@@ -2,9 +2,9 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from enum import Enum
-from typing import List, Optional
+from typing import List
 
-from sqlalchemy import Column, ForeignKey, Table
+from sqlalchemy import Column, DateTime, ForeignKey, Table
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Session, relationship
@@ -40,7 +40,7 @@ alarms_table = Table(
     Column("status", postgresql.ENUM(AlarmStatus, name="alarm_status_enum")),
     Column("seen", postgresql.BOOLEAN, nullable=False, default=False),
     Column("minutes_until_activation", postgresql.INTEGER, nullable=False),
-    Column("execution_time", postgresql.TIMESTAMP(timezone=True), nullable=True),
+    Column("execution_time", DateTime, nullable=True),
 )
 
 

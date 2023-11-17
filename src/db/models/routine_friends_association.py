@@ -58,3 +58,7 @@ class RoutineFriendsAssociation(Base):  # pylint: disable=R0903
         cls, friend_id: uuid.UUID, session: Session
     ) -> List["RoutineFriendsAssociation"]:
         return session.query(cls).filter_by(friend_id=friend_id).all()
+
+    @classmethod
+    def delete_by_routine_id(cls, routine_id: uuid.UUID, session: Session) -> None:
+        session.query(cls).filter_by(routine_id=routine_id).delete()
