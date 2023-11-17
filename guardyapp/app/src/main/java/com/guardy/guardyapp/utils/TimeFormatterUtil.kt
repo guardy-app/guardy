@@ -15,7 +15,7 @@ object TimeFormatterUtil {
         // Parse the timestamp string to a LocalDateTime object
         val parsedDateTime = LocalDateTime.parse(
             timestamp,
-            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX")
+            DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSS")
         )
 
         // Convert the LocalDateTime object to a ZonedDateTime object, using the UTC time zone
