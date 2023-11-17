@@ -16,6 +16,7 @@ from db.models.routine import Routine
 from db.models.routine_friends_association import RoutineFriendsAssociation
 from db.models.user import User
 from db.models.user_live_data import UserLiveData
+from db.models.viewed_alarm import ViewedAlarm
 
 from .types import RoutineCreate, RoutinePatch, RoutineResponse
 
@@ -143,6 +144,9 @@ async def delete_routine(
             ).delete()
             db_session.query(UserLiveData).filter(
                 UserLiveData.alarm_id == alarm.id
+            ).delete()
+            db_session.query(ViewedAlarm).filter(
+                ViewedAlarm.alarm_id == alarm.id
             ).delete()
             db_session.delete(alarm)
 
