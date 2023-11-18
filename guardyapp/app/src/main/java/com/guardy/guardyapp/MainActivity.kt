@@ -268,7 +268,8 @@ class MainActivity : AppCompatActivity() {
         Log.d(TAG, "handleIntent: $intent")
         val action = intent?.action
         Log.d(TAG, "handleIntent: $action")
-        if (action == "OPEN_NOTIFICATIONS") {
+
+        if (intent != null && intent.action != Intent.ACTION_MAIN){
             navigateToScreen("notifications")
         }
     }
