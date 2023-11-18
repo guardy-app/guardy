@@ -93,6 +93,8 @@ class LocationService : Service() {
         TokenManager.getSubtleNotificationMessage()
     }
 
+    private var isRunning = false
+
 
     // Binder given to clients
     private val binder = LocalBinder()
@@ -224,6 +226,16 @@ class LocationService : Service() {
         isLastSuccessful: Boolean
     ) {
 
+        if (!isRunning) {
+            // If the service is not running, do nothing
+            // en teoria nadie deberia llamar a este metodo si ya se apago el service
+            // pero como que el repository sigue corriendo por algun motivo y llama a este metodo
+            // capaz empezo a correr mientras este se apagaba y le queda un run que esta a medio camino?
+
+            Log.d(TAG, "updateNotification: not running")
+            return
+        }
+
         val notificationBuilder =
             NotificationCompat.Builder(this, "location")
                 .setSmallIcon(R.drawable.logo_guardy)
@@ -258,11 +270,13 @@ class LocationService : Service() {
 
         when (intent?.action) {
             ACTION_START -> {
+                isRunning = true
                 alarmId = intent.getStringExtra("alarmId").toString()
                 initializeBasedOnAlarmID(alarmId)
             }
 
             ACTION_STOP -> {
+                isRunning = false
                 stop()
             }
         }
@@ -297,8 +311,6 @@ class LocationService : Service() {
                     .setContentTitle(notificationTitle)
                     .setContentText(notificationMessage)
                     .setSmallIcon(R.drawable.logo_guardy)
-                    .setAutoCancel(false)
-                    .setOngoing(true)
 
             notificationManager.notify(NOTIFICATION_ID_WARNING, notification.build())
 
@@ -371,6 +383,7 @@ class LocationService : Service() {
     }
 
     private fun stop() {
+
         Log.d(TAG, "stop")
         liveUserDataRepository.stopTrigger()
 
