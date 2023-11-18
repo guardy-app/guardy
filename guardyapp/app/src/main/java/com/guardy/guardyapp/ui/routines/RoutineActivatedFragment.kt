@@ -137,12 +137,21 @@ class RoutineActivatedFragment : Fragment() {
                 startCountdownTimer(remainingTimeInSeconds)
                 Log.d(TAG, "alarm.stateType: ${alarm.stateType}")
 
-                if (alarm.isPendingLocationTrigger()) {
-                    val triggerTime = alarm.updateTime + 5 * 60 * 1000
-                    guardyAlertDialog.showErrorMessage("Te saliste de tu zona segura", "Tu alarma se disparará a las ${TimeFormatterUtil.unixTimestampToUserTimezone(triggerTime, "HH:mm")} si no regresas a la zona o la desactivas", requireContext())
-                } else if (alarm.isTriggered()) {
+                if (alarm.isTriggered()) {
                     goToRoutinePostActivated()
-                }   else if (alarm.isDeactivated()) {
+                } else if (alarm.isPendingLocationTrigger()) {
+                    val triggerTime = alarm.updateTime + 5 * 60 * 1000
+                    guardyAlertDialog.showErrorMessage(
+                        "Te saliste de tu zona segura",
+                        "Tu alarma se disparará a las ${
+                            TimeFormatterUtil.unixTimestampToUserTimezone(
+                                triggerTime,
+                                "HH:mm"
+                            )
+                        } si no regresas a la zona o la desactivas",
+                        requireContext()
+                    )
+                } else if (alarm.isDeactivated()) {
                     val mainActivity = activity as MainActivity
                     mainActivity.stopFrontRunningService()
                     goToHome()

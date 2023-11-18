@@ -68,6 +68,7 @@ class SignupFragment : Fragment() {
         viewModel.signUpResult.observe(viewLifecycleOwner) {
             when (it) {
                 is GuardyTransactionResult.Error -> {
+                    binding.buttonSignup.isEnabled = true
                     spinner.loadingSpinnerLayout.visibility = View.GONE
                     guardyAlertDialog.showErrorMessage(
                         "Error",
@@ -77,17 +78,20 @@ class SignupFragment : Fragment() {
                 }
 
                 is GuardyTransactionResult.Loading -> {
+                    binding.buttonSignup.isEnabled = false
                     spinner.loadingSpinnerLayout.visibility = View.VISIBLE
                     spinner.loadingTextView.text = it.description
                 }
 
                 is GuardyTransactionResult.Success -> {
+                    binding.buttonSignup.isEnabled = true
                     spinner.loadingSpinnerLayout.visibility = View.GONE
                     goToLogin()
                     Toast.makeText(context, "Registro exitoso!", Toast.LENGTH_SHORT).show()
                 }
 
                 is GuardyTransactionResult.UserError -> {
+                    binding.buttonSignup.isEnabled = true
                     spinner.loadingSpinnerLayout.visibility = View.GONE
                     guardyAlertDialog.showErrorMessage("Error", it.reason, requireContext())
                 }

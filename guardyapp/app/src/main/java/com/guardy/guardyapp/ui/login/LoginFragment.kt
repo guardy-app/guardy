@@ -133,10 +133,11 @@ class LoginFragment : Fragment() {
             val spinner = binding.myLoadingSpinner
 
             // Observa el resultado del login
-            viewModel.loginResult.observe(viewLifecycleOwner, Observer { loginResult ->
+            viewModel.loginResult.observe(viewLifecycleOwner) { loginResult ->
                 // Realiza las acciones correspondientes según el resultado del inicio de sesión
                 when (loginResult) {
                     is GuardyTransactionResult.Loading -> {
+                        binding.buttonLogin.isEnabled = false
                         spinner.loadingSpinnerLayout.visibility = View.VISIBLE
                         spinner.loadingTextView.text = loginResult.description
 
@@ -145,6 +146,7 @@ class LoginFragment : Fragment() {
                     is GuardyTransactionResult.Success -> {
                         // El inicio de sesión fue exitoso
                         // Realiza las acciones necesarias, como navegar a la siguiente pantalla
+                        binding.buttonLogin.isEnabled = true
                         spinner.loadingSpinnerLayout.visibility = View.GONE
                         routinesViewModel.loadRoutines()
                         contactsViewModel.loadContacts()
@@ -152,6 +154,7 @@ class LoginFragment : Fragment() {
                     }
 
                     is GuardyTransactionResult.Error -> {
+                        binding.buttonLogin.isEnabled = true
                         // El inicio de sesión falló
                         // Muestra un mensaje de error o realiza las acciones necesarias
                         spinner.loadingSpinnerLayout.visibility = View.GONE
@@ -164,6 +167,7 @@ class LoginFragment : Fragment() {
                     }
 
                     is GuardyTransactionResult.UserError -> {
+                        binding.buttonLogin.isEnabled = true
                         spinner.loadingSpinnerLayout.visibility = View.GONE
                         guardyAlertDialog.showErrorMessage(
                             "Error",
@@ -172,7 +176,7 @@ class LoginFragment : Fragment() {
                         )
                     }
                 }
-            })
+            }
         }
 
     }

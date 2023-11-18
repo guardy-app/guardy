@@ -66,7 +66,8 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
                 val loginResponse = validateLoginWithBackend(mail, password)
                 if (loginResponse.isSuccessful) {
                     val body = loginResponse.body()!!
-                    val user = User(body.id, body.firstName, body.lastName, body.bornDate, body.email)
+                    val user =
+                        User(body.id, body.firstName, body.lastName, body.bornDate, body.email)
                     upsertUser(user)
                     TokenManager.saveToken(body.accessToken)
                     TokenManager.saveUserId(body.id)
@@ -77,8 +78,15 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
 
                 } else {
-                    _loginResult.value =
-                        GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo iniciar sesión, intentá de nuevo"))
+                    if (loginResponse.code() == 401) {
+                        _loginResult.value =
+                            GuardyTransactionResult.UserError("Email o contarseña incorrectos")
+                    } else {
+                        _loginResult.value =
+                            GuardyTransactionResult.Error(Exception("Ocurrió un error y no se pudo iniciar sesión, intentá de nuevo"))
+
+                    }
+
                 }
             } catch (e: Exception) {
                 _loginResult.value = GuardyTransactionResult.Error(e)
@@ -94,7 +102,7 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
         Log.d("LoginViewModel", "Checking if key pair exists for user $userId")
 
-        val keyPair : KeyPair? = try {
+        val keyPair: KeyPair? = try {
             if (!keyStoreUtils.keyPairExists(userId)) {
                 Log.d("LoginViewModel", "Generating key pair for user $userId")
                 keyStoreUtils.generateKeyPair(userId)
@@ -111,7 +119,10 @@ class LoginViewModel(private val userDao: UserDao) : ViewModel() {
 
         val s = CryptoUtils.publicKeyToBase64(publicKey)
         val request = PublicKeyRequest(s)
-        val response = ServerApi.retrofitService.putPublicKey("Bearer ${TokenManager.getToken().toString()}", request)
+        val response = ServerApi.retrofitService.putPublicKey(
+            "Bearer ${TokenManager.getToken().toString()}",
+            request
+        )
 
         Log.d("LoginViewModel", "Response: $response")
 
