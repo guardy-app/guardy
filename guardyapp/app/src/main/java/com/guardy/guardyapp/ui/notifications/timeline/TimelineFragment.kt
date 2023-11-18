@@ -167,7 +167,8 @@ class TimelineFragment : Fragment() {
 
 
     private fun filterInterestingEvents(userLiveDataList: List<UserLiveData>): List<UserLiveData> {
-        return userLiveDataList.filter { it.event != null }
+        return userLiveDataList.filter { it.event != null }.distinctBy { it }
+        //return userLiveDataList.filter { it.event != null }
     }
 
 }
