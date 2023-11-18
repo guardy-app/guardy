@@ -55,6 +55,7 @@ class LocationService : Service() {
 
     // General
     private lateinit var alarmId: String
+    private var alarmTimeStamp: Long = 0L
 
     // Flags to track receiver registration
     private var isEventReceiverRegistered = false
@@ -119,6 +120,7 @@ class LocationService : Service() {
             val alarmFlow = routineDao.getAlarm(alarmId)
             alarmFlow.onEach { alarm ->
                 liveUserDataRepository.alarm = alarm
+                alarmTimeStamp = alarm.creationTime
             }.launchIn(serviceScope)
 
             // Fetch routineSafeLocation as it is needed in the liveUserDataRepository
@@ -454,15 +456,17 @@ class LocationService : Service() {
         }
     }
 
-    // TODO: should return ?FileData instead of FileData
-    //  because it can return null if the image is not found
-    //  handle appropriately
-    private fun newFileData(imagePath: String): FileData {
+    private fun newFileData(imagePath: String): FileData? {
         Log.d(TAG, "newImageFile: $imagePath")
 
 
         //val imageFile = compressImageToMaxSize(File(imagePath), 1024)
         val imageFile = File(imagePath)
+
+        if (!imageFile.exists()) {
+            Log.d(TAG, "newImageFile: imageFile does not exist")
+            return null
+        }
 
         val exif = ExifInterface(imagePath)
         val dateTaken = exif.getAttribute(ExifInterface.TAG_DATETIME)
@@ -540,7 +544,30 @@ class LocationService : Service() {
         allImagePaths.forEach { imagePath ->
             if (!alreadySentFiles.contains(imagePath)) {
                 val fileData = newFileData(imagePath)
-                myFilesToSend.add(newFileData(imagePath))
+                if (fileData != null) {
+                    Log.d(TAG, "extraUserLiveDataToSend, fileData: $fileData")
+                    val dateTaken = fileData.metadata?.timestamp
+                    if (dateTaken == null || alarmTimeStamp == 0L) {
+                        Log.d(
+                            TAG,
+                            "extraUserLiveDataToSend, dateTaken or alarmTimeStamp is null. Not checking"
+                        )
+                        myFilesToSend.add(fileData)
+                    } else {
+                        if (dateTaken > alarmTimeStamp) {
+                            Log.d(
+                                TAG,
+                                "extraUserLiveDataToSend, dateTaken > alarmTimeStamp. Adding"
+                            )
+                            myFilesToSend.add(fileData)
+                        } else {
+                            Log.d(
+                                TAG,
+                                "extraUserLiveDataToSend, dateTaken <= alarmTimeStamp. Not adding"
+                            )
+                        }
+                    }
+                }
             }
         }
         Log.d(TAG, "filesToSend: ${myFilesToSend.size}")

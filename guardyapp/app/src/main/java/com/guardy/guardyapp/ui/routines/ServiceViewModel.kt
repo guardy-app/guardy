@@ -31,12 +31,15 @@ class ServiceViewModel(private val serviceDao: ServiceDao) : ViewModel() {
         viewModelScope.launch {
             serviceDao.getFilesSentToServerForAlarm(alarm.alarmId).collect { sentFiles ->
 
+                val sentFilesToShow = sentFiles.distinctBy { fileData ->
+                    fileData.fileName
+                }
 
-                sentFiles.forEach { fileData ->
+                sentFilesToShow.forEach { fileData ->
                     fileData.populateBytesBase64()
                 }
 
-                _alreadySentFiles.value = sentFiles
+                _alreadySentFiles.value = sentFilesToShow
 
             }
         }
