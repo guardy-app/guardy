@@ -12,7 +12,7 @@
     <string name="title_add_contact">Añade un contacto</string>
     <string name="title_create_routine">Crea una rutina</string>
     <string name="title_detail_routine">Detalle de la rutina</string>
-    <string name="title_login">Iniciar Sesion</string>
+    <string name="title_login">Iniciar Sesión</string>
     <string name="title_signup">Registrarse</string>
     <string name="title_menu">Menú</string>
     <string name="title_forbidden_password">Recupera tu contraseña</string>
@@ -25,7 +25,7 @@
     <string name="text_All_Routines">Todas tus rutinas</string>
     <string name="text_Add_New_Routines">Agregar nueva rutina</string>
     <string name="text_alarms_history">Historial de alarmas</string>
-    <string name="text_no_fav_routines">Aun no has marcado ninguna rutina como favorita, ¡podés hacerlo desde el detalle de cada una!</string>
+    <string name="text_no_fav_routines">Aún no has marcado ninguna rutina como favorita, ¡Podés hacerlo desde el detalle de cada una!</string>
     <string name="text_no_routines">Aún no tienes ninguna rutina creada</string>
 
     <!-- PARA EL FRAGMENT ROUTINE DETAIL -->
@@ -46,7 +46,7 @@
 
     <!-- PARA EL FRAGMENT ROUTINE CREATE -->
     <string name="routine_create_title">Datos generales</string>
-    <string name="routine_create_title_2">Informacion a compartir</string>
+    <string name="routine_create_title_2">Información a compartir</string>
     <string name="routine_name_title">Nombre</string>
     <string name="alarm_type_title">Disparadores para tu alarma</string>
     <string name="alarm_type_manual">Activación manual</string>
@@ -56,7 +56,7 @@
     <string name="info_to_share_title">Contenido textual a compartir</string>
     <string name="files_to_share_title">Contenido multimedia a compartir</string>
     <string name="designated_contact_title">Tus contactos designados</string>
-    <string name="time_to_shoot">¿A que hora quieres que la alarma se dispare?</string>
+    <string name="time_to_shoot">¿A qué hora quieres que la alarma se dispare?</string>
     <string name="more_configurations">Otras configuraciones</string>
     <string name="share_historial">Compartir historial de ubicación</string>
     <string name="share_events">Trazabilizar eventos</string>
@@ -64,14 +64,14 @@
 
 
     <!-- PARA EL FRAGMENT LOGIN -->
-    <string name="button_login">Iniciar Sesion</string>
-    <string name="dontHaveAccount">¿No tienes una cuenta?</string>
+    <string name="button_login">Iniciar Sesión</string>
+    <string name="dontHaveAccount">¿No tenes una cuenta?</string>
     <string name="createAnAccount">Crear una cuenta</string>
     <string name="forgotYourAccount">¿Olvidaste tu contraseña?</string>
 
     <!-- PARA EL FRAGMENT SIGNUP -->
     <string name="button_signup">Crear cuenta</string>
-    <string name="putYourInformation">Ingresa tus datos:</string>
+    <string name="putYourInformation">Ingresá tus datos:</string>
     <string name="name_signup">Nombre <font color='#FF0000'>*</font></string>
     <string name="lastname_signup">Apellido <font color='#FF0000'>*</font></string>
     <string name="birthday_signup">Fecha de nacimiento <font color='#FF0000'>*</font></string>
@@ -79,7 +79,7 @@
     <string name="password_signup">Password <font color='#FF0000'>*</font></string>
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS -->
-    <string name="friend_request_message">%1$s %2$s quiere ser tu amigo!</string>
+    <string name="friend_request_message">%1$s %2$s te envió una solicitud de contacto!</string>
     <string name="income_alert_message">%1$s te envió una alerta</string>
     <string name="friend_request_extra_message">Mail: %1$s</string>
     <string name="title_notifications2">Todas tus alarmas</string>
@@ -89,7 +89,7 @@
 
     <!-- PARA EL FRAGMENT NOTIFICATIONS DETAIL -->
     <string name="title_alert_contact_data">Datos de tu contacto</string>
-    <string name="title_shared_information">Informacion compartida</string>
+    <string name="title_shared_information">Información compartida</string>
     <string name="text_alert_name">Nombre de su rutina</string>
     <string name="text_alert_information">Contenido textual</string>
     <string name="text_alert_trigger_type">Tipo de alerta</string>
@@ -98,7 +98,7 @@
     <string name="text_alert_status">Status de la alerta</string>
 
     <!-- PARA EL DIALOG FRAGMENT ADD CONTACT -->
-    <string name="text_Add_Email">Ingresa el correo electrónico del contacto a agregar:</string>
+    <string name="text_Add_Email">Ingresá el correo electrónico del contacto a agregar:</string>
     <string name="text_Send_Invitation">Enviar solicitud</string>
 
     <!-- PARA EL FRAGMENT ACTIVE ROUTINE -->
@@ -119,7 +119,7 @@
 
     <!-- PARA EL FRAGMENT PROFILE -->
     <string name="button_edit_profile">Editar</string>
-    <string name="button_logout">Cerrar sesion</string>
+    <string name="button_logout">Cerrar sesión</string>
     <string name="user_title_profile">Datos personales</string>
     <string name="user_name">Nombre</string>
     <string name="user_lastname">Apellido</string>
