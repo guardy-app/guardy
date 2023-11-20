@@ -36,6 +36,9 @@ import com.guardy.guardyapp.model.Routine
 import com.guardy.guardyapp.model.RoutineSensibleData
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
 
 private const val FILE_PICKER_REQUEST_CODE = 123
 private const val SHARE_LIVE_PICTURES_REQUEST_CODE = 456
@@ -192,6 +195,10 @@ class RoutineCreateFragment2 : Fragment() {
 
                 is GuardyTransactionResult.Success -> {
                     binding.loadingSpinner.visibility = ProgressBar.GONE
+                    viewModel.cleanPartials()
+
+
+
                     viewModel.loadRoutines()
                     goToHome()
                     guardyAlertDialog.showErrorMessage(
@@ -231,7 +238,7 @@ class RoutineCreateFragment2 : Fragment() {
         }
     }
 
-    fun shareLocationHistory() {
+    private fun shareLocationHistory() {
         val permissions = arrayOf(
             Manifest.permission.ACCESS_FINE_LOCATION
         )
@@ -445,78 +452,96 @@ class RoutineCreateFragment2 : Fragment() {
         }
     }
 
+
     private fun saveFileToAppStorage(fileUri: Uri) {
-        val fileName = getFileName(fileUri)
-        Log.d("CreateRoutineFragment2", "File name: $fileName")
+        val context = requireContext()
 
-        // Verifica si el archivo ya existe en la lista
-        if (fileList.none { it.fileName == fileName }) {
-            val inputStream =
-                requireContext().contentResolver.openInputStream(fileUri) // TODO: chequear este warning
-            if (inputStream != null) {
-                Log.d("CreateRoutineFragment2", "input stream: $inputStream")
-                val byteArray = inputStream.readBytes()
-                val fileData = FileData(
-                    fileName = fileName,
-                    fileBytesBase64 = Base64.encodeToString(byteArray, Base64.DEFAULT)
-                )  // Create FileData instance
+        // Get the original file's name
+        val originalFileName = getFileName(fileUri)
 
-                if (byteArray.size < MAX_FILE_SIZE_BYTES) {
-                    val currentData =
-                        viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
+        // Define the directory and file name in app's internal storage
+        val internalFile = File(context.filesDir, originalFileName)
+
+        try {
+            // Open InputStream from the Uri
+            val inputStream = context.contentResolver.openInputStream(fileUri)
+            inputStream?.use { input ->
+                // Check if the file is not already in the fileList
+                if (fileList.none { it.fileName == originalFileName }) {
+                    // Open OutputStream to the new file
+                    FileOutputStream(internalFile).use { output ->
+                        // Copy the contents
+                        val buffer = ByteArray(1024)
+                        var read: Int
+                        while (input.read(buffer).also { read = it } != -1) {
+                            output.write(buffer, 0, read)
+                        }
+                    }
+
+                    // After copying the file, create FileData instance
+                    val fileData = FileData(
+                        fileName = internalFile.absolutePath,
+                        fileBytesBase64 = Base64.encodeToString(internalFile.readBytes(), Base64.DEFAULT)
+                    )
+
+                    // Check if the size of the file is within the allowed limit
+                    if (internalFile.length() < MAX_FILE_SIZE_BYTES) {
+                        // Update viewModel and fileList
+                        val currentData = viewModel.partialRoutineSensibleData.value ?: RoutineSensibleData(
                             description = "",
                             routineId = ""  // Set a default value or obtain the routineId from the appropriate source
                         )
 
-                    val updatedFilesList = (currentData.files
-                        ?: emptyList()) + fileData  // Update files list with new FileData instance
-                    Log.d("CreateRoutineFragment2", "updatedFilesList: $updatedFilesList")
+                        val updatedFilesList = (currentData.files ?: emptyList()) + fileData
 
-                    viewModel.partialRoutineSensibleData.value = currentData.copy(
-                        files = updatedFilesList
-                    )
+                        // Create a copy of the list with empty fileBytesBase64 for ViewModel
+                        val filesWithoutFileBytesBase64 = updatedFilesList.map {
+                            it.copy(fileBytesBase64 = "")
+                        }
+                        viewModel.partialRoutineSensibleData.value = currentData.copy(
+                            files = filesWithoutFileBytesBase64
+                        )
 
-                    // Agrega el nuevo FileData a la lista en el adaptador
-                    fileList.add(fileData)
+                        fileList.add(fileData)
+                        adapter.notifyDataSetChanged()
 
-                    // Notifica al adaptador que los datos han cambiado
-                    adapter.notifyDataSetChanged()
-
-                    Log.d(
-                        "CreateRoutineFragment2",
-                        "partialRoutineSensibleData: ${viewModel.partialRoutineSensibleData.value}"
-                    )
-                    // Notify user about successful file addition
+                        // Notify user about successful file addition
+                        guardyAlertDialog.showErrorMessage(
+                            "Aviso",
+                            "Archivo guardado con éxito.",
+                            context
+                        )
+                    } else {
+                        // Notify user if file exceeds size limit
+                        guardyAlertDialog.showErrorMessage(
+                            "Error",
+                            "El tamaño total permitido para adjuntar archivos es de 10MB.",
+                            context
+                        )
+                    }
+                } else {
+                    // Notify user if file already exists
                     guardyAlertDialog.showErrorMessage(
                         "Aviso",
-                        "Archivo guardado con éxito.",
-                        requireContext()
-                    )
-                } else {
-                    // Notify user about successful file addition
-                    guardyAlertDialog.showErrorMessage(
-                        "Error",
-                        "El tamaño total permitido para adjuntar archivos es de 10MB.",
-                        requireContext()
+                        "Ya has agregado este archivo.",
+                        context
                     )
                 }
-            } else {
-                // Handle case where InputStream could not be obtained
-                guardyAlertDialog.showErrorMessage(
-                    "Aviso",
-                    "El archivo no se pudo guardar",
-                    requireContext()
-                )
             }
-        } else {
-            // Muestra un diálogo al usuario si el archivo ya existe
+        } catch (e: IOException) {
+            // Handle exceptions
+            Log.e("RoutineCreateFragment2", "Error saving file", e)
             guardyAlertDialog.showErrorMessage(
-                "Aviso",
-                "Ya has agregado este archivo.",
-                requireContext()
+                "Error",
+                "No se pudo guardar el archivo en el almacenamiento interno.",
+                context
             )
         }
     }
+
+
+
+
 
     private fun deleteFile(fileData: FileData) {
         // Primero, elimina el archivo del adaptador
@@ -568,23 +593,29 @@ class RoutineCreateFragment2 : Fragment() {
     @SuppressLint("Range")
     private fun getFileName(uri: Uri): String {
         var result: String? = null
+
+        // Check if the Uri scheme is "content", which is used for content URIs
         if (uri.scheme == "content") {
+            // Query the content resolver to get the display name of the file
             val cursor = requireContext().contentResolver.query(uri, null, null, null, null)
             cursor?.use {
+                // Move to the first row of the cursor, which should contain the file's metadata
                 if (it.moveToFirst()) {
+                    // Get the display name of the file from the cursor
                     result = it.getString(it.getColumnIndex(OpenableColumns.DISPLAY_NAME))
                 }
             }
         }
+
+        // If the display name couldn't be found and the Uri is not a content Uri,
+        // fall back to getting the last segment of the Uri path.
         if (result == null) {
-            result = uri.path
-            val cut = result?.lastIndexOf('/')
-            if (cut != null && cut != -1) {
-                result = result?.substring(cut + 1)
-            }
+            result = uri.path?.substringAfterLast('/')
         }
-        return result ?: "unknown"
+
+        return result ?: "unknown" // Return the file name or "unknown" if it couldn't be determined
     }
+
 
     fun onInfoConfigImageClicked() {
         guardyAlertDialog.showErrorMessage(

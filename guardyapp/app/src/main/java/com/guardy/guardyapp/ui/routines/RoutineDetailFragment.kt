@@ -99,8 +99,9 @@ class RoutineDetailFragment : Fragment() {
             .observe(viewLifecycleOwner) { routineSensibleData ->
                 if (routineSensibleData != null) {
                     // Crear la instancia del adaptador para mostrar los archivos de la rutina
-                    val adapter = routineSensibleData.files?.let {
-                        FileAdapter(it.toMutableList(),
+                    val adapter = routineSensibleData.files?.let {files ->
+                        files.forEach { fileData -> fileData.populateBytesBase64() }
+                        FileAdapter(files.toMutableList(),
                             FileTypeAdapter.ALARMA_RECIBIDA, null,
                             onExpandClicked = { fileData ->
                                 // Esta es la función que se ejecutará cuando se haga clic en el botón de expansión

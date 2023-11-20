@@ -27,16 +27,14 @@ import androidx.fragment.app.activityViewModels
 import androidx.navigation.fragment.findNavController
 import androidx.navigation.fragment.navArgs
 import androidx.recyclerview.widget.LinearLayoutManager
-import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.textview.MaterialTextView
 import com.guardy.guardyapp.R
 import com.guardy.guardyapp.data.GuardyTransactionResult
 import com.guardy.guardyapp.databinding.ActivityImageDetailBinding
 import com.guardy.guardyapp.databinding.FragmentNotificationAlertDetailBinding
-import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.model.FileData
 import com.guardy.guardyapp.model.GuardyAlertDialog
 import com.guardy.guardyapp.model.NotificationItem
+import com.guardy.guardyapp.model.active_routine.AlarmStatus
 import com.guardy.guardyapp.ui.routines.recyclerview.FileAdapter
 import com.guardy.guardyapp.ui.routines.recyclerview.FileTypeAdapter
 import com.guardy.guardyapp.utils.TimeFormatterUtil
@@ -100,6 +98,8 @@ class NotificationDetailFragment : Fragment() {
             recyclerView.visibility = View.GONE
             binding.alertFilesTextTitle.visibility = View.GONE
         } else {
+            binding.alertFilesTextTitle.text = "Archivos (${files.size})"
+
             val adapter = FileAdapter(
                 files.toMutableList(), FileTypeAdapter.ALARMA_RECIBIDA, null,
                 onExpandClicked = { fileData ->
@@ -190,6 +190,7 @@ class NotificationDetailFragment : Fragment() {
 
                 binding.newRecyclerView.visibility = View.VISIBLE
                 binding.newFilesTextTitle.visibility = View.VISIBLE
+                binding.newFilesTextTitle.text = "Nuevos Archivos (${newFiles.size})"
 
 
                 // Clear the previous list to avoid duplicates

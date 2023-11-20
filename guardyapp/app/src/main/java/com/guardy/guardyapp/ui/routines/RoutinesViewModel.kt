@@ -24,6 +24,7 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.forEach
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
@@ -34,7 +35,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
     val partialRoutineSensibleData by lazy { MutableLiveData<RoutineSensibleData>() }
 
-    val partialRoutineSafeLocation by lazy { MutableLiveData<RoutineSafeLocation>() }
+    private val partialRoutineSafeLocation by lazy { MutableLiveData<RoutineSafeLocation>() }
 
     val toggleStateIsLocationBased = MutableLiveData<Boolean>()
 
@@ -313,6 +314,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
 
         // retrieve sensible data
         val sensitiveData = routineDao.getRoutineSensibleData(routine.routineId).firstOrNull()!!
+        sensitiveData.files?.let { fileData -> fileData.forEach { it.populateBytesBase64() } }
+
 
         // convert to json
         val jsonData = jsonAdapter.toJson(sensitiveData)
@@ -566,6 +569,12 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
             e.printStackTrace()
             emptyList()
         }
+    }
+
+    fun cleanPartials() {
+        _partialRoutine.value = null
+        partialRoutineSensibleData.value = null
+        partialRoutineSafeLocation.value = null
     }
 
 
