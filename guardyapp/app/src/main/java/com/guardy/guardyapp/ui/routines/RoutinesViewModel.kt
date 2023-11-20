@@ -288,6 +288,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     val alarm =
                         Alarm(id, AlarmStatus.ACTIVE, routine.routineId, minutesUntilActivation)
                     insertAlarm(alarm)
+                    _saveAlarmStatus.value = GuardyTransactionResult.Loading("Activando rutina...")
                     sendSensibleDataToFriends(routine, alarm)
 
                     _saveAlarmStatus.value = GuardyTransactionResult.Success(alarm)
@@ -327,6 +328,8 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
         )
         for (friend in routine.designatedContacts) {
 
+            _saveAlarmStatus.value = GuardyTransactionResult.Loading("Encriptando información...")
+
             // retrieve public key
             val responsePublickKey = ServerApi.retrofitService.getPublicKey(
                 "Bearer ${TokenManager.getToken().toString()}",
@@ -353,6 +356,7 @@ class RoutinesViewModel(private val routineDao: RoutineDao) : ViewModel() {
                     encryptedDataWithIv.second,
                     encryptedDataWithIv.third
                 )
+                _saveAlarmStatus.value = GuardyTransactionResult.Loading("Enviando información encriptada...")
 
                 val response = ServerApi.retrofitService.postAlarmSensibleData(
                     "Bearer ${TokenManager.getToken().toString()}",
