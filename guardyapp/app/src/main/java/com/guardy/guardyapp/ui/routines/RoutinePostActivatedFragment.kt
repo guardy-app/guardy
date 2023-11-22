@@ -167,7 +167,7 @@ class RoutinePostActivatedFragment : Fragment() {
                 val seenIt = contacts.filter { contact -> ls.contains(contact.id) }
                 Log.d(TAG, "seenIt: $seenIt")
                 binding?.seeRoutineDataAnswer?.text =
-                    seenIt.joinToString(", ") { contact -> contact.mail }
+                    seenIt.joinToString("\n") { contact -> contact.mail }
             }
 
 
@@ -234,7 +234,7 @@ class RoutinePostActivatedFragment : Fragment() {
             routinePostActivated.text = routine.name
             designatedContactsAnswer.text =
                 contactsViewModel.getContactsByIds(routine.designatedContacts)!!
-                    .joinToString(", ") { contact -> contact.mail }
+                    .joinToString("\n") { contact -> contact.mail }
         }
     }
 
